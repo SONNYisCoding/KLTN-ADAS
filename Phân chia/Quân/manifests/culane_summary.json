@@ -1,0 +1,129 @@
+{
+  "archives": [
+    {
+      "name": "driver_23_30frame-005.tar.gz",
+      "size_bytes": 21948347053
+    },
+    {
+      "name": "driver_100_30frame.tar.gz",
+      "size_bytes": 5099277019
+    },
+    {
+      "name": "driver_161_90frame-002.tar.gz",
+      "size_bytes": 5035836913
+    },
+    {
+      "name": "driver_182_30frame-006.tar.gz",
+      "size_bytes": 5894986740
+    },
+    {
+      "name": "driver_193_90frame-004.tar.gz",
+      "size_bytes": 4507915856
+    },
+    {
+      "name": "CULane-20260914T123959Z-1-003.zip",
+      "size_bytes": 1158404388
+    },
+    {
+      "name": "CULane-20260914T123959Z-1-007.zip",
+      "size_bytes": 1932801510
+    }
+  ],
+  "dataset": "CULane",
+  "extraction": {
+    "corrected_train_val_annotations": {
+      "bytes_written": 88416219,
+      "extracted": 98555,
+      "selected": 98555,
+      "skipped": 0
+    },
+    "driver_100_30frame": {
+      "bytes_written": 5110904865,
+      "extracted": 36458,
+      "selected": 36458,
+      "skipped": 0
+    },
+    "driver_161_90frame": {
+      "bytes_written": 5042645420,
+      "extracted": 36466,
+      "selected": 36466,
+      "skipped": 0
+    },
+    "driver_182_30frame": {
+      "bytes_written": 5904733189,
+      "extracted": 35580,
+      "selected": 35580,
+      "skipped": 0
+    },
+    "driver_193_90frame": {
+      "bytes_written": 4518917945,
+      "extracted": 27645,
+      "selected": 27645,
+      "skipped": 0
+    },
+    "driver_23_30frame": {
+      "bytes_written": 21971231874,
+      "extracted": 125064,
+      "selected": 125064,
+      "skipped": 0
+    },
+    "driver_37_30frame": {
+      "bytes_written": 1119683932,
+      "extracted": 6714,
+      "selected": 6714,
+      "skipped": 0
+    },
+    "official_lists": {
+      "bytes_written": 19857997,
+      "extracted": 14,
+      "selected": 14,
+      "skipped": 0
+    },
+    "test_segmentation": {
+      "bytes_written": 200716574,
+      "extracted": 36137,
+      "selected": 36137,
+      "skipped": 0
+    },
+    "train_val_segmentation": {
+      "bytes_written": 545700344,
+      "extracted": 98877,
+      "selected": 98877,
+      "skipped": 0
+    }
+  },
+  "official_source": "https://xingangpan.github.io/projects/CULane.html",
+  "scenario_counts": {
+    "arrow": 890,
+    "crossroad": 3122,
+    "crowd": 8113,
+    "curve": 422,
+    "highlight": 486,
+    "night": 7029,
+    "no_line": 4067,
+    "normal": 9621,
+    "shadow": 930
+  },
+  "split_overlap_count": 0,
+  "splits": {
+    "test": {
+      "count": 34680,
+      "manifest": "manifests/test.jsonl",
+      "manifest_sha256": "25c13f2eefde5cbed2b135daf389586966082649b92aeec78ce2855d247630fe",
+      "provenance": "official CULane split"
+    },
+    "train": {
+      "count": 88880,
+      "manifest": "manifests/train.jsonl",
+      "manifest_sha256": "1cf30086a8a1945cd1f4b1c09f241761c0ffe2082cea90f5c2f21491ec5aa6c6",
+      "provenance": "official CULane split"
+    },
+    "val": {
+      "count": 9675,
+      "manifest": "manifests/val.jsonl",
+      "manifest_sha256": "345a659ed7105ba1b3692ffba484b4b156755281e8024016a4ec9e7681ff8f62",
+      "provenance": "official CULane split"
+    }
+  },
+  "status": "ready"
+}
