@@ -1,0 +1,176 @@
+# BÁO CÁO TIẾN ĐỘ & ĐỐI CHIẾU THỰC TRẠNG SOURCE CODE DỰ ÁN KLTN-ADAS
+> **Thời điểm đánh giá**: Ngày 16/09/2026  
+> **Tài liệu đối chiếu**: File `Tiến độ.xlsx` và toàn bộ mã nguồn trong thư mục `Phân chia/` (`Khang/`, `Quân/`, `Triết/`).  
+> **Mục tiêu**: Đánh giá tính khớp nối giữa kế hoạch nghiên cứu và trạng thái triển khai kỹ thuật thực tế; nhận định rủi ro và định hướng các bước thực thi tiếp theo.
+
+---
+
+## 1. TỔNG QUAN TIẾN ĐỘ THEO KẾ HOẠCH (`Tiến độ.xlsx`)
+
+### 1.1. Bảng số liệu thống kê tổng thể
+- **Tổng số công việc**: `54` nhiệm vụ (Mốc thời gian: 15/09/2026 – 10/10/2026).
+- **Đã hoàn thành (Done)**: `4` nhiệm vụ (~`7.41%`).
+- **Đang thực hiện (In Progress)**: `0` nhiệm vụ.
+- **Chưa thực hiện (Not Yet)**: `50` nhiệm vụ (~`92.59%`).
+
+### 1.2. Phân bổ trách nhiệm và cấu hình phần cứng
+| Thành viên | Mã công việc | Vai trò nghiên cứu chính | Môi trường / Phần cứng | Khối lượng việc | Trạng thái hiện tại |
+| :--- | :--- | :--- | :--- | :---: | :---: |
+| **Cả nhóm (Shared)** | `SH-01` → `SH-15` | Khóa hợp đồng dữ liệu, dataset và tích hợp pipeline chung | Đa môi trường | 15 việc | 4 Done / 11 Not yet |
+| **Triết** | `TR-01` → `TR-12` | Detection & Multi-Object Tracking (YOLOv10 + ByteTrack) | Kaggle Free GPU | 12 việc | 0 Done / 12 Not yet |
+| **Quân** | `QU-01` → `QU-14` | Lane Detection (CULane 5 baselines) & Final Integration | GPU RTX 5060 Ti / RTX 4060 | 14 việc | 0 Done / 14 Not yet |
+| **Khang** | `KH-01` → `KH-13` | Metric Depth & TTC / Cảnh báo nguy cơ va chạm | GPU RTX 5060 Ti | 13 việc | 0 Done / 13 Not yet |
+
+---
+
+## 2. BẢNG ĐỐI CHIẾU CHI TIẾT TỪNG NHIỆM VỤ VỚI MÃ NGUỒN THỰC TẾ
+
+### 2.1. Giai đoạn 1: Khóa nền tảng (Foundation Freeze: 15/09 – 17/09)
+*Mục tiêu: Thiết lập toàn bộ khung xương mã nguồn, hợp đồng dữ liệu bất biến và phân chia workspace.*
+
+| Mã việc | Nội dung kế hoạch | Trạng thái Excel | Đối chiếu thực tế mã nguồn (`Phân chia/`) | Đánh giá |
+| :---: | :--- | :---: | :--- | :---: |
+| **SH-01** | Xác minh canonical data root, split, provenance và hash manifests. | **Done** | Đã thiết lập `DATASET_PATHS.md` ở cả 3 folder, biến môi trường `ADAS_DATA_ROOT` chuẩn hóa; dữ liệu tách biệt khỏi code. | **Khớp 100%** |
+| **SH-02** | Khóa `FrameRecord contract v1`, units, coordinates, null semantics. | **Done** | File `src/adas_baselines/contracts.py` (23 KB, 531 dòng) đã định nghĩa đầy đủ schema; test suite `tests/test_contracts.py` pass 100%. | **Khớp 100%** |
+| **SH-03** | Chuẩn hóa ba member bundles (`Khang`, `Quân`, `Triết`), README, configs, notebooks. | **Done** | Cả 3 folder đã được scaffold đồng nhất với 76 shared files, 4 notebooks demo và bộ test đầy đủ. | **Khớp 100%** |
+| **SH-04** | Khóa Integration dev/val/test và protocol tuyển chọn pipeline. | **Done** | File `integration_pipeline_selection_protocol.md` đã có mặt đầy đủ trong thư mục gốc và các bundle. | **Khớp 100%** |
+
+---
+
+### 2.2. Giai đoạn 2: Khởi động Reference Stack & Smoke Test (18/09 – 20/09)
+*Mục tiêu: Dựng môi trường Conda, nạp checkpoint chính thức và chạy smoke test pipeline tham chiếu.*
+
+| Mã việc | Nội dung kế hoạch | Phụ trách | Đối chiếu thực tế mã nguồn | Đánh giá |
+| :---: | :--- | :---: | :--- | :---: |
+| **SH-05** | Pin nguồn gốc (provenance), revision, commit và SHA-256 checkpoints. | Cả nhóm | Bảng paper-based evidence và commit hash đã được định nghĩa trong `README.md` của từng nhánh. Đang chờ điền hash sau khi tải weights. | Chuẩn bị xong khung |
+| **SH-06** | Chạy real-checkpoint reference pipeline (`UFLD-R18` + `YOLOv10s` + `ByteTrack` + `DAV2 Metric Small` + `Robust TTC`). | Cả nhóm | Pipeline điều phối `src/adas_baselines/pipeline.py` đã sẵn sàng; hiện tại chỉ mới có smoke fixture giả lập trong `artifacts/smoke/`. | Sẵn sàng chạy |
+| **TR-01..03** | Môi trường Kaggle, nạp BDD100K 10 classes, chạy test detection notebook. | Triết | Module `detection/bdd100k.py`, `detection/config.py` và `notebooks/02_detection_baselines.ipynb` đã hoàn tất cú pháp. | Sẵn sàng chạy |
+| **QU-01..03** | Môi trường CULane, xác minh evaluator 9 scenarios, chạy lane notebook. | Quân | Module `lane/culane.py`, `lane/canny_hough.py` và manifests CULane đã tích hợp sẵn trong folder `Quân/manifests/`. | Sẵn sàng chạy |
+| **KH-01..03** | Môi trường Depth, xác minh KITTI pairs và chạy depth/TTC notebook. | Khang | Module `depth/kitti.py`, `depth/carla.py`, `depth/ttc.py` đã cài đặt đủ 4 công thức toán học. | Sẵn sàng chạy |
+
+---
+
+### 2.3. Giai đoạn 3: Thực nghiệm Sàng lọc (Screening: 20/09 – 27/09)
+*Mục tiêu: Huấn luyện và đánh giá sơ bộ các mô hình chuyên sâu của từng thành viên.*
+
+| Nhánh | Kế hoạch trong `Tiến độ.xlsx` | Tình trạng chuẩn bị trong Source Code |
+| :--- | :--- | :--- |
+| **Triết (Detection)** | • `TR-04`: Screening YOLOv10n (50 epochs, seed 17).<br>• `TR-05`: Screening YOLOv10s (50 epochs, seed 17).<br>• `TR-06`: Screening YOLOv10m (50 epochs, seed 17).<br>• `TR-07`: Bắt cặp ByteTrack trên KITTI Tracking. | File cấu hình `configs/detection/screening.yaml` đã cố định resolution 640x640, learning rate và fairness controls. |
+| **Quân (Lane)** | • `QU-04`: Classical Canny-ROI-Hough.<br>• `QU-05`: UFLD-R18 train/eval.<br>• `QU-06`: LaneATT train/eval.<br>• `QU-07`: RESA spatial aggregation.<br>• `QU-08`: CLRNet cross-layer refinement. | Toàn bộ 5 configs tương ứng đã sẵn sàng trong `configs/lane/` (`ufld.yaml`, `laneatt.yaml`, `resa.yaml`, `clrnet.yaml`). |
+| **Khang (Depth & TTC)** | • `KH-04..06`: Benchmark Depth Anything V2, Metric3D, UniDepth.<br>• `KH-07`: Khóa timebase, lọc ID switch và non-closing objects.<br>• `KH-08`: Chạy ma trận **12 tổ hợp** (3 Depth × 4 TTC). | Cấu hình `configs/depth/ttc_methods.yaml` đã khóa 4 phương pháp: `finite_difference`, `linear_regression`, `theil_sen`, `kalman_constant_velocity`. |
+
+---
+
+### 2.4. Giai đoạn 4 & 5: Confirmation, Tích hợp & Đóng gói (28/09 – 10/10)
+- **Confirmation (28/09 – 02/10)**: Lập bảng Pareto trade-off; chạy 3 seeds (17, 29, 43) cho Top-2 candidates của mỗi thành viên (`TR-08..09`, `QU-09..10`).
+- **Ablation Study (02/10 – 03/10)**: Thí nghiệm bóc tách thành phần (`baseline vs proposed`) không làm phá vỡ contract chung (`TR-10`, `QU-11`, `KH-10`).
+- **Final Integration & Freeze (04/10 – 10/10)**: Chạy 3 pipeline hoàn chỉnh trên tập `Integration val`, nghiệm thu chéo (`QU-13`), clean rerun (`SH-08`) và khóa toàn bộ báo cáo vào ngày **10/10/2026**.
+
+---
+
+## 3. NHẬN ĐỊNH CHUYÊN SÂU & ĐÁNH GIÁ TRUNG THỰC
+
+### 3.1. Điểm mạnh vượt trội (Strengths)
+1. **Kiến trúc đạt chuẩn kỹ thuật cao**: Mã nguồn được tổ chức theo tiêu chuẩn production/research nghiêm ngặt: tách biệt data layer (`manifests.py`), contract layer (`contracts.py`), adapter layer (`adapters.py`) và integration layer (`pipeline.py`).
+2. **Tính Liêm chính Học thuật (Academic Integrity)**:
+   - Bản tiến độ và code cùng thống nhất nguyên tắc: Không gian lận resize ảnh để tăng FPS ảo; không tự ý resplit dataset; KITTI Depth chỉ dùng cho `evaluation-only` (không có nhãn train nên không tuyên bố fine-tuning).
+   - Xử lý giá trị rủi ro va chạm rõ ràng: Vật thể đi cùng chiều/không tiến lại gần thì `TTC = null` (không dùng số âm hay giá trị vô cực `-1`, `inf` làm sai lệch thống kê).
+3. **Khả năng kiểm thử tự động (Verification)**: Bộ script `verify.ps1` và `verify.sh` cho phép kiểm tra cú pháp, validate JSON/YAML và chạy smoke test notebook chỉ bằng một lệnh duy nhất.
+
+### 3.2. Điểm nghẽn kỹ thuật & Rủi ro thực tế (Risks & Bottlenecks)
+1. **Khối lượng tính toán (GPU Compute) dồn vào Giai đoạn 3-4 là cực lớn**:
+   - `50 / 54 công việc còn lại` phụ thuộc hoàn toàn vào thời gian huấn luyện mô hình.
+   - **Nhánh Triết**: Quota 30h GPU/tuần trên Kaggle Free có thể bị nghẽn khi chạy YOLOv10m hoặc chạy 3 seeds cho confirmation. Cần bám sát quy tắc trong `TR-06`: Nếu thiếu quota phải ghi nhận rõ *Compute-limited failure report* thay vì bỏ dở hoặc chỉnh thông số sai lệch.
+   - **Nhánh Khang**: Metric3D và UniDepth rất nhạy cảm với camera intrinsics; nếu calibration không chuẩn, sai số depth sẽ khuếch đại lên sai số TTC rất lớn.
+   - **Nhánh Quân**: CULane là tập dữ liệu rất nặng (~88.880 ảnh train); việc chạy 4 mô hình deep learning cần quản lý tốt VRAM và dung lượng ổ cứng.
+
+### 3.3. CHIẾN LƯỢC TOÀN DIỆN MỞ RỘNG QUOTA CHO NHÁNH TRIẾT (MULTI-ACCOUNT KAGGLE STRATEGY)
+
+#### 3.3.1. Tính Khả thi và Cơ sở Thực tế
+- **Giới hạn của Kaggle Free**: Cung cấp **30 giờ GPU/tuần** cho mỗi tài khoản và tối đa **12 giờ cho một phiên chạy (session timeout)**. Nếu chỉ dùng 01 tài khoản, Triết chắc chắn sẽ bị thiếu hụt thời gian GPU để hoàn thành đầy đủ:
+  - 3 bài toán Screening (YOLOv10n/s/m × 50 epochs).
+  - Đánh giá Tracking ByteTrack trên tập KITTI.
+  - Chạy Confirmation Top-2 candidates với 3 seeds độc lập (17, 29, 43 × 100 epochs).
+  - Thực hiện Ablation study.
+- **Giải pháp**: Mượn thêm **3 tài khoản Kaggle** kết hợp với tài khoản chính (tổng cộng **4 tài khoản**), nâng tổng quỹ thời gian lên **120 giờ GPU/tuần** ($4 \times 30\text{h}$).
+
+---
+
+#### 3.3.2. Phương án Triển khai 1: Phân bổ Độc lập theo Thực nghiệm (Khuyên dùng - Song song & Tối ưu nhất)
+Thay vì chia nhỏ một lượt train qua nhiều tài khoản, chiến lược tối ưu nhất là **gán mỗi tài khoản đảm nhận các đầu việc độc lập trọn vẹn từ Epoch 0 đến khi hội tụ**. Điều này giúp các file logs, TensorBoard, weights (`best.pt`) và run manifest được lưu trữ liền mạch, không có rủi ro ngắt quãng:
+
+| Tài khoản | Mã nhiệm vụ | Nội dung thực nghiệm chi tiết | Cấu hình tham số bắt buộc | Sản phẩm bàn giao (Deliverables) |
+| :--- | :---: | :--- | :--- | :--- |
+| **Account 1** *(Triết chính)* | `TR-04`<br>`TR-05` | • Screening **YOLOv10n** (50 epochs)<br>• Screening **YOLOv10s** (50 epochs) | • BDD100K 10 classes<br>• Image size: `640x640`<br>• Patience: `10`, Seed: `17` | Checkpoints (`best.pt`), train/val loss curves, mAP50-95, mAP50, P/R per class, FPS, latency. |
+| **Account 2** *(Mượn 1)* | `TR-06`<br>`TR-07` | • Screening **YOLOv10m** (50 epochs)<br>• Chạy bám vết **ByteTrack** trên KITTI Tracking | • Cùng protocol TR-04/05<br>• ByteTrack fixed config trên cả 3 models (n/s/m) | Log huấn luyện YOLOv10m, bảng đánh giá HOTA, IDF1, MOTA, thống kê ID switches. |
+| **Account 3** *(Mượn 2)* | `TR-08`<br>`TR-09` (P1) | • Lập bảng Pareto Trade-off<br>• Confirmation Top-2 models với **Seed 17** và **Seed 29** | • Train max 100 epochs<br>• Patience: `15`<br>• Seeds: `17`, `29` | File trọng số per-seed, bảng kết quả trung bình Mean ± Std giữa các seed. |
+| **Account 4** *(Mượn 3)* | `TR-09` (P2)<br>`TR-10` | • Confirmation Top-2 models với **Seed 43**<br>• Thí nghiệm bóc tách **Ablation Study** (Baseline vs Proposed) | • Seed: `43` (100 epochs)<br>• Cấu hình cải tiến đề xuất (không sửa protected contract) | Trọng số seed 43, bảng so sánh Baseline vs Proposed ablation, Failure gallery. |
+
+---
+
+#### 3.3.3. Phương án Triển khai 2: Huấn luyện Nối tiếp qua Checkpoint Resume (`--resume`)
+Áp dụng cho các mô hình dung lượng lớn (như `YOLOv10m` 100 epochs) khi thời gian chạy vượt quá giới hạn **12 giờ/session** của Kaggle:
+
+1. **Giai đoạn 1 (Chạy trên Account A)**:
+   - Huấn luyện từ **Epoch 1 đến Epoch 40** (thời lượng ~10-11 tiếng).
+   - Trước khi session kết thúc, tải hoặc export thư mục `runs/detect/train/weights/last.pt` thành một Kaggle Private Dataset (ví dụ: `yolov10m-checkpoint-ep40`).
+   - Tính toán mã băm kiểm tra: `certutil -hashfile last.pt SHA256` (hoặc `sha256sum last.pt`) và ghi nhận vào log.
+2. **Giai đoạn 2 (Chuyển tiếp sang Account B)**:
+   - Tạo Notebook mới trên Account B, add Dataset `yolov10m-checkpoint-ep40` vào thư mục `/kaggle/input/`.
+   - Sao chép `last.pt` vào thư mục làm việc và kích hoạt lệnh resume:
+     ```python
+     from ultralytics import YOLO
+     # Nạp checkpoint cũ và tiếp tục huấn luyện liền mạch
+     model = YOLO('/kaggle/input/yolov10m-checkpoint-ep40/last.pt')
+     model.train(resume=True)
+     ```
+   - Huấn luyện tiếp tục từ **Epoch 41 đến Epoch 80**.
+   - Xuất tiếp `last.pt` (tại epoch 80) thành Dataset `yolov10m-checkpoint-ep80`.
+3. **Giai đoạn 3 (Hoàn thiện trên Account C)**:
+   - Nạp checkpoint epoch 80 và chạy nối tiếp từ **Epoch 81 đến Epoch 100** để thu được mô hình hội tụ cuối cùng `best.pt`.
+
+---
+
+### 3.4. ĐÁNH GIÁ TÍNH TƯƠNG THÍCH DỊ THỂ PHẦN CỨNG (CROSS-HARDWARE COMPATIBILITY)
+
+Một câu hỏi cốt tử được đặt ra: **"Triết dùng GPU NVIDIA T4 trên Cloud, trong khi Khang và Quân làm việc trên GPU cá nhân RTX 5060 Ti / RTX 4060 thì có bị xung đột không?"**
+
+#### 3.4.1. Khẳng định về Tính Tương thích Trọng số (Model Weights & Accuracy)
+- **HOÀN TOÀN KHÔNG XUNG ĐỘT**: File trọng số (`.pt`, `.pth`, ONNX) sau khi huấn luyện xong hoàn toàn độc lập với thiết bị phần cứng.
+- Mô hình YOLOv10 do Triết train trên GPU NVIDIA T4 (Kaggle) khi nạp vào máy của Quân/Khang (chạy RTX 5060 Ti / RTX 4060) vẫn cho ra kết quả dự đoán bounding boxes, class và confidence score **chính xác 100% về mặt toán học**.
+- Các chỉ số đo lường độ chính xác (Accuracy Metrics) như **mAP50, mAP50-95 (Detection)**, **F1-score (Lane)**, **AbsRel, RMSE (Depth)** chỉ phụ thuộc vào thuật toán và tập dữ liệu, hoàn toàn không bị ảnh hưởng bởi loại GPU.
+
+#### 3.4.2. Rủi ro Lệch chuẩn khi Đo Hiệu năng Thời gian thực (FPS / Latency)
+- **Vấn đề**: GPU **NVIDIA T4** (kiến trúc Turing dành cho Data Center/Cloud) có cấu trúc vi kiến trúc, số lượng CUDA cores và băng thông bộ nhớ khác biệt rất lớn so với **RTX 5060 Ti / RTX 4060** (kiến trúc Ada Lovelace / Blackwell thế hệ mới cho máy trạm cá nhân).
+- **Rủi ro Khoa học**: Nếu lấy kết quả suy luận của Triết trên T4 cộng với kết quả của Quân/Khang trên RTX 5060 Ti để tính *"Độ trễ toàn trình (End-to-End Latency) của Full Pipeline"*, con số đó sẽ bị **vô nghĩa và thiếu chuẩn mực khoa học** vì không cùng một hệ quy chiếu phần cứng.
+
+#### 3.4.3. Cơ chế Giải quyết Đã Chuẩn hóa trong Đồ án (Cơ chế 2 Giai đoạn):
+Nhóm giải quyết triệt để vấn đề này thông qua cơ chế phân tách 2 giai đoạn đã được định nghĩa tại nhiệm vụ **`TR-11`** và **`SH-07`**:
+
+```
+[GIAI ĐOẠN 1: HUẤN LUYỆN ĐỘC LẬP (18/09 – 03/10)]
+  • Triết: Train YOLOv10 trên 4 tài khoản Kaggle (GPU T4) ───► Xuất file best.pt
+  • Quân:  Train CULane trên GPU Local (RTX 5060 Ti)      ───► Xuất checkpoint Lane
+  • Khang: Đánh giá Depth/TTC trên GPU Local (RTX 5060 Ti)───► Xuất checkpoint Depth
+                                    │
+                                    ▼ (Bàn giao Checkpoints)
+[GIAI ĐOẠN 2: CHUẨN HÓA BENCHMARK TẬP TRUNG (04/10 – 06/10)]
+  • Gom toàn bộ Checkpoints chiến thắng về 01 MÁY LOCAL DUY NHẤT (RTX 4060 / 5060 Ti)
+  • Chạy Replay đồng thời 3 thành phần trên cùng tập "Integration val"
+  • Xuất Bảng Đo Benchmark: FPS, p95 Latency, Peak VRAM trên CÙNG MỘT HỆ QUY CHIẾU PHẦN CỨNG!
+```
+
+---
+
+## 4. BẢNG THEO DÕI HÀNH ĐỘNG TIẾP THEO (ACTION ITEMS)
+
+| Mốc thời gian | Hành động ưu tiên | Người phụ trách | Tiêu chí nghiệm thu (DoD) |
+| :--- | :--- | :---: | :--- |
+| **18/09 – 19/09** | • Tải weights pre-trained chính thức; ghi commit hash và SHA-256 vào `README.md`.<br>• Thiết lập môi trường và cấu hình 4 tài khoản Kaggle cho nhánh Detection. | Cả nhóm (`SH-05`)<br>Triết (`TR-01`) | Không sử dụng checkpoint không rõ nguồn gốc; kiểm tra GPU T4 đồng nhất trên cả 4 account. |
+| **19/09 – 20/09** | Chạy kiểm thử Reference Pipeline hoàn chỉnh với real checkpoints (`UFLD-R18` + `YOLOv10s` + `ByteTrack` + `DAV2 Metric Small` + `Robust TTC`). | Cả nhóm (`SH-06`) | Xuất ra file JSONL, video demo và bảng timing latency thực tế đúng chuẩn Contract v1. |
+| **21/09 – 27/09** | Đồng loạt triển khai Screening cho cả 3 nhánh chuyên sâu (Triết áp dụng Multi-Account chạy song song 3 variants). | Triết, Quân, Khang | Có đầy đủ log huấn luyện, đồ thị hàm mất mát, bảng metric sơ bộ theo đúng seed 17. |
+| **28/09 – 03/10** | Triển khai Confirmation (3 seeds) và Ablation Study cho các mô hình ứng viên chiến thắng. | Triết, Quân, Khang | Bảng Pareto Trade-off, bảng sai số Mean ± Std và báo cáo bóc tách Baseline vs Proposed. |
+| **04/10 – 06/10** | **Tích hợp Benchmark tập trung**: Gom checkpoint của 3 thành viên về cùng 1 GPU local (RTX 4060 / 5060 Ti) để đo toàn bộ End-to-End Latency/FPS/VRAM. | Cả nhóm (`SH-07`, `TR-11`, `QU-12`, `KH-12`) | Không so sánh khập khiễng GPU Cloud vs Local; toàn bộ bảng kết quả Full Pipeline nằm trên cùng hệ quy chiếu phần cứng. |
+
+
+

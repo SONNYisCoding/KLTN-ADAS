@@ -1,0 +1,279 @@
+000: CAPSTONE PROJECT REGISTER
+001: Class:            Duration time: from 09/2026 To 03/2027
+002: (*) Profession: <Artificial Intelligence>           Specialty:      <ES>        <IS>    <JS>
+003: (*) Kinds of person make registers:                  Lecturer:                        Students x
+004: x
+005: 1. Register information for supervisor (if have)
+006: Full name
+007: Phone
+008: E-Mail
+009: Title
+010: Supervisor 1
+011: Nguyễn Xuân Huy
+012: 094 3199 979
+013: Huynx23@fe.edu.vn
+014: Mr.
+015: Supervisor 2
+016: Nguyễn Quốc Trung
+017: 0979350707
+018: trungnq46@fe.edu.vn
+019: Mr.
+020: 2. Register information for students (if have)
+021: Full name
+022: Student code
+023: Phone
+024: E-mail
+025: Role in Group
+026: 1
+027: Nguyễn Trần Minh Quân
+028: SE194342
+029: 0858940434
+030: nguyentranminhquanb@gmail.com
+031: Leader
+032: 2
+033: Nguyễn Minh Triết
+034: Member
+035: 3
+036: Đỗ Khang
+037: SE196305
+038: 0943091761
+039: dokhang307@gmail.com
+040: Member
+041: 3. Register content of the Capstone Project
+042: (*) 3.1. Capstone Project name:
+043: English: Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance
+044: Vietnamese: Hệ thống hỗ trợ lái xe thời gian thực dựa trên thị giác máy tính: nhận diện làn đường, vật cản và cảnh báo va chạm
+045: Description:
+046: This capstone project aims to develop a real-time vision-based Advanced Driver Assistance System (ADAS) using a forward-facing camera. The proposed system integrates lane detection, object detection, vision-based distance estimation, and collision warning to improve driving safety in various traffic environments.
+047: Unlike traditional ADAS systems that rely on expensive sensors such as radar or LiDAR, this project adopts a low-cost camera-based perception approach. Lane detection will be implemented by fine-tuning a state-of-the-art lane detection model, while object detection will be developed by fine-tuning a pretrained object detection model. Obstacle distance will be estimated using either stereo vision or pretrained monocular depth estimation models. Finally, a rule-based warning module will analyze the estimated distance and Time-to-Collision (TTC) to generate real-time visual and audio alerts when potential collision risks are detected.
+048: The project demonstrates an end-to-end perception-to-warning pipeline for intelligent driving assistance and provides a practical prototype for computer vision applications in autonomous driving.
+049: Objectives:
+050: The project aims to achieve the following objectives:
+051: Develop a lane detection module by fine-tuning a state-of-the-art lane detection model to accurately estimate lane boundaries and vehicle position.
+052: Develop an object detection module by fine-tuning a pretrained object detection model for detecting vehicles, pedestrians, bicycles, and road obstacles.
+053: Estimate obstacle distance using stereo vision or pretrained monocular depth estimation models without relying on radar or LiDAR.
+054: Design a rule-based collision warning algorithm based on estimated distance and Time-to-Collision (TTC).
+055: Generate real-time visual and audio warnings to assist drivers in potentially dangerous situations.
+056: Build a real-time prototype demonstrating the complete perception, distance estimation, and collision warning pipeline.
+057: Module List and AI Core Functions
+058: Lane Detection
+059: Fine-tuned SOTA lane detection model
+060: Lane boundary extraction
+061: Lane center estimation
+062: Lane departure recognition
+063: Object Detection
+064: Fine-tuned pretrained object detector
+065: Vehicle detection
+066: Pedestrian detection
+067: Bicycle detection
+068: Traffic obstacle detection
+069: Bounding box prediction
+070: Class classification
+071: Distance Estimation
+072: Stereo vision-based depth estimation
+073: Pretrained monocular depth estimation
+074: Object distance calculation
+075: Risk Assessment
+076: Time-to-Collision (TTC) calculation
+077: Distance threshold evaluation
+078: Rule-based danger classification
+079: Warning Module
+080: Rule-based decision logic
+081: Visual warning messages
+082: Audio warning alerts
+083: Baseline Models (Benchmarking)
+084: The proposed solution will be compared with several baseline approaches:
+085: Lane Detection
+086: Classical baseline
+087: Canny Edge Detection
+088: Region of Interest (ROI)
+089: Hough Transform
+090: Deep Learning benchmark
+091: UFLD
+092: LaneATT
+093: RESA
+094: CLRNet
+095: Object Detection
+096: YOLOv11
+097: YOLOv10
+098: YOLOv8
+099: Distance Estimation
+100: Stereo Vision
+101: Stereo Geometry
+102: Stereo Matching
+103: Monocular Depth Estimation
+104: Depth Anything V2
+105: Metric3D
+106: UniDepth
+107: Warning Logic
+108: Rule-based TTC threshold
+109: Distance threshold
+110: Proposed Solution:
+111: The proposed system consists of four integrated modules: lane detection, object detection, distance estimation, and collision warning.
+112: First, a state-of-the-art lane detection model will be fine-tuned to accurately recognize lane boundaries under different road and weather conditions. Simultaneously, a pretrained object detection model will be fine-tuned to detect traffic participants, including vehicles, pedestrians, bicycles, and other road obstacles.
+113: Instead of relying on radar or LiDAR sensors, obstacle distance will be estimated using either stereo vision or pretrained monocular depth estimation models. The estimated depth information will be combined with object detection results to determine the distance of each detected object.
+114: The system will then calculate Time-to-Collision (TTC) based on the estimated distance and vehicle motion assumptions. Finally, a rule-based warning engine will evaluate collision risk using predefined TTC and distance thresholds and generate visual and audio warnings when dangerous situations are detected.
+115: The entire pipeline is designed for real-time execution using a single RGB camera or stereo camera setup.
+116: Data Collection and Preparation:
+117: Collect front-view driving images and videos from public autonomous driving datasets.
+118: Collect additional driving videos using dashboard cameras if necessary.
+119: Annotate lane boundaries for lane detection.
+120: Annotate vehicles, pedestrians, bicycles, and obstacles for object detection.
+121: Use synchronized stereo images when stereo vision is adopted.
+122: Apply image preprocessing including resizing, normalization, and data augmentation.
+123: Simulate different weather and lighting conditions through augmentation.
+124: Split datasets into training, validation, and testing sets
+125: Training Method Selection:
+126: Apply transfer learning for all trainable models.
+127: Fine-tune a pretrained state-of-the-art lane detection model.
+128: Fine-tune a pretrained object detection model.
+129: Utilize pretrained depth estimation models without retraining.
+130: Optimize hyperparameters using validation datasets.
+131: Apply early stopping and learning rate scheduling to improve generalization..
+132: Model Customization:
+133: Customize object categories according to project requirements.
+134: Optimize input image resolution for real-time inference.
+135: Tune confidence and Non-Maximum Suppression (NMS) thresholds.
+136: Apply lane smoothing and temporal filtering.
+137: Integrate depth estimation with detected object bounding boxes.
+138: Build a unified perception output for the warning module.
+139: Real-time Production:
+140: Capture live video from a forward-facing camera.
+141: Execute lane detection and object detection on each video frame.
+142: Estimate obstacle distance using stereo vision or pretrained monocular depth estimation.
+143: Calculate TTC for detected objects.
+144: Apply rule-based warning logic based on distance and TTC thresholds.
+145: Display warning messages on the user interface.
+146: Trigger audio alerts during dangerous situations.
+147: Maintain real-time processing performance suitable for driving scenarios.
+148: Performance Evaluation:
+149: The proposed model will be evaluated using:
+150: Lane Detection
+151: Accuracy
+152: IoU
+153: F1-score
+154: Lane localization error
+155: Object Detection
+156: mAP
+157: Precision
+158: Recall
+159: FPS
+160: Distance Estimation
+161: Mean Absolute Error (MAE)
+162: Relative Error
+163: RMSE
+164: Warning Logic
+165: TTC estimation correctness
+166: Warning accuracy
+167: False warning rate
+168: Missed warning rate
+169: Alert response time
+170: Model Optimization and Deployment
+171: Apply model pruning when necessary.
+172: Apply quantization for lightweight deployment.
+173: Select lightweight model variants for real-time inference.
+174: Optimize GPU inference pipeline.
+175: Deploy on desktop computers or NVIDIA Jetson edge devices.
+176: Package the system as a real-time demonstration application
+177: Project Outcome:
+178: Fine-tuned lane detection model.
+179: Fine-tuned object detection model.
+180: Integrated stereo or monocular depth estimation module.
+181: Rule-based collision warning system.
+182: Real-time ADAS demonstration software.
+183: Experimental evaluation and benchmarking report.
+184: Complete capstone report and presentation
+185: Business Cases
+186: Driver assistance in urban traffic.
+187: Lane departure warning.
+188: Forward collision warning.
+189: Pedestrian collision prevention.
+190: Intelligent transportation research.
+191: Low-cost camera-based ADAS prototype.
+192: Educational and research platform for autonomous driving perception.
+193: (*) 3.2. Main proposal content (including result and product)
+194: Theory and practice (document):
+195: The report will present the theoretical foundations and practical implementation of a vision-based ADAS prototype. It covers lane detection, object detection, vision-based depth estimation, collision-risk assessment, system integration, and real-time deployment. The document also includes model benchmarking, experimental evaluation, and performance analysis..
+196: Key Theory:
+197: Computer Vision for Autonomous Driving
+198: Lane Detection Algorithms
+199: Deep Learning-based Object Detection
+200: Stereo Vision and Monocular Depth Estimation
+201: Camera Calibration and Perspective Geometry
+202: Time-to-Collision (TTC)
+203: Rule-based Collision Warning Systems
+204: Real-time AI Inference
+205: Research:
+206: Compare classical and deep learning lane detection methods.
+207: Compare different state-of-the-art lane detection models.
+208: Compare pretrained object detection models before and after fine-tuning.
+209: Compare stereo vision and monocular depth estimation methods.
+210: Analyze the influence of depth estimation accuracy on collision warning performance.
+211: Evaluate rule-based collision warning using TTC and distance thresholds.
+212: Technologies:
+213: Programming Language: Python
+214: Frameworks:
+215: PyTorch
+216: OpenCV
+217: Ultralytics YOLO
+218: NumPy
+219: Pandas
+220: Matplotlib
+221: Lane Detection
+222: CLRNet / LaneATT / UFLD
+223: Depth Estimation
+224: Depth Anything V2
+225: Metric3D
+226: UniDepth
+227: RAFT-Stereo (optional)
+228: CREStereo (optional)
+229: Deployment
+230: Desktop application
+231: Live webcam or dashcam input
+232: Optional NVIDIA Jetson deployment
+233: Real-time visualization of:
+234: Lane boundaries
+235: Detected objects
+236: Estimated distance
+237: TTC value
+238: Warning status
+239: Monitoring and Testing Tools
+240: Offline video testing
+241: Live camera testing
+242: mAP evaluation
+243: FPS measurement
+244: Latency analysis
+245: Confusion matrix
+246: Scenario-based testing
+247: Products:
+248: Key Deliverables:
+249: Source code
+250: Fine-tuned lane detection model
+251: Fine-tuned object detection model
+252: Integrated depth estimation module
+253: Rule-based collision warning module
+254: Experimental report
+255: Capstone thesis
+256: Presentation slides
+257: Demo video
+258: Demo Application / Interface
+259: The demo application will provide a real-time dashboard displaying:
+260: Lane boundaries
+261: Detected traffic objects
+262: Estimated object distances
+263: Time-to-Collision (TTC)
+264: Collision risk level
+265: Visual warning messages
+266: Audio warning alerts
+267: Live FPS and inference time
+268: Comprehensive Research Paper
+269: The research paper will present the motivation, literature review, methodology, implementation, experiments, evaluation, and conclusions of the proposed vision-based ADAS system. It will emphasize the integration of fine-tuned lane detection, fine-tuned object detection, stereo or monocular depth estimation, and a rule-based collision warning module to deliver a practical, low-cost, real-time driver assistance solution. The paper will also analyze the trade-offs between stereo vision and monocular depth estimation in terms of accuracy, computational efficiency, and deployment feasibility for intelligent transportation applications.
+270: 4. Other comment (propose all relative thing if have)
+271: 5. References
+272: Supervisor (If have)
+273: (Sign and full name)
+274: Nguyễn Xuân Huy
+275: Nguyễn Quốc Trung
+276: Ho Chi Minh City, 15/07/2026
+277: On behalf of Registers
+278: (Sign and full name)
