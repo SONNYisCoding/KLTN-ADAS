@@ -372,3 +372,120 @@ if os.path.exists(best_weights):
 2. **Kháng lỗi (Fault-Tolerant)**: Có bước kiểm tra if-else để không convert lại dữ liệu nếu đã có sẵn; tự động tính mã băm SHA-256 đúng chuẩn yêu cầu đồ án.
 3. **Tính Tái lập 100%**: Giảng viên hoặc thành viên khác nạp Notebook này vào chỉ cần bấm Run All là tái hiện chính xác kết quả mà không cần thao tác gõ lệnh thủ công.
 
+---
+
+## 6. ĐIỂM GIAO TIẾP CÔNG VIỆC & MỐI QUAN HỆ VỚI QUÂN VÀ KHANG
+
+### 6.1. Tính Độc lập trong 16 Ngày Đầu (18/09 – 03/10)
+- **Triết hoàn toàn không phụ thuộc vào Quân hay Khang**:
+  * Triết chỉ nhận đầu vào là ảnh/video thô (`BDD100K`, `KITTI Tracking`, `Cityscapes`).
+  * Triết không cần chờ Quân vẽ vạch kẻ đường hay Khang ước lượng độ sâu/TTC.
+  * Việc huấn luyện trên 4 tài khoản Kaggle diễn ra độc lập 100%.
+
+### 6.2. Gói Bàn giao (Handoff Artifacts) cho Quân vào Ngày 03/10 (`TR-11` & `SH-07`)
+Vào ngày **03/10/2026**, Triết đóng gói và bàn giao cho Quân (Leader) bộ deliverables chuẩn gồm:
+1. **File trọng số chiến thắng**: `best_yolo.pt` (kèm mã SHA-256).
+2. **Cấu hình bám vết**: `tracker_config.yaml` (tham số ByteTrack tối ưu).
+3. **Log & Bảng đo**: Báo cáo Pareto mAP vs Latency trên GPU T4 và file CSV log kết quả 3 seeds confirmation.
+4. **Script Adapter**: Module `detection_adapter.py` tuân thủ chuẩn `FrameRecord contract v1` để Quân nạp trực tiếp vào `IntegratedPipeline`.
+
+---
+
+## 7. CHIẾN LƯỢC MỞ RỘNG KẾ THỪA: PHÁT TRIỂN MULTITASK_SOTA SONG SONG VỚI BASELINE
+
+> **Mục tiêu mở rộng**: Giúp Triết vừa hoàn thành $100\%$ nhiệm vụ Baseline theo tiến độ của nhóm, vừa nâng tầm đóng góp học thuật trở thành **Kiến trúc sư Trí tuệ Nhân tạo cốt lõi (Core AI Architect)** của đồ án theo chuẩn [NEXT_GEN_MULTITASK_ADAS_BLUEPRINT.md](file:///e:/KLTN-ADAS/reference/NEXT_GEN_MULTITASK_ADAS_BLUEPRINT.md).
+
+```
+┌──────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                         CHUỖI KẾ THỪA KỸ THUẬT VÀ TẬN DỤNG TỐI ĐA CỦA TRIẾT                      │
+├──────────────────────────────────┬───────────────────────────────────────────────────────────────┤
+│ 1. NHÁNH TIÊU CHÍ CŨ (BASELINE)  │ 2. NHÁNH KẾ THỪA MỚI (MULTITASK SOTA)                         │
+├──────────────────────────────────┼───────────────────────────────────────────────────────────────┤
+│ • Convert BDD100K 69.8k (TR-02)  │ ──► DÙNG LẠI 100% DỮ LIỆU (Zero Data Waste)                   │
+│ • Train YOLOv10s ──► best_yolo.pt│ ──► TRÍCH XUẤT TRỌNG SỐ BACKBONE (Làm Pretrained Weights)     │
+│ • Cấu hình ByteTrack (TR-07)     │ ──► BÊ NGUYÊN XI SANG MULTITASK (Không cần viết lại)          │
+│ • 4 Tài khoản Kaggle (120h/tuần) │ ──► CHẠY SONG SONG (2 Account chạy Baseline, 2 Account SOTA)  │
+└──────────────────────────────────┴───────────────────────────────────────────────────────────────┘
+```
+
+### 7.1. Bốn Lợi Thế Giúp Triết Thực Hiện Song Song Cực Kỳ Thuận Lợi
+1. **Kế thừa 100% Dữ liệu (Không tốn công làm lại data)**:
+   * Tập dữ liệu **BDD100K 69.863 ảnh** đã convert ở bước `TR-02` được tái sử dụng trực tiếp cho mạng Multi-Task mà không tốn thêm 1 giây nào.
+2. **Kế thừa Trọng số làm Pre-trained Backbone (Transfer Learning)**:
+   * File `best_yolo.pt` thu được từ nhánh Baseline sẽ được trích xuất phần Backbone để làm trọng số khởi tạo cho `SharedBackbone`. Mạng Multi-Task chỉ cần train $30 – 40$ epochs là đã hội tụ hoàn hảo.
+3. **Tận dụng 4 Tài khoản Kaggle (Chạy ngầm không tốn thời gian ngồi máy)**:
+   * Triết chỉ cần thiết lập script và bấm **"Save & Run All (Commit ngầm)"**:
+     * *Account 1 & 2*: Kích hoạt chạy Baseline `TR-04` (YOLOv10n), `TR-05` (YOLOv10s) để lấy bảng số liệu đối chứng.
+     * *Account 3 & 4*: Triết mở Notebook code các module `backbone.py`, `panet.py`, `uncertainty_loss.py` cho nhánh Multi-Task.
+4. **Chiến lược Bảo hiểm An toàn 100% (Zero Risk)**:
+   * Nếu Multi-Task thành công ➔ Nhóm có trọn vẹn cả Baseline và SOTA để đạt điểm 10 xuất sắc.
+   * Nếu Multi-Task gặp trục trặc ➔ Triết đã có sẵn `best_yolo.pt` nộp đúng hạn ngày 03/10, đồ án không bao giờ bị nghẽn tiến độ.
+
+---
+
+### 7.2. Hướng Dẫn Kỹ Thuật Trích Xuất Trọng Số Backbone Sang Mạng Đa Nhiệm
+Đoạn code Python giúp Triết chuyển giao trọng số từ `best_yolo.pt` sang `SharedBackbone` trong tích tắc:
+
+```python
+# [CELL TRÍCH XUẤT BACKBONE SANG MULTITASK]
+import torch
+from adas_multitask.models.backbones.cspdarknet import CSPDarknetBackbone
+
+# 1. Nạp checkpoint YOLOv10s đã train xong trên BDD100K
+yolo_checkpoint = torch.load('/kaggle/working/runs/detect/yolov10s_baseline/weights/best.pt', map_location='cpu')
+yolo_state_dict = yolo_checkpoint['model'].state_dict() if 'model' in yolo_checkpoint else yolo_checkpoint
+
+# 2. Khởi tạo Shared Backbone đa nhiệm
+shared_backbone = CSPDarknetBackbone()
+
+# 3. Lọc và trích xuất các layer thuộc về Backbone (stem, stages P2-P5)
+backbone_weights = {}
+for k, v in yolo_state_dict.items():
+    if k.startswith('model.0.') or k.startswith('model.1.') or k.startswith('model.2.') or k.startswith('model.3.'):
+        new_key = k.replace('model.', '')
+        backbone_weights[new_key] = v
+
+# 4. Nạp trọng số pretrained vào Shared Backbone (strict=False để bỏ qua các head)
+shared_backbone.load_state_dict(backbone_weights, strict=False)
+torch.save(shared_backbone.state_dict(), '/kaggle/working/pretrained_shared_backbone.pth')
+print("✅ Đã trích xuất và nạp Pre-trained Backbone thành công cho Multi-Task!")
+```
+
+---
+
+### 7.3. Danh Mục Task Mở Rộng Bổ Sung Của Triết (`TR-MT-01` $\rightarrow$ `TR-MT-06`)
+
+| Mã Task | Tên Nhiệm Vụ Mở Rộng | Chi Tiết Code Triết Thực Hiện | Deliverables Bàn Giao |
+| :--- | :--- | :--- | :--- |
+| **`TR-MT-02`** | Thiết kế Khối `SharedBackbone` | Viết `src/adas_multitask/models/backbones/cspdarknet.py` xuất $P_2, P_3, P_4, P_5$. | File code Backbone + Pretrained weights `.pth`. |
+| **`TR-MT-03`** | Thiết kế Khối `SharedNeck (PANet)`| Viết `src/adas_multitask/models/necks/panet.py` tổng hợp đặc trưng đa tỉ lệ. | Module Neck hoàn chỉnh kết nối 3 Heads. |
+| **`TR-MT-04`** | Bóc tách `YOLO_DecoupledHead` | Viết `src/adas_multitask/models/heads/detection_head.py` xuất Box + Class + ReID. | Module Head Detection độc lập. |
+| **`TR-MT-06`** | Cân Bằng Mất Mát Đa Nhiệm | Viết `src/adas_multitask/models/losses/uncertainty_loss.py` tự cân bằng $\sigma_1, \sigma_2, \sigma_3$. | Hàm mất mát Bayesian tự học phương sai. |
+
+---
+
+### 7.4. Lộ Trình Phân Bổ Thời Gian Song Song (18/09 – 03/10)
+
+```
+[18/09 - 20/09]:
+  • Account 1: Hoàn thành TR-01, TR-02 (Data BDD100K 69.8k) ──► Dùng chung cho cả 2 nhánh.
+  • Account 2: Bấm Commit chạy ngầm TR-04 (YOLOv10n Baseline).
+  • Máy cá nhân / Account 3: Bắt đầu viết khung backbone.py & panet.py.
+
+[21/09 - 25/09]:
+  • Account 1: Bấm Commit chạy ngầm TR-05 (YOLOv10s Baseline 50 epochs).
+  • Account 2: Chạy đánh giá ByteTrack KITTI Tracking (TR-07).
+  • Account 3 & 4: Hoàn thiện detection_head.py và uncertainty_loss.py.
+
+[26/09 - 30/09]:
+  • Nhánh Baseline: Thu thập bảng kết quả mAP50, mAP50-95, đóng gói best_yolo.pt.
+  • Nhánh Multi-Task: Trích xuất Backbone weights ──► Chạy thử nghiệm Multi-Task Loss cùng Quân & Khang.
+
+[01/10 - 03/10]:
+  • BÀN GIAO TOÀN DIỆN CHO QUÂN:
+    1. Gói 1 (Baseline Safe): best_yolo.pt + log mAP đối chứng.
+    2. Gói 2 (Multi-Task SOTA): backbone.py + panet.py + detection_head.py + uncertainty_loss.py.
+```
+
+
+

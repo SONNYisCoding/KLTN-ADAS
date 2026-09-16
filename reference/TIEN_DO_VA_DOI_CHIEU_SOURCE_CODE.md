@@ -158,7 +158,93 @@ Nhóm giải quyết triệt để vấn đề này thông qua cơ chế phân t
   • Gom toàn bộ Checkpoints chiến thắng về 01 MÁY LOCAL DUY NHẤT (RTX 4060 / 5060 Ti)
   • Chạy Replay đồng thời 3 thành phần trên cùng tập "Integration val"
   • Xuất Bảng Đo Benchmark: FPS, p95 Latency, Peak VRAM trên CÙNG MỘT HỆ QUY CHIẾU PHẦN CỨNG!
+---
+
+### 3.5. PHÂN TÍCH MỐI QUAN HỆ PHỤ THUỘC GIỮA CÁC THÀNH VIÊN (INTER-MEMBER DEPENDENCY ANALYSIS)
+
+Một vấn đề quản trị dự án quan trọng: **"Quân có cần kết quả của Triết mới làm tiếp được không? Hay Khang có cần kết quả của Quân/Triết mới thực hiện được không?"**
+
+Dưới đây là câu trả lời thẳng thắn, chi tiết theo từng giai đoạn và cơ chế kỹ thuật đã được thiết lập:
+
+#### 3.5.1. Bức tranh Tổng quan theo 2 Pha Thực hiện
+
+| Giai đoạn | Thời gian | Mức độ phụ thuộc | Bản chất vận hành |
+| :--- | :---: | :---: | :--- |
+| **Pha 1 & 2: Nghiên cứu & Huấn luyện riêng biệt** | **18/09 – 03/10** *(16 ngày)* | **ĐỘC LẬP 100% (Fully Decoupled)** | **Không ai phải chờ ai.** Mỗi người chạy độc lập trên tập dữ liệu và nhánh nghiên cứu riêng của mình. |
+| **Pha 3: Tích hợp hệ thống & Báo cáo tổng hợp** | **04/10 – 10/10** *(7 ngày)* | **PHỤ THUỘC TÍCH HỢP (Coupled Integration)** | Quân (Lead) nhận Checkpoints tốt nhất của Triết và Khang để ráp nối vào Full Pipeline và chạy Benchmark chung. |
+
+---
+
+#### 3.5.2. Tại sao các thành viên hoàn toàn ĐỘC LẬP trong 16 ngày đầu (18/09 – 03/10)?
+
+Sở dĩ 3 thành viên có thể làm việc song song mà không bị "nghẽn cổ chai" (bottleneck) là nhờ **3 cơ chế kỹ thuật then chốt**:
+
+1. **Bộ khung chuẩn đóng băng (Frozen Reference Stack Baseline)**:
+   - Ngay từ mốc **18/09 – 20/09 (`SH-05`, `SH-06`)**, cả nhóm đã thống nhất một bộ mô hình chuẩn có sẵn:
+     * *Lane Detection*: `UFLD-ResNet18` (pre-trained).
+     * *Object Detection & Tracking*: `YOLOv10s` + `ByteTrack` (pre-trained official).
+     * *Depth & TTC*: `Depth Anything V2 Metric Small` + `Robust Temporal TTC`.
+   - Vì đã có sẵn các mô hình nền này, không ai cần chờ người khác train xong thì mình mới có cái để chạy thử.
+
+2. **Chuẩn giao tiếp dữ liệu cố định (`FrameRecord Contract v1`)**:
+   - Mọi module đều xuất/nhập dữ liệu theo chuẩn JSONL/Parquet thống nhất:
+     ```json
+     {
+       "frame_id": 1024,
+       "timestamp_seconds": 34.133,
+       "lane_detection": { "lanes": [[{"x": 100, "y": 720}]], "departure_warning": false },
+       "object_tracking": { "tracks": [{"track_id": 5, "bbox": [540, 320, 680, 490], "class_name": "car", "confidence": 0.91}] },
+       "depth_ttc": { "ttc_seconds": 2.45, "primary_lead_distance_m": 18.2, "fcw_alert_level": "WARNING" }
+     }
+     ```
+   - Nhờ Contract này, việc ghép nối sau này chỉ là việc "cắm và chạy" (plug-and-play).
+
+3. **Phân tách Track dữ liệu độc lập (Isolated Data & Task Tracks)**:
+   - **Triết (Track 2 - Detection & Tracking)**:
+     * *Đầu vào*: Chỉ cần ảnh/video thô từ BDD100K / KITTI / Cityscapes.
+     * *Độc lập*: Hoàn toàn không cần biết Quân vẽ làn xe ra sao, cũng không cần biết Khang tính khoảng cách hay TTC thế nào.
+     * *Mục tiêu*: Tối ưu mAP50, mAP50-95, MOTA, IDF1 và độ trễ của riêng cụm Detection/Tracking.
+   - **Khang (Track 3 - Monocular Depth & TTC Estimation)**:
+     * *Đầu vào*: Ảnh RGB và Bounding Boxes.
+     * *Độc lập*: Trong quá trình nghiên cứu thuật toán TTC, Khang sử dụng **Bounding Boxes từ Ground Truth** hoặc từ **YOLOv10s Reference Baseline** đã có sẵn. Khang **KHÔNG CẦN CHỜ** Triết huấn luyện xong model mới mới bắt đầu làm được.
+     * *Mục tiêu*: Đánh giá sai số AbsRel, RMSE, MAE TTC và tỷ lệ cảnh báo sớm/muộn (Early/Late Alarms).
+   - **Quân (Track 1 & Kiến trúc Hệ thống)**:
+     * *Đầu vào*: Dữ liệu vạch kẻ đường CULane / TuSimple.
+     * *Độc lập*: Tự phát triển nhánh Lane Detection và hoàn thiện khung tích hợp `IntegratedPipeline` với các Mock/Reference Adapters.
+
+---
+
+#### 3.5.3. Ma trận Phụ thuộc & Điểm Bàn giao (Handoff Points)
+
 ```
+[18/09 - 03/10] SONG SONG HOÀN TOÀN:
+  Triết (Track 2)  ─────── [Kaggle GPU T4] ───────► Tối ưu YOLOv10 / ByteTrack
+  Khang (Track 3)  ─────── [Local RTX 5060 Ti] ───► Tối ưu Depth Anything V2 / TTC
+  Quân  (Track 1)  ─────── [Local RTX 5060 Ti] ───► Tối ưu Lane UFLD & Pipeline Framework
+                                                          │
+                                                          ▼ (BÀN GIAO MÔ HÌNH: 03/10)
+[04/10 - 06/10] TÍCH HỢP BẮT BUỘC:
+  Triết bàn giao: best_yolo.pt ─────────┐
+  Khang bàn giao: best_ttc_config.yaml ──┼──► Quân ráp vào Full IntegratedPipeline
+  Quân bàn giao:  best_lane.pth ────────┘     & Chạy Benchmark chung trên 1 GPU Local
+```
+
+*Chi tiết các điểm bàn giao (Handoffs) vào ngày 03/10:*
+- **Triết bàn giao cho Quân (`TR-11`)**: File trọng số `best_yolo.pt`, file cấu hình ByteTrack `tracker_config.yaml`, log kết quả screening/confirmation độc lập.
+- **Khang bàn giao cho Quân (`KH-12`)**: File checkpoint/adapter Depth `best_depth.pth`, cấu hình ngưỡng lọc TTC `ttc_config.yaml`, thuật toán gán tracking-to-depth.
+- **Quân nhận bàn giao (`QU-12`, `SH-07`)**: Thay thế các Reference Adapters bằng các mô hình chiến thắng của Triết và Khang, kích hoạt chạy tích hợp `IntegratedPipeline` trên tập `Integration val` (1.000 frames).
+
+---
+
+#### 3.5.4. Kế hoạch Phòng ngừa Rủi ro Chuyền trễ (Contingency & Fallback Strategy)
+
+Nếu xảy ra tình huống rủi ro: **"Một thành viên bị trễ hạn, không kịp nộp mô hình tối ưu vào ngày 03/10 thì toàn bộ đồ án có bị dừng lại không?"**
+
+- **Câu trả lời**: **KHÔNG BỊ TẮC NGHẼN.**
+- **Cơ chế Fallback an toàn**:
+  * Nếu Triết chưa nộp kịp `best_yolo.pt` ➔ Pipeline tích hợp của Quân tự động sử dụng **`YOLOv10s Baseline`** để tiếp tục đo lường và hoàn thành báo cáo hệ thống.
+  * Nếu Khang chưa nộp kịp thuật toán Depth mới ➔ Pipeline tự động fallback về **`Depth Anything V2 Metric Small + Simple TTC`**.
+  * Thành viên nộp trễ sẽ chỉ bị chấm điểm thấp ở phần nghiên cứu chuyên sâu cá nhân, nhưng **toàn bộ đồ án chung và tiến độ của các thành viên khác không bao giờ bị đình trệ.**
 
 ---
 
