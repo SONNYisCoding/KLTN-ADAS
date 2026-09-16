@@ -27,10 +27,10 @@
 ## BƯỚC 1: THIẾT LẬP MÔI TRƯỜNG & KHÓA CHECKPOINT RESUME (`TR-01`)
 - **Thời hạn hoàn thành**: 18/09/2026
 - **Files code liên quan**:
-  - File cấu hình môi trường: [`envs/detection.yml`](file:///e:/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/envs/detection.yml)
-  - File cấu hình gói: [`pyproject.toml`](file:///e:/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/pyproject.toml)
-  - Bộ kiểm thử môi trường: [`tests/detection/test_environment.py`](file:///e:/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/tests/detection/test_environment.py)
-  - Hướng dẫn nhánh: [`README.md`](file:///e:/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/README.md)
+  - File cấu hình môi trường: [`envs/detection.yml`](file:///j:/Capstone/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/envs/detection.yml)
+  - File cấu hình gói: [`pyproject.toml`](file:///j:/Capstone/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/pyproject.toml)
+  - Bộ kiểm thử môi trường: [`tests/detection/test_environment.py`](file:///j:/Capstone/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/tests/detection/test_environment.py)
+  - Hướng dẫn nhánh: [`README.md`](file:///j:/Capstone/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/README.md)
 
 ### 📌 Thao tác thực hiện trên Kaggle:
 ```bash
@@ -50,24 +50,24 @@ python -m pytest tests/detection tests/test_contracts.py tests/test_pipeline.py 
 ## BƯỚC 2: CHUYỂN ĐỔI VÀ KIỂM ĐỊNH TẬP DỮ LIỆU BDD100K (`TR-02`)
 - **Thời hạn hoàn thành**: 19/09/2026
 - **Files code liên quan**:
-  - Mã nguồn chuyển đổi: [`src/adas_baselines/detection/bdd100k.py`](file:///e:/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/src/adas_baselines/detection/bdd100k.py)
-  - Test case converter: [`tests/detection/test_bdd100k_converter.py`](file:///e:/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/tests/detection/test_bdd100k_converter.py)
+  - Mã nguồn chuyển đổi: [`src/adas_baselines/detection/bdd100k.py`](file:///j:/Capstone/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/src/adas_baselines/detection/bdd100k.py)
+  - Test case converter: [`tests/detection/test_bdd100k_converter.py`](file:///j:/Capstone/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/tests/detection/test_bdd100k_converter.py)
   - Danh mục split: `manifests/bdd100k_train.json`, `manifests/bdd100k_val.json`
 
 ### 📌 Thao tác thực hiện trên Kaggle:
-Triết nạp Dataset BDD100K private vào Kaggle và chạy lệnh chuyển đổi tự động 69.863 ảnh train và 10.000 ảnh val:
+Triết nạp Dataset BDD100K từ `ADAS_DATA_ROOT` và chạy lệnh chuyển đổi tự động 69.863 ảnh train và 10.000 ảnh val (dùng positional arguments):
 ```bash
 # Chuyển đổi tập Train (69.863 ảnh)
 python -m adas_baselines.detection.bdd100k \
-    --annotations /kaggle/input/bdd100k-dataset/bdd100k_labels_images_train.json \
-    --images /kaggle/input/bdd100k-dataset/100k/train \
-    --output /kaggle/working/bdd100k_yolo/train
+    $ADAS_DATA_ROOT/canonical/BDD100K/bdd100k_labels_images_train.json \
+    $ADAS_DATA_ROOT/canonical/BDD100K/100k/train \
+    /kaggle/working/bdd100k_yolo/train
 
 # Chuyển đổi tập Val (10.000 ảnh)
 python -m adas_baselines.detection.bdd100k \
-    --annotations /kaggle/input/bdd100k-dataset/bdd100k_labels_images_val.json \
-    --images /kaggle/input/bdd100k-dataset/100k/val \
-    --output /kaggle/working/bdd100k_yolo/val
+    $ADAS_DATA_ROOT/canonical/BDD100K/bdd100k_labels_images_val.json \
+    $ADAS_DATA_ROOT/canonical/BDD100K/100k/val \
+    /kaggle/working/bdd100k_yolo/val
 ```
 - **Cơ chế tự động**:
   - Map chuẩn 10 classes: `pedestrian` (0) → `traffic sign` (9).
@@ -79,9 +79,9 @@ python -m adas_baselines.detection.bdd100k \
 ## BƯỚC 3: CHẠY SMOKE TEST FULL PIPELINE THAM CHIẾU (`TR-03`)
 - **Thời hạn hoàn thành**: 20/09/2026
 - **Files code liên quan**:
-  - Notebook Detection: [`notebooks/02_detection_baselines.ipynb`](file:///e:/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/notebooks/02_detection_baselines.ipynb)
-  - Notebook Contract: [`notebooks/00_contract_demo.ipynb`](file:///e:/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/notebooks/00_contract_demo.ipynb)
-  - Test notebook: [`tests/detection/test_detection_notebook.py`](file:///e:/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/tests/detection/test_detection_notebook.py)
+  - Notebook Detection: [`notebooks/02_detection_baselines.ipynb`](file:///j:/Capstone/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/notebooks/02_detection_baselines.ipynb)
+  - Notebook Contract: [`notebooks/00_contract_demo.ipynb`](file:///j:/Capstone/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/notebooks/00_contract_demo.ipynb)
+  - Test notebook: [`tests/detection/test_detection_notebook.py`](file:///j:/Capstone/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/tests/detection/test_detection_notebook.py)
 
 ### 📌 Thao tác thực hiện:
 - Mở Notebook `02_detection_baselines.ipynb` trên Kaggle, chạy **Restart and Run All Cells**.
@@ -92,9 +92,9 @@ python -m adas_baselines.detection.bdd100k \
 ## BƯỚC 4: SÀNG LỌC SCREENING 3 BIẾN THỂ YOLOV10 (`TR-04`, `TR-05`, `TR-06`)
 - **Thời hạn hoàn thành**: 21/09 – 26/09/2026
 - **Files code liên quan**:
-  - File cấu hình sàng lọc: [`configs/detection/screening.yaml`](file:///e:/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/configs/detection/screening.yaml)
-  - Bộ kiểm tra tính công bằng: [`src/adas_baselines/detection/config.py`](file:///e:/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/src/adas_baselines/detection/config.py)
-  - Test fairness: [`tests/detection/test_config.py`](file:///e:/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/tests/detection/test_config.py)
+  - File cấu hình sàng lọc: [`configs/detection/screening.yaml`](file:///j:/Capstone/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/configs/detection/screening.yaml)
+  - Bộ kiểm tra tính công bằng: [`src/adas_baselines/detection/config.py`](file:///j:/Capstone/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/src/adas_baselines/detection/config.py)
+  - Test fairness: [`tests/detection/test_config.py`](file:///j:/Capstone/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/tests/detection/test_config.py)
 
 ### 📌 Thao tác thực hiện (Áp dụng Multi-Account Kaggle):
 Triết phân bổ 3 bài toán chạy song song hoặc lần lượt trên các tài khoản Kaggle:
@@ -118,8 +118,8 @@ Triết phân bổ 3 bài toán chạy song song hoặc lần lượt trên các
 ## BƯỚC 5: TÍCH HỢP VÀ ĐÁNH GIÁ BÁM VẾT BYTETRACK (`TR-07`)
 - **Thời hạn hoàn thành**: 26/09 – 27/09/2026
 - **Files code liên quan**:
-  - Adapter ByteTrack: [`src/adas_baselines/detection/external.py`](file:///e:/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/src/adas_baselines/detection/external.py)
-  - Test adapter: [`tests/detection/test_external_adapters.py`](file:///e:/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/tests/detection/test_external_adapters.py)
+  - Adapter ByteTrack: [`src/adas_baselines/detection/external.py`](file:///j:/Capstone/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/src/adas_baselines/detection/external.py)
+  - Test adapter: [`tests/detection/test_external_adapters.py`](file:///j:/Capstone/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/tests/detection/test_external_adapters.py)
   - Dữ liệu đánh giá: `canonical/KITTI/Tracking`
 
 ### 📌 Thao tác thực hiện:
@@ -135,7 +135,7 @@ Triết phân bổ 3 bài toán chạy song song hoặc lần lượt trên các
 ## BƯỚC 6: LẬP BẢNG PARETO TRADE-OFF VÀ TUYỂN CHỌN TOP-2 CANDIDATES (`TR-08`)
 - **Thời hạn hoàn thành**: 28/09 – 29/09/2026
 - **Files code liên quan**:
-  - Giao thức Pareto: [`docs/integration_pipeline_selection_protocol.md`](file:///e:/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/docs/integration_pipeline_selection_protocol.md)
+  - Giao thức Pareto: [`docs/integration_pipeline_selection_protocol.md`](file:///j:/Capstone/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/docs/integration_pipeline_selection_protocol.md)
 
 ### 📌 Thao tác thực hiện:
 Tổng hợp kết quả của 3 mô hình vào bảng Pareto so sánh 4 chiều:
@@ -152,7 +152,7 @@ Tổng hợp kết quả của 3 mô hình vào bảng Pareto so sánh 4 chiều
 ## BƯỚC 7: XÁC NHẬN CONFIRMATION VỚI 3 SEEDS ĐỘC LẬP (`TR-09`)
 - **Thời hạn hoàn thành**: 29/09 – 02/10/2026
 - **Files code liên quan**:
-  - File cấu hình xác nhận: [`configs/detection/confirmation.yaml`](file:///e:/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/configs/detection/confirmation.yaml)
+  - File cấu hình xác nhận: [`configs/detection/confirmation.yaml`](file:///j:/Capstone/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/configs/detection/confirmation.yaml)
 
 ### 📌 Thao tác thực hiện (Sử dụng Account 3 & Account 4):
 Huấn luyện Top-2 mô hình đã chọn trên 3 seed ngẫu nhiên (`seed: 17`, `seed: 29`, `seed: 43`) với `epochs=100`, `patience=15`:
@@ -182,7 +182,7 @@ yolo detect train data=bdd100k.yaml model=yolov10s.pt epochs=100 patience=15 see
 ## BƯỚC 9: TÍCH HỢP VÀ ĐO ĐẠC BENCHMARK TRÊN GPU LOCAL (`TR-11`)
 - **Thời hạn hoàn thành**: 04/10 – 06/10/2026
 - **Files code liên quan**:
-  - Bộ điều phối tích hợp: [`src/adas_baselines/pipeline.py`](file:///e:/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/src/adas_baselines/pipeline.py)
+  - Bộ điều phối tích hợp: [`src/adas_baselines/pipeline.py`](file:///j:/Capstone/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/src/adas_baselines/pipeline.py)
   - Dataset tích hợp: `canonical/Integration/val/manifest.jsonl`
 
 ### 📌 Thao tác thực hiện:
@@ -195,7 +195,7 @@ yolo detect train data=bdd100k.yaml model=yolov10s.pt epochs=100 patience=15 see
 ## BƯỚC 10: VIẾT BÁO CÁO, CLEAN RERUN VÀ ĐÓNG GÓI BÀN GIAO (`TR-12`)
 - **Thời hạn hoàn thành**: 07/10 – 10/10/2026
 - **Files code liên quan**:
-  - Script kiểm tra tổng: [`scripts/verify.ps1`](file:///e:/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/scripts/verify.ps1) hoặc [`scripts/verify.sh`](file:///e:/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/scripts/verify.sh)
+  - Script kiểm tra tổng: [`scripts/verify.ps1`](file:///j:/Capstone/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/scripts/verify.ps1) hoặc [`scripts/verify.sh`](file:///j:/Capstone/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/scripts/verify.sh)
 
 ### 📌 Thao tác thực hiện:
 1. Chạy Clean Rerun toàn bộ test suite:
@@ -212,20 +212,21 @@ yolo detect train data=bdd100k.yaml model=yolov10s.pt epochs=100 patience=15 see
 
 Để Triết hoặc bất kỳ thành viên nào chỉ cần nhấn **"Run All" (hoặc "Save & Run All / Commit")** trên Kaggle là toàn bộ quy trình tự động chạy từ đầu đến cuối mà không bị dừng giữa chừng hay lỗi đường dẫn, Notebook Master trên Kaggle được thiết kế theo cấu trúc chuẩn **7 Cells tự động** sau:
 
-### 🧩 Cell 1: Khởi tạo Môi trường, Cài đặt Thư viện & Bung Mã nguồn Dự án
+### 🧩 Cell 1: Khởi tạo Môi trường, Thiết lập ADAS_DATA_ROOT & Bung Mã nguồn Dự án
 ```python
-# [CELL 1] Cài đặt dependencies, bung source code tự động và đăng ký package editable
+# [CELL 1] Cài đặt dependencies, trỏ ADAS_DATA_ROOT, bung source code và đăng ký package editable
 import os, sys, shutil
 
 # 1. Cài đặt các thư viện cần thiết với cờ --no-warn-conflicts loại bỏ cảnh báo phụ thuộc
 !pip install -q --no-warn-conflicts ultralytics==8.2.50 lapx cython_bbox
 
-# 2. Tạo cấu trúc thư mục làm việc sạch và cài đặt biến môi trường ADAS_DATA_ROOT
+# 2. Định nghĩa cấu trúc thư mục làm việc và trỏ ADAS_DATA_ROOT về Private Dataset đã chuẩn bị
 WORKSPACE = "/kaggle/working/KLTN_Detection"
-DATASET_ROOT = "/kaggle/input/bdd100k-dataset"
-os.environ["ADAS_DATA_ROOT"] = DATASET_ROOT
+DATASET_INPUT = "/kaggle/input/kltn-adas-merged-data"  # Private Dataset hợp nhất từ Data Prep Notebook
+os.environ["ADAS_DATA_ROOT"] = DATASET_INPUT if os.path.exists(DATASET_INPUT) else "/kaggle/input/bdd100k-dataset"
 os.makedirs(WORKSPACE, exist_ok=True)
 os.chdir(WORKSPACE)
+print(f"✅ Đã thiết lập ADAS_DATA_ROOT = {os.environ['ADAS_DATA_ROOT']}")
 
 # 3. Trích xuất mã nguồn tự động từ bundle (Chuẩn hóa ký tự xuống dòng Windows/Linux)
 BUNDLE_FILE = "/kaggle/input/kltn-adas-source-bundle/FULL_SOURCE_BUNDLE.md" # Hoặc đường dẫn file bundle của bạn
@@ -250,7 +251,7 @@ if os.path.exists(BUNDLE_FILE):
 if os.path.exists(os.path.join(WORKSPACE, "pyproject.toml")):
     !pip install -e . -q
 
-print("✅ Hoàn tất cài đặt môi trường và mã nguồn!")
+print("🎉 Môi trường và Dữ liệu đã sẵn sàng 100% để thực thi!")
 ```
 
 ### 🧩 Cell 2: Kiểm tra GPU & Xác minh Tính Toàn vẹn (Contract & Environment Tests)
@@ -273,22 +274,25 @@ print(f"Device Name: {torch.cuda.get_device_name(0) if torch.cuda.is_available()
 # [CELL 3] Chạy BDD100K Converter tự động & Tạo Symlink Ảnh cho Ultralytics
 import os, subprocess
 
-DATASET_ROOT = "/kaggle/input/bdd100k-dataset"  # Đường dẫn dataset private trên Kaggle
+# Tự động lấy ADAS_DATA_ROOT từ môi trường
+ADAS_ROOT = os.environ.get("ADAS_DATA_ROOT", "/kaggle/working/data")
+BDD_CANONICAL = os.path.join(ADAS_ROOT, "canonical", "BDD100K") if os.path.exists(os.path.join(ADAS_ROOT, "canonical", "BDD100K")) else ADAS_ROOT
+
 YOLO_DATA_DIR = "/kaggle/working/bdd100k_yolo"
 
-# 1. Convert nhãn BDD100K sang định dạng YOLO label txt
+# Xác định đường dẫn file JSON và folder ảnh gốc
+train_json = os.path.join(BDD_CANONICAL, "bdd100k_labels_images_train.json")
+train_img_src = os.path.join(BDD_CANONICAL, "100k", "train")
+val_json = os.path.join(BDD_CANONICAL, "bdd100k_labels_images_val.json")
+val_img_src = os.path.join(BDD_CANONICAL, "100k", "val")
+
+# 1. Convert nhãn BDD100K sang định dạng YOLO label txt (dùng positional arguments)
 if not os.path.exists(os.path.join(YOLO_DATA_DIR, "train", "labels")):
     print("⏳ Đang tự động chuyển đổi 69.863 nhãn Train...")
-    !python -m adas_baselines.detection.bdd100k \
-        {DATASET_ROOT}/bdd100k_labels_images_train.json \
-        {DATASET_ROOT}/100k/train \
-        {YOLO_DATA_DIR}/train
+    !python -m adas_baselines.detection.bdd100k {train_json} {train_img_src} {YOLO_DATA_DIR}/train
 
     print("⏳ Đang tự động chuyển đổi 10.000 nhãn Val...")
-    !python -m adas_baselines.detection.bdd100k \
-        {DATASET_ROOT}/bdd100k_labels_images_val.json \
-        {DATASET_ROOT}/100k/val \
-        {YOLO_DATA_DIR}/val
+    !python -m adas_baselines.detection.bdd100k {val_json} {val_img_src} {YOLO_DATA_DIR}/val
     print("✅ Đã chuyển đổi nhãn thành công!")
 
 # 2. Tạo Symlink liên kết thư mục ảnh gốc mà không tốn bộ nhớ đĩa
@@ -296,9 +300,9 @@ train_img_symlink = os.path.join(YOLO_DATA_DIR, "train", "images")
 val_img_symlink = os.path.join(YOLO_DATA_DIR, "val", "images")
 
 if not os.path.exists(train_img_symlink):
-    os.symlink(f"{DATASET_ROOT}/100k/train", train_img_symlink)
+    os.symlink(train_img_src, train_img_symlink)
 if not os.path.exists(val_img_symlink):
-    os.symlink(f"{DATASET_ROOT}/100k/val", val_img_symlink)
+    os.symlink(val_img_src, val_img_symlink)
 print("✅ Đã tạo Symlink liên kết ảnh Train/Val cho Ultralytics!")
 ```
 
