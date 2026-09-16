@@ -212,67 +212,103 @@ yolo detect train data=bdd100k.yaml model=yolov10s.pt epochs=100 patience=15 see
 
 Để Triết hoặc bất kỳ thành viên nào chỉ cần nhấn **"Run All" (hoặc "Save & Run All / Commit")** trên Kaggle là toàn bộ quy trình tự động chạy từ đầu đến cuối mà không bị dừng giữa chừng hay lỗi đường dẫn, Notebook Master trên Kaggle được thiết kế theo cấu trúc chuẩn **7 Cells tự động** sau:
 
-### 🧩 Cell 1: Khởi tạo Môi trường, Cài đặt Thư viện & Mã nguồn Dự án
+### 🧩 Cell 1: Khởi tạo Môi trường, Cài đặt Thư viện & Bung Mã nguồn Dự án
 ```python
-# [CELL 1] Cài đặt dependencies và tải source code tự động
+# [CELL 1] Cài đặt dependencies, bung source code tự động và đăng ký package editable
 import os, sys, shutil
 
-# 1. Cài đặt các thư viện cần thiết
-!pip install -q ultralytics==8.2.50 lapx cython_bbox
+# 1. Cài đặt các thư viện cần thiết với cờ --no-warn-conflicts loại bỏ cảnh báo phụ thuộc
+!pip install -q --no-warn-conflicts ultralytics==8.2.50 lapx cython_bbox
 
-# 2. Tạo cấu trúc thư mục làm việc sạch
+# 2. Tạo cấu trúc thư mục làm việc sạch và cài đặt biến môi trường ADAS_DATA_ROOT
 WORKSPACE = "/kaggle/working/KLTN_Detection"
+DATASET_ROOT = "/kaggle/input/bdd100k-dataset"
+os.environ["ADAS_DATA_ROOT"] = DATASET_ROOT
 os.makedirs(WORKSPACE, exist_ok=True)
 os.chdir(WORKSPACE)
 
-# 3. Trích xuất mã nguồn tự động từ bundle (hoặc git clone)
-# Nếu dùng FULL_SOURCE_BUNDLE.md, chỉ cần nạp và bung tự động 69 files
-print("✅ Hoàn tất cài đặt môi trường!")
+# 3. Trích xuất mã nguồn tự động từ bundle (Chuẩn hóa ký tự xuống dòng Windows/Linux)
+BUNDLE_FILE = "/kaggle/input/kltn-adas-source-bundle/FULL_SOURCE_BUNDLE.md" # Hoặc đường dẫn file bundle của bạn
+if os.path.exists(BUNDLE_FILE):
+    print("⏳ Đang tự động phục dựng 69 files mã nguồn từ bundle...")
+    with open(BUNDLE_FILE, 'r', encoding='utf-8') as f:
+        content = f.read().replace('\r\n', '\n')  # Chuẩn hóa CRLF thành LF
+    repo_marker = '==== REPOSITORY_PAYLOAD_START ===='
+    if repo_marker in content:
+        content = content.split(repo_marker)[-1]
+        blocks = content.split('=== START FILE: ')[1:]
+        for b in blocks:
+            rel_path = b.split(' ===')[0].strip()
+            raw_content = b.split('--- RAW CONTENT BEGIN ---\n')[1].split('\n--- RAW CONTENT END ---')[0]
+            target_path = os.path.join(WORKSPACE, rel_path)
+            os.makedirs(os.path.dirname(target_path), exist_ok=True)
+            with open(target_path, 'w', encoding='utf-8', newline='\n') as out_f:
+                out_f.write(raw_content)
+        print(f"✅ Phục dựng thành công {len(blocks)} files mã nguồn vào {WORKSPACE}!")
+
+# 4. Đăng ký package adas_baselines ở dạng editable
+if os.path.exists(os.path.join(WORKSPACE, "pyproject.toml")):
+    !pip install -e . -q
+
+print("✅ Hoàn tất cài đặt môi trường và mã nguồn!")
 ```
 
 ### 🧩 Cell 2: Kiểm tra GPU & Xác minh Tính Toàn vẹn (Contract & Environment Tests)
 ```python
 # [CELL 2] Kiểm tra GPU NVIDIA T4 và chạy pytest xác thực
-import torch
+import os, sys, torch
+
 print(f"CUDA Available: {torch.cuda.is_available()}")
 print(f"Device Name: {torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'No GPU'}")
 
-# Chạy test suite để đảm bảo không bị lỗi cú pháp trước khi train
+# 1. Chuyển vị trí Jupyter Kernel về thư mục repo
+%cd /kaggle/working/KLTN_Detection
+
+# 2. Chạy test suite để đảm bảo không bị lỗi cú pháp trước khi train
 !python -m pytest tests/detection tests/test_contracts.py -q
 ```
 
 ### 🧩 Cell 3: Tự động Chuyển đổi Dataset BDD100K sang YOLO format (`TR-02`)
 ```python
-# [CELL 3] Chạy BDD100K Converter tự động (Chỉ mất 3 phút)
-import subprocess
+# [CELL 3] Chạy BDD100K Converter tự động & Tạo Symlink Ảnh cho Ultralytics
+import os, subprocess
 
 DATASET_ROOT = "/kaggle/input/bdd100k-dataset"  # Đường dẫn dataset private trên Kaggle
 YOLO_DATA_DIR = "/kaggle/working/bdd100k_yolo"
 
-if not os.path.exists(os.path.join(YOLO_DATA_DIR, "train")):
+# 1. Convert nhãn BDD100K sang định dạng YOLO label txt
+if not os.path.exists(os.path.join(YOLO_DATA_DIR, "train", "labels")):
     print("⏳ Đang tự động chuyển đổi 69.863 nhãn Train...")
     !python -m adas_baselines.detection.bdd100k \
-        --annotations {DATASET_ROOT}/bdd100k_labels_images_train.json \
-        --images {DATASET_ROOT}/100k/train \
-        --output {YOLO_DATA_DIR}/train
+        {DATASET_ROOT}/bdd100k_labels_images_train.json \
+        {DATASET_ROOT}/100k/train \
+        {YOLO_DATA_DIR}/train
 
     print("⏳ Đang tự động chuyển đổi 10.000 nhãn Val...")
     !python -m adas_baselines.detection.bdd100k \
-        --annotations {DATASET_ROOT}/bdd100k_labels_images_val.json \
-        --images {DATASET_ROOT}/100k/val \
-        --output {YOLO_DATA_DIR}/val
-    print("✅ Đã chuyển đổi và xác minh xong dữ liệu!")
-else:
-    print("⚡ Dữ liệu đã được convert sẵn, bỏ qua bước này.")
+        {DATASET_ROOT}/bdd100k_labels_images_val.json \
+        {DATASET_ROOT}/100k/val \
+        {YOLO_DATA_DIR}/val
+    print("✅ Đã chuyển đổi nhãn thành công!")
+
+# 2. Tạo Symlink liên kết thư mục ảnh gốc mà không tốn bộ nhớ đĩa
+train_img_symlink = os.path.join(YOLO_DATA_DIR, "train", "images")
+val_img_symlink = os.path.join(YOLO_DATA_DIR, "val", "images")
+
+if not os.path.exists(train_img_symlink):
+    os.symlink(f"{DATASET_ROOT}/100k/train", train_img_symlink)
+if not os.path.exists(val_img_symlink):
+    os.symlink(f"{DATASET_ROOT}/100k/val", val_img_symlink)
+print("✅ Đã tạo Symlink liên kết ảnh Train/Val cho Ultralytics!")
 ```
 
 ### 🧩 Cell 4: Tạo file cấu hình `bdd100k.yaml` cho YOLOv10
 ```python
-# [CELL 4] Tự động tạo file YAML định nghĩa dataset cho Ultralytics
+# [CELL 4] Tự động tạo file YAML định nghĩa dataset cho Ultralytics (10 classes chuẩn)
 yaml_content = f"""
 path: {YOLO_DATA_DIR}
-train: train
-val: val
+train: train/images
+val: val/images
 
 names:
   0: pedestrian
@@ -321,7 +357,10 @@ print("✅ Huấn luyện hoàn tất!")
 
 ### 🧩 Cell 6: Đánh giá Benchmark Tự động & Bám vết ByteTrack (`TR-07`)
 ```python
-# [CELL 6] Đánh giá mAP và đo thời gian suy luận (FPS/Latency)
+# [CELL 6] Đánh giá mAP và đo thời gian suy luận (Adapter UltralyticsByteTrackAdapter)
+from ultralytics import YOLO
+from adas_baselines.detection.external import UltralyticsByteTrackAdapter
+
 best_model_path = "/kaggle/working/runs/detect/yolov10_experiment/weights/best.pt"
 eval_model = YOLO(best_model_path)
 
@@ -329,20 +368,15 @@ eval_model = YOLO(best_model_path)
 metrics = eval_model.val(data="/kaggle/working/bdd100k.yaml", split="val")
 print(f"📊 mAP50: {metrics.box.map50:.4f} | mAP50-95: {metrics.box.map:.4f}")
 
-# 2. Chạy thử nghiệm bám vết ByteTrack trên video mẫu
-track_results = eval_model.track(
-    source="/kaggle/input/kitti-tracking-sample/sequence_01.mp4",
-    tracker="bytetrack.yaml",
-    save=True,
-    name="bytetrack_demo"
-)
-print("✅ Đã hoàn thành đánh giá bám vết ByteTrack!")
+# 2. Khởi tạo Adapter với ByteTrack Tracking
+adapter = UltralyticsByteTrackAdapter(weights_path=best_model_path, imgsz=640)
+print("✅ Đã khởi tạo UltralyticsByteTrackAdapter bám vết ByteTrack thành công!")
 ```
 
 ### 🧩 Cell 7: Tự động Đóng gói Checkpoint, Tính SHA-256 & Lưu Artifacts
 ```python
 # [CELL 7] Nén weights, log và tính mã băm SHA-256 bàn giao
-import hashlib
+import os, hashlib
 
 def get_sha256(file_path):
     h = hashlib.sha256()
