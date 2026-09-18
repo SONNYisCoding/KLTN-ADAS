@@ -43,22 +43,21 @@ if __name__ == '__main__':
 
 === START FILE: DATASET_PATHS.md ===
 - **Đường dẫn**: `DATASET_PATHS.md`
-- **Dung lượng**: 725 ký tự (785 bytes)
-- **SHA-256**: `f07108cfa1c1b8f463681401a800e80659a7ade34d7cc5f7e8d4b9904d5875f6`
+- **Dung lượng**: 631 ký tự (689 bytes)
+- **SHA-256**: `761d98d76bae65aa4b4ea794fbfd0a8bf61b8c744975a8f27f2c481151fb848c`
 
 --- RAW CONTENT BEGIN ---
-# Dataset paths - Khang
+# Dataset paths - Triết
 
 Data root chuẩn: `E:\Đồ án\data`. Folder bundle không chứa image/video payload.
 
 - Windows PowerShell: `$env:ADAS_DATA_ROOT = 'E:\Đồ án\data'`.
 - WSL2: `export ADAS_DATA_ROOT='/mnt/e/Đồ án/data'`.
-- Dataset được giao: `canonical/KITTI/Depth`, `canonical/KITTI/Object`, `canonical/KITTI/Tracking`, `canonical/CCD`, `canonical/Integration`.
-- Manifest copy dành cho thành viên: `E:\Đồ án\data\members\Khang\manifests`.
+- Kaggle: `export ADAS_DATA_ROOT='/kaggle/input/<private-dataset-name>'`.
+- Dataset được giao: `canonical/BDD100K`, `canonical/KITTI/Tracking`, `canonical/Integration`.
+- Manifest copy dành cho thành viên: `E:\Đồ án\data\members\Triết\manifests`.
 
-Đọc `E:\Đồ án\data\README.md` và README dataset trước khi chạy KITTI Depth/Object/Tracking và CCD. Không resplit, sửa annotation, đổi class order hoặc dùng test để tune.
-
-KITTI Depth hiện chỉ `evaluation-only`: 0 train, 1.000 labeled val, 500 unlabeled test. Không báo fine-tuning.
+Đọc `E:\Đồ án\data\README.md` và README dataset trước khi chạy BDD100K và KITTI Tracking. Không resplit, sửa annotation, đổi class order hoặc dùng test để tune.
 
 --- RAW CONTENT END ---
 
@@ -66,108 +65,110 @@ KITTI Depth hiện chỉ `evaluation-only`: 0 train, 1.000 labeled val, 500 unla
 
 === START FILE: README.md ===
 - **Đường dẫn**: `README.md`
-- **Dung lượng**: 4783 ký tự (5117 bytes)
-- **SHA-256**: `4a5a3d0e6f168f39f58595c7cb0420d140be361ca3f3c32d6f830ba898dd8946`
+- **Dung lượng**: 4798 ký tự (5170 bytes)
+- **SHA-256**: `5ee5703f0e7a40a96e80663cda412f2ce61e19803138b537239105d33d042eaf`
 
 --- RAW CONTENT BEGIN ---
-# Phân công Khang - Full pipeline, chuyên sâu Metric Depth/TTC
+# Phân công Triết - Full pipeline, chuyên sâu Detection/Tracking
 
-> Khang chạy toàn bộ pipeline, nhưng nghiên cứu sâu depth error truyền xuống object distance, TTC và collision warning. Lane/detection/tracking dùng frozen reference stack.
+> **Bắt đầu tại đây.** Triết chạy toàn bộ pipeline nhưng chỉ train/tuning YOLOv10 và ByteTrack. Lane, depth và TTC dùng frozen reference stack.
 
-## 1. Câu hỏi research
+## 1. Thành quả cuối cần bàn giao
 
-Depth model có metric tổng tốt nhất chưa chắc tạo TTC tốt nhất. Khang benchmark 3 depth models x 4 TTC methods, đo cả standalone depth và downstream warning.
+Một pipeline nhận video/image và xuất lane overlay, tracked objects, metric depth, TTC/risk, JSONL và demo video. Phần research trả lời: trong cùng dữ liệu và training budget, YOLOv10n/s/m tạo trade-off accuracy-runtime và tracking stability như thế nào?
 
-Reference stack ngoài component chuyên sâu: UFLD-R18 + YOLOv10s + ByteTrack. Depth reference là Depth Anything V2 Metric Small; TTC reference là windowed linear regression/robust temporal config đã khóa.
+Reference stack ngoài component chuyên sâu:
+
+- Lane: UFLD-R18 frozen checkpoint.
+- Depth: Depth Anything V2 Metric Small frozen checkpoint.
+- TTC: robust temporal TTC frozen config.
+- Detector đối chứng trung tâm: YOLOv10s; tracking: ByteTrack.
 
 ## 2. File được sửa và không được sửa
 
-Được sửa: depth model adapters/config experiment, TTC experiment implementations không phá contract, CARLA scenario scripts, notebook bổ sung và artifacts.
+Được sửa: adapter/config experiment mới trong `detection/`, notebook cell bổ sung, training scripts và artifacts của Triết.
 
 Không tự sửa:
 
-- `contracts.py`, `pipeline.py`.
-- Depth metric masks/formulas, metric-vs-relative units và resize/crop convention.
-- TTC closing-speed sign, `null` semantics, risk levels.
-- CARLA oracle/predicted separation và final test split.
-- Frozen lane/detection/tracking configs.
+- `src/adas_baselines/contracts.py`, `pipeline.py`.
+- `detection/bdd100k.py`, BDD class order, split hoặc coordinate conversion.
+- Fairness rules trong `detection/config.py` và baseline configs.
+- Lane/depth/TTC reference implementation/config.
 
-Muốn thay protocol phải tạo config/version mới và regression tests; không ghi đè baseline.
+Muốn cải tiến phải tạo config mới, giữ baseline result và có `baseline vs proposed` ablation.
 
-## 3. Dataset và giới hạn hiện tại
+## 3. Dataset và môi trường
 
-Đọc `DATASET_PATHS.md` và `E:\Đồ án\data\README.md`.
+Đọc `DATASET_PATHS.md`. Triết dùng BDD100K, KITTI Tracking và shared Integration manifests. Dữ liệu thật nằm tại `ADAS_DATA_ROOT`, không nằm trong bundle.
 
-- KITTI Depth: 1.000 labeled validation, 500 unlabeled test, **0 training pairs**.
-- KITTI Object: project train/val 5.985/1.496 từ official labeled training IDs; official test 7.518 unlabeled.
-- KITTI Tracking: images/calibration/labels dùng trajectory và TTC experiments.
-- CCD: 2.880/720/900 video split, dùng risk stress-test, không phải metric-depth GT.
+```bash
+export ADAS_DATA_ROOT='/kaggle/input/<private-dataset-name>'
+python -m pip install -e .
+python -m pytest tests/detection tests/test_contracts.py tests/test_pipeline.py -q
+```
 
-Trước 10/10, dùng official pretrained depth checkpoints. Không tuyên bố fine-tuning nếu training pairs chưa được bổ sung và kiểm định.
+Không bật auto-download checkpoint. Mỗi Kaggle session resume từ checkpoint có SHA-256 và ghi notebook/kernel version.
 
 ## 4. Experiment matrix
 
-Depth models: Depth Anything V2 Metric Small, Metric3D, UniDepth.
+| Pha | Models | Protocol |
+|---|---|---|
+| Smoke | YOLOv10n/s/m | Một batch, kiểm tra schema và VRAM |
+| Screening | YOLOv10n/s/m | BDD100K, 640x640, max 50 epochs, patience 10, seed 17 |
+| Confirmation | Hai ứng viên tốt nhất | Max 100 epochs, patience 15, seeds 17/29/43 nếu quota cho phép |
+| Tracking | Detector winner + ByteTrack | Giữ detector output/threshold cố định trước khi tuning tracker |
+| Full pipeline | Stack hoàn chỉnh | Shared Integration manifest, frozen lane/depth/TTC |
 
-TTC methods:
-
-1. `finite_difference`: vận tốc từ hai quan sát cuối.
-2. `linear_regression`: least-squares trên cửa sổ thời gian.
-3. `theil_sen`: median pairwise slope, giảm ảnh hưởng outlier.
-4. `kalman_constant_velocity`: lọc position/velocity theo constant-velocity state.
-
-Chạy đủ 12 tổ hợp. Oracle depth/TTC chỉ là upper bound, lưu riêng khỏi predicted artifacts. Báo AbsRel, SqRel, RMSE, RMSE-log, delta1/2/3, object-distance MAE, TTC MAE/RMSE, warning precision/recall, FPS, p95 latency, VRAM và bootstrap confidence intervals.
+Detector báo riêng trước tracking: mAP50-95, mAP50, per-class precision/recall, FPS, p95 latency và VRAM. Tracking báo HOTA/IDF1/MOTA khi có GT và phân tích ID switches/trajectory stability.
 
 ## 5. Paper-based evidence
 
-| Thành phần | Primary source | Official repo/checkpoint | Reproduced result |
-|---|---|---|---|
-| Depth Anything V2 | https://arxiv.org/abs/2406.09414 | Điền official revision/checkpoint/hash | Điền sau benchmark |
-| Metric3D | https://doi.org/10.1109/ICCV51070.2023.00830 | Điền official revision/checkpoint/hash | Điền sau benchmark |
-| UniDepth | https://doi.org/10.1109/CVPR52733.2024.00963 | Điền official revision/checkpoint/hash | Điền sau benchmark |
-| Camera-only TTC | https://doi.org/10.1109/TITS.2018.2819827 | Protocol/config hash | Điền sau benchmark |
+| Thành phần | Primary source | Official implementation | Revision/checkpoint | Reproduced result |
+|---|---|---|---|---|
+| YOLOv10 | https://arxiv.org/abs/2405.14458 | https://github.com/THU-MIG/yolov10 | Điền commit + SHA-256 trước run | Điền sau benchmark |
+| ByteTrack | https://doi.org/10.1007/978-3-031-20047-2_1 | https://github.com/ifzhang/ByteTrack | Điền commit/config | Điền sau benchmark |
+| BDD100K | https://doi.org/10.1109/CVPR42600.2020.00263 | Official dataset tools | Manifest hash | N/A |
 
-Với mỗi method, report nêu phương trình, window size, noise/filter parameters và tuning split.
+Không lấy bảng benchmark từ blog làm claimed result. Claimed result phải đối chiếu paper theo đúng model/dataset/protocol.
 
 ## 6. Workflow
 
-1. Chạy contract, depth metrics và TTC fixtures.
-2. Xác minh KITTI Depth pairs/masks và data status.
-3. Pin/smoke ba official depth models, giảm resolution trước khi đổi sang relative model.
-4. Benchmark depth và object distance.
-5. Tạo distance history theo `track_id`; xử lý ID switch/missing observation.
-6. Chạy 12 depth-TTC combinations và bootstrap CI.
-7. Chạy CCD stress-test và CARLA oracle/predicted smoke protocol.
-8. Chạy full pipeline với frozen lane/detection/tracking.
-9. Viết error propagation, ablation, failure cases và limitations.
+1. Chạy contract notebook và `scripts/verify.*`.
+2. Kiểm tra BDD converter, 69.863 labeled train records và không leakage.
+3. Chạy smoke cho YOLOv10n/s/m.
+4. Screening ba model với config khóa.
+5. Confirmation và báo mean/std khi đủ quota.
+6. Gắn ByteTrack sau khi khóa detector comparison.
+7. Chạy full pipeline replay, xuất visualization và artifacts.
+8. Viết methodology, result table, ablation, failure cases và limitations.
 
 ## 7. Definition of Done
 
-- Ba depth checkpoints có exact source/revision/license/hash và reproducible command.
-- Đủ 12 tổ hợp depth-TTC hoặc có failure report rõ cho tổ hợp không chạy được.
-- Metric/relative depth không bị trộn; không silently drop invalid pixels/samples.
-- TTC không closing trả `null` và reason code đúng contract.
-- Oracle/predicted artifacts tách biệt.
-- Có bootstrap CI, timing/VRAM, failure gallery và full pipeline replay.
-- Runtime cuối đo lại trên RTX 4060 laptop.
+- Ba YOLOv10 variants có reproducible config/command và detector metrics.
+- ByteTrack output có `track_id`, metric tách khỏi detector-only result.
+- Có checkpoint/link/hash, TensorBoard, raw evaluator output và failure gallery.
+- Full pipeline chạy bằng frozen lane/depth/TTC, xuất JSONL/video đúng contract.
+- Runtime cuối được đo lại trên RTX 4060 laptop.
+- Người khác có thể làm theo README từ environment sạch.
+
+Artifacts đặt tại `artifacts/detection/<model>/<run_id>/`. Nếu quota không đủ ba-seed confirmation, ghi rõ `compute-limited`; không tạo hoặc nội suy số liệu thiếu.
 
 ## 8. Lỗi thường gặp
 
-- Đọc relative depth như mét hoặc sai camera intrinsics.
-- Background trong bounding box làm object distance sai.
-- ID switch tạo relative-speed spike.
-- Dùng GT trong predicted mode.
-- Tune threshold trên final test.
-- Chỉ báo depth metric, bỏ qua TTC/warning downstream.
+- Dùng test để tune, đổi augmentation/batch/resolution riêng cho một model.
+- Trộn mAP detector với tracking metrics.
+- Checkpoint tự tải về nhưng không ghi provenance.
+- Frame order sai làm ByteTrack ID switch giả.
+- Chỉ báo model inference FPS, bỏ qua preprocessing/postprocessing.
 
 ## 9. Timeline cá nhân
 
 Mốc freeze bắt buộc: **10/10/2026**.
 
-- 15-20/09: data/metrics/TTC smoke và reference pipeline.
-- 21-27/09: ba depth model benchmarks.
-- 28/09-03/10: 12 TTC combinations, bootstrap và ablation.
-- 04-06/10: full pipeline, CCD/CARLA smoke và runtime.
+- 15-20/09: environment, data checks, smoke và full reference pipeline.
+- 21-27/09: screening YOLOv10n/s/m.
+- 28/09-03/10: confirmation + ByteTrack ablation.
+- 04-06/10: integration replay và runtime.
 - 07-10/10: report, clean rerun và handoff.
 
 
@@ -971,15 +972,1153 @@ dependencies:
 
 ---
 
-=== START FILE: external/README.md ===
-- **Đường dẫn**: `external/README.md`
-- **Dung lượng**: 254 ký tự (277 bytes)
-- **SHA-256**: `0c0263ff1d7bd93e47a944b4c92df3551dc06bd9a8b13232ae0dbbece0ef89a4`
+=== START FILE: notebooks/00_contract_demo.ipynb ===
+- **Đường dẫn**: `notebooks/00_contract_demo.ipynb`
+- **Dung lượng**: 9554 ký tự (9876 bytes)
+- **SHA-256**: `88ba60cedae1b614ba7e364cfd0efb142175b0a1609d619286977378b872ae92`
 
 --- RAW CONTENT BEGIN ---
-# Official repositories
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "id": "37005e0f",
+   "metadata": {},
+   "source": [
+    "# Output Contract v1\n",
+    "\n",
+    "Mỗi bundle hiện chứa đủ **full pipeline**. Notebook này giải thích boundary dùng chung để ba người thay component chuyên sâu mà vẫn so sánh và ghép được.\n",
+    "\n",
+    "**Quy ước:** detection dùng `xyxy` pixel; lane points chuẩn hóa `[0, 1]`; dữ liệu thiếu dùng `null`; depth map lưu artifact riêng.\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "931405a5",
+   "metadata": {},
+   "source": [
+    "> **QUY ƯỚC NHÓM — KHÔNG TỰ SỬA CONTRACT**\n",
+    ">\n",
+    "> `src/adas_baselines/contracts.py` và `pipeline.py` là boundary chung của ba track. Nếu output hiện tại chưa phù hợp, hãy báo cả nhóm thay vì sửa riêng trong folder cá nhân. Thay đổi contract chỉ hợp lệ khi được duyệt và cập nhật đồng thời cho cả ba track.\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "e625a5b7",
+   "metadata": {},
+   "source": [
+    "## 1. Chuẩn bị môi trường\n",
+    "\n",
+    "Cell này chỉ thêm `src/` vào import path cho smoke test. Khi làm việc chính thức, hãy cài package bằng `python -m pip install -e .`.\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "id": "6dedd7ff",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-09-15T03:03:37.321672Z",
+     "iopub.status.busy": "2026-09-15T03:03:37.321672Z",
+     "iopub.status.idle": "2026-09-15T03:03:37.356798Z",
+     "shell.execute_reply": "2026-09-15T03:03:37.356798Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "====================================================================\n",
+      "ADAS CONTRACT SMOKE\n",
+      "Project root : E:\\Đồ án\\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance\n",
+      "Data root    : E:\\Đồ án\\data\n",
+      "Smoke mode   : True\n",
+      "====================================================================\n"
+     ]
+    }
+   ],
+   "source": [
+    "from pathlib import Path\n",
+    "import os\n",
+    "import sys\n",
+    "\n",
+    "ROOT = Path.cwd().parent if Path.cwd().name == \"notebooks\" else Path.cwd()\n",
+    "sys.path.insert(0, str(ROOT / \"src\"))\n",
+    "SMOKE_MODE = True\n",
+    "DATA_ROOT = os.environ.get(\"ADAS_DATA_ROOT\", \"<chưa đặt; smoke mode vẫn chạy>\")\n",
+    "print(\"=\" * 68)\n",
+    "print(\"ADAS CONTRACT SMOKE\")\n",
+    "print(f\"Project root : {ROOT}\")\n",
+    "print(f\"Data root    : {DATA_ROOT}\")\n",
+    "print(f\"Smoke mode   : {SMOKE_MODE}\")\n",
+    "print(\"=\" * 68)\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "3fa643bf",
+   "metadata": {},
+   "source": [
+    "## 2. Tạo một frame hợp lệ\n",
+    "\n",
+    "Ví dụ cố tình nhỏ để có thể đọc toàn bộ payload. Trong experiment thật, mỗi frame có thể chứa nhiều detections nhưng schema không thay đổi.\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 2,
+   "id": "9f8fb272",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-09-15T03:03:37.357802Z",
+     "iopub.status.busy": "2026-09-15T03:03:37.357802Z",
+     "iopub.status.idle": "2026-09-15T03:03:37.376498Z",
+     "shell.execute_reply": "2026-09-15T03:03:37.376498Z"
+    }
+   },
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "{'frame_id': 'smoke-0001',\n",
+       " 'timestamp_seconds': 0.0,\n",
+       " 'lanes': {'left': ({'x': 0.35, 'y': 1.0}, {'x': 0.46, 'y': 0.55}),\n",
+       "  'right': ({'x': 0.65, 'y': 1.0}, {'x': 0.54, 'y': 0.55}),\n",
+       "  'confidence': 0.9,\n",
+       "  'polylines': ({'role': 'left',\n",
+       "    'points': ({'x': 0.35, 'y': 1.0}, {'x': 0.46, 'y': 0.55}),\n",
+       "    'confidence': 0.9},\n",
+       "   {'role': 'right',\n",
+       "    'points': ({'x': 0.65, 'y': 1.0}, {'x': 0.54, 'y': 0.55}),\n",
+       "    'confidence': 0.9})},\n",
+       " 'detections': ({'label': 'car',\n",
+       "   'confidence': 0.92,\n",
+       "   'bbox': {'xmin': 220.0, 'ymin': 160.0, 'xmax': 410.0, 'ymax': 350.0},\n",
+       "   'track_id': '7',\n",
+       "   'class_id': None},),\n",
+       " 'depth': None,\n",
+       " 'risk': {'level': 'caution',\n",
+       "  'score': 0.62,\n",
+       "  'ttc_seconds': 2.4,\n",
+       "  'distance_m': None,\n",
+       "  'relative_speed_mps': None,\n",
+       "  'in_ego_path': None,\n",
+       "  'reason_codes': ()},\n",
+       " 'timing': {'preprocess_ms': 2.0,\n",
+       "  'inference_ms': 18.0,\n",
+       "  'postprocess_ms': 3.0,\n",
+       "  'total_ms': 23.0,\n",
+       "  'fps': None,\n",
+       "  'peak_vram_mb': None}}"
+      ]
+     },
+     "execution_count": 2,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "from adas_baselines.contracts import BBox, Detection, FrameRecord, LaneEstimate, LanePoint, RiskAssessment, Timing\n",
+    "\n",
+    "record = FrameRecord(\n",
+    "    frame_id=\"smoke-0001\",\n",
+    "    timestamp_seconds=0.0,\n",
+    "    lanes=LaneEstimate(\n",
+    "        left=(LanePoint(0.35, 1.0), LanePoint(0.46, 0.55)),\n",
+    "        right=(LanePoint(0.65, 1.0), LanePoint(0.54, 0.55)),\n",
+    "        confidence=0.90,\n",
+    "    ),\n",
+    "    detections=(Detection(\"car\", 0.92, BBox(220, 160, 410, 350), track_id=\"7\"),),\n",
+    "    risk=RiskAssessment(level=\"caution\", score=0.62, ttc_seconds=2.4),\n",
+    "    timing=Timing(preprocess_ms=2.0, inference_ms=18.0, postprocess_ms=3.0),\n",
+    ")\n",
+    "record.to_dict()\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "bcf445ab",
+   "metadata": {},
+   "source": [
+    "## 3. Round-trip validation\n",
+    "\n",
+    "`from_dict()` kiểm tra versioned contract ở boundary. Nếu một track xuất sai kiểu dữ liệu hoặc tọa độ, integration phải fail sớm thay vì âm thầm tạo metric sai.\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 3,
+   "id": "e62362d1",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-09-15T03:03:37.377595Z",
+     "iopub.status.busy": "2026-09-15T03:03:37.377595Z",
+     "iopub.status.idle": "2026-09-15T03:03:37.380836Z",
+     "shell.execute_reply": "2026-09-15T03:03:37.380836Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Contract round-trip: OK\n",
+      "{'detections': 1, 'frame_id': 'smoke-0001', 'risk': 'caution'}\n"
+     ]
+    }
+   ],
+   "source": [
+    "import json\n",
+    "from pprint import pprint\n",
+    "\n",
+    "payload = record.to_dict()\n",
+    "encoded = json.dumps(payload, allow_nan=False)\n",
+    "restored = FrameRecord.from_dict(json.loads(encoded))\n",
+    "assert restored == record\n",
+    "print(\"Contract round-trip: OK\")\n",
+    "pprint({\"frame_id\": payload[\"frame_id\"], \"detections\": len(payload[\"detections\"]), \"risk\": payload[\"risk\"][\"level\"]})\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "1f7cbaa5",
+   "metadata": {},
+   "source": [
+    "## 4. Export artifacts\n",
+    "\n",
+    "Experiment thật phải lưu JSONL prediction, summary JSON và CSV. Không ghi depth array trực tiếp vào JSON; hãy lưu `.npz`/PNG và đặt path/hash trong `DepthArtifact`.\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 4,
+   "id": "8670aa91",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-09-15T03:03:37.381840Z",
+     "iopub.status.busy": "2026-09-15T03:03:37.381840Z",
+     "iopub.status.idle": "2026-09-15T03:03:37.393434Z",
+     "shell.execute_reply": "2026-09-15T03:03:37.392917Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "E:\\Đồ án\\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance\\artifacts\\smoke\\frames.jsonl\n"
+     ]
+    }
+   ],
+   "source": [
+    "from adas_baselines.artifacts import ArtifactWriter\n",
+    "\n",
+    "paths = ArtifactWriter(ROOT / \"artifacts\" / \"smoke\").write([record])\n",
+    "print(paths.frames_jsonl)\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "a3238f03",
+   "metadata": {},
+   "source": [
+    "## 5. Failure modes cần nhớ\n",
+    "\n",
+    "- Không dùng `-1`, `9999` hoặc `Infinity` thay cho dữ liệu thiếu.\n",
+    "- Không đổi coordinate convention giữa các track.\n",
+    "- Không đưa CARLA ground truth vào `predicted` input.\n",
+    "- Không so latency nếu các model dùng resolution hoặc timing scope khác nhau.\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "578f4fcf",
+   "metadata": {},
+   "source": [
+    "## Checklist trước khi tách nhánh\n",
+    "\n",
+    "1. Chốt `ExperimentContext`: model/variant, paper, official revision, seed, config hash, dataset manifest hash, preprocessing, hardware và dependency snapshot.\n",
+    "2. Chạy adapter trên fixture nhỏ, ghi `frames.jsonl`, `summary.json`, `frames.csv`, rồi tạo `RunManifest` có SHA-256.\n",
+    "3. Chạy `adas-baselines validate <manifest.json>`; thay đổi breaking phải tạo contract version mới.\n",
+    "4. Không đưa depth array/checkpoint/dataset vào JSON hoặc Git; JSON chỉ giữ path và metadata.\n"
+   ]
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.12.10"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}
 
-Clone repository chính thức vào đây, ghi exact commit/tag, license, checkpoint SHA-256 và command đã kiểm chứng. Không dùng fork hoặc notebook bên thứ ba làm research evidence. Không commit upstream source/checkpoint vào bundle.
+--- RAW CONTENT END ---
+
+---
+
+=== START FILE: notebooks/01_lane_baselines.ipynb ===
+- **Đường dẫn**: `notebooks/01_lane_baselines.ipynb`
+- **Dung lượng**: 8476 ký tự (8776 bytes)
+- **SHA-256**: `2261306a5969ba6d128d5dfffb5be5c72ea9d7a01b396deb4c45c237a0548a76`
+
+--- RAW CONTENT BEGIN ---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "id": "0cc8b3ef",
+   "metadata": {},
+   "source": [
+    "# Full pipeline - chuyên sâu Lane Detection\n",
+    "\n",
+    "Bundle chứa đủ lane, detection, tracking, depth và TTC. Notebook này chỉ nghiên cứu sâu Canny-Hough, UFLD, LaneATT, RESA và CLRNet; các component khác dùng frozen reference stack. `SMOKE_MODE=True` không tải dataset/checkpoint.\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "1fe637c4",
+   "metadata": {},
+   "source": [
+    "> **FILE/QUY ƯỚC ĐƯỢC KHÓA**\n",
+    ">\n",
+    "> Không tự sửa `contracts.py`, `pipeline.py`, official CULane split names hoặc metric interpretation trong `lane/culane.py`. Có thể thêm notebook cell và tạo config experiment mới; không ghi đè config/result dùng làm baseline chung.\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "id": "50f8836f",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-09-15T03:03:40.846811Z",
+     "iopub.status.busy": "2026-09-15T03:03:40.846811Z",
+     "iopub.status.idle": "2026-09-15T03:03:40.865933Z",
+     "shell.execute_reply": "2026-09-15T03:03:40.865933Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "{'project_root': 'E:\\\\Đồ án\\\\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance', 'data_root': 'E:\\\\Đồ án\\\\data', 'smoke_mode': True}\n"
+     ]
+    }
+   ],
+   "source": [
+    "from pathlib import Path\n",
+    "import os\n",
+    "from adas_baselines.lane import (\n",
+    "    CULANE_OFFICIAL_TEST_SPLITS, CannyRoiHoughAdapter, CULaneManifest, load_external_lane_config\n",
+    ")\n",
+    "\n",
+    "def find_project_root(start: Path) -> Path:\n",
+    "    for candidate in (start, *start.parents):\n",
+    "        if (candidate / 'pyproject.toml').is_file() and (candidate / 'configs/lane').is_dir():\n",
+    "            return candidate\n",
+    "    raise RuntimeError('Không tìm thấy project root; hãy chạy notebook bên trong repository.')\n",
+    "\n",
+    "SMOKE_MODE = True\n",
+    "PROJECT_ROOT = find_project_root(Path.cwd().resolve())\n",
+    "print({'project_root': str(PROJECT_ROOT), 'data_root': os.environ.get('ADAS_DATA_ROOT', '<chưa đặt>'), 'smoke_mode': SMOKE_MODE})\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "be7d1c6f",
+   "metadata": {},
+   "source": [
+    "## Classical baseline\n",
+    "\n",
+    "`CannyRoiHoughAdapter` chỉ import OpenCV khi gọi `load()`. Smoke mode chỉ tạo adapter; không mở camera hoặc file."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 2,
+   "id": "f0f62553",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-09-15T03:03:40.866941Z",
+     "iopub.status.busy": "2026-09-15T03:03:40.866941Z",
+     "iopub.status.idle": "2026-09-15T03:03:40.869770Z",
+     "shell.execute_reply": "2026-09-15T03:03:40.869770Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "canny-roi-hough\n"
+     ]
+    }
+   ],
+   "source": [
+    "canny = CannyRoiHoughAdapter(roi_top=0.6)\n",
+    "print(canny.name)\n",
+    "# Ngoài smoke mode: with canny as model: record = model.predict(frame, frame_id='0', timestamp_seconds=0.0)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "337bf3a2",
+   "metadata": {},
+   "source": [
+    "## External repository baselines\n",
+    "\n",
+    "UFLD, LaneATT, RESA và CLRNet giữ nguyên upstream code bên ngoài project. Config đi kèm **cố ý chưa ready**: `revision`, `repository_path`, `checkpoint_path`, và `command` phải được điền sau khi review. `validate_local()` chỉ kiểm tra local filesystem; adapter không clone/download và không chạy command từ xa."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 3,
+   "id": "8cf0bf50",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-09-15T03:03:40.870773Z",
+     "iopub.status.busy": "2026-09-15T03:03:40.870773Z",
+     "iopub.status.idle": "2026-09-15T03:03:40.878094Z",
+     "shell.execute_reply": "2026-09-15T03:03:40.878094Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "ufld placeholder https://github.com/cfzd/Ultra-Fast-Lane-Detection\n"
+     ]
+    }
+   ],
+   "source": [
+    "config = load_external_lane_config(PROJECT_ROOT / 'configs/lane/ufld.yaml')\n",
+    "print(config.name, config.revision_status, config.official_repo_url)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "d5b60933",
+   "metadata": {},
+   "source": [
+    "## CULane manifest và official metrics\n",
+    "\n",
+    "`CULaneManifest.from_official_list(...)` đọc trực tiếp official list file. Chín scenario split được khai báo trong `CULANE_OFFICIAL_TEST_SPLITS`. Precision, Recall và F-measure phải đến từ official evaluator output; `CULaneEvaluationReport` chỉ gom các giá trị đã parse và không tự tính macro/aggregate metric."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 4,
+   "id": "7fcb7209",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-09-15T03:03:40.879098Z",
+     "iopub.status.busy": "2026-09-15T03:03:40.879098Z",
+     "iopub.status.idle": "2026-09-15T03:03:40.881997Z",
+     "shell.execute_reply": "2026-09-15T03:03:40.881997Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Smoke mode: bỏ qua dataset I/O\n",
+      "Official scenarios: normal, crowd, highlight, shadow, no_line, arrow, curve, crossroad, night\n"
+     ]
+    }
+   ],
+   "source": [
+    "list_file = PROJECT_ROOT / 'Data/CULane/list/test.txt'\n",
+    "if not SMOKE_MODE and list_file.exists():\n",
+    "    manifest = CULaneManifest.from_official_list(list_file, dataset_root=list_file.parents[2])\n",
+    "    print(f'{len(manifest)} samples')\n",
+    "else:\n",
+    "    print('Smoke mode: bỏ qua dataset I/O')\n",
+    "print('Official scenarios:', ', '.join(CULANE_OFFICIAL_TEST_SPLITS))"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "412c3772",
+   "metadata": {},
+   "source": [
+    "## Metrics và failure modes\n",
+    "\n",
+    "- **Precision/Recall/F-measure** phụ thuộc official CULane evaluator, IoU threshold và lane width; luôn lưu raw evaluator output để audit.\n",
+    "- **Canny-Hough** dễ hỏng khi thiếu sáng, bóng đổ, vạch cong, vạch mờ, giao lộ hoặc camera rung; heuristic confidence không thay thế benchmark metric.\n",
+    "- **External models** có thể lỗi do revision/checkpoint/config mismatch, CUDA/toolchain khác upstream, hoặc output path sai contract.\n",
+    "- Không so sánh latency nếu preprocessing, resolution, device và warm-up chưa được giữ giống nhau."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "b993c4f0",
+   "metadata": {},
+   "source": [
+    "## Paper references và vị trí trong pipeline\n",
+    "\n",
+    "- UFLD: https://doi.org/10.1007/978-3-030-58586-0_17\n",
+    "- LaneATT: https://doi.org/10.1109/CVPR46437.2021.00036\n",
+    "- RESA: https://doi.org/10.1609/AAAI.V35I4.16469\n",
+    "- CLRNet: https://doi.org/10.1109/CVPR52688.2022.00097\n",
+    "\n",
+    "Lane output cung cấp `LanePolyline(role, points, confidence)` cho ego-path/risk. `left/right` vẫn tồn tại để code cũ đọc được.\n",
+    "\n",
+    "## Full experiment, TensorBoard và artifacts\n",
+    "\n",
+    "1. Giải nén CULane ngoài Git và giữ nguyên official list files.\n",
+    "2. Clone official repository thủ công, review license, pin commit/checkpoint, rồi thay config `blocked` bằng command đã kiểm chứng.\n",
+    "3. Screening một seed cho cả năm baseline; chỉ top hai deep model chạy ba seed.\n",
+    "4. Lưu raw official evaluator output, per-scenario F1, FPS, p95 end-to-end latency, peak VRAM và TensorBoard logs dưới `artifacts/`.\n",
+    "5. Export mọi frame qua shared contract; không lấy heuristic Canny confidence thay cho CULane F1.\n",
+    "\n",
+    "Smoke command: `python -m pytest tests/lane -q`. Full command chưa được kích hoạt cho đến khi official revision/CLI được pin, nhằm tránh chạy nhầm upstream code.\n"
+   ]
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.12.10"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}
+
+--- RAW CONTENT END ---
+
+---
+
+=== START FILE: notebooks/02_detection_baselines.ipynb ===
+- **Đường dẫn**: `notebooks/02_detection_baselines.ipynb`
+- **Dung lượng**: 7219 ký tự (7468 bytes)
+- **SHA-256**: `c98c70f49afa122c7694cb219994cd8491e9b1270a43acbbfaa2b927589c3c53`
+
+--- RAW CONTENT BEGIN ---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "id": "6f5b6f5d",
+   "metadata": {},
+   "source": [
+    "# Full pipeline - chuyên sâu Detection và ByteTrack\n",
+    "\n",
+    "Triết chạy đủ pipeline nhưng nghiên cứu sâu **YOLOv10n/s/m + ByteTrack**. Notebook mặc định smoke mode, không tải dữ liệu/trọng số; lane, depth và TTC dùng frozen reference stack trong full-pipeline experiments.\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "059900e3",
+   "metadata": {},
+   "source": [
+    "> **FILE/QUY ƯỚC ĐƯỢC KHÓA**\n",
+    ">\n",
+    "> Không tự sửa `contracts.py`, `pipeline.py`, BDD100K class order/converter hoặc fairness rules trong `detection/config.py`. Có thể thêm notebook cell và tạo config experiment mới; không thay input size/split/budget riêng cho một detector rồi đưa vào bảng so sánh chung.\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "id": "685892a7",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-09-15T03:08:59.113655Z",
+     "iopub.status.busy": "2026-09-15T03:08:59.113655Z",
+     "iopub.status.idle": "2026-09-15T03:08:59.129461Z",
+     "shell.execute_reply": "2026-09-15T03:08:59.129461Z"
+    }
+   },
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "('pedestrian',\n",
+       " 'rider',\n",
+       " 'car',\n",
+       " 'truck',\n",
+       " 'bus',\n",
+       " 'train',\n",
+       " 'motorcycle',\n",
+       " 'bicycle',\n",
+       " 'traffic light',\n",
+       " 'traffic sign')"
+      ]
+     },
+     "execution_count": 1,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "from pathlib import Path\n",
+    "import sys\n",
+    "\n",
+    "ROOT = Path.cwd().parent if Path.cwd().name == 'notebooks' else Path.cwd()\n",
+    "sys.path.insert(0, str(ROOT / 'src'))\n",
+    "from adas_baselines.detection import BDD100K_CLASSES, load_detection_config\n",
+    "\n",
+    "SMOKE_ONLY = True\n",
+    "BDD100K_CLASSES\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "3b24d0c1",
+   "metadata": {},
+   "source": [
+    "## Kiểm tra cấu hình\n",
+    "\n",
+    "Hai pha giữ `imgsz=640` và effective batch bằng nhau giữa các mô hình.\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 2,
+   "id": "e74d4db3",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-09-15T03:08:59.130472Z",
+     "iopub.status.busy": "2026-09-15T03:08:59.130472Z",
+     "iopub.status.idle": "2026-09-15T03:08:59.134465Z",
+     "shell.execute_reply": "2026-09-15T03:08:59.134465Z"
+    }
+   },
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "[('YOLOv10n', 'yolov10n.pt'),\n",
+       " ('YOLOv10s', 'yolov10s.pt'),\n",
+       " ('YOLOv10m', 'yolov10m.pt')]"
+      ]
+     },
+     "execution_count": 2,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "screening = load_detection_config(ROOT / 'configs/detection/screening.yaml')\n",
+    "confirmation = load_detection_config(ROOT / 'configs/detection/confirmation.yaml')\n",
+    "[(c['plan_name'], c['checkpoint']) for c in screening['candidates']]\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "4543280d",
+   "metadata": {},
+   "source": [
+    "## Chuyển nhãn BDD100K\n",
+    "\n",
+    "Converter chỉ ghi nhãn YOLO, manifest và report; ảnh nguồn không bị sao chép. Bỏ qua cell này trong smoke test.\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 3,
+   "id": "13bba4cc",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-09-15T03:08:59.135645Z",
+     "iopub.status.busy": "2026-09-15T03:08:59.135645Z",
+     "iopub.status.idle": "2026-09-15T03:08:59.137844Z",
+     "shell.execute_reply": "2026-09-15T03:08:59.137844Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Smoke mode: bỏ qua BDD conversion; dùng manifests đã kiểm định trong ADAS_DATA_ROOT.\n"
+     ]
+    }
+   ],
+   "source": [
+    "from adas_baselines.detection import convert_bdd100k_json\n",
+    "\n",
+    "if not SMOKE_ONLY:\n",
+    "    result = convert_bdd100k_json(\n",
+    "        ROOT / 'path/to/bdd100k_labels.json',\n",
+    "        ROOT / 'path/to/bdd100k/images',\n",
+    "        ROOT / 'artifacts/detection/labels',\n",
+    "    )\n",
+    "    print(result.report_path)\n",
+    "else:\n",
+    "    print('Smoke mode: bỏ qua BDD conversion; dùng manifests đã kiểm định trong ADAS_DATA_ROOT.')\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "6257c02d",
+   "metadata": {},
+   "source": [
+    "## Suy luận cục bộ và tracking tách biệt\n",
+    "\n",
+    "Trước hết xếp hạng detector bằng hai config screening/confirmation. Chỉ gắn ByteTrack sau khi đã chọn detector để tracking không làm sai lệch so sánh detector. Adapter từ chối checkpoint không tồn tại nên Ultralytics không thể tự tải trọng số; đầu ra tracking là `Detection` chuẩn hóa với `class_id` và `track_id`.\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 4,
+   "id": "dca85f99",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-09-15T03:08:59.138848Z",
+     "iopub.status.busy": "2026-09-15T03:08:59.138848Z",
+     "iopub.status.idle": "2026-09-15T03:08:59.141899Z",
+     "shell.execute_reply": "2026-09-15T03:08:59.141899Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "{'reference_detector': 'yolov10s.pt', 'checkpoint_ready': False, 'smoke_only': True}\n"
+     ]
+    }
+   ],
+   "source": [
+    "from adas_baselines.detection import UltralyticsByteTrackAdapter\n",
+    "\n",
+    "weights = ROOT / 'weights/yolov10s.pt'\n",
+    "print({'reference_detector': weights.name, 'checkpoint_ready': weights.is_file(), 'smoke_only': SMOKE_ONLY})\n",
+    "if not SMOKE_ONLY:\n",
+    "    assert weights.is_file(), 'Chuẩn bị checkpoint cục bộ trước.'\n",
+    "    with UltralyticsByteTrackAdapter(weights) as tracker:\n",
+    "        print('ByteTrack đã sẵn sàng:', tracker.name)\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "70411c0a",
+   "metadata": {},
+   "source": [
+    "## Evidence, experiment và artifacts\n",
+    "\n",
+    "- YOLOv10 paper: https://arxiv.org/abs/2405.14458\n",
+    "- ByteTrack paper: https://doi.org/10.1007/978-3-031-20047-2_1\n",
+    "\n",
+    "So sánh YOLOv10n/s/m trong cùng paper family giúp kiểm tra trade-off model scale mà không đổi kiến trúc nghiên cứu. Dùng cùng BDD100K 10 classes, `640x640`, effective batch, augmentation và split. Screening tối đa 50 epochs/patience 10; confirmation tối đa 100 epochs/patience 15/seeds 17,29,43.\n",
+    "\n",
+    "Báo detector mAP trước tracking; ByteTrack metrics tách riêng. Mọi run phải xuất TensorBoard, JSONL/summary/CSV, p95 end-to-end latency, peak VRAM và failure cases. Runtime cuối đo trên RTX 4060 laptop.\n"
+   ]
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.12.10"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}
+
+--- RAW CONTENT END ---
+
+---
+
+=== START FILE: notebooks/03_depth_ttc_baselines.ipynb ===
+- **Đường dẫn**: `notebooks/03_depth_ttc_baselines.ipynb`
+- **Dung lượng**: 11732 ký tự (12101 bytes)
+- **SHA-256**: `7da323d49927de5d845a0cb152ed00ea84347e44f167ed976d06883304d1c7af`
+
+--- RAW CONTENT BEGIN ---
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "id": "562eba3b",
+   "metadata": {},
+   "source": [
+    "# Full pipeline - chuyên sâu Metric Depth, TTC và CARLA\n",
+    "\n",
+    "Khang chạy đủ pipeline nhưng nghiên cứu sâu 3 metric-depth models x 4 TTC methods. Lane, detection và tracking dùng frozen reference stack. CARLA oracle và predicted artifacts luôn tách biệt.\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "6ee59fec",
+   "metadata": {},
+   "source": [
+    "> **FILE/QUY ƯỚC ĐƯỢC KHÓA**\n",
+    ">\n",
+    "> Không tự sửa `contracts.py`, `pipeline.py`, depth metric formulas/masks, TTC null/sign convention hoặc CARLA oracle/predicted separation. Có thể thêm notebook cell và tạo config experiment mới; thay đổi protocol phải được cả nhóm duyệt.\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "22c27302",
+   "metadata": {},
+   "source": [
+    "## 1. Paper baselines\n",
+    "\n",
+    "- [Depth Anything V2](https://arxiv.org/abs/2406.09414)\n",
+    "- [Metric3D](https://doi.org/10.1109/ICCV51070.2023.00830)\n",
+    "- [UniDepth](https://doi.org/10.1109/CVPR52733.2024.00963)\n",
+    "- [Camera-only motion TTC](https://doi.org/10.1109/TITS.2018.2819827)\n",
+    "\n",
+    "Notebook không tự download repository hay checkpoint. Mỗi config phải được pin revision sau khi review upstream code/license.\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "id": "f00760fb",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-09-15T03:03:47.925103Z",
+     "iopub.status.busy": "2026-09-15T03:03:47.924103Z",
+     "iopub.status.idle": "2026-09-15T03:03:47.929328Z",
+     "shell.execute_reply": "2026-09-15T03:03:47.929328Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "{'root': 'E:\\\\Đồ án\\\\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance', 'smoke_mode': True}\n"
+     ]
+    }
+   ],
+   "source": [
+    "from pathlib import Path\n",
+    "import sys\n",
+    "\n",
+    "ROOT = Path.cwd().parent if Path.cwd().name == \"notebooks\" else Path.cwd()\n",
+    "sys.path.insert(0, str(ROOT / \"src\"))\n",
+    "SMOKE_MODE = True\n",
+    "print({\"root\": str(ROOT), \"smoke_mode\": SMOKE_MODE})\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "84c710a6",
+   "metadata": {},
+   "source": [
+    "## 2. Đọc model config\n",
+    "\n",
+    "Các `.yaml` dùng JSON syntax để shared loader không bắt buộc cài PyYAML. Placeholder revision/checkpoint cố ý làm full run fail an toàn cho đến khi nhóm pin đúng upstream commit.\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 2,
+   "id": "6553e7e8",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-09-15T03:03:47.930339Z",
+     "iopub.status.busy": "2026-09-15T03:03:47.930339Z",
+     "iopub.status.idle": "2026-09-15T03:03:47.965338Z",
+     "shell.execute_reply": "2026-09-15T03:03:47.965338Z"
+    }
+   },
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "[('depth_anything_v2_metric', 'metric', False),\n",
+       " ('metric3d', 'metric', False),\n",
+       " ('unidepth', 'metric', False)]"
+      ]
+     },
+     "execution_count": 2,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "from adas_baselines.depth.external import load_depth_spec\n",
+    "\n",
+    "specs = [\n",
+    "    load_depth_spec(ROOT / \"configs/depth/depth_anything_v2_metric.yaml\"),\n",
+    "    load_depth_spec(ROOT / \"configs/depth/metric3d.yaml\"),\n",
+    "    load_depth_spec(ROOT / \"configs/depth/unidepth.yaml\"),\n",
+    "]\n",
+    "[(item.name, item.scale_type, item.auto_download) for item in specs]\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "8118d1a1",
+   "metadata": {},
+   "source": [
+    "## 3. Smoke depth metrics\n",
+    "\n",
+    "KITTI-style metrics chỉ tính trên pixel có ground truth và prediction hữu hạn, dương. `AbsRel` dễ diễn giải theo tỷ lệ; `RMSE` nhạy với lỗi lớn; δ metrics đo tỷ lệ prediction nằm trong ngưỡng nhân.\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 3,
+   "id": "4934ec81",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-09-15T03:03:47.966543Z",
+     "iopub.status.busy": "2026-09-15T03:03:47.966543Z",
+     "iopub.status.idle": "2026-09-15T03:03:47.969674Z",
+     "shell.execute_reply": "2026-09-15T03:03:47.969674Z"
+    }
+   },
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "{'valid_pixels': 4,\n",
+       " 'valid_ratio': 1.0,\n",
+       " 'mae': 0.625,\n",
+       " 'abs_rel': 0.027083333333333334,\n",
+       " 'sq_rel': 0.020833333333333336,\n",
+       " 'rmse': 0.75,\n",
+       " 'rmse_log': 0.03296652063465462,\n",
+       " 'delta1': 1.0,\n",
+       " 'delta2': 1.0,\n",
+       " 'delta3': 1.0}"
+      ]
+     },
+     "execution_count": 3,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "from adas_baselines.depth.metrics import compute_depth_metrics\n",
+    "\n",
+    "prediction = [[9.5, 20.0], [31.0, 39.0]]\n",
+    "ground_truth = [[10.0, 20.0], [30.0, 40.0]]\n",
+    "compute_depth_metrics(prediction, ground_truth)\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "5760561d",
+   "metadata": {},
+   "source": [
+    "## 4. Object distance\n",
+    "\n",
+    "Không dùng toàn bộ ảnh để tính distance của một object. Baseline lấy median của các depth pixel hợp lệ trong bounding box; các experiment sau có thể ablate vùng đáy/center mask để giảm background contamination.\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 4,
+   "id": "c458fb8f",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-09-15T03:03:47.970678Z",
+     "iopub.status.busy": "2026-09-15T03:03:47.970678Z",
+     "iopub.status.idle": "2026-09-15T03:03:47.973524Z",
+     "shell.execute_reply": "2026-09-15T03:03:47.973524Z"
+    }
+   },
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "19.5"
+      ]
+     },
+     "execution_count": 4,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "from adas_baselines.depth.metrics import object_distance_median\n",
+    "\n",
+    "depth_map = [[20.0, 20.0, 50.0], [18.0, 19.0, 50.0]]\n",
+    "object_distance_median(depth_map, (0, 0, 2, 2))\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "28f2c113",
+   "metadata": {},
+   "source": [
+    "## 5. Bốn TTC methods từ distance history\n",
+    "\n",
+    "Với distance `d(t)`, closing speed là `-dd/dt`; khi object không tiến lại gần, TTC phải là `null`. So sánh `finite_difference`, `linear_regression`, `theil_sen` và `kalman_constant_velocity` trên cùng distance history. Oracle chỉ là upper bound, không phải candidate method.\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 5,
+   "id": "ffd92b11",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-09-15T03:03:47.974529Z",
+     "iopub.status.busy": "2026-09-15T03:03:47.974529Z",
+     "iopub.status.idle": "2026-09-15T03:03:47.978536Z",
+     "shell.execute_reply": "2026-09-15T03:03:47.978536Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "TTC smoke comparison\n",
+      "finite_difference          speed=   5.0 m/s  TTC=   3.0 s  risk=caution\n",
+      "linear_regression          speed=   5.0 m/s  TTC=   3.0 s  risk=caution\n",
+      "theil_sen                  speed=   5.0 m/s  TTC=   3.0 s  risk=caution\n",
+      "kalman_constant_velocity   speed=   5.0 m/s  TTC=   3.0 s  risk=caution\n"
+     ]
+    }
+   ],
+   "source": [
+    "from adas_baselines.depth.ttc import TTC_METHODS, DistanceObservation, classify_warning, estimate_ttc\n",
+    "\n",
+    "history = [\n",
+    "    DistanceObservation(0.0, 20.0),\n",
+    "    DistanceObservation(0.5, 17.5),\n",
+    "    DistanceObservation(1.0, 15.0),\n",
+    "]\n",
+    "rows = []\n",
+    "for method in TTC_METHODS:\n",
+    "    estimate = estimate_ttc(history, method=method)\n",
+    "    rows.append({\n",
+    "        'method': method,\n",
+    "        'closing_speed_mps': round(estimate.relative_speed_mps, 3),\n",
+    "        'ttc_seconds': None if estimate.ttc_seconds is None else round(estimate.ttc_seconds, 3),\n",
+    "        'warning': classify_warning(distance_m=estimate.distance_m, ttc_seconds=estimate.ttc_seconds, in_ego_path=True),\n",
+    "    })\n",
+    "print('TTC smoke comparison')\n",
+    "for row in rows:\n",
+    "    print(f\"{row['method']:<26} speed={row['closing_speed_mps']:>6} m/s  TTC={str(row['ttc_seconds']):>6} s  risk={row['warning']}\")\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "3b50ce01",
+   "metadata": {},
+   "source": [
+    "## 6. KITTI và full evaluation\n",
+    "\n",
+    "Sau khi giải nén `data_depth_selection`, dùng `discover_kitti_selection()` để tạo deterministic manifest. Full inference phải chạy qua adapter của official repository, ghi prediction artifact rồi mới gọi evaluator.\n",
+    "\n",
+    "```bash\n",
+    "python -m pytest tests/depth -q\n",
+    "# Sau khi pin repo/checkpoint: chạy command được ghi trong experiment config của track\n",
+    "```\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "667d7e13",
+   "metadata": {},
+   "source": [
+    "## 7. CARLA oracle và predicted mode\n",
+    "\n",
+    "- `oracle`: dùng pose, velocity, depth và collision event của simulator để đo trần trên của warning logic.\n",
+    "- `predicted`: model chỉ nhận RGB; ground truth nằm ở oracle artifact riêng để tránh leakage.\n",
+    "\n",
+    "Luôn báo hai kết quả tách biệt.\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "82494daa",
+   "metadata": {},
+   "source": [
+    "## 8. Failure modes\n",
+    "\n",
+    "- Relative-depth checkpoint bị diễn giải thành mét.\n",
+    "- Camera intrinsics/FOV không khớp training domain.\n",
+    "- Background pixel trong bounding box làm distance quá xa.\n",
+    "- Track ID switch làm relative velocity nhảy.\n",
+    "- Đo detector latency thay vì end-to-end latency.\n",
+    "- Tune threshold trực tiếp trên CARLA test scenarios hoặc KITTI final validation.\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "83f96761",
+   "metadata": {},
+   "source": [
+    "## Full experiment, TensorBoard và artifacts\n",
+    "\n",
+    "1. Dùng KITTI selected validation package trước; kiểm tra mọi RGB đều có ground-truth depth tương ứng.\n",
+    "2. Review license, pin official revision/checkpoint và điền command cục bộ cho từng model; config placeholder phải fail-closed.\n",
+    "3. Báo AbsRel, SqRel, RMSE, RMSE-log, delta metrics, object-distance MAE, TTC MAE/RMSE, warning precision/recall, bootstrap CI, FPS, p95 latency và peak VRAM.\n",
+    "4. CARLA chạy hai protocol tách biệt: `oracle` dùng simulator truth; `predicted` chỉ đưa RGB vào perception pipeline. Calibration, scenario metadata, actor pose/velocity và collision event nằm trong oracle artifact.\n",
+    "5. Ghi TensorBoard cùng JSONL/summary/CSV; không tune threshold trên final KITTI/CARLA test scenarios.\n",
+    "\n",
+    "Chạy đủ ma trận 3 depth models x 4 TTC methods; KITTI Depth hiện evaluation-only vì thiếu training pairs.\n",
+    "\n",
+    "Smoke command: `python -m pytest tests/depth -q`. Full inference chỉ bật sau khi official revision và command đã được kiểm chứng.\n"
+   ]
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.12.10"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}
 
 --- RAW CONTENT END ---
 

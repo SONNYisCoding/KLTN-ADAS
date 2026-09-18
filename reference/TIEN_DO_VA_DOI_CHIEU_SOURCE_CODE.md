@@ -96,15 +96,29 @@
 
 ---
 
-#### 3.3.2. Phương án Triển khai 1: Phân bổ Độc lập theo Thực nghiệm (Khuyên dùng - Song song & Tối ưu nhất)
-Thay vì chia nhỏ một lượt train qua nhiều tài khoản, chiến lược tối ưu nhất là **gán mỗi tài khoản đảm nhận các đầu việc độc lập trọn vẹn từ Epoch 0 đến khi hội tụ**. Điều này giúp các file logs, TensorBoard, weights (`best.pt`) và run manifest được lưu trữ liền mạch, không có rủi ro ngắt quãng:
+#### 3.3.2. Chiến lược Phân bổ Hạ tầng 2 Giai đoạn Chuẩn kiến trúc (Khuyên dùng - Tối ưu 100%)
+
+Chiến lược triển khai được chia làm 2 giai đoạn rõ ràng: **Song song ở bước duy nhất có thể song song (Screening)** và **Tuần tự 100% trên Account chính cho các bước còn lại** để đảm bảo tính mượt mà và tập trung dữ liệu:
+
+##### GIAI ĐOẠN 1: SÀNG LỌC SONG SONG (PARALLEL SCREENING TRÊN 3 ACCOUNTS)
+Ba bài train Screening (50 epochs) hoàn toàn độc lập được bật nổ máy đồng thời trên 3 tài khoản Kaggle từ phút đầu tiên. Giúp cả 3 mô hình hoàn thành cùng lúc chỉ sau **~4.5 – 5.5 tiếng** (tiết kiệm 66% thời gian chờ đợi):
 
 | Tài khoản | Mã nhiệm vụ | Nội dung thực nghiệm chi tiết | Cấu hình tham số bắt buộc | Sản phẩm bàn giao (Deliverables) |
 | :--- | :---: | :--- | :--- | :--- |
-| **Account 1** *(Triết chính)* | `TR-04`<br>`TR-05` | • Screening **YOLOv10n** (50 epochs)<br>• Screening **YOLOv10s** (50 epochs) | • BDD100K 10 classes<br>• Image size: `640x640`<br>• Patience: `10`, Seed: `17` | Checkpoints (`best.pt`), train/val loss curves, mAP50-95, mAP50, P/R per class, FPS, latency. |
-| **Account 2** *(Mượn 1)* | `TR-06`<br>`TR-07` | • Screening **YOLOv10m** (50 epochs)<br>• Chạy bám vết **ByteTrack** trên KITTI Tracking | • Cùng protocol TR-04/05<br>• ByteTrack fixed config trên cả 3 models (n/s/m) | Log huấn luyện YOLOv10m, bảng đánh giá HOTA, IDF1, MOTA, thống kê ID switches. |
-| **Account 3** *(Mượn 2)* | `TR-08`<br>`TR-09` (P1) | • Lập bảng Pareto Trade-off<br>• Confirmation Top-2 models với **Seed 17** và **Seed 29** | • Train max 100 epochs<br>• Patience: `15`<br>• Seeds: `17`, `29` | File trọng số per-seed, bảng kết quả trung bình Mean ± Std giữa các seed. |
-| **Account 4** *(Mượn 3)* | `TR-09` (P2)<br>`TR-10` | • Confirmation Top-2 models với **Seed 43**<br>• Thí nghiệm bóc tách **Ablation Study** (Baseline vs Proposed) | • Seed: `43` (100 epochs)<br>• Cấu hình cải tiến đề xuất (không sửa protected contract) | Trọng số seed 43, bảng so sánh Baseline vs Proposed ablation, Failure gallery. |
+| **Account 1** *(Triết chính)* | `TR-04` | • Screening **YOLOv10n** (50 epochs) | • BDD100K 10 classes, `imgsz=640`<br>• Batch: `16`, Patience: `10`, Seed: `17` | Checkpoint (`yolov10n_best.pt`), train/val loss curves, mAP50-95, mAP50. |
+| **Account 2** *(Mượn 1)* | `TR-05` | • Screening **YOLOv10s** (50 epochs) | • Cùng protocol TR-04 (`seed=17`) | Checkpoint (`yolov10s_best.pt`), train/val loss curves, mAP50-95, mAP50. |
+| **Account 3** *(Mượn 2)* | `TR-06` | • Screening **YOLOv10m** (50 epochs) | • Cùng protocol TR-04 (`seed=17`) | Checkpoint (`yolov10m_best.pt`), train/val loss curves, mAP50-95, mAP50. |
+
+##### GIAI ĐOẠN 2: ĐÁNH GIÁ & XÁC NHẬN TUẦN TỰ (SEQUENTIAL EXECUTION TRÊN ACCOUNT 1)
+Sau khi Giai đoạn 1 hoàn thành, tập trung 3 file weights (`yolov10n_best.pt`, `yolov10s_best.pt`, `yolov10m_best.pt`) về **Tài khoản chính (Account 1)** để thực hiện tuần tự các bước phụ thuộc:
+
+| Trình tự | Mã nhiệm vụ | Nội dung thực thi chi tiết | Điều kiện đầu vào (Prerequisites) | Sản phẩm bàn giao (Deliverables) |
+| :---: | :---: | :--- | :--- | :--- |
+| **B1** | `TR-07` | • Đánh giá bám vết **ByteTrack** trên KITTI Tracking cho cả 3 mô hình | Cần đủ 3 weights `best.pt` từ `TR-04`, `TR-05`, `TR-06` | Bảng đánh giá HOTA, IDF1, MOTA, thống kê ID switches. |
+| **B2** | `TR-08` | • Lập bảng Pareto Trade-off 4 chiều<br>• Tuyển chọn **Top-2 Candidates** | Cần kết quả mAP/FPS từ TR-04/05/06 + HOTA từ TR-07 | Bảng Pareto Trade-off & Quyết định chọn Top-2 mô hình (VD: Nano & Small). |
+| **B3** | `TR-09` | • Huấn luyện Confirmation **100 epochs** cho Top-2 candidates trên 3 seeds (`17`, `29`, `43`) | Cần danh tính Top-2 mô hình đã chốt ở TR-08 | Checkpoints per-seed, bảng giá trị trung bình $Mean \pm Std$ của mAP/Latency. |
+| **B4** | `TR-10` | • Thí nghiệm bóc tách **Ablation Study** (Baseline vs Proposed) | Cần kết quả Baseline chuẩn đã chốt ở TR-09 | Bảng so sánh đối chứng Baseline vs Proposed, Failure gallery. |
+| **B5** | `TR-11`<br>`TR-12` | • Tải weights chiến thắng về máy Local (GPU **RTX 4060/5060 Ti**) để đo Benchmark toàn nhóm<br>• Đóng gói báo cáo & bàn giao | Cần trọng số `best.pt` cuối cùng từ TR-09/10 | Bảng End-to-End Latency/FPS/VRAM trên đĩa Local, báo cáo KLTN hoàn chỉnh. |
 
 ---
 

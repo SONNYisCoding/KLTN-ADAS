@@ -1,16 +1,19 @@
 import os
+import sys
 import hashlib
 
 def main():
-    root = r"e:\KLTN-ADAS\Phân chia\Khang"
-    out_file = r"e:\KLTN-ADAS\Phân chia\FULL_SOURCE_BUNDLE.md"
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8')
+    root = r"j:\Capstone\KLTN-ADAS\Phân chia\Triết"
+    out_file = r"j:\Capstone\KLTN-ADAS\reference\FULL_SOURCE_BUNDLE.md"
 
     files_to_pack = []
     for dp, _, fns in os.walk(root):
         if any(x in dp for x in ['.pytest_cache', '__pycache__', '.git', 'artifacts']):
             continue
         for fn in fns:
-            if fn.endswith(('.py', '.yaml', '.yml', '.ps1', '.sh', '.toml', '.md')) and not fn.endswith('.jsonl') and not fn.endswith('.json'):
+            if fn.endswith(('.py', '.yaml', '.yml', '.ps1', '.sh', '.toml', '.md', '.ipynb')) and not fn.endswith('.jsonl') and not fn.endswith('.json'):
                 fp = os.path.join(dp, fn)
                 rel = os.path.relpath(fp, root).replace('\\', '/')
                 files_to_pack.append((rel, fp))
