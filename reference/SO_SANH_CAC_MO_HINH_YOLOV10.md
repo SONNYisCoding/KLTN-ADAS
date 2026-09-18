@@ -96,3 +96,42 @@ Bộ họ mô hình YOLOv10 được nhóm nghiên cứu thuộc **Đại học 
 | **`confirmation.yaml`** | `configs/detection/confirmation.yaml` | **KLTN-ADAS (Triết)** | Định nghĩa quy tắc khóa cho giai đoạn Confirmation: 100 epochs, patience 15, batch 16, 3 seeds (17, 29, 43). |
 | **`bdd100k.yaml`** | `working/bdd100k.yaml` (Cell 4) | **KLTN-ADAS (Triết)** | Cấu hình dataset BDD100K và định nghĩa 10 classes ADAS (`0: pedestrian` ... `9: traffic sign`). |
 | **`config.py`** | `src/adas_baselines/detection/config.py` | **KLTN-ADAS (Triết)** | Bộ kiểm thử tự động khóa tham số công bằng, ngăn chặn việc hạ độ phân giải hoặc sửa batch size trái phép. |
+
+---
+
+## 6. PHÂN TÍCH CHUYÊN SÂU: VÌ SAO LOẠI BỎ YOLOV10-L VÀ YOLOV10-X TRONG ĐỒ ÁN KLTN-ADAS?
+
+Việc nhóm nghiên cứu KLTN-ADAS quyết định **không chọn `yolov10l.pt` (Large)** và **`yolov10x.pt` (Extra Large)** mà chỉ tập trung vào bộ ba `{yolov10n, yolov10s, yolov10m}` xuất phát từ 4 luận điểm kỹ thuật và thực tiễn cốt lõi:
+
+### 6.1. Ràng buộc Khắt khe về Thời gian thực trong Chuỗi Pipeline ADAS Đa nhiệm
+Trong một hệ thống ADAS hoàn chỉnh, mô hình Object Detection & Tracking **không chạy đơn độc** mà là một mắt xích trong chuỗi xử lý liên hoàn thời gian thực:
+$$\text{Tổng độ trễ} = T_{\text{Tiền xử lý}} + T_{\text{Detection (YOLO)}} + T_{\text{Tracking (ByteTrack)}} + T_{\text{Lane Detection (Quân)}} + T_{\text{Depth/TTC (Khang)}} + T_{\text{FCW Warning}}$$
+
+* **Yêu cầu an toàn thời gian thực**: Chuẩn an toàn ADAS yêu cầu tần số xử lý tối thiểu $\ge 20 \text{ - } 30\text{ FPS}$ (tương đương tổng độ trễ toàn hệ thống $\le 33.3 \text{ - } 50\text{ ms}$).
+* **Ngân sách thời gian (Latency Budget)**:
+  * **YOLOv10-N / S / M**: Độ trễ suy luận chỉ dao động từ **$1.8\text{ ms} \rightarrow 4.7\text{ ms}$** (trên GPU T4/RTX 4060), để lại phần lớn quỹ thời gian ($> 25\text{ ms}$) cho module Ước lượng độ sâu Monocular Depth (Khang) và Phát hiện làn đường (Quân) chạy mượt mà.
+  * **YOLOv10-L / X**: Độ trễ suy luận tăng vọt lên **$8\text{ ms} \rightarrow 15\text{ ms}+$** và ngốn phần lớn băng thông tính toán của GPU, đẩy tổng độ trễ toàn hệ thống vượt ngưỡng an toàn ($> 60\text{ ms} \implies < 16\text{ FPS}$), gây nguy hiểm cho tính năng Cảnh báo va chạm phía trước (FCW).
+
+### 6.2. Định hướng Triển khai Thực tế trên Thiết bị Nhúng / Cạnh (Edge Computing)
+Đề tài KLTN-ADAS hướng tới ứng dụng thực tế trên xe tự hành và hệ thống hỗ trợ lái xe gắn trên phương tiện, với phần cứng mục tiêu là các vi máy tính nhúng chuyên dụng (như **NVIDIA Jetson Orin Nano, AGX Xavier**) hoặc Laptop trạm mang đi thử nghiệm:
+* **YOLOv10-N**: ~2.3M tham số, 6.7 GFLOPs (siêu nhẹ, vận hành mượt mà cả trên CPU nhúng tiết kiệm năng lượng).
+* **YOLOv10-S**: ~7.2M tham số, 21.6 GFLOPs (**Điểm cân bằng lý tưởng - Sweet Spot** giữa mAP và FPS cho ADAS).
+* **YOLOv10-M**: ~15.4M tham số, 63.4 GFLOPs (Mức trần tải tối đa cho thiết bị biên tầm trung).
+* **YOLOv10-L / X**: Sở hữu **$25.7\text{M} \rightarrow 31.6\text{M}$ tham số** và tiêu tốn **$126 \rightarrow 160\text{ GFLOPs}$**. Mức tiêu thụ điện năng (TDP), tỏa nhiệt và dung lượng VRAM này hoàn toàn không khả thi cho các thiết bị Edge ADAS thực tế trên xe.
+
+### 6.3. Giới hạn Hạ tầng Điện toán Đám mây & Cơ chế Timeout 12h của Kaggle
+Tập dữ liệu BDD100K chứa tới **70.000 ảnh huấn luyện**:
+* **Thời gian huấn luyện với 50 epochs**:
+  * `YOLOv10-N`: $\approx 3.0 \text{ - } 3.5\text{ giờ}$
+  * `YOLOv10-S`: $\approx 4.5 \text{ - } 5.5\text{ giờ}$
+  * `YOLOv10-M`: $\approx 7.5 \text{ - } 9.5\text{ giờ}$
+  * `YOLOv10-L / X`: Dự kiến kéo dài **$16 \text{ - } 25+\text{ giờ}$**.
+* **Nguy cơ sập session**: Kaggle áp dụng giới hạn cứng **12 giờ cho mỗi phiên chạy GPU (Session Timeout)**. Do đó, việc huấn luyện `YOLOv10-L/X` với 70.000 ảnh chắc chắn sẽ bị hệ thống tự động hủy ngang giữa chừng trước khi hoàn thành 50 epochs, đồng thời "đốt cạn" toàn bộ hạn mức 30 giờ GPU/tuần chỉ sau một lần chạy lỗi.
+
+### 6.4. Giá trị Học thuật & Tính Cân bằng (Trade-off Analysis) trong Báo cáo KLTN
+Trong nghiên cứu khoa học và bảo vệ đồ án tốt nghiệp, việc chọn bộ ba `{Nano, Small, Medium}` giúp xây dựng một đường cong Pareto Frontier hoàn chỉnh và có sức thuyết phục cao:
+1. **YOLOv10-N**: Đại diện cho trường hợp **Ưu tiên tốc độ tối đa (High-FPS / Edge Tier)**.
+2. **YOLOv10-S**: Đại diện cho **Cân bằng tối ưu (Optimal Sweet Spot)** giữa độ chính xác và độ trễ.
+3. **YOLOv10-M**: Đại diện cho trường hợp **Ưu tiên độ chính xác cao nhất (High-Precision / Workstation Tier)** trong giới hạn chấp nhận được của hệ thống nhúng.
+
+👉 **Kết luận**: Việc lựa chọn tập trung vào **`yolov10n`**, **`yolov10s`**, và **`yolov10m`** là quyết định hoàn toàn đúng đắn, khoa học và chặt chẽ cả về mặt kỹ thuật thuật toán, an toàn ADAS thời gian thực, hạ tầng điện toán và giá trị báo cáo học thuật.

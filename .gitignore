@@ -1,0 +1,8 @@
+*.zip
+*.pt
+*.pth
+*.onnx
+yolov10-pre-trained/
+__pycache__/
+*.egg-info/
+runs/

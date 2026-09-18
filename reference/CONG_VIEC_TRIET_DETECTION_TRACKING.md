@@ -222,15 +222,31 @@ yolo detect train data=bdd100k.yaml model=yolov10s.pt epochs=100 patience=15 see
 
 ## 🚀 BƯỚC 11: PHƯƠNG ÁN THIẾT KẾ NOTEBOOK MASTER "RUN ALL" TRÊN KAGGLE (AUTOMATED END-TO-END)
 
-Để Triết hoặc bất kỳ thành viên nào chỉ cần nhấn **"Run All" (hoặc "Save & Run All / Commit")** trên Kaggle là toàn bộ quy trình tự động chạy từ đầu đến cuối mà không bị dừng giữa chừng hay lỗi đường dẫn, Notebook Master trên Kaggle được thiết kế theo cấu trúc chuẩn **7 Cells tự động** sau:
+### 📦 Chuẩn bị Dataset `kltn-adas-source-bundle` trên Kaggle:
+Để Notebook tự động chạy mà không cần tải ngầm weights từ internet (`auto_download: false`), nhóm đóng gói Dataset `kltn-adas-source-bundle` gồm:
+```
+kltn-adas-source-bundle/
+├── FULL_SOURCE_BUNDLE.md          (Gói toàn bộ 69 files mã nguồn dự án)
+└── yolov10-pre-trained/           (Thư mục chứa 3 file weights chính thống)
+    ├── yolov10n.pt                (~5.5 MB)
+    ├── yolov10s.pt                (~16.4 MB)
+    └── yolov10m.pt                (~32.8 MB)
+```
 
-### 🧩 Cell 1: Khởi tạo Môi trường, Thiết lập ADAS_DATA_ROOT & Bung Mã nguồn Dự án
+#### 🔗 Link Tải Trực Tiếp Chính Thống từ THU-MIG / Ultralytics Release:
+* **`yolov10n.pt`**: `https://github.com/THU-MIG/yolov10/releases/download/v1.1/yolov10n.pt` *(hoặc mirror: `https://github.com/ultralytics/assets/releases/download/v8.2.0/yolov10n.pt`)*
+* **`yolov10s.pt`**: `https://github.com/THU-MIG/yolov10/releases/download/v1.1/yolov10s.pt` *(hoặc mirror: `https://github.com/ultralytics/assets/releases/download/v8.2.0/yolov10s.pt`)*
+* **`yolov10m.pt`**: `https://github.com/THU-MIG/yolov10/releases/download/v1.1/yolov10m.pt` *(hoặc mirror: `https://github.com/ultralytics/assets/releases/download/v8.2.0/yolov10m.pt`)*
+
+---
+
+### 🧩 Cell 1: Khởi tạo Môi trường, Nạp Mã nguồn & Pre-trained Weights Tự động
 ```python
-# [CELL 1] Cài đặt dependencies, trỏ ADAS_DATA_ROOT, bung source code và đăng ký package editable
+# [CELL 1] Cài đặt dependencies, trỏ ADAS_DATA_ROOT, bung source code, nạp weights và đăng ký package editable
 import os, sys, shutil
 
-# 1. Cài đặt các thư viện cần thiết với cờ --no-warn-conflicts loại bỏ cảnh báo phụ thuộc
-!pip install -q --no-warn-conflicts ultralytics==8.2.50 lapx cython_bbox
+# 1. Cài đặt các thư viện cần thiết (giữ nguyên môi trường NumPy 2.x gốc của Kaggle Python 3.12 tránh xung đột C-ABI)
+!pip install -q --no-build-isolation cython_bbox lapx ultralytics
 
 # 2. Định nghĩa cấu trúc thư mục làm việc và trỏ ADAS_DATA_ROOT với chuỗi Fallback Chain 3 cấp an toàn
 WORKSPACE = "/kaggle/working/KLTN_Detection"
@@ -269,11 +285,22 @@ if os.path.exists(BUNDLE_FILE):
                 out_f.write(raw_content)
         print(f"✅ Phục dựng thành công {len(blocks)} files mã nguồn vào {WORKSPACE}!")
 
-# 4. Đăng ký package adas_baselines ở dạng editable
+# 4. Tự động sao chép các trọng số pre-trained từ gói kltn-adas-source-bundle vào Workspace
+PRETRAINED_DIR = os.path.join(os.path.dirname(BUNDLE_FILE), "yolov10-pre-trained")
+if os.path.exists(PRETRAINED_DIR):
+    print("⏳ Đang nạp các file weights pre-trained vào Workspace...")
+    for weight_name in ["yolov10n.pt", "yolov10s.pt", "yolov10m.pt"]:
+        src_weight = os.path.join(PRETRAINED_DIR, weight_name)
+        dst_weight = os.path.join(WORKSPACE, weight_name)
+        if os.path.exists(src_weight) and not os.path.exists(dst_weight):
+            shutil.copy(src_weight, dst_weight)
+    print("✅ Đã nạp thành công các file pre-trained weights (yolov10n/s/m.pt) vào Workspace!")
+
+# 5. Đăng ký package adas_baselines ở dạng editable
 if os.path.exists(os.path.join(WORKSPACE, "pyproject.toml")):
     !pip install -e . -q
 
-print("🎉 Môi trường và Dữ liệu đã sẵn sàng 100% để thực thi!")
+print("🎉 Môi trường, Mã nguồn và Pre-trained Weights đã sẵn sàng 100% để thực thi!")
 ```
 
 ### 🧩 Cell 2: Kiểm tra GPU & Xác minh Tính Toàn vẹn (Contract & Environment Tests)
