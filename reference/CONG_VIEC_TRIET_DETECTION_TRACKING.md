@@ -354,8 +354,17 @@ print("✅ Đã tạo bdd100k.yaml thành công!")
 ### 🧩 Cell 5: Thực thi Huấn luyện Tự động (Training Pipeline Linh hoạt theo Account)
 ```python
 # [CELL 5] Huấn luyện mô hình theo cấu hình khóa (Giai đoạn 1 Screening hoặc Giai đoạn 2 Confirmation)
-import os
+import os, torch
 from ultralytics import YOLO
+
+# 🛠 Khắc phục triệt để thay đổi weights_only mặc định của PyTorch 2.6+ cho Ultralytics Checkpoints
+import torch
+_orig_torch_load = torch.load
+def _patched_torch_load(*args, **kwargs):
+    if "weights_only" not in kwargs:
+        kwargs["weights_only"] = False
+    return _orig_torch_load(*args, **kwargs)
+torch.load = _patched_torch_load
 
 # 📌 Phân bổ Mô hình theo Tài khoản ở Giai đoạn 1 Screening (50 Epochs):
 #   - Account 1 (Triết chính):  MODEL_VARIANT = "yolov10n.pt" -> RUN_NAME = "yolov10n_screening"
