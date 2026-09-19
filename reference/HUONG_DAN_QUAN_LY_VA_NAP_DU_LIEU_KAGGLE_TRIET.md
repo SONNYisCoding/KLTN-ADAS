@@ -144,7 +144,56 @@ print("🎉 Môi trường và Dữ liệu đã sẵn sàng 100% để thực th
 
 ---
 
-## 🔄 5. QUY TRÌNH TẬP HỢP CHECKPOINTS GIỮA CÁC TÀI KHOẢN (MULTI-ACCOUNT AGGREGATION PROTOCOL)
+## 🔄 5. QUY TRÌNH NẠP CHECKPOINT & HUẤN LUYỆN NỐI TIẾP ĐA PHIÊN (MULTI-SESSION RESUME WORKFLOW)
+
+Do giới hạn cứng **12 giờ/session** của Kaggle, trong khi tập dữ liệu BDD100K gồm 70.000 ảnh:
+* **`YOLOv10-N`**: Hoàn tất 50 Epochs trong **1 phiên duy nhất** ($\approx 11.4\text{ giờ}$).
+* **`YOLOv10-S`**: Cần **2 phiên** ($\approx 18.0\text{ giờ}$ tổng cộng: Pha 1 chạy $\approx 33$ Epochs; Pha 2 chạy tiếp $34 \rightarrow 50$ Epochs).
+* **`YOLOv10-M`**: Cần **3 phiên** ($\approx 33.5\text{ giờ}$ tổng cộng: Pha 1 chạy 17 Epochs; Pha 2 chạy $18 \rightarrow 34$ Epochs; Pha 3 chạy $35 \rightarrow 50$ Epochs).
+
+### 5.1. Quy trình Thao tác Tạo Notebook Riêng cho Pha Tiếp theo (Khuyên dùng)
+Để bảo toàn 100% output và tránh rủi ro ghi đè file:
+1. **Tạo Notebook mới**: Trên Kaggle, tạo một Notebook mới với tên rõ ràng (ví dụ: `kltn-detection-v2-yolov10s-phase2` hoặc `kltn-detection-v2-yolov10m-phase2`).
+2. **Nạp 2 nguồn Input bắt buộc**:
+   * **Nguồn 1 (Dataset)**: `kltn-adas-merged-data` và `kltn-adas-source-bundle`.
+   * **Nguồn 2 (Checkpoint Pha trước)**: Bấm nút **`+ Add Input`** $\rightarrow$ Tab **`Your Work`** $\rightarrow$ Tìm và bấm chọn Notebook của Pha trước (ví dụ: `kltn-detection-v2-yolov10s` hoặc `kltn-detection-v2-yolov10m`) $\rightarrow$ Bấm **Add**.
+3. **Xác minh đường dẫn Checkpoint được mount**:
+   * Cho `yolov10s`: `/kaggle/input/kltn-detection-v2-yolov10s/KLTN_Detection/runs/detect/yolov10s_screening/weights/last.pt`
+   * Cho `yolov10m` (Pha 2): `/kaggle/input/kltn-detection-v2-yolov10m/KLTN_Detection/runs/detect/yolov10m_screening/weights/last.pt`
+   * Cho `yolov10m` (Pha 3): `/kaggle/input/kltn-detection-v2-yolov10m-phase2/KLTN_Detection/runs/detect/yolov10m_screening/weights/last.pt`
+
+### 5.2. Nguyên lý Thực thi: Bắt buộc chạy lại Cell 1 đến Cell 4 trước khi chạy Cell 5-A
+* Khi bấm **"Save Version / Run All & Commit"**, Kaggle cấp phát một Docker container mới toanh (thư mục `/kaggle/working/` rỗng).
+* **Bắt buộc phải chạy tuần tự Cell 1 $\rightarrow$ 4** ($\sim 40\text{s}$) để:
+  * Phục dựng mã nguồn và thư viện (`Cell 1`).
+  * Kiểm tra môi trường (`Cell 2`).
+  * Tạo lại Symlink ảnh và file `/kaggle/working/bdd100k.yaml` (`Cell 3 & 4`).
+* Sau đó, thực thi **Cell 5-A (Mã nguồn Resume Training)**:
+  ```python
+  # [CELL 5-A] Huấn luyện Nối tiếp từ Checkpoint Pha trước
+  import os, torch
+  from ultralytics import YOLO
+
+  # Patch weights_only an toàn
+  _orig_torch_load = torch.load
+  def _patched_torch_load(*args, **kwargs):
+      if "weights_only" not in kwargs:
+          kwargs["weights_only"] = False
+      return _orig_torch_load(*args, **kwargs)
+  torch.load = _patched_torch_load
+
+  # Đường dẫn tường minh trỏ tới file last.pt từ Input của Notebook Pha trước
+  LAST_CKPT = "/kaggle/input/kltn-detection-v2-yolov10m/KLTN_Detection/runs/detect/yolov10m_screening/weights/last.pt"
+
+  print(f"🔄 Đang nạp checkpoint và tiếp tục huấn luyện từ: {LAST_CKPT}...")
+  model = YOLO(LAST_CKPT)
+  results = model.train(resume=True)
+  print("✅ Huấn luyện nối tiếp hoàn tất!")
+  ```
+
+---
+
+## 🔄 6. QUY TRÌNH TẬP HỢP CHECKPOINTS GIỮA CÁC TÀI KHOẢN (MULTI-ACCOUNT AGGREGATION PROTOCOL)
 
 Khi chạy song song 3 tài khoản ở Phase 1 (Screening TR-04/05/06), kết quả cần được tập hợp về **Account 1 (Triết chính)** để thực hiện các bước tuần tự Phase 2 (TR-07 -> TR-12):
 
@@ -155,7 +204,7 @@ Khi chạy song song 3 tài khoản ở Phase 1 (Screening TR-04/05/06), kết q
 ### 2. Hai Phương án Tập hợp Checkpoints về Account 1
 
 - **Phương án A (Khuyên dùng - Trực quan via Local Download/Upload)**:
-  1. **Tải file kết quả**: Sau khi Account 2 (`yolov10s`) và Account 3 (`yolov10m`) chạy xong *Commit*, truy cập tab **Output** trên trình duyệt, tải 2 file zip artifacts (`yolov10s_screening_artifacts.zip` $\sim 22.5\text{MB}$ và `yolov10m_screening_artifacts.zip` $\sim 47.3\text{MB}$) về đĩa máy tính.
+  1. **Tải file kết quả**: Sau khi Account 2 (`yolov10s`) và Account 3 (`yolov10m`) hoàn thành tất cả các pha huấn luyện, truy cập tab **Output** trên trình duyệt, tải file `best.pt` hoặc zip artifacts về đĩa máy tính.
   2. **Upload lên Account 1**: Mở Notebook ở **Account 1**, chọn **"+ Add Input" $\rightarrow$ "Upload New Dataset"**, tải 2 file vừa download lên dưới dạng Input Datasets.
   3. **Mount tự động**: Máy chủ Account 1 tự động nhận 2 file weights tại:
      - `/kaggle/input/yolov10s-screening-weights/best.pt`
@@ -167,7 +216,7 @@ Khi chạy song song 3 tài khoản ở Phase 1 (Screening TR-04/05/06), kết q
 
 ---
 
-## 🚀 6. KHẢ NĂNG MỞ RỘNG CHO GIAI ĐOẠN TIẾP THEO (MULTITASK SOTA & END-TO-END)
+## 🚀 7. KHẢ NĂNG MỞ RỘNG CHO GIAI ĐOẠN TIẾP THEO (MULTITASK SOTA & END-TO-END)
 
 Quy trình nạp dữ liệu đĩa phẳng với gốc `canonical/` mang lại khả năng mở rộng tuyệt vời:
 * **Tích hợp phần của Khang & Quân**: Sau này khi cần làm bài toán MultiTask SOTA hoặc Benchmark Full Pipeline toàn nhóm, chỉ cần dùng tính năng **"New Version"** trên Dataset `kltn-adas-merged-data` để upload bổ sung gói `02_QUAN_CULANE` (thư mục `CULane`) và `03_KHANG_DEPTH_TTC` (thư mục `NYUv2_TTC`).
@@ -182,3 +231,4 @@ Quy trình nạp dữ liệu đĩa phẳng với gốc `canonical/` mang lại k
       └── NYUv2_TTC/     <-- Khang (Depth Estimation)
   ```
 * Toàn bộ dự án sẽ dùng chung một Dataset duy nhất mà không cần thay đổi bất kỳ dòng mã nguồn truy xuất dữ liệu nào.
+

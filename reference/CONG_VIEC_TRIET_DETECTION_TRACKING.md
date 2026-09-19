@@ -89,40 +89,52 @@ $ADAS_DATA_ROOT/canonical/BDD100K/labels/100k/val/*.txt
   - Test fairness: [`tests/detection/test_config.py`](file:///j:/Capstone/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/tests/detection/test_config.py)
 
 ### 📌 Thao tác thực hiện (Áp dụng Phân bổ Song song 3 Accounts Kaggle):
-Triết phân bổ 3 bài toán chạy đồng thời 100% trên 3 tài khoản Kaggle (mỗi tài khoản đảm nhận 1 mô hình):
+Triết phân bổ 3 bài toán chạy đồng thời trên 3 tài khoản Kaggle, với số liệu đo lường thực tế trên GPU Tesla T4 như sau:
 
 1. **`TR-04` (YOLOv10n - Account 1: Triết chính)**:
+   * **Tốc độ thực tế**: $\approx 6.0\text{ it/s}$ ($\sim 13.5 \text{ - } 14.5\text{ phút/epoch}$).
+   * **Thời gian hoàn thành**: **1 Phiên duy nhất** ($\approx 11.4\text{ giờ} = 50\text{ Epochs}$).
    ```bash
    yolo detect train data=bdd100k.yaml model=yolov10n.pt epochs=50 imgsz=640 batch=16 patience=10 seed=17 name=yolov10n_screening
    ```
 2. **`TR-05` (YOLOv10s - Account 2: Mượn 1)**:
+   * **Tốc độ thực tế**: $\approx 3.4\text{ it/s}$ ($\sim 21.5\text{ phút/epoch}$).
+   * **Kế hoạch thực thi**: **2 Phiên chạy nối tiếp** (Tổng cộng $\approx 18.0\text{ giờ}$):
+     * *Pha 1*: Epoch $1 \rightarrow 33$ ($\approx 11.8\text{ giờ}$).
+     * *Pha 2*: Epoch $34 \rightarrow 50$ ($\approx 6.0\text{ giờ}$, chạy nối tiếp từ `last.pt` của Pha 1).
    ```bash
+   # Pha 1 (Train Mới)
    yolo detect train data=bdd100k.yaml model=yolov10s.pt epochs=50 imgsz=640 batch=16 patience=10 seed=17 name=yolov10s_screening
    ```
 3. **`TR-06` (YOLOv10m - Account 3: Mượn 2)**:
+   * **Tốc độ thực tế**: $\approx 1.9\text{ it/s}$ ($\sim 40.2\text{ phút/epoch}$).
+   * **Kế hoạch thực thi**: **3 Phiên chạy nối tiếp** (Tổng cộng $\approx 33.5\text{ giờ}$):
+     * *Pha 1*: Epoch $1 \rightarrow 17$ ($11.52\text{ giờ}$).
+     * *Pha 2*: Epoch $18 \rightarrow 34$ ($11.5\text{ giờ}$, chạy nối tiếp từ `last.pt` của Pha 1).
+     * *Pha 3*: Epoch $35 \rightarrow 50$ ($10.5\text{ giờ}$, chạy nối tiếp từ `last.pt` của Pha 2).
    ```bash
+   # Pha 1 (Train Mới)
    yolo detect train data=bdd100k.yaml model=yolov10m.pt epochs=50 imgsz=640 batch=16 patience=10 seed=17 name=yolov10m_screening
    ```
 - **Quy tắc công bằng (Fairness Rules)**: Giữ nguyên `imgsz=640`, `batch=16`, `seed=17`, cùng augmentation `shared_bdd100k_v1`. Không được hạ độ phân giải riêng của bản Medium để gian lận FPS.
 
-### 📦 Hướng dẫn Quy trình Tập hợp Checkpoints từ Account 2 & 3 về Account 1 (Giai đoạn 2 Transition)
+### 📦 Hướng dẫn Quy trình Huấn luyện Nối tiếp (Resume) & Tập hợp Checkpoints về Account 1
 
 #### 1. Nguyên lý Khởi tạo Session trên Kaggle (Container Clean State)
-- Mỗi khi bạn mở một Session mới hoặc bấm **"Save & Run All (Commit)"**, Kaggle sẽ khởi tạo một môi trường Docker sạch sẽ (`fresh container`).
-- Do đó, khi bắt đầu thực thi ở bất kỳ account nào, Notebook sẽ **tự động chạy nối tiếp từ Cell 1 đến Cell 4** ($\sim 45\text{ giây}$) để cài đặt dependencies, mount dữ liệu và nạp lại package `adas_baselines` trước khi thực hiện bước huấn luyện ở Cell 5 hay đánh giá ở Cell 6.
+- Mỗi khi bạn mở một Session mới hoặc bấm **"Save & Run All (Commit)"**, Kaggle sẽ khởi tạo một môi trường Docker sạch sẽ (`fresh container` với `/kaggle/working/` rỗng).
+- Do đó, khi chạy Notebook ở bất kỳ pha nào, Notebook **bắt buộc phải chạy tuần tự từ Cell 1 đến Cell 4** ($\sim 40\text{ giây}$) để cài đặt dependencies, mount dữ liệu ảnh và tạo file `bdd100k.yaml` trước khi thực hiện bước huấn luyện ở Cell 5 (hoặc Cell 5-A).
 
-#### 2. Hai Phương án Tập hợp File Trọng số (`best.pt`) về Account 1
+#### 2. Thao tác Tạo Notebook Nối tiếp cho Pha 2 & Pha 3
+- Tạo Notebook mới trên Kaggle (ví dụ: `kltn-detection-v2-yolov10s-phase2` hoặc `kltn-detection-v2-yolov10m-phase2`).
+- Nhấn **`+ Add Input`** $\rightarrow$ Tab **`Your Work`** $\rightarrow$ Chọn Notebook của Pha trước $\rightarrow$ Bấm **Add**.
+- Trong Notebook mới, chạy tuần tự Cell 1 $\rightarrow$ Cell 4 $\rightarrow$ Chạy **Cell 5-A** (Resume code) $\rightarrow$ Cell 6 $\rightarrow$ Cell 7.
 
-- **Phương án 1 (Khuyên dùng - Trực quan & Nhanh chóng qua Local)**:
-  1. **Tải kết quả về máy tính**: Sau khi Account 2 (train `yolov10s`) và Account 3 (train `yolov10m`) hoàn thành *Commit*, mở tab **Output** trên trình duyệt, tải 2 file zip artifacts (`yolov10s_screening_artifacts.zip` $\sim 22.5\text{MB}$ và `yolov10m_screening_artifacts.zip` $\sim 47.3\text{MB}$) hoặc file `best.pt` về máy cá nhân.
-  2. **Tải lên Account 1**: Bật Notebook chính ở **Account 1**, chọn nút **"+ Add Input" $\rightarrow$ "Upload New Dataset"**, tải 2 file vừa download lên thành Input Datasets của Account 1.
-  3. **Truy cập tự động**: Thư mục Input của Account 1 sẽ nhận ngay các file trọng số tại đường dẫn:
-     - `/kaggle/input/yolov10s-screening-weights/best.pt`
-     - `/kaggle/input/yolov10m-screening-weights/best.pt`
-
-- **Phương án 2 (Tạo Kaggle Dataset trực tiếp trên Cloud)**:
-  1. Trên trang Output của Account 2 & 3, bấm nút **"Create Dataset"** tạo dataset riêng và bật chia sẻ cho Account 1 (hoặc để Public).
-  2. Tại Notebook trên Account 1, bấm **"+ Add Input"**, tìm tên Dataset vừa tạo và bấm **Add** để mount trực tiếp không qua đĩa Local.
+#### 3. Tập hợp File Trọng số Hoàn chỉnh (`best.pt`) về Account 1 (Giai đoạn Transition)
+- Sau khi tất cả các pha của Account 2 (`yolov10s`) và Account 3 (`yolov10m`) hoàn tất 50 epochs, tải file `best.pt` hoặc zip artifacts từ tab **Output** về máy tính và upload vào Account 1 qua **"+ Add Input" $\rightarrow$ "Upload New Dataset"**.
+- Khi đó Account 1 có đầy đủ cả 3 model:
+  - `/kaggle/input/yolov10n-screening-weights/best.pt` (từ Account 1)
+  - `/kaggle/input/yolov10s-screening-weights/best.pt` (từ Account 2)
+  - `/kaggle/input/yolov10m-screening-weights/best.pt` (từ Account 3)
 
 
 ---
@@ -378,14 +390,18 @@ with open("/kaggle/working/bdd100k.yaml", "w") as f:
 print("✅ Đã tạo bdd100k.yaml thành công!")
 ```
 
-### 🧩 Cell 5: Thực thi Huấn luyện Tự động (Training Pipeline Linh hoạt theo Account)
+### 🧩 Cell 5: Thực thi Huấn luyện Mới từ Đầu (Pha 1 - Khởi tạo từ Pre-trained Weights)
+> **Phạm vi áp dụng**: 
+> - `YOLOv10-N`: Chạy 1 lần duy nhất từ Epoch $1 \rightarrow 50$ (Thời gian $\approx 11.4\text{ giờ}$).
+> - `YOLOv10-S` (Pha 1): Chạy từ Epoch $1 \rightarrow 33$ ($\approx 11.8\text{ giờ}$).
+> - `YOLOv10-M` (Pha 1): Chạy từ Epoch $1 \rightarrow 17$ ($\approx 11.52\text{ giờ}$).
+
 ```python
-# [CELL 5] Huấn luyện mô hình theo cấu hình khóa (Giai đoạn 1 Screening hoặc Giai đoạn 2 Confirmation)
+# [CELL 5] Huấn luyện mô hình từ đầu (Pha 1 Screening)
 import os, torch
 from ultralytics import YOLO
 
 # 🛠 Khắc phục triệt để thay đổi weights_only mặc định của PyTorch 2.6+ cho Ultralytics Checkpoints
-import torch
 _orig_torch_load = torch.load
 def _patched_torch_load(*args, **kwargs):
     if "weights_only" not in kwargs:
@@ -393,7 +409,7 @@ def _patched_torch_load(*args, **kwargs):
     return _orig_torch_load(*args, **kwargs)
 torch.load = _patched_torch_load
 
-# 📌 Phân bổ Mô hình theo Tài khoản ở Giai đoạn 1 Screening (50 Epochs):
+# 📌 Cấu hình Mô hình cho từng Account:
 #   - Account 1 (Triết chính):  MODEL_VARIANT = "yolov10n.pt" -> RUN_NAME = "yolov10n_screening"
 #   - Account 2 (Mượn 1):       MODEL_VARIANT = "yolov10s.pt" -> RUN_NAME = "yolov10s_screening"
 #   - Account 3 (Mượn 2):       MODEL_VARIANT = "yolov10m.pt" -> RUN_NAME = "yolov10m_screening"
@@ -419,6 +435,49 @@ results = model.train(
     exist_ok=True
 )
 print(f"✅ Huấn luyện {RUN_NAME} hoàn tất!")
+```
+
+---
+
+### 🧩 Cell 5-A: Thực thi Huấn luyện Nối tiếp (Pha 2 & Pha 3 - Resume từ Checkpoint `last.pt`)
+> **Phạm vi áp dụng**: 
+> - `YOLOv10-S` (Pha 2): Chạy nối tiếp từ Epoch $34 \rightarrow 50$ ($\approx 6.0\text{ giờ}$).
+> - `YOLOv10-M` (Pha 2): Chạy nối tiếp từ Epoch $18 \rightarrow 34$ ($\approx 11.5\text{ giờ}$).
+> - `YOLOv10-M` (Pha 3): Chạy nối tiếp từ Epoch $35 \rightarrow 50$ ($\approx 10.5\text{ giờ}$).
+>
+> *(Lưu ý: Trong Notebook Pha 2/3, vẫn phải bấm Run All chạy Cell 1 $\rightarrow$ 4 để bung code và tạo `bdd100k.yaml` trước khi chạy Cell 5-A).*
+
+```python
+# [CELL 5-A] Huấn luyện Nối tiếp từ Checkpoint của Pha trước (Resume Training)
+import os, torch
+from ultralytics import YOLO
+
+# 🛠 Khắc phục triệt để weights_only cho PyTorch 2.6+
+_orig_torch_load = torch.load
+def _patched_torch_load(*args, **kwargs):
+    if "weights_only" not in kwargs:
+        kwargs["weights_only"] = False
+    return _orig_torch_load(*args, **kwargs)
+torch.load = _patched_torch_load
+
+# 📌 Cấu hình đường dẫn checkpoint tường minh theo từng mô hình và pha:
+# 1. Cho YOLOv10s (Pha 2):
+#    LAST_CKPT = "/kaggle/input/kltn-detection-v2-yolov10s/KLTN_Detection/runs/detect/yolov10s_screening/weights/last.pt"
+# 2. Cho YOLOv10m (Pha 2):
+#    LAST_CKPT = "/kaggle/input/kltn-detection-v2-yolov10m/KLTN_Detection/runs/detect/yolov10m_screening/weights/last.pt"
+# 3. Cho YOLOv10m (Pha 3):
+#    LAST_CKPT = "/kaggle/input/kltn-detection-v2-yolov10m-phase2/KLTN_Detection/runs/detect/yolov10m_screening/weights/last.pt"
+
+LAST_CKPT = "/kaggle/input/kltn-detection-v2-yolov10m/KLTN_Detection/runs/detect/yolov10m_screening/weights/last.pt"
+
+if not os.path.exists(LAST_CKPT):
+    raise FileNotFoundError(f"❌ Không tìm thấy checkpoint tại: {LAST_CKPT}. Vui lòng kiểm tra lại Input Notebook đã nạp trên Kaggle!")
+
+print(f"🔄 Nạp checkpoint và TIẾP TỤC huấn luyện nối tiếp từ: {LAST_CKPT}...")
+model = YOLO(LAST_CKPT)
+results = model.train(resume=True)
+
+print(f"✅ Huấn luyện nối tiếp hoàn tất!")
 ```
 
 ### 🧩 Cell 6: Đánh giá Benchmark Tự động & Bám vết ByteTrack (`TR-07`)
