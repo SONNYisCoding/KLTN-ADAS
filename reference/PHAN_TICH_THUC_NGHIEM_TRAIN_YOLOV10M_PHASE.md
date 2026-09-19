@@ -106,17 +106,18 @@ flowchart TD
     end
 ```
 
-### Chi tiết các Pha thực hiện:
-1. **Pha 1 (Đã đạt được)**:
-   * Chạy từ epoch 1 đến 17.
-   * Tạo ra checkpoint nền tảng `last.pt` (Epoch 17) và `best.pt`.
+### Chi tiết các Pha thực hiện (Quy trình 4 Bước Chuẩn hóa):
+1. **Pha 1 (Đã hoàn thành)**:
+   * Chạy từ epoch 1 đến 17 trên notebook `KLTN_Detection_v2_yolov10m`.
+   * Lưu lại toàn bộ thư mục `runs/detect/yolov10m_screening/` (gồm `last.pt`, `best.pt`, `results.csv`, `args.yaml`).
 2. **Pha 2 (Thực hiện tiếp theo)**:
-   * Thêm dataset Input từ Output của Pha 1 (`KLTN_Detection_v2_yolov10m`).
-   * Chạy lệnh `model = YOLO(resume_checkpoint); results = model.train(resume=True)`.
-   * Hệ thống sẽ chạy nối tiếp từ Epoch 18 đến Epoch 34.
+   * **Bước 1**: Tại tab Output của Pha 1, bấm `Create Dataset` đặt tên: `kltn-detection-v2-yolov10m-to-phase-2`.
+   * **Bước 2**: Từ notebook Pha 1, chọn `Copy & Edit` đổi tên thành `KLTN_Detection_v2_yolov10m_phase2`.
+   * **Bước 3**: Bấm `+ Add Input` $\rightarrow$ Thêm dataset `kltn-detection-v2-yolov10m-to-phase-2`.
+   * **Bước 4**: Chạy `Save & Run All`. Cell 5-A sẽ copy thư mục `runs` vào workspace và chạy `model.train(resume=True)` nối tiếp từ Epoch $18 \rightarrow 34$.
 3. **Pha 3 (Về đích)**:
-   * Nối tiếp từ Epoch 35 đến Epoch 50.
-   * Chạy tự động Cell 6 (Đánh giá mAP Validation & ByteTrack Benchmark) và Cell 7 (Đóng gói Artifacts SHA-256).
+   * Lặp lại quy trình: Tạo Dataset `kltn-detection-v2-yolov10m-to-phase-3` từ Output Pha 2 $\rightarrow$ Nhân bản Notebook `..._phase3` $\rightarrow$ Nối tiếp từ Epoch $35 \rightarrow 50$.
+   * Tự động chạy Cell 6 (Đánh giá mAP Validation & ByteTrack Benchmark) và Cell 7 (Đóng gói Checkpoint Hoàn chỉnh và tính SHA-256).
 
 ---
 

@@ -151,45 +151,54 @@ Do giới hạn cứng **12 giờ/session** của Kaggle, trong khi tập dữ l
 * **`YOLOv10-S`**: Cần **2 phiên** ($\approx 18.0\text{ giờ}$ tổng cộng: Pha 1 chạy $\approx 33$ Epochs; Pha 2 chạy tiếp $34 \rightarrow 50$ Epochs).
 * **`YOLOv10-M`**: Cần **3 phiên** ($\approx 33.5\text{ giờ}$ tổng cộng: Pha 1 chạy 17 Epochs; Pha 2 chạy $18 \rightarrow 34$ Epochs; Pha 3 chạy $35 \rightarrow 50$ Epochs).
 
-### 5.1. Quy trình Thao tác Tạo Notebook Riêng cho Pha Tiếp theo (Khuyên dùng)
-Để bảo toàn 100% output và tránh rủi ro ghi đè file:
-1. **Tạo Notebook mới**: Trên Kaggle, tạo một Notebook mới với tên rõ ràng (ví dụ: `kltn-detection-v2-yolov10s-phase2` hoặc `kltn-detection-v2-yolov10m-phase2`).
-2. **Nạp 2 nguồn Input bắt buộc**:
-   * **Nguồn 1 (Dataset)**: `kltn-adas-merged-data` và `kltn-adas-source-bundle`.
-   * **Nguồn 2 (Checkpoint Pha trước)**: Bấm nút **`+ Add Input`** $\rightarrow$ Tab **`Your Work`** $\rightarrow$ Tìm và bấm chọn Notebook của Pha trước (ví dụ: `kltn-detection-v2-yolov10s` hoặc `kltn-detection-v2-yolov10m`) $\rightarrow$ Bấm **Add**.
-3. **Xác minh đường dẫn Checkpoint được mount**:
-   * Cho `yolov10s`: `/kaggle/input/kltn-detection-v2-yolov10s/KLTN_Detection/runs/detect/yolov10s_screening/weights/last.pt`
-   * Cho `yolov10m` (Pha 2): `/kaggle/input/kltn-detection-v2-yolov10m/KLTN_Detection/runs/detect/yolov10m_screening/weights/last.pt`
-   * Cho `yolov10m` (Pha 3): `/kaggle/input/kltn-detection-v2-yolov10m-phase2/KLTN_Detection/runs/detect/yolov10m_screening/weights/last.pt`
+### 5.1. Quy trình 4 Bước Thao tác Chuẩn hóa cho Pha Tiếp theo (Khuyên dùng)
+Để bảo toàn 100% output, append liên tục `results.csv` và vẽ biểu đồ 50 epochs hoàn chỉnh:
+1. **Bước 1 (Tạo Dataset từ Output)**: Tại tab **Output** của Notebook pha trước, bấm nút **`Create Dataset`** đặt tên: `<tên_notebook>_to_phase_<số_pha>` (Ví dụ: `kltn-detection-v2-yolov10s-to-phase-2` hoặc `kltn-detection-v2-yolov10m-to-phase-2`).
+2. **Bước 2 (Nhân bản Notebook)**: Từ Notebook pha trước, chọn nút **`Copy & Edit`** và đổi tên Notebook thành: `<tên_notebook>_phase_<số_pha>` (Ví dụ: `KLTN_Detection_v2_yolov10s_phase2`).
+3. **Bước 3 (Gắn Input Dataset)**: Bấm **`+ Add Input`** $\rightarrow$ Tab **`Your Work`** $\rightarrow$ Chọn Dataset vừa tạo ở Bước 1 $\rightarrow$ Bấm **Add**.
+4. **Bước 4 (Thực thi)**: Bấm **`Save Version` $\rightarrow$ `Save & Run All (Commit)`**. Hệ thống sẽ chạy tuần tự Cell 1 $\rightarrow$ 4 ($\sim 40\text{s}$), sau đó Cell 5-A sẽ tự động copy thư mục `runs` cũ vào workspace và kích hoạt `resume=True`.
 
-### 5.2. Nguyên lý Thực thi: Bắt buộc chạy lại Cell 1 đến Cell 4 trước khi chạy Cell 5-A
-* Khi bấm **"Save Version / Run All & Commit"**, Kaggle cấp phát một Docker container mới toanh (thư mục `/kaggle/working/` rỗng).
-* **Bắt buộc phải chạy tuần tự Cell 1 $\rightarrow$ 4** ($\sim 40\text{s}$) để:
-  * Phục dựng mã nguồn và thư viện (`Cell 1`).
-  * Kiểm tra môi trường (`Cell 2`).
-  * Tạo lại Symlink ảnh và file `/kaggle/working/bdd100k.yaml` (`Cell 3 & 4`).
-* Sau đó, thực thi **Cell 5-A (Mã nguồn Resume Training)**:
-  ```python
-  # [CELL 5-A] Huấn luyện Nối tiếp từ Checkpoint Pha trước
-  import os, torch
-  from ultralytics import YOLO
+### 5.2. Mã nguồn Cell 5-A Chuẩn mực (Ghi nối tiếp results.csv & best.pt)
+```python
+# [CELL 5-A] Huấn luyện Nối tiếp từ Dataset Pha trước (Tự động khôi phục runs & ghi nối tiếp results.csv)
+import os, shutil, torch
+from ultralytics import YOLO
 
-  # Patch weights_only an toàn
-  _orig_torch_load = torch.load
-  def _patched_torch_load(*args, **kwargs):
-      if "weights_only" not in kwargs:
-          kwargs["weights_only"] = False
-      return _orig_torch_load(*args, **kwargs)
-  torch.load = _patched_torch_load
+# 🛠 1. Khắc phục PyTorch 2.6+ weights_only cho Ultralytics Checkpoints
+_orig_torch_load = torch.load
+def _patched_torch_load(*args, **kwargs):
+    if "weights_only" not in kwargs: kwargs["weights_only"] = False
+    return _orig_torch_load(*args, **kwargs)
+torch.load = _patched_torch_load
 
-  # Đường dẫn tường minh trỏ tới file last.pt từ Input của Notebook Pha trước
-  LAST_CKPT = "/kaggle/input/kltn-detection-v2-yolov10m/KLTN_Detection/runs/detect/yolov10m_screening/weights/last.pt"
+# 📌 2. Cấu hình bài toán và đường dẫn nguồn từ Dataset vừa tạo
+#    - YOLOv10-S (Pha 2): RUN_NAME = "yolov10s_screening"
+#    - YOLOv10-M (Pha 2): RUN_NAME = "yolov10m_screening"
+#    - YOLOv10-M (Pha 3): RUN_NAME = "yolov10m_screening"
+RUN_NAME = "yolov10s_screening"
 
-  print(f"🔄 Đang nạp checkpoint và tiếp tục huấn luyện từ: {LAST_CKPT}...")
-  model = YOLO(LAST_CKPT)
-  results = model.train(resume=True)
-  print("✅ Huấn luyện nối tiếp hoàn tất!")
-  ```
+# Đường dẫn nguồn từ Dataset Input (Thay đúng tên Dataset bạn đã tạo ở Bước 1)
+SRC_RUN_DIR = f"/kaggle/input/datasets/sonnyiscoding/kltn-detection-v2-yolov10s-to-phase-2/KLTN_Detection/runs/detect/{RUN_NAME}"
+DST_RUN_DIR = f"runs/detect/{RUN_NAME}"
+
+# 📦 3. Khôi phục toàn bộ thư mục runs cũ (weights, results.csv, args.yaml) vào Workspace
+if not os.path.exists(DST_RUN_DIR):
+    if os.path.exists(SRC_RUN_DIR):
+        print(f"📦 Đang nạp thư mục runs cũ từ Dataset vào {DST_RUN_DIR}...")
+        shutil.copytree(SRC_RUN_DIR, DST_RUN_DIR, dirs_exist_ok=True)
+        print("✅ Đã khôi phục dữ liệu runs thành công! results.csv sẽ được ghi nối tiếp.")
+    else:
+        raise FileNotFoundError(f"❌ Không tìm thấy thư mục nguồn tại: {SRC_RUN_DIR}. Vui lòng kiểm tra lại tên Dataset Input!")
+
+# 🚀 4. Kích hoạt Resume Training trực tiếp từ file last.pt trong không gian làm việc
+LOCAL_LAST_CKPT = f"{DST_RUN_DIR}/weights/last.pt"
+print(f"🔄 Bắt đầu HUẤN LUYỆN NỐI TIẾP từ: {LOCAL_LAST_CKPT}...")
+
+model = YOLO(LOCAL_LAST_CKPT)
+results = model.train(resume=True)
+
+print(f"🎉 Huấn luyện nối tiếp hoàn tất! results.csv và best.pt đã được cập nhật trọn vẹn tại {DST_RUN_DIR}!")
+```
 
 ---
 

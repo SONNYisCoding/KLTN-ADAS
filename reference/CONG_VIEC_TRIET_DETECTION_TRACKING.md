@@ -439,45 +439,52 @@ print(f"✅ Huấn luyện {RUN_NAME} hoàn tất!")
 
 ---
 
-### 🧩 Cell 5-A: Thực thi Huấn luyện Nối tiếp (Pha 2 & Pha 3 - Resume từ Checkpoint `last.pt`)
-> **Phạm vi áp dụng**: 
-> - `YOLOv10-S` (Pha 2): Chạy nối tiếp từ Epoch $34 \rightarrow 50$ ($\approx 6.0\text{ giờ}$).
-> - `YOLOv10-M` (Pha 2): Chạy nối tiếp từ Epoch $18 \rightarrow 34$ ($\approx 11.5\text{ giờ}$).
-> - `YOLOv10-M` (Pha 3): Chạy nối tiếp từ Epoch $35 \rightarrow 50$ ($\approx 10.5\text{ giờ}$).
->
-> *(Lưu ý: Trong Notebook Pha 2/3, vẫn phải bấm Run All chạy Cell 1 $\rightarrow$ 4 để bung code và tạo `bdd100k.yaml` trước khi chạy Cell 5-A).*
+### 🧩 Cell 5-A: Thực thi Huấn luyện Nối tiếp (Pha 2 & Pha 3 - Resume qua Dataset Staging)
+> **Quy trình 4 Bước Chuẩn hóa cho Pha Huấn luyện Nối tiếp**:
+> 1. **Bước 1 (Tạo Dataset từ Output)**: Tại tab Output của Notebook pha trước, bấm **`Create Dataset`** đặt tên: `<tên_notebook>_to_phase_<số_pha>` (Ví dụ: `kltn-detection-v2-yolov10s-to-phase-2` hoặc `kltn-detection-v2-yolov10m-to-phase-2`).
+> 2. **Bước 2 (Nhân bản Notebook)**: Từ Notebook pha trước, chọn **`Copy & Edit`** và đổi tên Notebook thành: `<tên_notebook>_phase_<số_pha>` (Ví dụ: `KLTN_Detection_v2_yolov10s_phase2`).
+> 3. **Bước 3 (Gắn Input Dataset)**: Bấm **`+ Add Input`** $\rightarrow$ Tab **`Your Work`** $\rightarrow$ Chọn Dataset vừa tạo ở Bước 1 $\rightarrow$ Bấm **Add**.
+> 4. **Bước 4 (Thực thi)**: Bấm **`Save Version` $\rightarrow$ `Save & Run All (Commit)`**. Hệ thống sẽ chạy Cell 1 $\rightarrow$ 4 ($\sim 40\text{s}$) để setup môi trường, sau đó Cell 5-A sẽ tự động copy thư mục `runs` cũ vào workspace và kích hoạt `resume=True` để ghi nối tiếp `results.csv` và vẽ biểu đồ 50 epochs hoàn chỉnh!
 
 ```python
-# [CELL 5-A] Huấn luyện Nối tiếp từ Checkpoint của Pha trước (Resume Training)
-import os, torch
+# [CELL 5-A] Huấn luyện Nối tiếp từ Dataset Pha trước (Tự động khôi phục runs & ghi nối tiếp results.csv)
+import os, shutil, torch
 from ultralytics import YOLO
 
-# 🛠 Khắc phục triệt để weights_only cho PyTorch 2.6+
+# 🛠 1. Khắc phục PyTorch 2.6+ weights_only cho Ultralytics Checkpoints
 _orig_torch_load = torch.load
 def _patched_torch_load(*args, **kwargs):
-    if "weights_only" not in kwargs:
-        kwargs["weights_only"] = False
+    if "weights_only" not in kwargs: kwargs["weights_only"] = False
     return _orig_torch_load(*args, **kwargs)
 torch.load = _patched_torch_load
 
-# 📌 Cấu hình đường dẫn checkpoint tường minh theo từng mô hình và pha:
-# 1. Cho YOLOv10s (Pha 2):
-#    LAST_CKPT = "/kaggle/input/kltn-detection-v2-yolov10s/KLTN_Detection/runs/detect/yolov10s_screening/weights/last.pt"
-# 2. Cho YOLOv10m (Pha 2):
-#    LAST_CKPT = "/kaggle/input/kltn-detection-v2-yolov10m/KLTN_Detection/runs/detect/yolov10m_screening/weights/last.pt"
-# 3. Cho YOLOv10m (Pha 3):
-#    LAST_CKPT = "/kaggle/input/kltn-detection-v2-yolov10m-phase2/KLTN_Detection/runs/detect/yolov10m_screening/weights/last.pt"
+# 📌 2. Cấu hình bài toán và đường dẫn nguồn từ Dataset vừa tạo
+#    - YOLOv10-S (Pha 2): RUN_NAME = "yolov10s_screening"
+#    - YOLOv10-M (Pha 2): RUN_NAME = "yolov10m_screening"
+#    - YOLOv10-M (Pha 3): RUN_NAME = "yolov10m_screening"
+RUN_NAME = "yolov10s_screening"
 
-LAST_CKPT = "/kaggle/input/kltn-detection-v2-yolov10m/KLTN_Detection/runs/detect/yolov10m_screening/weights/last.pt"
+# Đường dẫn nguồn từ Dataset Input (Thay đúng tên Dataset bạn đã tạo ở Bước 1)
+SRC_RUN_DIR = f"/kaggle/input/datasets/sonnyiscoding/kltn-detection-v2-yolov10s-to-phase-2/KLTN_Detection/runs/detect/{RUN_NAME}"
+DST_RUN_DIR = f"runs/detect/{RUN_NAME}"
 
-if not os.path.exists(LAST_CKPT):
-    raise FileNotFoundError(f"❌ Không tìm thấy checkpoint tại: {LAST_CKPT}. Vui lòng kiểm tra lại Input Notebook đã nạp trên Kaggle!")
+# 📦 3. Khôi phục toàn bộ thư mục runs cũ (weights, results.csv, args.yaml) vào Workspace
+if not os.path.exists(DST_RUN_DIR):
+    if os.path.exists(SRC_RUN_DIR):
+        print(f"📦 Đang nạp thư mục runs cũ từ Dataset vào {DST_RUN_DIR}...")
+        shutil.copytree(SRC_RUN_DIR, DST_RUN_DIR, dirs_exist_ok=True)
+        print("✅ Đã khôi phục dữ liệu runs thành công! results.csv sẽ được ghi nối tiếp.")
+    else:
+        raise FileNotFoundError(f"❌ Không tìm thấy thư mục nguồn tại: {SRC_RUN_DIR}. Vui lòng kiểm tra lại tên Dataset Input!")
 
-print(f"🔄 Nạp checkpoint và TIẾP TỤC huấn luyện nối tiếp từ: {LAST_CKPT}...")
-model = YOLO(LAST_CKPT)
+# 🚀 4. Kích hoạt Resume Training trực tiếp từ file last.pt trong không gian làm việc
+LOCAL_LAST_CKPT = f"{DST_RUN_DIR}/weights/last.pt"
+print(f"🔄 Bắt đầu HUẤN LUYỆN NỐI TIẾP từ: {LOCAL_LAST_CKPT}...")
+
+model = YOLO(LOCAL_LAST_CKPT)
 results = model.train(resume=True)
 
-print(f"✅ Huấn luyện nối tiếp hoàn tất!")
+print(f"🎉 Huấn luyện nối tiếp hoàn tất! results.csv và best.pt đã được cập nhật trọn vẹn tại {DST_RUN_DIR}!")
 ```
 
 ### 🧩 Cell 6: Đánh giá Benchmark Tự động & Bám vết ByteTrack (`TR-07`)
