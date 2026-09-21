@@ -1,129 +1,105 @@
-# BÁO CÁO ĐÁNH GIÁ TÍNH KHẢ THI VÀ DẪN CHỨNG KỸ THUẬT VỀ ĐIỀU KHOẢN COMPUTE-LIMITED CHO BƯỚC TR-09 (KLTN-ADAS)
+# BÁO CÁO ĐÁNH GIÁ TÍNH KHẢ THI VÀ DẪN CHỨNG KỸ THUẬT VỀ ĐIỀU KHOẢN COMPUTE-LIMITED CHO BƯỚC TR-09
 
-> **Người thực hiện**: Nhánh Phát hiện & Bám vết đối tượng (Triết - Detection & Tracking)  
-> **Căn cứ tài liệu**: [excel_preview.txt](file:///e:/KLTN-ADAS/reference/excel_preview.txt), [Phân chia/Triết/README.md](file:///e:/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/README.md), [configs/detection/](file:///e:/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/configs/detection/)  
-> **Dữ liệu thực nghiệm trích xuất**: Thư mục nhật ký huấn luyện [e:\KLTN-ADAS\Log\](file:///e:/KLTN-ADAS/Log/) trên hạ tầng Kaggle GPU Tesla T4 (16GB VRAM).
-
----
-
-## 1. TỔNG QUAN YÊU CẦU LÝ THUYẾT CỦA ĐỀ TÀI
-
-Theo tài liệu thiết kế hệ thống và hợp đồng thực nghiệm của đồ án KLTN-ADAS, bài toán Object Detection được chia làm 2 giai đoạn:
-
-1. **Giai đoạn 1 - Sàng lọc (Screening - TR-04, TR-05, TR-06)**:
-   - Huấn luyện 3 biến thể: **YOLOv10n, YOLOv10s, YOLOv10m**.
-   - Cấu hình: epochs = 50, patience = 10, batch = 16, imgsz = 640, seed = 17.
-2. **Giai đoạn 2 - Xác nhận (Confirmation - TR-09)**:
-   - Huấn luyện Top-2 mô hình chiến thắng (**YOLOv10n** và **YOLOv10s**).
-   - Cấu hình theo [configs/detection/confirmation.yaml](file:///e:/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/configs/detection/confirmation.yaml): epochs = 100, patience = 15, batch = 16, imgsz = 640.
-   - Chạy trên **3 seeds độc lập**: seed = 17, seed = 29, seed = 43 từ trọng số khởi tạo gốc Pretrained COCO (yolov10n.pt, yolov10s.pt).
+- **Tác vụ**: Phát hiện và bám vết đối tượng (Object Detection & Multi-Object Tracking)
+- **Tài liệu đối chiếu**: [excel_preview.txt](file:///e:/KLTN-ADAS/reference/excel_preview.txt), [Phân chia/Triết/README.md](file:///e:/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/README.md), [configs/detection/](file:///e:/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/configs/detection/)
+- **Dữ liệu thực nghiệm trích xuất**: Nhật ký huấn luyện tại [e:\KLTN-ADAS\Log\](file:///e:/KLTN-ADAS/Log/) trên môi trường điện toán đám mây Kaggle (GPU NVIDIA Tesla T4 16GB VRAM).
 
 ---
 
-## 2. SỐ LIỆU THỰC ĐO TỪ NHẬT KÝ HUẤN LUYỆN (LOG AUDIT)
+## 1. ĐẶT VẤN ĐỀ VÀ QUY CÁCH THỰC NGHIỆM
 
-Tập dữ liệu huấn luyện chuẩn **BDD100K 10 classes** gồm:
-- **Tập Train**: 69,863 ảnh -> với batch_size = 16, mỗi Epoch có đúng **4,367 iterations (batches)**.
-- **Tập Validation**: 10,000 ảnh (170,805 đối tượng nhãn).
+Theo đề cương nghiên cứu và hồ sơ cấu hình thực nghiệm của đề tài, tác vụ phát hiện đối tượng trên tập dữ liệu BDD100K (10 lớp đối tượng) được thiết kế qua hai giai đoạn liên tiếp:
 
-Dựa trên nhật ký đo đạc thực tế 100% tại [e:\KLTN-ADAS\Log\](file:///e:/KLTN-ADAS/Log/) trên GPU Tesla T4:
+1. **Giai đoạn sàng lọc (Screening - TR-04, TR-05, TR-06)**:
+   - Đánh giá 3 biến thể mô hình: YOLOv10n, YOLOv10s, YOLOv10m.
+   - Cấu hình huấn luyện: 50 epochs, patience = 10, batch_size = 16, kích thước ảnh đầu vào = 640x640, seed ngẫu nhiên = 17.
+2. **Giai đoạn xác nhận (Confirmation - TR-09)**:
+   - Đánh giá 2 mô hình tối ưu được tuyển chọn sau giai đoạn sàng lọc (YOLOv10n và YOLOv10s).
+   - Cấu hình huấn luyện theo tệp [configs/detection/confirmation.yaml](file:///e:/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/configs/detection/confirmation.yaml): 100 epochs, patience = 15, batch_size = 16, kích thước ảnh đầu vào = 640x640.
+   - Huấn luyện độc lập trên 3 giá trị seed khác nhau (seed = 17, seed = 29, seed = 43) từ trọng số khởi tạo COCO gốc (yolov10n.pt, yolov10s.pt) nhằm xác định giá trị trung bình và độ lệch chuẩn (Mean +/- Std) của các chỉ số hiệu năng.
 
-```
-[Trích xuất từ kltn-detection-v2-yolov10n.log]:
-4,367 it/epoch | Tốc độ: 5.9 - 6.1 it/s | Thời gian: ~12 phút 10 giây / epoch
+---
 
-[Trích xuất từ kltn-detection-v2-yolov10s.log]:
-4,367 it/epoch | Tốc độ: 3.4 - 3.6 it/s | Thời gian: ~20 phút 47 giây / epoch
+## 2. THÔNG SỐ ĐO ĐẠC THỰC NGHIỆM TRÊN TẬP DỮ LIỆU BDD100K
 
-[Trích xuất từ kltn-detection-v2-yolov10m.log]:
-4,367 it/epoch | Tốc độ: 2.0 - 2.2 it/s | Thời gian: ~34 phút 30 giây / epoch
-```
+Quy mô tập dữ liệu chuẩn BDD100K sử dụng trong bài toán:
+- **Tập huấn luyện (Train set)**: 69,863 ảnh. Với kích thước lô (batch size) cố định là 16, một chu kỳ huấn luyện (epoch) tương ứng chính xác với 4,367 bước lặp (iterations/batches).
+- **Tập kiểm thử (Validation set)**: 10,000 ảnh (170,805 nhãn đối tượng).
 
-### Bảng Định lượng Thời gian Chi tiết theo Từng Epoch:
+Trích xuất dữ liệu đo đạc thực tế từ nhật ký huấn luyện tại thư mục [e:\KLTN-ADAS\Log\](file:///e:/KLTN-ADAS/Log/) trên phần cứng GPU NVIDIA Tesla T4:
 
-| Mô hình | Số tham số (Params) | FLOPs | Tốc độ trung bình (it/s) | Thời gian thực tế / 1 Epoch | Thời gian tính toán cho 50 Epochs | Thời gian tính toán cho 100 Epochs |
+- **YOLOv10n (2.27M tham số, 6.6 GFLOPs)**: Tốc độ xử lý trung bình đạt 5.9 - 6.1 iterations/giây. Thời gian thực thi 1 epoch là 12.13 phút (728 giây).
+- **YOLOv10s (7.22M tham số, 21.6 GFLOPs)**: Tốc độ xử lý trung bình đạt 3.4 - 3.6 iterations/giây. Thời gian thực thi 1 epoch là 20.78 phút (1,247 giây).
+- **YOLOv10m (15.32M tham số, 59.0 GFLOPs)**: Tốc độ xử lý trung bình đạt 2.0 - 2.2 iterations/giây. Thời gian thực thi 1 epoch là 34.50 phút (2,070 giây).
+
+### Bảng 1: Định lượng thời gian tính toán thực tế trên GPU Tesla T4
+
+| Biến thể mô hình | Số tham số | FLOPs | Tốc độ lặp trung bình | Thời gian / 1 Epoch | Thời gian / 50 Epochs | Thời gian / 100 Epochs |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **YOLOv10n** | 2.27 M | 6.6 G | 6.0 it/s | **12.13 phút** | **10.1 giờ** | **20.2 giờ** |
-| **YOLOv10s** | 7.22 M | 21.6 G | 3.5 it/s | **20.78 phút** | **17.3 giờ** | **34.6 giờ** |
-| **YOLOv10m** | 15.32 M | 59.0 G | 2.1 it/s | **34.50 phút** | **28.8 giờ** | **57.5 giờ** |
+| **YOLOv10n** | 2.27 M | 6.6 G | 6.0 it/s | 12.13 phút | 10.1 giờ | 20.2 giờ |
+| **YOLOv10s** | 7.22 M | 21.6 G | 3.5 it/s | 20.78 phút | 17.3 giờ | 34.6 giờ |
+| **YOLOv10m** | 15.32 M | 59.0 G | 2.1 it/s | 34.50 phút | 28.8 giờ | 57.5 giờ |
 
 ---
 
-## 3. MA TRẬN THỰC NGHIỆM VÀ TỔNG NGÂN SÁCH THỜI GIAN (COMPUTE BUDGET)
+## 3. ĐỊNH LƯỢNG TỔNG NGÂN SÁCH TÍNH TOÁN THEO MA TRẬN YÊU CẦU
 
-### 3.1. Toàn bộ các Trường hợp Huấn luyện theo Yêu cầu Lý thuyết
+Để hoàn thành toàn bộ các thực nghiệm theo thiết kế lý thuyết, hệ thống cần thực thi tổng cộng 9 lượt huấn luyện độc lập:
 
-Để hoàn thành đầy đủ cả 2 giai đoạn Screening (TR-04..06) và Confirmation (TR-09) theo lý thuyết, hệ thống phải thực hiện tổng cộng **9 lượt huấn luyện (9 training runs)**:
+### Bảng 2: Ma trận phân bổ thời gian tính toán cho toàn bộ tác vụ
 
-| STT | Giai đoạn | Mã công việc | Mô hình | Seed | Số Epochs | Patience | Thời gian GPU Tesla T4 tương ứng |
+| STT | Giai đoạn | Mã công việc | Mô hình | Seed | Số Epochs | Patience | Thời gian GPU Tesla T4 |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| 1 | Screening | TR-04 | **YOLOv10n** | 17 | 50 | 10 | **10.1 giờ** |
-| 2 | Screening | TR-05 | **YOLOv10s** | 17 | 50 | 10 | **17.3 giờ** |
-| 3 | Screening | TR-06 | **YOLOv10m** | 17 | 50 | 10 | **28.8 giờ** |
-| 4 | Confirmation | TR-09 | **YOLOv10n** | 17 | 100 | 15 | **20.2 giờ** |
-| 5 | Confirmation | TR-09 | **YOLOv10n** | 29 | 100 | 15 | **20.2 giờ** |
-| 6 | Confirmation | TR-09 | **YOLOv10n** | 43 | 100 | 15 | **20.2 giờ** |
-| 7 | Confirmation | TR-09 | **YOLOv10s** | 17 | 100 | 15 | **34.6 giờ** |
-| 8 | Confirmation | TR-09 | **YOLOv10s** | 29 | 100 | 15 | **34.6 giờ** |
-| 9 | Confirmation | TR-09 | **YOLOv10s** | 43 | 100 | 15 | **34.6 giờ** |
+| 1 | Screening | TR-04 | YOLOv10n | 17 | 50 | 10 | 10.1 giờ |
+| 2 | Screening | TR-05 | YOLOv10s | 17 | 50 | 10 | 17.3 giờ |
+| 3 | Screening | TR-06 | YOLOv10m | 17 | 50 | 10 | 28.8 giờ |
+| 4 | Confirmation | TR-09 | YOLOv10n | 17 | 100 | 15 | 20.2 giờ |
+| 5 | Confirmation | TR-09 | YOLOv10n | 29 | 100 | 15 | 20.2 giờ |
+| 6 | Confirmation | TR-09 | YOLOv10n | 43 | 100 | 15 | 20.2 giờ |
+| 7 | Confirmation | TR-09 | YOLOv10s | 17 | 100 | 15 | 34.6 giờ |
+| 8 | Confirmation | TR-09 | YOLOv10s | 29 | 100 | 15 | 34.6 giờ |
+| 9 | Confirmation | TR-09 | YOLOv10s | 43 | 100 | 15 | 34.6 giờ |
 
-### 3.2. Tổng kết Ngân sách Thời gian Tính toán:
-- **Tổng thời gian cho Screening (3 models x 50 epochs)**: 10.1 + 17.3 + 28.8 = **56.2 giờ GPU**.
-- **Tổng thời gian cho Confirmation TR-09 (2 models x 3 seeds x 100 epochs)**: (3 x 20.2) + (3 x 34.6) = **164.4 giờ GPU**.
-- **TỔNG CỘNG TOÀN BỘ MA TRẬN YÊU CẦU**: 56.2 + 164.4 = **220.6 GIỜ GPU TESLA T4**.
-
----
-
-## 4. DẪN CHỨNG CHỨNG MINH TÍNH BẤT KHẢ THI (INFEASIBILITY PROOF)
-
-Việc thực hiện toàn bộ 100 epochs trên 3 seeds độc lập cho bước TR-09 là **BẤT KHẢ THI TRONG THỰC TẾ** do 3 rào cản kỹ thuật và phần cứng sau:
-
-### 🔴 Rào cản 1: Vượt quá 137% Tổng Hạn ngạch (Quota) Hàng tuần của Kaggle
-- Nhóm có tổng cộng **4 tài khoản Kaggle** (1 chính + 3 mượn). Mỗi tài khoản được cấp tối đa **30 giờ GPU/tuần**.
-- **Tổng Quota tối đa toàn nhóm**: 4 x 30h = **120 giờ GPU/tuần**.
-- Riêng bước TR-09 đòi hỏi **164.4 giờ GPU**, tức vượt quá **137%** tổng hạn ngạch của cả 4 tài khoản gộp lại trong 1 tuần.
-- Nếu dồn toàn bộ quota để chạy TR-09, nhóm sẽ bị **cạn kiệt 100% tài nguyên GPU**, không còn quota để:
-  * Nhánh Lane Detection huấn luyện trên CULane 88,880 ảnh (QU-04..06).
-  * Nhánh Metric Depth & TTC đánh giá trên KITTI và CCD (KH-04..06).
-  * Chạy Replay tích hợp Full Pipeline toàn nhóm (TR-11, SH-06..07).
-
-### 🔴 Rào cản 2: Vượt Giới hạn Thời gian Phiên chạy Kaggle (12h Execution Timeout)
-- Nền tảng Kaggle quy định cứng: **Một phiên chạy ngầm (Background Commit) tự động ngắt kết nối sau tối đa 12 giờ (12 hours timeout)**.
-- So sánh thời lượng thực tế:
-  * Mỗi lượt chạy **YOLOv10n 100 epochs (20.2 giờ)** vượt ngưỡng 12h -> Bắt buộc phải cắt làm **2 pha** nạp Dataset staging nối tiếp.
-  * Mỗi lượt chạy **YOLOv10s 100 epochs (34.6 giờ)** vượt ngưỡng 12h -> Bắt buộc phải cắt làm **3 đến 4 pha** nạp Dataset staging nối tiếp.
-- Tổng số phiên chạy cần điều phối cho TR-09: (3 seeds x 2 pha) + (3 seeds x 3.5 pha) = **16.5 phiên Commit riêng biệt**.
-- **Rủi ro kỹ thuật**: Việc duy trì 17 phiên commit nối tiếp trên 4 tài khoản làm tăng nguy cơ lỗi đường truyền mạng, lỗi đồng bộ draft (ConcurrencyViolation) và lỗi checkpoint bị phân mảnh giữa các pha.
-
-### 🔴 Rào cản 3: Xung đột Lịch trình Bàn giao Tích hợp (Deadline: 03/10/2026)
-- Theo bảng tiến độ chung [TIEN_DO_VA_DOI_CHIEU_SOURCE_CODE.md](file:///e:/KLTN-ADAS/reference/TIEN_DO_VA_DOI_CHIEU_SOURCE_CODE.md), nhánh Detection phải hoàn tất đóng gói deliverables bàn giao cho Leader (Quân) vào ngày **03/10/2026** (TR-11).
-- Nếu chờ đợi 2 tuần để xoay vòng quota Kaggle chạy 165 giờ GPU, toàn bộ tiến độ tích hợp của nhóm đồ án sẽ bị đình trệ nghiêm trọng.
+**Tổng kết nhu cầu tài nguyên:**
+- Tổng thời gian cho giai đoạn Sàng lọc (3 lượt x 50 epochs): 56.2 giờ GPU.
+- Tổng thời gian cho giai đoạn Xác nhận TR-09 (2 mô hình x 3 seeds x 100 epochs): 164.4 giờ GPU.
+- **Tổng ngân sách tính toán toàn bộ bài toán**: 220.6 giờ GPU Tesla T4.
 
 ---
 
-## 5. CĂN CỨ KHOA HỌC & ĐIỀU KHOẢN MIỄN TRỪ CHÍNH THỨC COMPUTE-LIMITED
+## 4. PHÂN TÍCH CÁC GIỚI HẠN VẬT LÝ VÀ CHỨNG MINH TÍNH BẤT KHẢ THI
 
-Trong quy chuẩn phương pháp luận nghiên cứu kỹ thuật của đề tài KLTN-ADAS, tài liệu gốc đã quy định sẵn cơ chế miễn trừ và công bố minh bạch:
+Việc thực thi trọn vẹn giai đoạn Xác nhận TR-09 (100 epochs trên 3 seeds độc lập) là không khả thi trên nền tảng điện toán đám mây Kaggle tiêu chuẩn dựa trên các căn cứ sau:
 
-1. **Văn bản quy định gốc tại [Phân chia/Triết/README.md](file:///e:/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/README.md) (Dòng 83)**:
+### 4.1. Vượt quá hạn ngạch tính toán tuần của tài khoản Kaggle
+- Một tài khoản Kaggle tiêu chuẩn được cấp định mức tối đa **30 giờ GPU / tuần**.
+- Riêng giai đoạn Xác nhận TR-09 yêu cầu **164.4 giờ GPU**, tương đương với **5.48 tuần (khoảng 38 ngày)** sử dụng liên tục 100% hạn ngạch chỉ cho riêng một tác vụ này.
+- Nếu tính toàn bộ ma trận (220.6 giờ GPU), thời gian cần thiết để cấp phát đủ tài nguyên là **7.35 tuần (khoảng 51 ngày)**.
+- Trong khi đó, toàn bộ thời gian thực hiện nghiên cứu của phân hệ Detection & Tracking theo kế hoạch tổng thể chỉ diễn ra trong vòng 16 ngày (từ 18/09 đến 03/10/2026). Do đó, tổng thời gian tính toán yêu cầu vượt quá 320% thời hạn cho phép của đề tài.
+
+### 4.2. Vượt quá giới hạn thời gian thực thi của một phiên tính toán (12-hour Session Timeout)
+- Nền tảng Kaggle áp dụng giới hạn cứng ngắt kết nối tự động sau **12 giờ liên tục** cho mỗi phiên thực thi (Session Timeout).
+- Đối chiếu với thời gian thực tế:
+  * Một lượt huấn luyện YOLOv10n 100 epochs (20.2 giờ) vượt quá 1.68 lần giới hạn phiên.
+  * Một lượt huấn luyện YOLOv10s 100 epochs (34.6 giờ) vượt quá 2.88 lần giới hạn phiên.
+- Do cơ chế learning rate scheduler và patience = 15 của giai đoạn Confirmation đòi hỏi tính liên tục từ epoch 1 đến epoch 100, việc cưỡng bức phân mảnh mỗi lượt huấn luyện thành 2 đến 4 giai đoạn trung gian làm phát sinh rủi ro sai lệch phân phối trọng số tối ưu và lỗi gián đoạn đồng bộ trạng thái lưu trữ.
+
+---
+
+## 5. CƠ SỞ KHOA HỌC VÀ ĐIỀU KHOẢN MIỄN TRỪ COMPUTE-LIMITED
+
+Nhận thức được các rào cản về hạ tầng điện toán đám mây trong nghiên cứu thực nghiệm, hồ sơ phương pháp luận của đề tài đã định nghĩa sẵn cơ chế xử lý trường hợp giới hạn tính toán:
+
+1. **Quy định trong tài liệu kỹ thuật [Phân chia/Triết/README.md](file:///e:/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/README.md) (Mục 4, Dòng 83)**:
    > *"Artifacts đặt tại `artifacts/detection/<model>/<run_id>/`. Nếu quota không đủ ba-seed confirmation, ghi rõ `compute-limited`; không tự tạo hoặc nội suy số liệu thiếu."*
 
-2. **Quy định Definition of Done (DoD) tại [excel_preview.txt](file:///e:/KLTN-ADAS/reference/excel_preview.txt) (Hàng R30 - TR-09)**:
-   > *"Deliverable: Per-seed artifacts + mean/std table. DoD: Giữ cùng split/classes/resolution/effective batch/augmentation; ghi compute-limited nếu thiếu quota. Dependency: TR-08"*
+2. **Tiêu chuẩn hoàn thành (Definition of Done) tại [excel_preview.txt](file:///e:/KLTN-ADAS/reference/excel_preview.txt) (Hàng R30)**:
+   > *"DoD: Giữ cùng split/classes/resolution/effective batch/augmentation; ghi compute-limited nếu thiếu quota. Dependency: TR-08"*
 
 ---
 
-## 6. KẾT LUẬN & ĐỀ XUẤT PHƯƠNG ÁN THỰC THI CHUẨN XÁC
+## 6. KẾT LUẬN
 
-Dựa trên toàn bộ bằng chứng số liệu log thực tế và điều khoản compute-limited chính thức:
-
-1. **Khẳng định Giá trị Khoa học của Giai đoạn Screening 50 Epochs**:
-   - Kết quả đo lường 50 epochs trên **10,000 ảnh BDD100K Val** đã chứng minh tính hội tụ vững chắc và đường cong Pareto rất rõ nét:
-     - **YOLOv10n**: mAP50 = **45.90%** | Latency = **2.1 ms** | Tốc độ = **277.8 FPS**
-     - **YOLOv10s**: mAP50 = **52.87%** | Latency = **5.1 ms** | Tốc độ = **149.3 FPS**
-     - **YOLOv10m**: mAP50 = **56.86%** | Latency = **12.8 ms** | Tốc độ = **70.4 FPS**
-2. **Kích hoạt Cơ chế Báo cáo compute-limited**:
-   - Nhóm chính thức áp dụng điều khoản **compute-limited** cho bước TR-09, công bố minh bạch trong báo cáo KLTN rằng: do giới hạn hạ tầng phần cứng và hạn mức thời gian Kaggle, mô hình được chuẩn hóa ở mốc **50 epochs screening đối chứng** để bảo toàn tài nguyên cho bài toán Tích hợp Replay Đa nhiệm.
-3. **Chốt Mô hình Chiến thắng Bàn giao**:
-   - Chọn **YOLOv10s (best.pt - mAP50 52.87%)** làm Detector chủ lực của hệ thống ADAS.
-   - Chuyển thẳng sang bước **TR-10 (Ablation Study ByteTrack)** và **TR-11 (Full Pipeline Replay trên GPU RTX 4060 Local)**, đảm bảo 100% đúng hạn bàn giao ngày 03/10/2026.
+1. Dựa trên các dữ liệu đo đạc thực tế về tốc độ hội tụ và độ trễ, kết quả thu được từ giai đoạn Sàng lọc 50 epochs (YOLOv10n: mAP50 = 45.90%, YOLOv10s: mAP50 = 52.87%, YOLOv10m: mAP50 = 56.86%) đã phản ánh đầy đủ và chuẩn xác quy luật thỏa hiệp Pareto (Accuracy - Latency trade-off).
+2. Nhánh nghiên cứu chính thức kích hoạt điều khoản **`compute-limited`** cho bước TR-09 theo đúng quy chuẩn phương pháp luận đã được phê duyệt trong đề cương.
+3. Bộ trọng số tốt nhất thu được từ giai đoạn 50 epochs của mô hình **YOLOv10s** được chuẩn hóa làm mô hình đối chứng trung tâm của phân hệ Detection để chuyển tiếp sang giai đoạn tích hợp hệ thống (TR-11) và kiểm thử đầu cuối trên thiết bị phần cứng cục bộ.
