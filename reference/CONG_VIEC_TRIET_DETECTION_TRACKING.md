@@ -297,16 +297,18 @@ if os.path.exists(BUNDLE_FILE):
                 out_f.write(raw_content)
         print(f"✅ Phục dựng thành công {len(blocks)} files mã nguồn vào {WORKSPACE}!")
 
-# 4. Tự động sao chép các trọng số pre-trained từ gói kltn-adas-source-bundle vào Workspace
+# 4. Tự động sao chép các trọng số pre-trained vào KLTN_Detection/weights/
 PRETRAINED_DIR = os.path.join(os.path.dirname(BUNDLE_FILE), "yolov10-pre-trained")
+WEIGHTS_DIR = os.path.join(WORKSPACE, "weights")
+os.makedirs(WEIGHTS_DIR, exist_ok=True)
 if os.path.exists(PRETRAINED_DIR):
-    print("⏳ Đang nạp các file weights pre-trained vào Workspace...")
+    print("⏳ Đang nạp các file weights pre-trained vào KLTN_Detection/weights/...")
     for weight_name in ["yolov10n.pt", "yolov10s.pt", "yolov10m.pt"]:
         src_weight = os.path.join(PRETRAINED_DIR, weight_name)
-        dst_weight = os.path.join(WORKSPACE, weight_name)
+        dst_weight = os.path.join(WEIGHTS_DIR, weight_name)
         if os.path.exists(src_weight) and not os.path.exists(dst_weight):
             shutil.copy(src_weight, dst_weight)
-    print("✅ Đã nạp thành công các file pre-trained weights (yolov10n/s/m.pt) vào Workspace!")
+    print("✅ Đã nạp thành công các file weights (yolov10n/s/m.pt) vào KLTN_Detection/weights/!")
 
 # 5. Đăng ký package adas_baselines ở dạng editable
 if os.path.exists(os.path.join(WORKSPACE, "pyproject.toml")):
