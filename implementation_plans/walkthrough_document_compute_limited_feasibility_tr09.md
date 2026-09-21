@@ -1,17 +1,17 @@
 # Walkthrough: Hoàn thiện Báo cáo Đánh giá Tính Khả thi Compute-Limited theo Quy chuẩn Khoa học (1 Tài khoản Kaggle)
 
 ## 1. Tóm tắt Nội dung Điều chỉnh
-- **Chuẩn hóa văn phong**: Chuyển toàn bộ văn phong sang phong cách học thuật, khách quan, chính xác theo cấu trúc báo cáo nghiên cứu khoa học; loại bỏ hoàn toàn các ký tự cảm xúc (emojis) và các cách hành văn dạng AI.
-- **Tính toán trên 1 tài khoản Kaggle tiêu chuẩn**:
-  - Hạn ngạch định mức: **30 giờ GPU Tesla T4 / tuần**.
-  - Giai đoạn Xác nhận TR-09 (164.4 giờ GPU) đòi hỏi **5.48 tuần (~38 ngày)** hạn ngạch liên tục.
-  - Toàn bộ ma trận nghiên cứu (220.6 giờ GPU) đòi hỏi **7.35 tuần (~51 ngày)** hạn ngạch liên tục.
-  - So sánh với thời hạn phân bổ cho phân hệ Detection (16 ngày), nhu cầu tính toán vượt quá **320%** giới hạn cho phép của đề tài.
-- **Chứng minh tính bất khả thi về mặt kỹ thuật**:
-  - Giới hạn 12h session timeout của Kaggle so với thời gian 1 run (YOLOv10n: 20.2h, YOLOv10s: 34.6h).
-  - Khó khăn trong việc đảm bảo tính toàn vẹn của chu kỳ `patience = 15` và Learning Rate Scheduler khi bị cưỡng bức phân mảnh.
-- **Dẫn chứng điều khoản `compute-limited`**:
-  - Căn cứ quy chuẩn tại `Phân chia/Triết/README.md` (Mục 4, Dòng 83) và `excel_preview.txt` (Hàng R30).
+- **Chuẩn hóa đường dẫn**: Rà soát và chuyển đổi toàn bộ các đường dẫn có thư mục tiếng Việt sang định dạng Unicode trực tiếp với dấu gạch chéo xuôi (`file:///e:/KLTN-ADAS/Phân chia/Triết/...`), loại bỏ hoàn toàn các ký tự mã hóa URL (`%C3%A2`, `%20`, `%E1%BA%BF`).
+- **Chuẩn hóa văn phong học thuật**: Loại bỏ toàn bộ các biểu tượng cảm xúc (emojis) và phong cách viết AI; giữ văn phong báo cáo nghiên cứu kỹ thuật chuẩn mực.
+- **Tính toán trên 01 tài khoản Kaggle tiêu chuẩn (30h GPU/tuần)**:
+  - Phân hóa tốc độ thực tế theo từng bộ siêu tham số:
+    - Screening (patience = 10, seed = 17, 50 epochs): YOLOv10n (12.12 phút/epoch -> 10.1h), YOLOv10s (20.78 phút/epoch -> 17.3h), YOLOv10m (34.50 phút/epoch -> 28.8h).
+    - Confirmation (patience = 15, 100 epochs, 3 seeds): YOLOv10n (16.21 - 17.52 phút/epoch -> 84.7h cho 3 seeds), YOLOv10s (29.70 - 32.52 phút/epoch -> 155.5h cho 3 seeds).
+  - Tổng thời gian Confirmation TR-09: **240.2 giờ GPU** -> Cần **8.01 tuần (~56 ngày)** hạn ngạch liên tục.
+  - Tổng thời gian toàn bộ ma trận (296.4 giờ GPU) -> Cần **9.88 tuần (~69 ngày)**, vượt quá **430%** giới hạn thời gian 16 ngày của đề tài.
+- **Cập nhật Mục 6 thành "KẾT LUẬN VÀ ĐỀ XUẤT"**:
+  - *Mục 3 (Phương án cơ sở an toàn)*: Đề xuất sử dụng trọng số Screening 50 epochs của YOLOv10s (mAP50 = 52.87%, 5.1 ms) làm đối chứng trung tâm bàn giao đúng hạn cho TR-11.
+  - *Mục 4 (Phương án tối ưu thay thế có điều kiện)*: Đề xuất phương án tập trung huấn luyện duy nhất mô hình tốt nhất YOLOv10s (seed = 17, epochs = 100, patience = 15, 49.5 giờ GPU) để thay thế nếu hoàn thành trước thời hạn bàn giao (deadline).
 
 ## 2. Tệp Tin Cập Nhật
 - [`reference/BAO_CAO_DANH_GIA_TINH_KHA_THI_COMPUTE_LIMITED_TR09.md`](file:///e:/KLTN-ADAS/reference/BAO_CAO_DANH_GIA_TINH_KHA_THI_COMPUTE_LIMITED_TR09.md)
