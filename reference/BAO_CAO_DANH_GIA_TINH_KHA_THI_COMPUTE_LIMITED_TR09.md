@@ -1,7 +1,7 @@
 # BÁO CÁO ĐÁNH GIÁ TÍNH KHẢ THI VÀ DẪN CHỨNG KỸ THUẬT VỀ ĐIỀU KHOẢN COMPUTE-LIMITED CHO BƯỚC TR-09
 
 - **Tác vụ**: Phát hiện và bám vết đối tượng (Object Detection & Multi-Object Tracking)
-- **Tài liệu đối chiếu**: [excel_preview.txt](file:///e:/KLTN-ADAS/reference/excel_preview.txt), [Phân chia/Triết/README.md](file:///e:/KLTN-ADAS/Phân chia/Triết/README.md), [configs/detection/](file:///e:/KLTN-ADAS/Phân chia/Triết/configs/detection/)
+- **Tài liệu đối chiếu**: [Tiến độ.xlsx](file:///e:/KLTN-ADAS/Tiến độ.xlsx), [Phân chia/Triết/README.md](file:///e:/KLTN-ADAS/Phân chia/Triết/README.md), [configs/detection/](file:///e:/KLTN-ADAS/Phân chia/Triết/configs/detection/)
 - **Dữ liệu thực nghiệm trích xuất**: Nhật ký huấn luyện tại [Log/](file:///e:/KLTN-ADAS/Log/) trên môi trường điện toán đám mây Kaggle (GPU NVIDIA Tesla T4 16GB VRAM).
 
 ---
