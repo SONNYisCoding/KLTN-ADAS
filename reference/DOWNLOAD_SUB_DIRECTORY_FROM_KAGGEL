@@ -1,0 +1,58 @@
+Kaggle không hỗ trợ tải trực tiếp cả một thư mục về máy qua giao diện web, nhưng bạn có thể giải quyết nhanh bằng các cách sau:
+
+Cách 1: Nén thư mục con thành file .zip rồi tải về (Nhanh và phổ biến nhất)
+Chạy một trong hai đoạn code bên dưới ngay trong Notebook để đóng gói thư mục con thành file .zip.
+Cách dùng Python (shutil):
+import shutil
+
+# Đường dẫn thư mục con cần tải (nằm trong /kaggle/working/)
+source_dir = '/kaggle/working/ten_thu_muc_con' 
+
+# Tên file zip tạo ra (sẽ nằm tại /kaggle/working/ket_qua.zip)
+output_filename = '/kaggle/working/ket_qua'
+
+# Tiến hành nén (tự sinh file ket_qua.zip)
+shutil.make_archive(output_filename, 'zip', source_dir)
+print("Nén thành công!")
+
+Cách dùng lệnh Linux Terminal:
+!zip -r /kaggle/working/ket_qua.zip /kaggle/working/ten_thu_muc_con
+
+Sau khi nén, có 2 cách để tải file .zip về máy:
+Qua giao diện Kaggle:
+Nhìn sang khung Output ở cột bên phải màn hình.
+Bấm nút Refresh (biểu tượng mũi tên xoay tròn).
+Tìm file ket_qua.zip, bấm vào dấu **ba chấm ...** bên cạnh file và chọn Download.
+Tạo link bấm tải trực tiếp trong Notebook:
+from IPython.display import FileLink
+FileLink(r'ket_qua.zip')
+
+Chạy cell trên, một đường link màu xanh sẽ hiện ra, bạn chỉ cần click vào link đó để trình duyệt tải về.
+
+Cách 2: Dùng Kaggle API tải về từ Terminal máy trạm
+Nếu bạn muốn kéo file thẳng về máy trạm thông qua command line:
+Trên Kaggle, bấm Save Version -> chọn Save & Run All (Commit) để lưu toàn bộ output của phiên làm việc.
+Cài đặt Kaggle CLI trên máy trạm (cần cấu hình sẵn file kaggle.json):
+pip install kaggle
+
+Chạy lệnh tải toàn bộ Output của Notebook về thư mục chỉ định:
+kaggle kernels output <username>/<notebook-slug> -p /duong/dan/thu_muc_may_tram
+
+
+Cách 3: Đẩy trực tiếp lên Google Drive / Hugging Face (Dành cho thư mục dung lượng lớn)
+Nếu thư mục con chứa các file checkpoint mô hình nặng hàng GB và mạng tải qua trình duyệt hay bị đứt đoạn:
+Tải lên Hugging Face Hub (Private Repo):
+!pip install huggingface_hub -q
+
+from huggingface_hub import HfApi
+
+api = HfApi()
+api.upload_folder(
+    folder_path="/kaggle/working/ten_thu_muc_con",
+    repo_id="username/ten-repo",
+    repo_type="model",
+    token="hf_your_token"
+)
+
+Sau đó ở máy trạm, bạn có thể clone hoặc dùng lệnh git-lfs / huggingface-cli để kéo về rất nhanh và ổn định.
+
