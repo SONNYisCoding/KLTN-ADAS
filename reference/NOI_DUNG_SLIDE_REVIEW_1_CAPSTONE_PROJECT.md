@@ -1,0 +1,368 @@
+# Báo cáo Học thuật & Toàn văn Nội dung Slide Review 1 Khóa luận Tốt nghiệp (Capstone Project)
+
+> **Căn cứ pháp lý & học thuật**:
+> 1. Đề cương đăng ký KLTN chính thức: **FA26AI71** — *"Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance"*.
+> 2. Khung chuẩn hướng dẫn Review 1 từ Giảng viên hướng dẫn ([Slide Review Capstone Project.md](file:///e:/KLTN-ADAS/Slide%20Review%20Capstone%20Project.md)).
+> 3. Cơ sở mã nguồn thực nghiệm & Hợp đồng giao diện chuẩn hóa: Gói `src/adas_baselines/`.
+
+---
+
+## 📑 MỤC LỤC CHI TIẾT THEO CHUỖI LOGIC HỌC THUẬT
+
+1. [Slide 1 & 2: Thông tin Đề tài & Phân công Thành viên](#1-slide-1--2-thông-tin-đề-tài--phân-công-thành-viên)
+2. [Slide 3: Problem Statement — Bài toán Cần Giải quyết & Luồng AI Pipeline](#2-slide-3-problem-statement--bài-toán-cần-giải-quyết--luồng-ai-pipeline)
+3. [Slide 4: Research Questions & Research Gap](#3-slide-4-research-questions--research-gap)
+4. [Slide 5: Related Work & SOTA (Bảng So sánh Nghiên cứu Tiên phong)](#4-slide-5-related-work--sota-bảng-so-sánh-nghiên-cứu-tiên-phong)
+5. [Slide 6: Baseline Models (Phân tích Riêng biệt 3 Phân hệ)](#5-slide-6-baseline-models-phân-tích-riêng-biệt-3-phân-hệ)
+   - [5.1. Phân hệ 1: Làn đường (Quân phụ trách)](#51-phân-hệ-1-làn-đường-quân-phụ-trách)
+   - [5.2. Phân hệ 2: Vật thể & Bám vết (Triết phụ trách)](#52-phân-hệ-2-vật-thể--bám-vết-triết-phụ-trách)
+   - [5.3. Phân hệ 3: Độ sâu & TTC (Khang phụ trách)](#53-phân-hệ-3-độ-sâu--ttc-khang-phụ-trách)
+6. [Slide 7: Proposed Method — Phương pháp Đề xuất & Điểm Mới Cải tiến](#6-slide-7-proposed-method--phương-pháp-đề-xuất--điểm-mới-cải-tiến)
+   - [6.1. Đề xuất của Quân (Lane Track — UFLDv2 Anchor-based)](#61-đề-xuất-của-quân-lane-track--ufldv2-anchor-based)
+   - [6.2. Đề xuất của Triết (Detection Track — YOLOv10 NMS-free & ByteTrack)](#62-đề-xuất-của-triết-detection-track--yolov10-nms-free--bytetrack)
+   - [6.3. Đề xuất của Khang (Depth & TTC Track — Depth Anything V2 & FCW 3-Levels)](#63-đề-xuất-của-khang-depth--ttc-track--depth-anything-v2--fcw-3-levels)
+   - [6.4. Khung Tích hợp Đa nhiệm Đồng bộ `IntegratedPipeline`](#64-khung-tích-hợp-đa-nhiệm-đồng-bộ-integratedpipeline)
+7. [Slide 8: Dataset & Data Engineering (Quy trình Xử lý Dữ liệu Riêng biệt)](#7-slide-8-dataset--data-engineering-quy-trình-xử-lý-dữ-liệu-riêng-biệt)
+   - [7.1. Phân hệ Quân (CULane Dataset & Line IoU Preprocessing)](#71-phân-hệ-quân-culane-dataset--line-iou-preprocessing)
+   - [7.2. Phân hệ Triết (BDD100K 10 Classes & Disjoint Manifests Chống Leakage)](#72-phân-hệ-triết-bdd100k-10-classes--disjoint-manifests-chống-leakage)
+   - [7.3. Phân hệ Khang (KITTI LiDAR & CARLA Optical Simulation)](#73-phân-hệ-khang-kitti-lidar--carla-optical-simulation)
+8. [Slide 9: Evaluation Strategy — Chiến lược Đánh giá, Ablation Study & Error Analysis](#8-slide-9-evaluation-strategy--chiến-lược-đánh-giá-ablation-study--error-analysis)
+   - [8.1. Bộ Metrics Đánh giá Độc lập của 3 Thành viên](#81-bộ-metrics-đánh-giá-độc-lập-của-3-thành-viên)
+   - [8.2. Kế hoạch Ablation Study & Phân tích Lỗi (Error Analysis)](#82-kế-hoạch-ablation-study--phân-tích-lỗi-error-analysis)
+9. [Slide 10: Project Plan & Tiến độ Gantt Chart (09/2026 – 03/2027)](#9-slide-10-project-plan--tiến-độ-gantt-chart-092026--032027)
+10. [Slide 11: Kế hoạch Viết Bài Báo Khoa học (Paper Plan)](#10-slide-11-kế-hoạch-viết-bài-báo-khoa-học-paper-plan)
+11. [Slide 12: Risks, Challenges & Mitigation Plan (Quản lý Rủi ro)](#11-slide-12-risks-challenges--mitigation-plan-quản-lý-rủi-ro)
+12. [Slide 13: Expected Outcomes — Kết quả & Sản phẩm Bàn giao](#12-slide-13-expected-outcomes--kết-quả--sản-phẩm-bàn-giao)
+13. [Slide 14: Conclusion — Tổng kết 8 Câu hỏi Cốt lõi](#13-slide-14-conclusion--tổng-kết-8-câu-hỏi-cốt-lõi)
+
+---
+
+## 1. SLIDE 1 & 2: THÔNG TIN ĐỀ TÀI & PHÂN CÔNG THÀNH VIÊN
+
+### Slide 1: Title (Trang Bìa)
+* **Tên đề tài (Tiếng Anh)**: Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance
+* **Tên đề tài (Tiếng Việt)**: Hệ thống hỗ trợ lái xe thời gian thực dựa trên thị giác máy tính: nhận diện làn đường, vật cản và cảnh báo va chạm
+* **Mã đề tài**: **FA26AI71**
+* **Chuyên ngành**: Trí tuệ Nhân tạo (Artificial Intelligence) — Khóa luận Tốt nghiệp 09/2026 – 03/2027
+* **Giảng viên hướng dẫn (Supervisors)**:
+  1. **Thầy Nguyễn Xuân Huy** (Email: `Huynx23@fe.edu.vn` | SĐT: `094 3199 979`)
+  2. **Thầy Nguyễn Quốc Trung** (Email: `trungnq46@fe.edu.vn` | SĐT: `0979 350 707`)
+
+### Slide 2: Team Information (Cơ cấu & Trách nhiệm Kỹ thuật)
+| STT | Họ và Tên | MSSV | Vai trò | Nhiệm vụ Kỹ thuật Cốt lõi Chịu trách nhiệm |
+| :---: | :--- | :---: | :---: | :--- |
+| 1 | **Nguyễn Trần Minh Quân** | `SE194342` | **Leader** | • Nghiên cứu & triển khai Phân hệ **Lane Detection** (CULane, Canny-Hough, UFLDv2).<br>• Kiến trúc hóa bộ điều phối `IntegratedPipeline`, quản lý mã nguồn chung. |
+| 2 | **Nguyễn Minh Triết** | `SE184200` | **Member** | • Nghiên cứu & triển khai Phân hệ **Object Detection & Tracking** (BDD100K 10 classes, YOLOv10 NMS-free, ByteTrack).<br>• Tối ưu hóa Trade-off Pareto 4 chiều ($mAP$, Latency, FPS, VRAM). |
+| 3 | **Đỗ Khang** | `SE196305` | **Member** | • Nghiên cứu & triển khai Phân hệ **Monocular Metric Depth & TTC** (KITTI, Depth Anything V2).<br>• Xây dựng thuật toán tính toán $TTC$ và logic cảnh báo va chạm trước (FCW 3-Levels). |
+
+---
+
+## 2. SLIDE 3: PROBLEM STATEMENT — BÀI TOÁN CẦN GIẢI QUYẾT & LUỒNG AI PIPELINE
+
+### 2.1. Bối cảnh Thực tế & Nhu cầu Cấp thiết
+* **Thực trạng**: Tai nạn giao thông đường bộ do mất tập trung, lệch làn không chủ ý và không làm chủ khoảng cách khi xe phía trước phanh gấp là nguyên nhân hàng đầu gây thương vong.
+* **Hạn chế của giải pháp thương mại hiện tại**: Các hệ thống ADAS cao cấp (Tesla, Mobileye, Continental) dựa nhiều vào cảm biến Radar/LiDAR đắt đỏ ($>\$5.000$), đòi hỏi hiệu chỉnh cơ khí phức tạp, khó trang bị đại trà trên các dòng xe phổ thông.
+* **Mục tiêu bài toán**: Xây dựng một hệ thống ADAS tích hợp đa nhiệm toàn trình **chỉ sử dụng 01 Camera RGB đơn (Monocular Low-Cost Camera)** lắp phía trước kính lái, xử lý thời gian thực $\ge 30\text{ FPS}$ trên phần cứng phổ thông.
+
+### 2.2. Sơ đồ Luồng AI Pipeline Toàn trình (Input $\rightarrow$ AI Pipeline $\rightarrow$ Output)
+
+```mermaid
+flowchart LR
+    In["📹 INPUT<br>• 1x Monocular RGB Video (720p @ 30 FPS)"] --> Pipe["⚡ ADAS AI PIPELINE (IntegratedPipeline)"]
+    
+    subgraph Pipe ["⚡ ĐIỀU PHỐI ĐA NHIỆM LIÊN HOÀN"]
+        direction TB
+        M1["🛣️ Lane Branch (UFLDv2)<br>-> Vạch trái / Vạch phải"]
+        M2["🚗 Detection & Track Branch (YOLOv10s + ByteTrack)<br>-> 10 classes BBox + Track ID"]
+        M3["📏 Depth & TTC Branch (DepthAnything + ttc.py)<br>-> Metric Depth Z + TTC = Z / v_z"]
+        Merge["📦 Data Contract Merge v1.0<br>-> Gộp FrameRecord đồng nhất"]
+        M1 --> Merge
+        M2 --> Merge
+        M3 --> Merge
+    end
+    
+    Pipe --> Out["🎬 OUTPUT & HỖ TRỢ LÁI XE<br>• HUD Overlay: Vạch làn + BBox + Inset Depth Heatmap<br>• Visual & Audio Alerts: Cảnh báo FCW (Safe/Warning/Critical)<br>• Latency p95 < 33ms, FPS >= 30"]
+```
+
+* **Input**: Luồng khung hình video RGB liên tục ($1280 \times 720$ @ 30 FPS) từ camera hành trình phía trước xe.
+* **AI Pipeline**: 3 mô hình Deep Learning xử lý song song/tuần tự tối ưu bộ nhớ VRAM, kết xuất dữ liệu qua chuẩn hợp đồng bất biến `FrameRecord contract v1.0`.
+* **Output**: Giao diện hiển thị thời gian thực (HUD Overlay) và tín hiệu cảnh báo thị giác/âm thanh đa cấp độ khi phát hiện nguy cơ va chạm.
+
+---
+
+## 3. SLIDE 4: RESEARCH QUESTIONS & RESEARCH GAP
+
+### 3.1. Câu hỏi Nghiên cứu (Research Questions)
+* 🎯 **Main Research Question (RQ Chính)**:
+  > *"Làm thế nào để tích hợp đồng thời 3 tác vụ thị giác máy tính nặng (Phát hiện làn đường, Phát hiện & bám vết vật thể, Ước lượng độ sâu đơn ảnh & tính TTC) trên luồng camera đơn RGB nhằm đạt độ chính xác cảnh báo va chạm cao mà vẫn duy trì thông lượng thời gian thực $\ge 30\text{ FPS}$ và độ trễ phân vị $\text{p95} < 33\text{ ms}$ trên GPU biên thương mại?"*
+* 📌 **Sub Research Questions (RQ Phụ)**:
+  - **Sub-RQ1 (Lane — Quân)**: *"Làm thế nào để phương pháp phân loại neo hàng (Row-based anchor classification) duy trì F1-score $> 75\%$ trên tập CULane trong điều kiện ánh sáng yếu, che khuất và bóng râm mà không tốn chi phí tính toán như mạng phân vùng điểm ảnh (Segmentation) truyền thống?"*
+  - **Sub-RQ2 (Detection & Tracking — Triết)**: *"Kiến trúc không sử dụng NMS (NMS-free Dual Label Assignment) của YOLOv10 kết hợp với bộ lọc ByteTrack mang lại ưu thế định lượng như thế nào về độ trễ $\text{p95 Latency}$ và độ ổn định ID bám vết so với các baseline YOLOv8/YOLOv11 trên tập BDD100K 10 lớp?"*
+  - **Sub-RQ3 (Depth & TTC — Khang)**: *"Mô hình nền tảng Depth Anything V2 có thể ước lượng bản đồ khoảng cách Metric (mét) với sai số tuyệt đối $\text{AbsRel} < 0.12$ từ camera đơn không cần cảm biến LiDAR để tính toán $TTC = \frac{Z}{v_z}$ phục vụ cảnh báo sớm trước va chạm $\ge 1.5\text{ giây}$ hay không?"*
+
+### 3.2. Khoảng trống Nghiên cứu (Research Gap)
+1. **Sự rời rạc trong các nghiên cứu trước (Task Isolation Gap)**: Các công trình SOTA hiện nay chỉ nghiên cứu đơn lẻ một bài toán (chỉ làm Detection, hoặc chỉ làm Lane, hoặc chỉ làm Depth). Rất hiếm công trình tích hợp đầy đủ cả 3 tác vụ thành một chu trình khép kín từ Perception đến Cảnh báo va chạm thực tế (FCW) dựa trên camera đơn.
+2. **Nút thắt cổ chai độ trễ thời gian thực (Latency Bottleneck Gap)**: Các mô hình Monocular Depth SOTA (Depth Anything V2, Metric3D) có độ chính xác rất cao nhưng kích thước nặng, khó ghép nối với mạng phát hiện vật thể mà vẫn giữ được tốc độ $\ge 30\text{ FPS}$.
+3. **Thiếu chuẩn hóa giao diện dữ liệu (Data Contract Gap)**: Trong các hệ thống đa nhiệm tích hợp, việc không đồng bộ định dạng dữ liệu giữa các module dẫn đến rò rỉ bộ nhớ (VRAM Leak) và sai lệch thời gian thực (`timestamp synchronization error`).
+
+---
+
+## 4. SLIDE 5: RELATED WORK & SOTA (BẢNG SO SÁNH NGHIÊN CỨU TIÊN PHONG)
+
+| Paper / Nghiên cứu | Năm | Tác giả / Tổ chức | Phương pháp / Mô hình | Tập Dữ liệu | Độ đo (Metrics) | Kết quả Đạt được | Hạn chế Cốt lõi |
+| :--- | :---: | :--- | :--- | :--- | :--- | :--- | :--- |
+| **YOLOv10** | 2024 | Ao Wang et al. (Tsinghua Univ.) | NMS-free Dual Label Assignment + Consistent Matching Metric | COCO / BDD100K | mAP@50-95, Latency | • YOLOv10s: 46.3% mAP<br>• Triệt tiêu độ trễ NMS ($2 \sim 4\text{ms}$) | Chưa tích hợp bộ bám vết Tracking ID dài hạn cho bài toán ADAS. |
+| **ByteTrack** | 2022 | Yifu Zhang et al. (HKU) | Association via Low-Score Detection Boxes | MOT17 / MOT20 | MOTA, IDF1, FPS | • MOTA: 80.3<br>• Tốc độ: 30 FPS CPU | Phụ thuộc hoàn toàn vào chất lượng BBox của mạng phát hiện đầu vào. |
+| **UFLDv2** | 2022 | Zequn Qin et al. (Zhejiang Univ.) | Ultra-Fast Deep Lane Detection via Row-based Classification | CULane, TuSimple | F1-score, FPS | • CULane F1: 76.2%<br>• Tốc độ: > 150 FPS | Kém chính xác khi vạch kẻ bị mờ hoàn toàn hoặc góc cua quá gắt ($> 90^\circ$). |
+| **CLRNet** | 2022 | Tusimple Lab | Cross Layer Refinement Network for Lane Detection | CULane | F1-score: 79.6% | • SOTA về độ chính xác F1 | Kiến trúc FPN đa tầng nặng, tốc độ chỉ đạt $\approx 35\text{ FPS}$. |
+| **Depth Anything V2** | 2024 | Lihe Yang et al. (TikTok / HKUST) | Monocular Depth Estimation Foundation Model (ViT) | Synthetic + Real Datasets | AbsRel, RMSE, $\delta_1$ | • AbsRel: 0.075<br>• Độ chi tiết biên độ sâu vượt trội | Là độ sâu tương đối (Relative Depth), cần căn chỉnh tỷ lệ Metric Depth (mét). |
+| **YOLOPv2** | 2022 | D. Han et al. | Multitask Network (Panoptic Driving Perception) | BDD100K | mAP, Accuracy, mIoU | • Chạy chung 1 backbone 3 nhánh | Hiện tượng suy giảm độ chính xác do cạnh tranh gradient giữa các tác vụ (Gradient Conflict). |
+
+---
+
+## 5. SLIDE 6: BASELINE MODELS (PHÂN TÍCH RIÊNG BIỆT 3 PHÂN HỆ)
+
+### 5.1. Phân hệ 1: Làn đường (Quân phụ trách)
+* **Baseline 1: Canny-Hough Classical Vision (`lane/canny_hough.py`)**:
+  - *Nguyên lý*: Lọc biên Canny $\rightarrow$ Vùng quan tâm hình thang (Trapezoidal ROI) $\rightarrow$ Biến đổi đoạn thẳng Hough Lines.
+  - *Ưu điểm*: Cực nhẹ, không cần GPU, tốc độ $> 100\text{ FPS}$.
+  - *Nhược điểm*: Rất nhạy cảm với bóng râm, vệt nứt đường và điều kiện ánh sáng thay đổi; $\text{F1-score} < 40\%$ trên CULane.
+* **Baseline 2: UFLDv1 / SCNN Deep Learning Benchmark**:
+  - *Nguyên lý*: Mô hình phân vùng ngữ nghĩa tuần tự (Spatial CNN) truyền thông điệp qua các hàng điểm ảnh.
+  - *Ưu điểm*: Nắm bắt tốt ngữ cảnh vạch làn liên tục.
+  - *Nhược điểm*: Xử lý tuần tự làm tốc độ tụt sâu xuống $< 15\text{ FPS}$, không thể dùng cho hệ thống thời gian thực.
+* **Lý do chọn Baseline**: Cần làm mốc đối chứng để chứng minh bước nhảy vọt về hiệu năng và độ ổn định khi nâng cấp lên phương pháp đề xuất UFLDv2.
+
+---
+
+### 5.2. Phân hệ 2: Vật thể & Bám vết (Triết phụ trách)
+* **Baseline 1: YOLOv8s Pretrained (Ultralytics)**:
+  - *Nguyên lý*: Mạng phát hiện vật thể một giai đoạn One-Stage Detector sử dụng thuật toán hậu xử lý loại trừ hộp bao Non-Maximum Suppression (NMS truyền thống).
+  - *Ưu điểm*: Độ chính xác nhận diện cao ($mAP_{50} \approx 62.5\%$).
+  - *Nhược điểm*: Khâu NMS chiếm $2.5 \sim 4.0\text{ ms}$ độ trễ tính toán và gây ra hiện tượng trễ đỉnh phân vị $\text{p95 Latency}$ không ổn định khi cảnh giao thông quá đông đúc (Dense Traffic).
+* **Baseline 2: YOLOv10n (Nano Variant đối chứng)**:
+  - *Nguyên lý*: Biến thể siêu nhẹ (2.27M tham số, 6.6 GFLOPs) huấn luyện với cơ chế NMS-free.
+  - *Ưu điểm*: Tốc độ siêu nhanh ($4.5\text{ ms}$ inference trên GPU).
+  - *Nhược điểm*: Dung lượng mạng nhỏ khiến độ nhạy với vật thể nhỏ ở khoảng cách xa (người đi bộ, biển báo) bị giảm sút ($mAP_{50} = 56.41\%$).
+* **Lý do chọn Baseline**: Lập trục tọa độ đối chứng khoa học để phân tích bài toán tối ưu Pareto Trade-off giữa độ chính xác $mAP$ và tốc độ suy luận.
+
+---
+
+### 5.3. Phân hệ 3: Độ sâu & TTC (Khang phụ trách)
+* **Baseline 1: Thuật toán Đo sâu Thị giác Hai mắt Cổ điển (StereoSGBM)**:
+  - *Nguyên lý*: Khớp ảnh stereo dựa trên hình học bán toàn cục (Semi-Global Block Matching) và tam giác đạc điểm ảnh: $Z = \frac{f \cdot B}{d}$.
+  - *Ưu điểm*: Khoảng cách vật lý metric tuyệt đối chính xác trong điều kiện phòng thí nghiệm.
+  - *Nhược điểm*: Đòi hỏi 2 camera hiệu chỉnh quang học cực kỳ khắt khe; sai số tăng vọt khi rung lắc xe hoặc bề mặt đường thiếu vân hoa (textureless).
+* **Baseline 2: Depth Anything V1 (Relative Monocular Depth)**:
+  - *Nguyên lý*: Mô hình Transformer ước lượng bản đồ độ sâu tương đối chuẩn hóa $[0, 1]$.
+  - *Nhược điểm*: Không có đơn vị mét thực tế, không thể dùng trực tiếp để tính toán vận tốc tiếp cận $v_z$ và thời gian va chạm $TTC$.
+* **Lý do chọn Baseline**: Cần mốc so sánh để chứng minh sự cần thiết của giải pháp Monocular Metric Depth Foundation Model (Depth Anything V2).
+
+---
+
+## 6. SLIDE 7: PROPOSED METHOD — PHƯƠNG PHÁP ĐỀ XUẤT & ĐIỂM MỚI CẢI TIẾN
+
+### 6.1. Đề xuất của Quân (Lane Track — UFLDv2 Anchor-based)
+* **Mô hình**: **Ultra-Fast-Lane-Detection v2 (UFLDv2)** với backbone ResNet-34 / ResNet-18.
+* **Cơ chế cốt lõi**: Chuyển đổi bài toán phân vùng điểm ảnh nặng nề (Pixel-wise Segmentation) thành bài toán **Phân loại vị trí neo hàng (Row-based Anchor Classification)** trên lưới tọa độ thô:
+  $$\text{Grid Dimension} = C \times N_{\text{row}} \times (N_{\text{col}} + 1)$$
+* **Điểm mới & Kỳ vọng cải thiện**:
+  - Tốc độ suy luận đạt $> 120\text{ FPS}$ (chỉ tốn $\approx 7.5\text{ ms}$).
+  - Đạt $\text{F1-score} \ge 76.5\%$ trên tập CULane.
+  - Tích hợp bộ lọc làm mịn đường gấp khúc (B-Spline Smoothing) chống rung giật vạch làn qua các khung hình video.
+
+---
+
+### 6.2. Đề xuất của Triết (Detection Track — YOLOv10 NMS-free & ByteTrack)
+* **Mô hình**: **YOLOv10s Fine-tuned trên BDD100K 10 lớp** tích hợp bộ bám vết **ByteTrack**.
+* **Cơ chế cốt lõi**:
+  1. **Dual Label Assignment (Huấn luyện đối ngẫu)**: Trong quá trình train, mạng sử dụng nhánh One-to-Many để học đa dạng đặc trưng và nhánh One-to-One để gán nhãn đơn nhất. Khi suy luận thực tế (Inference), chỉ giữ lại nhánh One-to-One $\rightarrow$ **Triệt tiêu hoàn toàn khâu NMS (NMS-free)**.
+  2. **ByteTrack Association**: Tận dụng cả các hộp bao có độ tin cậy thấp ($0.1 \le \text{conf} < 0.25$) để ghép nối quỹ đạo với ma trận tương đồng Kalman Filter, giúp không bị mất dấu vật thể khi bị xe khác che khuất tạm thời.
+* **Điểm mới & Kỳ vọng cải thiện**:
+  - Đạt $mAP_{50} = \mathbf{60.91\%}$ và $mAP_{50-95} = \mathbf{39.73\%}$ trên 10 lớp giao thông thực tế.
+  - Triệt tiêu trễ NMS, ổn định độ trễ phân vị $\text{p95 Latency} \le \mathbf{12.0\text{ ms}}$.
+  - Tốc độ suy luận độc lập đạt $\mathbf{83.3\text{ FPS}}$ trên GPU Tesla T4.
+
+---
+
+### 6.3. Đề xuất của Khang (Depth & TTC Track — Depth Anything V2 & FCW 3-Levels)
+* **Mô hình**: **Depth Anything V2 (ViT-Small Metric Depth)** kết hợp module tính toán **Time-to-Collision (`ttc.py`)**.
+* **Cơ chế cốt lõi**:
+  1. Sử dụng mạng Vision Transformer được chưng cất tri thức (Knowledge Distillation) từ mô hình nền tảng khổng lồ sang bản ViT-S nhẹ, cho bản đồ độ sâu khoảng cách metric thực tế $Z$ (mét).
+  2. Trích xuất độ sâu trung vị của vật thể từ Bounding Box của Triết: $Z_{\text{obj}} = \text{median}(Z[\text{bbox}])$.
+  3. Tính toán vận tốc tiếp cận tương đối $v_z = \frac{dZ}{dt}$ qua bộ lọc trung bình trượt (Moving Average) và thời gian chạm trán:
+     $$TTC = \frac{Z_{\text{obj}}}{v_z} \quad (\text{với } v_z > 0)$$
+  4. Logic cảnh báo va chạm trước 3 cấp độ (Forward Collision Warning - FCW):
+     - 🟢 **SAFE**: $TTC > 3.0\text{s}$ hoặc khoảng cách an toàn $Z > 30\text{m}$.
+     - 🟡 **WARNING**: $1.5\text{s} < TTC \le 3.0\text{s}$ $\rightarrow$ Hiển thị dải banner vàng *"CẢNH BÁO GIỮ KHOẢNG CÁCH"*.
+     - 🔴 **CRITICAL**: $TTC \le 1.5\text{s}$ $\rightarrow$ Nhấp nháy banner đỏ + kích hoạt chuông cảnh báo *"PHANH KHẨN CẤP!"*.
+
+---
+
+### 6.4. Khung Tích hợp Đa nhiệm Đồng bộ `IntegratedPipeline`
+* Đóng gói toàn bộ 3 phân hệ qua lớp cơ sở trừu tượng `BaseAdapter`, tự động gộp dữ liệu qua `merge_frame_records()` thành đối tượng bất biến `FrameRecord contract v1.0`.
+* Cơ chế **Context Manager (`with IntegratedPipeline:`)** tự động giải phóng sạch GPU VRAM khi kết thúc chu trình hoặc phát sinh ngoại lệ, bảo vệ an toàn phần cứng nhúng $100\%$.
+
+---
+
+## 7. SLIDE 8: DATASET & DATA ENGINEERING (QUY TRÌNH XỬ LÝ DỮ LIỆU RIÊNG BIỆT)
+
+```mermaid
+flowchart TD
+    subgraph Track1 ["🛣️ QUÂN (Lane Track)"]
+        D1["Dataset CULane<br>(88.880 train / 9.675 val / 34.680 test)"] --> P1["Tiền xử lý Line Coordinates<br>-> Chuẩn hóa [0.0, 1.0]<br>-> Resize 288x800"]
+    end
+
+    subgraph Track2 ["🚗 TRIẾT (Detection Track)"]
+        D2["Dataset BDD100K 10 Classes<br>(70.000 train / 10.000 val)"] --> P2["Lọc nhãn 10 lớp ADAS chuẩn<br>-> Validate Disjoint Manifests<br>-> Chống 100% Data Leakage<br>-> Resize 640x640"]
+    end
+
+    subgraph Track3 ["📏 KHANG (Depth & TTC Track)"]
+        D3["Dataset KITTI Raw & CARLA<br>(LiDAR Point Cloud + Depth Maps)"] --> P3["Giải mã khoảng cách mét Z<br>-> Lọc nhiễu vô cực Z > 80m<br>-> Căn chỉnh camera matrix K"]
+    end
+
+    P1 --> Pipe["⚡ PIPELINE TIỀN XỬ LÝ CHUẨN HÓA"]
+    P2 --> Pipe
+    P3 --> Pipe
+```
+
+### 7.1. Phân hệ Quân (CULane Dataset & Line IoU Preprocessing)
+* **Quy mô dữ liệu**: $133.235$ khung hình video từ camera hành trình với 9 kịch bản thực tế (đường phố, cao tốc, ban đêm, ngược sáng chói, bóng râm cây, thời tiết mưa).
+* **Quy trình xử lý dữ liệu**:
+  1. Đọc tệp nhãn tọa độ đa giác rời rạc `.lines.txt`.
+  2. Chuẩn hóa tọa độ điểm ảnh $(x, y)$ sang không gian tỉ lệ $[0.0, 1.0]$.
+  3. Áp dụng kỹ thuật tăng cường dữ liệu (Data Augmentation): Lật ảnh ngang ngẫu nhiên (Horizontal Flip), xoay nhẹ góc nghiêng $\pm 10^\circ$, điều chỉnh độ sáng/độ tương phản giả lập thời tiết xấu.
+
+---
+
+### 7.2. Phân hệ Triết (BDD100K 10 Classes & Disjoint Manifests Chống Leakage)
+* **Quy mô dữ liệu**: $80.000$ ảnh kích thước chuẩn $1280 \times 720$ ($70.000$ Train / $10.000$ Validation).
+* **Cố định 10 lớp giao thông chuẩn hóa**:
+  `0: pedestrian, 1: rider, 2: car, 3: truck, 4: bus, 5: train, 6: motorcycle, 7: bicycle, 8: traffic light, 9: traffic sign`.
+* **Kỹ thuật chống rò rỉ dữ liệu (Data Leakage Prevention)**:
+  - Tích hợp hàm kiểm định chéo `validate_disjoint_manifests()` trong [bdd100k.py](file:///e:/KLTN-ADAS/src/adas_baselines/detection/bdd100k.py) kiểm tra mã băm SHA-256 của từng tệp ảnh, chứng minh $100\%$ không có sự trùng lặp giữa tập Train và Validation.
+* **Xử lý mất cân bằng lớp (Class Imbalance)**:
+  - Lớp xe con (`car`) chiếm $> 55\%$ tổng số hộp bao, trong khi lớp người đi xe đạp (`rider`, `bicycle`) chiếm $< 3\%$.
+  - Áp dụng hàm mất mát tiêu cự **Focal Loss** kết hợp hệ số trọng số lớp (Class Weights) để ép mô hình tập trung học các đối tượng yếu thế dễ tổn thương (VRU - Vulnerable Road Users).
+
+---
+
+### 7.3. Phân hệ Khang (KITTI LiDAR & CARLA Optical Simulation)
+* **Quy mô dữ liệu**: Chuỗi ảnh stereo và đám mây điểm LiDAR từ KITTI Odometry/Raw Dataset kết hợp 5.000 ảnh mô phỏng hoàn hảo từ phần mềm CARLA Simulator.
+* **Quy trình xử lý dữ liệu**:
+  1. Chiếu điểm LiDAR 3D $(X, Y, Z)$ lên mặt phẳng camera 2D $(u, v)$ thông qua ma trận nội chuẩn $K$ và ma trận ngoại chuẩn $[R | T]$.
+  2. Nội suy khoảng cách dày đặc (Dense Depth Completion) tạo bản đồ độ sâu mặt đất chuẩn metric.
+  3. Cắt ngưỡng khoảng cách tối đa $Z_{\max} = 80\text{ m}$ (ngưỡng an toàn thực tế của phanh ô tô ở tốc độ $100\text{ km/h}$).
+
+---
+
+## 8. SLIDE 9: EVALUATION STRATEGY — CHIẾN LƯỢC ĐÁNH GIÁ, ABLATION STUDY & ERROR ANALYSIS
+
+### 8.1. Bộ Metrics Đánh giá Độc lập của 3 Thành viên
+
+| Thành viên / Phân hệ | Bộ Độ đo Đánh giá Chính (Primary Metrics) | Công thức / Tiêu chuẩn Khoa học | Ý nghĩa Kỹ thuật trong ADAS |
+| :--- | :--- | :--- | :--- |
+| **Quân (Lane)** | • **F1-score @ IoU 0.5**<br>• **Accuracy** (%)<br>• **Lane Inference Latency** (ms) | $$F_1 = \frac{2 \cdot \text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}$$ | Đánh giá độ khớp hình học của vạch làn, duy trì cảnh báo lệch làn (LDW) chính xác. |
+| **Triết (Detection & Tracking)** | • **mAP@50**, **mAP@50-95**<br>• **p95 Total Latency** (ms)<br>• **FPS**, **MOTA / IDF1** | $$\text{mAP} = \frac{1}{N}\sum_{i=1}^N \text{AP}_i$$ | Đo độ nhạy nhận diện 10 lớp vật thể, đảm bảo $95\%$ khung hình xử lý kịp thời dưới ngưỡng an toàn. |
+| **Khang (Depth & TTC)** | • **AbsRel** (Sai số tương đối tuyệt đối)<br>• **RMSE** (Căn bậc hai sai số trung bình)<br>• **TTC Error** (giây), **FCW Accuracy** | $$\text{AbsRel} = \frac{1}{M}\sum \frac{\|Z - Z^*\|}{Z^*}$$ | Đảm bảo sai số đo khoảng cách $< 10\%$, kích hoạt phanh khẩn cấp đúng thời điểm. |
+| **Toàn Hệ thống (Pipeline)** | • **End-to-End Latency p95**<br>• **System FPS**, **Peak VRAM** (MB) | $$T_{\text{total}} = \sum T_{\text{pre}} + \sum T_{\text{inf}} + \sum T_{\text{post}}$$ | Đạt thông lượng $\ge 30\text{ FPS}$ và bộ nhớ VRAM $< 3\text{ GB}$ trên GPU biên. |
+
+---
+
+### 8.2. Kế hoạch Ablation Study & Phân tích Lỗi (Error Analysis)
+
+#### 1. Nghiên cứu Bóc tách Thành phần (Ablation Study)
+* **Ablation 1 (Triết — TR-10)**: So sánh cấu hình bám vết ByteTrack với ngưỡng ghép nối cấp 2 (`track_low_thresh`: 0.1 vs 0.2 vs 0.3) để tìm điểm cân bằng giữa tỷ lệ mất dấu (ID Switches) và cảnh báo giả (False Positive Tracks).
+* **Ablation 2 (Quân)**: So sánh mạng UFLDv2 khi dùng backbone ResNet-18 vs ResNet-34 để đánh giá sự đánh đổi giữa F1-score và FPS.
+* **Ablation 3 (Khang)**: So sánh 4 công thức tính toán vận tốc tiếp cận $v_z$ (đạo hàm bậc 1, hồi quy tuyến tính khoảng cách, bộ lọc Kalman, trung bình trượt) để chọn phương pháp chống nhiễu hạt tốt nhất khi xe rung lắc.
+
+#### 2. Phân tích Lỗi Chuyên sâu (Error Analysis)
+* **Trường hợp lỗi 1: Vật thể bị che khuất một phần (Occlusion)** $\rightarrow$ Phân tích ma trận nhầm lẫn (Confusion Matrix), đánh giá khả năng duy trì Track ID của ByteTrack.
+* **Trường hợp lỗi 2: Điều kiện ban đêm chói sáng (Night High-beam)** $\rightarrow$ Đánh giá độ suy giảm của bản đồ độ sâu Depth Anything V2 và đề xuất cơ chế tự cân bằng độ sáng (Auto-Exposure Normalization).
+
+---
+
+## 9. SLIDE 10: PROJECT PLAN & TIẾN ĐỘ GANTT CHART (09/2026 – 03/2027)
+
+```mermaid
+gantt
+    title KẾ HOẠCH TOÀN DIỆN KHÓA LUẬN TỐT NGHIỆP KLTN-ADAS (09/2026 - 03/2027)
+    dateFormat  YYYY-MM-DD
+    section GIAI ĐOẠN 1: Nghiên cứu & Dữ liệu
+    Nghiên cứu SOTA, Baseline & Viết đề cương     :done,    des1, 2026-09-01, 2026-09-15
+    Chuẩn bị Dataset CULane, BDD100K, KITTI       :done,    des2, 2026-09-10, 2026-09-22
+    Review lần 1 trước Hội đồng                  :active,  des3, 2026-09-22, 2026-09-26
+
+    section GIAI ĐOẠN 2: Huấn luyện & Tối ưu Độc lập
+    Train & Screening YOLOv10 (Triết)             :done,    des4, 2026-09-15, 2026-09-20
+    Confirmation YOLOv10s 100 ep (Triết)          :done,    des5, 2026-09-20, 2026-09-22
+    Ablation ByteTrack TR-10 (Triết)              :         des6, 2026-09-27, 2026-10-15
+    Train UFLDv2 Lane Detection (Quân)            :         des7, 2026-09-27, 2026-10-20
+    Fine-tune Metric Depth & TTC (Khang)          :         des8, 2026-09-27, 2026-10-20
+
+    section GIAI ĐOẠN 3: Tích hợp Đa nhiệm & Replay
+    Ghép nối IntegratedPipeline v1.0              :         des9, 2026-10-21, 2026-11-15
+    Chạy Video Replay TR-11 trên RTX 4060         :         des10, 2026-11-16, 2026-12-15
+    Review lần 2 trước Hội đồng                  :         des11, 2026-12-20, 2026-12-25
+
+    section GIAI ĐOẠN 4: Hoàn thiện Ứng dụng & Luận văn
+    Xây dựng Demo Dashboard HUD (PyQt/OpenCV)     :         des12, 2026-12-26, 2027-01-20
+    Viết Research Paper & Báo cáo Luận văn        :         des13, 2027-01-21, 2027-02-25
+    Bảo vệ Khóa luận Tốt nghiệp Chính thức        :         des14, 2027-03-01, 2027-03-15
+```
+
+---
+
+## 10. SLIDE 11: KẾ HOẠCH VIẾT BÀI BÁO KHOA HỌC (PAPER PLAN)
+
+* **Tên bài báo dự kiến**: *"A Real-Time End-to-End Vision-Based ADAS: Integrating Lane Detection, NMS-Free Object Tracking, and Monocular Depth for Forward Collision Warning"*
+* **Target Publication**: Hội nghị Quốc tế / Tạp chí chuyên ngành uy tín (IEEE Access, Sensors MDPI, hoặc Hội nghị Quốc tế về Xử lý Tín hiệu & Trí tuệ Nhân tạo).
+* **Expected Contribution (Đóng góp học thuật cốt lõi)**:
+  1. Đề xuất kiến trúc tích hợp đa nhiệm hướng hợp đồng (`IntegratedPipeline`) triệt tiêu xung đột gradient giữa các tác vụ so với mạng chia sẻ chung backbone như YOLOPv2.
+  2. Bằng chứng định lượng về việc áp dụng YOLOv10 NMS-free giúp giảm $\text{p95 Latency}$ xuống $< 12\text{ ms}$, đạt thông lượng $> 80\text{ FPS}$ cho phân hệ phát hiện và bám vết.
+  3. Thuật toán ước lượng $TTC$ chống nhiễu từ bản đồ Monocular Metric Depth của Depth Anything V2 cho camera đơn, giúp hạ giá thành hệ thống ADAS xuống dưới $\$100$.
+
+---
+
+## 11. SLIDE 12: RISKS, CHALLENGES & MITIGATION PLAN (QUẢN LÝ RỦI RO)
+
+| Rủi ro / Thách thức Kỹ thuật | Mức độ Tác động (Impact) | Xác suất (Prob) | Phương án Xử lý Cụ thể (Mitigation Plan) |
+| :--- | :---: | :---: | :--- |
+| **1. Tràn bộ nhớ GPU VRAM khi chạy 3 models** | **High** | Medium | Áp dụng cấu trúc `BaseAdapter` bọc Context Manager tự động giải phóng VRAM; chọn biến thể ViT-S cho Depth và ResNet-18 cho UFLDv2 $\rightarrow$ Duy trì Peak VRAM $< 2.5\text{ GB}$. |
+| **2. Rò rỉ dữ liệu giữa tập Train & Validation** | **High** | Low | Sử dụng hàm kiểm tra chéo mã băm SHA-256 `validate_disjoint_manifests()` trước khi huấn luyện; niêm phong $100\%$ tính độc lập dữ liệu. |
+| **3. Độ trễ toàn trình vượt ngưỡng 33ms (< 30 FPS)** | **High** | Medium | Tối ưu hóa nửa độ chính xác FP16 (Half Precision); chuyển đổi mô hình sang TensorRT Engine trên GPU RTX 4060 cục bộ; tách luồng tiền xử lý GPU Resizing. |
+| **4. Sai số TTC bị giật cục do rung lắc camera** | **Medium** | High | Tích hợp bộ lọc làm mịn trung bình trượt Kalman Filter trong `ttc.py` để lọc nhiễu đạo hàm khoảng cách $v_z = \frac{dZ}{dt}$. |
+| **5. Điều kiện thời tiết bất lợi (Mưa, Sương mù, Đêm)** | **Medium** | High | Bổ sung kỹ thuật Data Augmentation thời tiết trong BDD100K/CULane; kích hoạt ngưỡng tin cậy động thích ứng với ánh sáng (Dynamic Confidence Thresholding). |
+
+---
+
+## 12. SLIDE 13: EXPECTED OUTCOMES — KẾT QUẢ & SẢN PHẨM BÀN GIAO
+
+1. **Bộ 3 Mô hình Deep Learning Đã Huấn luyện Tối ưu**:
+   - `yolov10s_best.pt` (Object Detection & ByteTrack bám vết 10 lớp giao thông).
+   - `ufldv2_culane.pth` (Lane Detection phát hiện vạch làn thời gian thực).
+   - `depth_anything_v2_vits.pth` (Monocular Metric Depth & TTC).
+2. **Khung Phần mềm Tích hợp `src/adas_baselines/`**:
+   - Mã nguồn chuẩn kiến trúc Clean Architecture, đạt $100\%$ kiểm thử đơn vị (Unit Tests).
+3. **Bộ Báo cáo Nghiệm thu Thực nghiệm Định lượng**:
+   - Tệp dữ liệu bàn giao tiêu chuẩn: `summary.json`, `frames.jsonl`, `frames.csv` chứng minh độ trễ $\text{p95 Latency} < 33\text{ ms}$, $\text{FPS} \ge 30$, $\text{Peak VRAM} < 2.5\text{ GB}$.
+4. **Phần mềm Trình diễn Trực quan (Real-time Demo Application)**:
+   - Giao diện HUD tích hợp hiển thị đầy đủ vạch làn neon, hộp bao nhận diện, ID bám vết, bản đồ nhiệt độ sâu và bảng cảnh báo va chạm trước FCW 3 màu (Xanh/Vàng/Đỏ).
+5. **Tài liệu Kỹ thuật & Báo cáo Khóa luận**:
+   - Quyển Luận văn Tốt nghiệp KLTN hoàn chỉnh và bản thảo bài báo khoa học (Research Paper Draft).
+
+---
+
+## 13. SLIDE 14: CONCLUSION — TỔNG KẾT 8 CÂU HỎI CỐT LÕI
+
+1. **Problem (Bài toán)**: Phát triển hệ thống hỗ trợ lái xe ADAS đa nhiệm thời gian thực (Làn đường, Vật thể & Bám vết, Khoảng cách & Va chạm) chỉ sử dụng 01 camera đơn chi phí thấp.
+2. **Research Gap (Khoảng trống)**: Giải quyết sự phân mảnh giữa các nghiên cứu đơn lẻ, nút thắt cổ chai độ trễ của Monocular Depth và xung đột gradient của các mạng Multitask truyền thống.
+3. **Baseline (Mốc đối chứng)**: Dựa trên Canny-Hough/SCNN (Lane), YOLOv8s/YOLOv10n (Detection), và StereoSGBM/DepthAnythingV1 (Depth).
+4. **Proposed Method (Đề xuất)**: Tích hợp UFLDv2 (Row classification) + YOLOv10s (NMS-free Dual Assignment & ByteTrack) + Depth Anything V2 (Metric Depth & TTC) qua khung `IntegratedPipeline`.
+5. **Dataset (Dữ liệu)**: Khai thác CULane ($133\text{k}$ frames), BDD100K 10 lớp ($80\text{k}$ ảnh với kiểm định chống leak) và KITTI/CARLA.
+6. **Evaluation (Đánh giá)**: Đo lường đa chiều bằng F1-score, mAP, AbsRel, RMSE, TTC error, p95 Latency và FPS toàn trình.
+7. **Expected Outcome (Sản phẩm)**: Bộ 3 models fine-tuned, hệ thống phần mềm ADAS Demo Dashboard thời gian thực, báo cáo Pareto Trade-off và bản thảo bài báo khoa học.
+8. **Risk (Rủi ro & Giải pháp)**: Kiểm soát rò rỉ VRAM qua Context Manager BaseAdapter, lọc nhiễu TTC bằng Kalman, và tăng tốc thời gian thực bằng TensorRT/FP16.
+
+---
+*Tài liệu được biên soạn phục vụ mục tiêu chuẩn bị Slide báo cáo Review 1 trước Hội đồng Khóa luận Tốt nghiệp KLTN-ADAS.*
