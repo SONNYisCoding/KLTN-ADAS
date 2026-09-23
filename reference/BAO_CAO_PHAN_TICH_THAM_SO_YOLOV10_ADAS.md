@@ -126,10 +126,39 @@ Input (3, 640, 640)
 
 ### 2.2. Đột phá Dual Label Assignment Triệt tiêu NMS (NMS-free)
 
-* **Vấn đề của các thế hệ YOLO cũ (YOLOv5, v7, v8)**: Phải sử dụng thuật toán **Non-Maximum Suppression (NMS)** ở khâu hậu xử lý. Khi đường phố đông đúc (hàng chục xe máy, người đi bộ chen chúc), thời gian chạy NMS tăng vọt từ $2\text{ ms} \rightarrow 15\text{ ms}$, gây hiện tượng **trồi sụt độ trễ (Latency Jitter)**, cực kỳ nguy hiểm cho hệ thống phanh tự động khẩn cấp (AEB).
-* **Giải pháp của YOLOv10 trong Đồ án**:
-  - **Khi Train**: Sử dụng đồng thời **One-to-Many Head** (để cung cấp phong phú gradient) và **One-to-One Head**.
-  - **Khi Suy luận (Inference)**: **Chỉ sử dụng One-to-One Head**. Mỗi vật thể chỉ gán đúng 1 dự đoán duy nhất $\implies$ **Triệt tiêu hoàn toàn bước NMS**, độ trễ suy luận ổn định tuyệt đối và độc lập với số lượng xe trên đường.
+#### 1. Bản chất trong các mô hình phát hiện vật thể truyền thống (YOLOv1 $\rightarrow$ YOLOv9) — "Nhánh One-to-Many để học đa dạng đặc trưng"
+* **Cơ chế gán nhãn**: Khi huấn luyện mạng (Training), với mỗi một vật thể thực tế trên đường (Ground Truth - ví dụ: một chiếc ô tô), thuật toán sẽ gán chiếc ô tô đó làm mục tiêu học (positive sample) cho **nhiều vị trí/anchor box xung quanh nó** (gọi là **One-to-Many Label Assignment** - 1 vật thể gán cho nhiều hộp dự đoán).
+* **Mục đích**: Nhằm cung cấp nguồn tín hiệu gradient dồi dào (rich supervisory signal) từ nhiều góc nhìn và kích thước khác nhau, giúp các lớp Convolution trích xuất được đặc trưng phong phú, mô hình học nhanh và hội tụ tốt.
+* **Nhược điểm lớn nhất**: Vì 1 vật thể được dự đoán bởi nhiều hộp, nên khi chạy thực tế (Inference), mô hình sẽ xuất ra hàng chục hộp bao trùng lặp lên cùng 1 chiếc xe. Do đó, các mạng truyền thống bắt buộc phải dùng thuật toán **Non-Maximum Suppression (NMS)** để quét và xóa bớt các hộp trùng, làm tăng độ trễ tính toán và gây hiện tượng trồi sụt độ trễ (Latency Jitter $2\text{ ms} \rightarrow 15\text{ ms}$) khi mật độ giao thông đông đúc.
+
+#### 2. Đột phá kiến trúc của YOLOv10 (Tsinghua University, 2024) — "Nhánh One-to-One để gán nhãn đơn nhất"
+* **Ý tưởng cốt lõi**: Làm sao để khi chạy thực tế không cần dùng NMS mà mỗi vật thể chỉ sinh ra đúng 1 hộp bao duy nhất?
+* **Kiến trúc Huấn luyện Đối ngẫu (Dual Heads)**: Nhóm tác giả thiết kế 2 nhánh chạy song song trong lúc train:
+  - **Nhánh One-to-Many**: Vẫn gán 1 vật thể cho nhiều hộp để tối ưu hóa việc học đặc trưng sâu ở Backbone.
+  - **Nhánh One-to-One**: Áp dụng cơ chế gán nhãn đơn nhất (chỉ gán 1 vật thể cho đúng 1 hộp dự đoán tốt nhất) để ép nhánh này học cách tự chọn lọc, không sinh ra các hộp trùng lặp.
+* **Khi triển khai thực tế (Inference)**: Tác giả **loại bỏ hoàn toàn nhánh One-to-Many, chỉ giữ lại nhánh One-to-One**.
+* **Kết quả thực tế**: Vì nhánh One-to-One đã được huấn luyện để chỉ đưa ra duy nhất 1 hộp bao cho mỗi vật thể, nên đầu ra hoàn toàn sạch sẽ, **triệt tiêu hoàn toàn thuật toán NMS (NMS-free)** $\implies$ Tiết kiệm từ $2.5 \sim 4.0\text{ ms}$ độ trễ và triệt tiêu hiện tượng trễ đỉnh phân vị $\text{p95 Latency}$.
+
+```
+                      ┌────────────────────────────────────────────────────────┐
+                      │    DƯ THỪA TRONG HUẤN LUYỆN (DUAL HEAD TRAINING)       │
+                      └───────────────────────────┬────────────────────────────┘
+                                                  │
+                 ┌────────────────────────────────┴────────────────────────────────┐
+                 ▼                                                                 ▼
+ ┌───────────────────────────────────────────────┐                 ┌───────────────────────────────────────────────┐
+ │   Nhánh 1: One-to-Many Head                   │                 │   Nhánh 2: One-to-One Head                    │
+ ├───────────────────────────────────────────────┤                 ├───────────────────────────────────────────────┤
+ │ • 1 Ground Truth ──► Nhiều Prediction Boxes   │                 │ • 1 Ground Truth ──► Đúng 1 Prediction Box    │
+ │ • Tạo nhiều Gradient ──► Học đặc trưng sâu    │                 │ • Học cách tự loại bỏ hộp thừa                │
+ └───────────────────────┬───────────────────────┘                 └───────────────────────┬───────────────────────┘
+                         │                                                                 │
+                         ▼                                                                 ▼
+            [BỎ ĐI KHI SUY LUẬN INFERENCE]                                 [CHỈ DÙNG NHÁNH NÀY KHI INFERENCE]
+                                                                                           │
+                                                                                           ▼
+                                                                           🎯 TRIỆT TIÊU HOÀN TOÀN NMS (NMS-FREE)
+```
 
 ---
 

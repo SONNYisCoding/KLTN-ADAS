@@ -182,10 +182,12 @@ flowchart LR
 * **Cơ chế cốt lõi**:
   1. **Dual Label Assignment (Huấn luyện đối ngẫu)**: Trong quá trình train, mạng sử dụng nhánh One-to-Many để học đa dạng đặc trưng và nhánh One-to-One để gán nhãn đơn nhất. Khi suy luận thực tế (Inference), chỉ giữ lại nhánh One-to-One $\rightarrow$ **Triệt tiêu hoàn toàn khâu NMS (NMS-free)**.
   2. **ByteTrack Association**: Tận dụng cả các hộp bao có độ tin cậy thấp ($0.1 \le \text{conf} < 0.25$) để ghép nối quỹ đạo với ma trận tương đồng Kalman Filter, giúp không bị mất dấu vật thể khi bị xe khác che khuất tạm thời.
-* **Điểm mới & Kỳ vọng cải thiện**:
-  - Đạt $mAP_{50} = \mathbf{60.91\%}$ và $mAP_{50-95} = \mathbf{39.73\%}$ trên 10 lớp giao thông thực tế.
-  - Triệt tiêu trễ NMS, ổn định độ trễ phân vị $\text{p95 Latency} \le \mathbf{12.0\text{ ms}}$.
-  - Tốc độ suy luận độc lập đạt $\mathbf{83.3\text{ FPS}}$ trên GPU Tesla T4.
+* **Kết quả Thực nghiệm Đã Đạt được (Screening 50 epochs trên BDD100K)**:
+  - Đạt $mAP_{50} = \mathbf{52.87\%}$ và $mAP_{50-95} = \mathbf{31.41\%}$ trên 10 lớp giao thông thực tế.
+  - Tốc độ suy luận Detector đạt $\mathbf{7.15\text{ ms}}$ ($\approx \mathbf{140\text{ FPS}}$ trên GPU Tesla T4).
+  - Tích hợp trọn vẹn cùng bộ bám vết ByteTrack đạt $\mathbf{72.2\text{ FPS}}$ với $\text{p95 Latency} = \mathbf{15.38\text{ ms}}$.
+* **Mục tiêu Kỳ vọng ở Pha Confirmation 100 epochs (Giai đoạn tiếp theo)**:
+  - Tối ưu hóa hàm mất mát Focal Loss và cân bằng trọng số lớp (Class Weights) để hướng tới mục tiêu $mAP_{50} \ge \mathbf{58 \sim 60\%}$ và giữ vững $\text{p95 Latency} < \mathbf{20\text{ ms}}$ khi chạy toàn trình.
 
 ---
 

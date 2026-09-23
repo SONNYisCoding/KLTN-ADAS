@@ -39,5 +39,10 @@
 12. **Expected Outcomes (Slide 13)** & **Conclusion (Slide 14)**:
     - Tổng kết 5 nhóm sản phẩm bàn giao và trả lời trọn vẹn 8 câu hỏi cốt lõi của Hội đồng.
 
-## 2. Kết quả Đạt được
-Tài liệu cung cấp đầy đủ từng câu chữ, bảng biểu, công thức toán học và sơ đồ Mermaid, sẵn sàng để nhóm đưa trực tiếp vào slide PowerPoint/Canva để báo cáo trước Hội đồng Review 1.
+## 2. Cập nhật Hiệu chỉnh Chuyên sâu & Tính Trung thực Thực nghiệm
+- **Định vị Học thuật 2 Baseline của Triết (Mục 5.2)**: Khảo sát sàng lọc 3 quy mô (Nano, Small, Medium), loại bỏ Medium do độ trễ cao; định nghĩa chuẩn xác vai trò của YOLOv8s (Standard NMS Benchmark) và YOLOv10n (Lower-bound Complexity Benchmark).
+- **Phân định Minh bạch Số liệu Thực nghiệm (Mục 6.2)**: Cập nhật đúng $100\%$ kết quả thực tế đo đạc từ đợt Screening 50 epochs ($mAP_{50} = 52.87\%$, $mAP_{50-95} = 31.41\%$, Detector Latency $7.15\text{ ms}$, ByteTrack Pipeline $72.2\text{ FPS}$, $\text{p95 Latency} = 15.38\text{ ms}$) và tách riêng mục tiêu kỳ vọng 100 epochs ($mAP_{50} \ge 58 \sim 60\%$).
+- **Bổ sung Phân tích Khoa học Chuyên sâu vào Báo cáo Tham số**: Bổ sung cơ chế *Dual Label Assignment* (One-to-Many vs One-to-One) và sơ đồ ASCII vào Mục 2.2 của [BAO_CAO_PHAN_TICH_THAM_SO_YOLOV10_ADAS.md](file:///e:/KLTN-ADAS/reference/BAO_CAO_PHAN_TICH_THAM_SO_YOLOV10_ADAS.md).
+
+## 3. Kết quả Đạt được
+Toàn bộ hệ thống tài liệu slide và báo cáo tham chiếu đạt độ chuẩn xác học thuật cao nhất, trung thực với dữ liệu thực nghiệm trong repository và sẵn sàng $100\%$ cho buổi bảo vệ Review 1 trước Hội đồng.
