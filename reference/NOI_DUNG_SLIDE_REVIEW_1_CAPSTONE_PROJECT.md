@@ -136,15 +136,19 @@ flowchart LR
 ---
 
 ### 5.2. Phân hệ 2: Vật thể & Bám vết (Triết phụ trách)
-* **Baseline 1: YOLOv8s Pretrained (Ultralytics)**:
-  - *Nguyên lý*: Mạng phát hiện vật thể một giai đoạn One-Stage Detector sử dụng thuật toán hậu xử lý loại trừ hộp bao Non-Maximum Suppression (NMS truyền thống).
-  - *Ưu điểm*: Độ chính xác nhận diện cao ($mAP_{50} \approx 62.5\%$).
-  - *Nhược điểm*: Khâu NMS chiếm $2.5 \sim 4.0\text{ ms}$ độ trễ tính toán và gây ra hiện tượng trễ đỉnh phân vị $\text{p95 Latency}$ không ổn định khi cảnh giao thông quá đông đúc (Dense Traffic).
-* **Baseline 2: YOLOv10n (Nano Variant đối chứng)**:
-  - *Nguyên lý*: Biến thể siêu nhẹ (2.27M tham số, 6.6 GFLOPs) huấn luyện với cơ chế NMS-free.
-  - *Ưu điểm*: Tốc độ siêu nhanh ($4.5\text{ ms}$ inference trên GPU).
-  - *Nhược điểm*: Dung lượng mạng nhỏ khiến độ nhạy với vật thể nhỏ ở khoảng cách xa (người đi bộ, biển báo) bị giảm sút ($mAP_{50} = 56.41\%$).
-* **Lý do chọn Baseline**: Lập trục tọa độ đối chứng khoa học để phân tích bài toán tối ưu Pareto Trade-off giữa độ chính xác $mAP$ và tốc độ suy luận.
+* **Bối cảnh khảo sát & Sàng lọc Baseline (Methodology & Model Screening)**:
+  - Nhóm tiến hành khảo sát và sàng lọc thực nghiệm trên các cấu hình mạng để thiết lập **hệ quy chiếu đối chứng 2 chiều** (về Cơ chế Hậu xử lý NMS và Giới hạn Tối thiểu của Mô hình). Các cấu hình có chi phí tính toán quá cao (như bản Medium) bị loại bỏ vì không đáp ứng yêu cầu độ trễ thời gian thực của hệ thống ADAS đa nhiệm tích hợp. Nhóm lựa chọn 2 Baseline đối chứng chính:
+* **Baseline 1: YOLOv8s (Mốc đối chứng Kiến trúc NMS truyền thống — Standard NMS Benchmark)**:
+  - *Bản chất mô hình*: Đại diện tiêu biểu cho kiến trúc One-Stage Detector sử dụng khâu hậu xử lý Non-Maximum Suppression (NMS).
+  - *Kết quả & Ưu điểm*: Đạt độ chính xác nhận diện cơ sở tốt ($mAP_{50} \approx 62.5\%$).
+  - *Hạn chế cốt lõi*: Khâu NMS chiếm $2.5 \sim 4.0\text{ ms}$ độ trễ tính toán, gây dao động trễ đỉnh phân vị $\text{p95 Latency}$ khi mật độ giao thông dày đặc.
+  - *Kế thừa & Cải tiến*: Kế thừa cấu trúc trích xuất đặc trưng đa quy mô, nhưng **thay thế hoàn toàn khâu NMS** bằng cơ chế gán nhãn đối ngẫu (Dual Label Assignment).
+* **Baseline 2: YOLOv10n (Mốc đối chứng Giới hạn Tối thiểu — Lower-bound Complexity Benchmark)**:
+  - *Bản chất mô hình*: Biến thể cấu hình tham số tối thiểu (2.27M params, 6.6 GFLOPs) triển khai cơ chế NMS-free.
+  - *Kết quả & Ưu điểm*: Tốc độ suy luận đạt cực đại ($4.5\text{ ms}$ inference trên GPU).
+  - *Hạn chế cốt lõi*: Giới hạn dung lượng mạng làm giảm độ nhạy với vật thể nhỏ và ở khoảng cách xa ($mAP_{50} = 56.41\%$).
+  - *Kế thừa & Cải tiến*: Khẳng định tính khả thi của cơ chế NMS-free, làm cơ sở định lượng để nâng cấp dung lượng mạng lên cấu hình đề xuất **`YOLOv10s`** nhằm bù đắp độ chính xác mà vẫn giữ trễ $\text{p95} \le 12\text{ ms}$.
+* **Lý do lựa chọn 2 Baseline này**: Tạo thành hệ tọa độ đối chứng khoa học hoàn chỉnh: Baseline 1 chứng minh sự cần thiết phải loại bỏ NMS, còn Baseline 2 xác lập ranh giới đánh đổi giữa tài nguyên tối thiểu và độ chính xác an toàn ADAS.
 
 ---
 
