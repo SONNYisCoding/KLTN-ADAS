@@ -88,6 +88,26 @@ flowchart LR
 * **AI Pipeline**: 3 mô hình Deep Learning xử lý song song/tuần tự tối ưu bộ nhớ VRAM, kết xuất dữ liệu qua chuẩn hợp đồng bất biến `FrameRecord contract v1.0`.
 * **Output**: Giao diện hiển thị thời gian thực (HUD Overlay) và tín hiệu cảnh báo thị giác/âm thanh đa cấp độ khi phát hiện nguy cơ va chạm.
 
+### 2.3. Cơ chế Ra Quyết định An toàn (Safety Decision) & Trực quan hóa AR Cockpit HUD
+1. **Phân hệ Quyết định An toàn (Safety Decision Engine — Chuẩn ISO 15623)**:
+   * **Phân cấp Cảnh báo Va chạm Trước (FCW — 3 Levels)**:
+     * 🟢 **SAFE**: $TTC > 3.0\text{s}$ hoặc Cự ly $Z > 30\text{m}$ (Vùng lưu thông an toàn).
+     * 🟡 **WARNING**: $1.5\text{s} < TTC \le 3.0\text{s}$ (Cảnh báo chú ý bằng âm thanh nhịp chậm và viền vàng).
+     * 🔴 **CRITICAL**: $TTC \le 1.5\text{s}$ (Báo động khẩn cấp bằng tín hiệu đỏ nhấp nháy, chuẩn hóa trên thời gian phản xạ tài xế $0.9\text{s}$ + trễ kích hoạt phanh cơ học $0.5\text{s}$).
+   * **Lọc Mục tiêu Trọng tâm (Primary Threat / Lead Vehicle Selection)**:
+     * Quét toàn bộ danh sách bboxes nằm trong hành lang di chuyển của làn xe (in-lane driving corridor).
+     * Lọc tìm xe dẫn đầu nguy hiểm nhất theo tiêu chí kép: $\min(TTC)$ và $\min(Z)$ để ghim nhãn cảnh báo ưu tiên hàng đầu (ví dụ: `Lead Target: Track #02 | 16.2m | TTC: 1.4s`).
+   * **Cự ly Phanh An toàn Động theo Vận tốc Xe Chủ ($v_{\text{ego}}$)**:
+     * Tiếp nhận vận tốc di chuyển thực tế từ cảm biến GPS / CAN Bus ô tô (ví dụ: $62\text{ km/h}$).
+     * Tính toán khoảng cách an toàn biến thiên: $d_{\text{safe}} = v_{\text{ego}} \cdot t_{\text{react}} + \frac{v_{\text{ego}}^2}{2\mu g}$, thích ứng linh hoạt giữa môi trường đô thị (tốc độ thấp) và cao tốc (tốc độ cao), khắc phục hoàn toàn điểm yếu cảnh báo giả của các hệ thống dùng ngưỡng khoảng cách cố định (Fixed Distance Threshold).
+   * **Cảnh báo Lệch làn Chủ động (LDW Alert)**:
+     * Nhận giá trị độ lệch tâm ngang xe chủ $y_{\text{offset}}$ từ mô hình UFLDv2.
+     * Kích hoạt tín hiệu cảnh báo chệch làn khi $|y_{\text{offset}}| > 0.45\text{m}$ mà người lái không bật đèn xi-nhan.
+2. **Giao diện Trực quan hóa Buồng lái (AR Cockpit HUD & Telemetry List)**:
+   * **Lớp phủ Đồ họa Tăng cường (AR Overlay)**: Dải hành lang an toàn mặt đường màu xanh Cyan (Drivable Corridor Polygon), vạch ranh giới làn đường Neon B-Spline chống rung lắc, Hộp giới hạn 3D (3D BBox) cho phương tiện.
+   * **Bảng Đo lường Hành trình (Object Telemetry Panel)**: Liệt kê danh sách các vật thể phía trước xếp thứ tự theo cự ly tiệm cận (ví dụ: các mốc thực tế $16\text{m}, 40\text{m}, 63\text{m}, 90\text{m}$), đồng hồ hiển thị vận tốc tức thời ($62\text{ km/h}$) và thẻ huy hiệu an toàn trực quan (`SAFE DIST`, `WARN`, `CRITICAL`).
+   * **Cam kết Tiêu chuẩn Biên Công nghiệp**: Đạt thông lượng $\ge 30\text{ FPS}$ và độ trễ phân vị $\text{p95} < 33.3\text{ ms}$ trên Kit AI nhúng NVIDIA Jetson Orin Nano ($<\$800$).
+
 ---
 
 ## 3. SLIDE 4: RESEARCH QUESTIONS & RESEARCH GAP

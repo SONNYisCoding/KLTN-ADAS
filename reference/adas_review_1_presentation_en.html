@@ -572,6 +572,33 @@
       box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
     }
 
+    .badge-potential-report {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-decoration: none;
+      color: var(--purple-accent);
+      background: rgba(168, 85, 247, 0.14);
+      border: 1.2px solid rgba(168, 85, 247, 0.5);
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 0 8px rgba(168, 85, 247, 0.2);
+    }
+
+    .badge-potential-report:hover {
+      background: rgba(168, 85, 247, 0.3);
+      color: #ffffff;
+      border-color: var(--purple-accent);
+      box-shadow: 0 0 16px rgba(168, 85, 247, 0.6);
+      transform: translateY(-1px) scale(1.02);
+    }
+
     .badge-paper-sm {
       display: inline-flex;
       align-items: center;
@@ -598,24 +625,28 @@
       transform: translateY(-1px);
     }
 
-    /* Pipeline Diagram */
+    /* Pipeline Diagram (Slide 03) */
     .pipeline-diagram {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      height: 100%;
       justify-content: center;
+      align-items: stretch;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      gap: 0;
     }
 
     .pipeline-node {
       background: rgba(10, 16, 30, 0.85);
       border: 1px solid rgba(56, 189, 248, 0.3);
-      border-radius: 10px;
+      border-radius: 9px;
       padding: 10px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       position: relative;
+      margin: 0;
     }
 
     .pipeline-node.input-node {
@@ -626,68 +657,152 @@
     .pipeline-node.output-node {
       border-color: var(--emerald-safe);
       background: rgba(16, 185, 129, 0.1);
+      margin: 0;
     }
 
     .pipeline-branches-box {
-      background: rgba(15, 23, 42, 0.85);
-      border: 2px solid rgba(0, 229, 255, 0.4);
-      border-radius: 14px;
-      padding: 12px 16px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1.8px dashed rgba(0, 229, 255, 0.55);
+      border-radius: 12px;
+      padding: 14px 14px 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      box-shadow: 0 0 20px rgba(0, 229, 255, 0.1);
+      gap: 11px;
+      box-shadow: 0 0 24px rgba(0, 229, 255, 0.1);
+      margin-top: 14px;
+      margin-bottom: 0px;
+      position: relative;
     }
 
     .branches-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      gap: 18px;
+      padding: 0 8px;
     }
 
     .branch-card {
-      background: rgba(6, 11, 25, 0.7);
       border-radius: 8px;
-      padding: 9px 12px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 12px 6px;
+      min-height: 64px;
       display: flex;
-      flex-direction: column;
-      gap: 4px;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: all 0.25s ease;
     }
 
     .branch-card.b-lane {
-      border-top: 2px solid #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1.5px solid #38bdf8;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
+    }
+
+    .branch-card.b-lane:hover {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: #7dd3fc;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+      transform: translateY(-2px);
     }
 
     .branch-card.b-det {
-      border-top: 2px solid #10b981;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1.5px solid #10b981;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.2);
+    }
+
+    .branch-card.b-det:hover {
+      background: rgba(16, 185, 129, 0.24);
+      border-color: #34d399;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.45);
+      transform: translateY(-2px);
     }
 
     .branch-card.b-depth {
-      border-top: 2px solid #f59e0b;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1.5px solid #f59e0b;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.2);
+    }
+
+    .branch-card.b-depth:hover {
+      background: rgba(245, 158, 11, 0.24);
+      border-color: #fbbf24;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.45);
+      transform: translateY(-2px);
     }
 
     .branch-head {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
     }
 
-    .branch-desc {
+    .branch-head .branch-icon {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .branch-head .branch-title {
       font-size: 11.5px;
-      color: var(--text-muted);
-      line-height: 1.35;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .flow-split-container, .flow-merge-container {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .flow-svg {
+      width: 100%;
+      display: block;
     }
 
     .flow-arrow-down {
       display: flex;
       justify-content: center;
       align-items: center;
-      color: var(--cyan-neon);
-      font-size: 13px;
-      font-weight: bold;
+    }
+
+    .btn-expand-full {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 16px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.28), rgba(14, 165, 233, 0.45));
+      color: #ffffff;
+      border: 1.8px solid var(--cyan-neon);
+      font-family: var(--font-heading);
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-decoration: none;
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.55);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      cursor: pointer;
+      animation: pulseExpandBtn 2.0s infinite alternate;
+      white-space: nowrap;
+    }
+
+    .btn-expand-full:hover {
+      background: var(--cyan-neon);
+      color: #030712;
+      border-color: #ffffff;
+      box-shadow: 0 0 28px rgba(0, 229, 255, 0.95);
+      transform: translateY(-2px) scale(1.05);
+    }
+
+    @keyframes pulseExpandBtn {
+      0% { box-shadow: 0 0 12px rgba(0, 229, 255, 0.4), inset 0 0 8px rgba(0, 229, 255, 0.2); }
+      100% { box-shadow: 0 0 26px rgba(0, 229, 255, 0.85), inset 0 0 14px rgba(0, 229, 255, 0.35); }
     }
 
     /* Gantt Chart Component */
@@ -1306,61 +1421,91 @@
           </div>
 
           <!-- Pipeline Flow Diagram -->
-          <div class="card" style="border-color: rgba(0, 229, 255, 0.4);">
-            <div class="card-title" style="color: var(--cyan-neon);">⚡ End-to-End AI Pipeline Architecture</div>
+          <div class="card" style="border-color: rgba(0, 229, 255, 0.4); display: flex; flex-direction: column;">
+            <div class="card-title" style="color: var(--cyan-neon); display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 6px;">
+              <span style="font-family: var(--font-heading); font-size: 14px; font-weight: 800; letter-spacing: 0.4px;">⚡ ADAS Pipeline Architecture</span>
+              <a href="adas_pipeline_architecture.html" target="_blank" class="btn-expand-full" title="Open Interactive Full Horizontal Pipeline Architecture">🔗 Click to Expand Full ↗</a>
+            </div>
 
             <div class="pipeline-diagram">
               <!-- Input Node -->
               <div class="pipeline-node input-node">
-                <div style="font-weight: 700; font-size: 13px; color: var(--blue-accent);">📹 INPUT STREAM</div>
-                <div style="font-family: var(--font-mono); font-size: 12px; color: var(--text-muted);">1x Monocular RGB
-                  (720p @ 30 FPS)</div>
+                <div style="font-weight: 700; font-size: 13px; color: var(--blue-accent);">📹 INPUT STREAM (Camera)</div>
+                <div style="font-family: var(--font-mono); font-size: 12px; color: var(--text-muted);">1x Monocular RGB (720p @ 30 FPS)</div>
               </div>
 
-              <div class="flow-arrow-down">▼</div>
+              <!-- Split Connector: Direct from Camera touching the 3 cards -->
+              <div class="flow-split-container" style="height: 38px; margin: 0; line-height: 0;">
+                <svg class="flow-svg" viewBox="0 0 400 38" preserveAspectRatio="none" style="height: 38px; width: 100%; display: block;">
+                  <!-- Trunk touching bottom edge of Camera (y=0) -->
+                  <line x1="200" y1="0" x2="200" y2="18" stroke="var(--cyan-neon)" stroke-width="2.5" />
+                  <!-- Horizontal distribution bus -->
+                  <line x1="68" y1="18" x2="332" y2="18" stroke="var(--cyan-neon)" stroke-width="2.5" />
+                  <!-- Branch 1 touching Lane Perception (tip at y=37) -->
+                  <line x1="68" y1="18" x2="68" y2="27" stroke="#38bdf8" stroke-width="2.5" />
+                  <polygon points="62,25 74,25 68,37" fill="#38bdf8" />
+                  <!-- Branch 2 touching Detection & Track (tip at y=37) -->
+                  <line x1="200" y1="18" x2="200" y2="27" stroke="#10b981" stroke-width="2.5" />
+                  <polygon points="194,25 206,25 200,37" fill="#10b981" />
+                  <!-- Branch 3 touching Depth & TTC (tip at y=37) -->
+                  <line x1="332" y1="18" x2="332" y2="27" stroke="#f59e0b" stroke-width="2.5" />
+                  <polygon points="326,25 338,25 332,37" fill="#f59e0b" />
+                </svg>
+              </div>
 
-              <!-- Main Integrated Pipeline Box -->
-              <div class="pipeline-branches-box">
-                <div
-                  style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0,229,255,0.2); padding-bottom: 4px;">
-                  <span
-                    style="font-family: var(--font-heading); font-size: 13px; font-weight: 700; color: var(--cyan-neon);">⚡
-                    INTEGRATED AI PIPELINE (IntegratedPipeline)</span>
-                  <span class="badge-code" style="font-size: 10px; padding: 2px 6px;">PARALLEL / SYNC</span>
+              <!-- 3 Parallel Model Cards -->
+              <div class="branches-grid">
+                <div class="branch-card b-lane">
+                  <div class="branch-head" style="color: #38bdf8;">
+                    <span class="branch-icon">🛣️</span>
+                    <span class="branch-title">Lane Perception</span>
+                  </div>
                 </div>
 
-                <div class="branches-grid">
-                  <div class="branch-card b-lane">
-                    <div class="branch-head" style="color: #38bdf8;">🛣️ Lane Branch</div>
-                    <div class="branch-desc">UFLDv2 Anchor-based<br>➔ Left/Right Boundaries</div>
-                  </div>
-
-                  <div class="branch-card b-det">
-                    <div class="branch-head" style="color: #10b981;">🚗 Detection & Track</div>
-                    <div class="branch-desc">YOLOv10s + ByteTrack<br>➔ 10 Classes BBox & IDs</div>
-                  </div>
-
-                  <div class="branch-card b-depth">
-                    <div class="branch-head" style="color: #f59e0b;">📏 Depth & TTC</div>
-                    <div class="branch-desc">Depth Anything V2 + TTC<br>➔ Metric Depth Z & TTC</div>
+                <div class="branch-card b-det">
+                  <div class="branch-head" style="color: #10b981;">
+                    <span class="branch-icon">🚗</span>
+                    <span class="branch-title">Detection & Track</span>
                   </div>
                 </div>
 
-                <!-- Merge Layer -->
-                <div
-                  style="background: rgba(0, 229, 255, 0.08); border: 1px dashed var(--cyan-neon); border-radius: 6px; padding: 6px 10px; display: flex; justify-content: space-between; align-items: center; margin-top: 2px;">
-                  <span style="font-size: 11.5px; font-weight: 600; color: #fff;">📦 Immutable Contract Merge</span>
-                  <span style="font-family: var(--font-mono); font-size: 11px; color: var(--cyan-neon);">FrameRecord
-                    contract v1.0</span>
+                <div class="branch-card b-depth">
+                  <div class="branch-head" style="color: #f59e0b;">
+                    <span class="branch-icon">📏</span>
+                    <span class="branch-title">Depth & TTC</span>
+                  </div>
                 </div>
               </div>
 
-              <div class="flow-arrow-down">▼</div>
+              <!-- Merge Flow Connector: touching bottom of 3 cards and top of Contract Merge -->
+              <div class="flow-merge-container" style="height: 34px; margin: 0; line-height: 0;">
+                <svg class="flow-svg" viewBox="0 0 400 34" preserveAspectRatio="none" style="height: 34px; width: 100%; display: block;">
+                  <line x1="68" y1="0" x2="68" y2="16" stroke="#38bdf8" stroke-width="2.5" />
+                  <line x1="200" y1="0" x2="200" y2="16" stroke="#10b981" stroke-width="2.5" />
+                  <line x1="332" y1="0" x2="332" y2="16" stroke="#f59e0b" stroke-width="2.5" />
+                  <line x1="68" y1="16" x2="332" y2="16" stroke="var(--purple-accent)" stroke-width="2.5" />
+                  <line x1="200" y1="16" x2="200" y2="23" stroke="var(--purple-accent)" stroke-width="2.5" />
+                  <polygon points="194,21 206,21 200,33" fill="var(--purple-accent)" />
+                </svg>
+              </div>
+
+              <!-- Merge Layer (Solid border) -->
+              <div style="background: rgba(168, 85, 247, 0.14); border: 1.5px solid var(--purple-accent); border-radius: 8px; padding: 11px 16px; display: flex; justify-content: space-between; align-items: center; margin: 0;">
+                <span style="font-size: 12px; font-weight: 700; color: #fff;">📦 Immutable Contract Merge</span>
+                <span style="font-family: var(--font-mono); font-size: 11px; color: #c084fc;">FrameRecord contract v1.0</span>
+              </div>
+
+              <!-- Direct Down Connector: touching bottom of Contract Merge (y=0) and top of HUD (tip at y=37) -->
+              <div class="flow-arrow-down" style="height: 38px; margin: 0; line-height: 0;">
+                <svg width="24" height="38" viewBox="0 0 24 38" style="display: block;">
+                  <line x1="12" y1="0" x2="12" y2="26" stroke="var(--emerald-safe)" stroke-width="2.5" stroke-linecap="round" />
+                  <polygon points="6,24 18,24 12,37" fill="var(--emerald-safe)" />
+                </svg>
+              </div>
 
               <!-- Output Node -->
               <div class="pipeline-node output-node">
-                <div style="font-weight: 700; font-size: 12.5px; color: var(--emerald-safe);">🎬 REAL-TIME HUD & ALERTS
-                </div>
+                <div style="font-weight: 700; font-size: 12.5px; color: var(--emerald-safe);">🎬 REAL-TIME HUD & ALERTS</div>
                 <div style="display: flex; gap: 6px;">
                   <span class="badge-safe">SAFE</span>
                   <span class="badge-warn">WARN</span>
@@ -1974,9 +2119,9 @@
             <span
               style="font-family: var(--font-mono); font-size: 12.5px; color: var(--purple-accent); font-weight: 700;">PROPOSED
               RESEARCH PAPER</span>
-            <span class="badge-code"
-              style="color: var(--purple-accent); border-color: rgba(167, 139, 250, 0.4); background: rgba(167, 139, 250, 0.12);">TARGET:
-              SCOPUS / ISI</span>
+            <a href="adas_PHAN_TICH_TINH_HOC_THUAT_VA_TIEM_NANG_THUONG_MAI_KLTN_ADAS.html" target="_blank"
+              class="badge-potential-report"
+              title="Open Academic Rigor & Commercial Viability Analysis Report (Standalone Report)">POTENTIAL REPORT ↗</a>
           </div>
           <h3
             style="font-family: var(--font-heading); font-size: 20px; color: #ffffff; line-height: 1.35; margin-top: 5px;">
@@ -2492,11 +2637,27 @@
           </ul>
         </div>
         <div class="notes-section">
-          <div class="notes-heading" style="color: var(--amber-warn);">🔬 GIẢNG GIẢI CHI TIẾT & CƠ SỞ KỸ THUẬT:</div>
+          <div class="notes-heading" style="color: var(--amber-warn);">🔬 GIẢNG GIẢI CHI TIẾT 6 KHỐI KIẾN TRÚC AI PIPELINE (KHI MỞ LƯU ĐỒ NGANG):</div>
           <ul>
-            <li><strong>Cơ sở Khoa học Hiện tượng Phantom Braking của Radar</strong>: Sóng mmWave Radar 24GHz/77GHz có độ phân giải góc ngẩng (elevation resolution) rất thấp. Khi gặp nắp cống kim loại (*manhole covers*) hoặc khe co giãn bằng thép trên cầu (*bridge expansion joints*), diện tích phản xạ sóng (RCS) dội về cực lớn, khiến bộ điều khiển nhầm là vật cản thẳng đứng và kích hoạt phanh khẩn cấp tự động (AEB) giả. Camera RGB cung cấp thông tin ngữ nghĩa và hình học (Vision Semantics), giúp AI nhận biết nắp cống là mặt phẳng đường xe chạy, triệt tiêu hoàn toàn báo động giả.</li>
-            <li><strong>Hợp đồng Dữ liệu Bất biến (Immutable Data Contract)</strong>: Kiến trúc <code>FrameRecord v1.0</code> đóng gói đầu ra của 3 nhánh thành một đối tượng dữ liệu duy nhất kèm timestamp đồng bộ, ngăn ngừa hiện tượng race condition và rò rỉ bộ nhớ VRAM khi xử lý đa luồng.</li>
-            <li><strong>Tiêu chuẩn Thời gian Thực $p95 < 33\\text{ ms}$</strong>: Để video đạt $\\ge 30\\text{ FPS}$, thời gian xử lý trung bình mỗi khung hình phải $< 33.3\\text{ ms}$. Độ trễ phân vị thứ 95 ($p95$) đo lường độ ổn định cực đại: $95\\%$ số khung hình phải hoàn tất dưới $33\\text{ ms}$, tránh hiện tượng giật/khựng khung hình khi xe đang chạy tốc độ cao.</li>
+            <li><strong>1. Camera Ingestion</strong>: 01 Monocular CMOS RGB Camera 720p @ 30 FPS gắn sau kính chiếu hậu. Giao tiếp V4L2/OpenCV đọc frame trực tiếp vào bộ đệm đơn single-slot tránh trễ tích lũy, gán nhãn <code>timestamp_seconds</code> độ chính xác nano-giây.</li>
+            <li><strong>2. Preprocessing & Tensor Dispatcher</strong>: Chuẩn hóa màu RGB [0.0, 1.0], tạo Tensor [1, 3, 720, 1280]. Tận dụng bộ nhớ chia sẻ Zero-copy Pinned Memory phân phối cho 3 luồng công nhân xử lý song song dưới cơ chế bảo vệ an toàn bộ nhớ <code>with torch.no_grad():</code>.</li>
+            <li><strong>3. Bộ 3 Luồng Baseline Hoạt động Song song</strong>:
+              <br>• <em>Quân (Lane)</em>: UFLDv2 ResNet-18 phân loại neo hàng 72 dòng x 100 cột trên CULane, tốc độ &gt; 120 FPS (~7.5 ms). Kết hợp thuật toán nội suy B-Spline làm mịn đường cong, triệt tiêu rung giật vạch kẻ qua các khung hình.
+              <br>• <em>Triết (Detection & Track)</em>: YOLOv10s NMS-Free (Dual Label Assignment One-to-One) trên BDD100K 10 lớp, triệt tiêu hoàn toàn 100% độ trễ NMS (tiết kiệm 2.5 ~ 4.0 ms đuôi p95). Kết hợp ByteTrack 2 tầng (tận dụng cả box cao ≥ 0.25 và box thấp 0.1 ≤ conf &lt; 0.25) để giữ ID ổn định khi xe bị che khuất tạm thời (Full Track 72.2 FPS).
+              <br>• <em>Khang (Depth & TTC)</em>: Foundation Model Depth Anything V2 ViT-S ước lượng độ sâu đơn mục, chuyển đổi sang Metric Depth Z (mét) nhờ hiệu chuẩn dữ liệu KITTI/CARLA (AbsRel &lt; 0.12). Lấy giá trị trung vị Z_obj = median(Z[bbox]), lọc vận tốc tiếp cận v_z = dZ/dt qua Moving Average Filter để tính thời gian va chạm TTC = Z_obj / v_z.
+            </li>
+            <li><strong>4. Immutable Contract Fusion Layer</strong>: Cấu trúc dữ liệu bất biến <code>FrameRecord contract v1.0</code> đóng gói toàn bộ kết quả thành một đối tượng dữ liệu duy nhất kèm timestamp đồng bộ, loại trừ hoàn toàn hiện tượng race condition. Context Manager tự động dọn rác bằng <code>torch.cuda.empty_cache()</code> để giữ mức trần Peak VRAM &lt; 2.5 GB.</li>
+            <li><strong>5. Safety Decision Logic (Chuẩn ISO 15623)</strong>:
+              <br>• <em>Phân cấp rủi ro FCW 3 mức</em>: 🟢 Safe (TTC &gt; 3.0s hoặc cự ly &gt; 30m), 🟡 Warning (1.5s &lt; TTC ≤ 3.0s), 🔴 Critical (TTC ≤ 1.5s — tính trên 0.9s phản xạ tài xế + 0.5s trễ kích hoạt phanh cơ học).
+              <br>• <em>Lọc Mục tiêu Trọng tâm (Primary Threat / Lead Vehicle Filter)</em>: Quét toàn bộ các vật thể trong làn di chuyển để tìm xe dẫn đầu nguy hiểm nhất theo tiêu chí min(TTC) và min(Z), gắn nhãn mục tiêu ưu tiên xử lý tức thì.
+              <br>• <em>Khoảng cách an toàn động theo vận tốc xe</em>: Căn cứ vận tốc xe chủ v_ego (từ GPS/CAN bus) để ước lượng cự ly phanh an toàn: <code>d_safe = v_ego × t_react + v_ego² / (2μg)</code>, thích ứng linh hoạt giữa môi trường đô thị và cao tốc thay vì dùng ngưỡng khoảng cách cố định (Fixed Distance Threshold) dễ gây cảnh báo giả.
+              <br>• <em>Cảnh báo lệch làn (LDW Alert)</em>: Kích hoạt khi độ lệch tâm ngang xe chủ so với tim đường |y_offset| &gt; 0.45m mà không bật đèn xi-nhan.
+            </li>
+            <li><strong>6. Real-time AR Cockpit HUD & Telemetry</strong>:
+              <br>• <em>Trực quan hóa AR Cockpit HUD</em>: Lớp phủ hành lang di chuyển an toàn màu Cyan (Drivable Corridor Polygon), vạch làn Neon B-Spline, Bounding Box 3D, thẻ đo khoảng cách thực tế (mét) và thời gian va chạm TTC (giây).
+              <br>• <em>Bảng Đo lường Hành trình (Object Telemetry List)</em>: Thống kê danh sách vật thể phía trước xếp theo cự ly tiệm cận (ví dụ: các mốc 16m, 40m, 63m, 90m), huy hiệu xe nguy hiểm nhất (Lead Vehicle ID & Cự ly) và đồng hồ đo vận tốc GPS (62 km/h) kèm thẻ trạng thái an toàn (SAFE DIST / WARNING / CRITICAL).
+              <br>• <em>Cam kết Hiệu năng Công nghiệp</em>: Thông lượng toàn trình ≥ 30 FPS và trễ đuôi p95 &lt; 33.3 ms trên Kit AI nhúng giá rẻ NVIDIA Jetson Orin Nano (&lt; $800).
+            </li>
           </ul>
         </div>
       `,
