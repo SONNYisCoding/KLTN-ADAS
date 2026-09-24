@@ -167,7 +167,7 @@ flowchart LR
 ## 6. SLIDE 7: PROPOSED METHOD — PHƯƠNG PHÁP ĐỀ XUẤT & ĐIỂM MỚI CẢI TIẾN
 
 ### 6.1. Đề xuất của Quân (Lane Track — UFLDv2 Anchor-based)
-* **Mô hình**: **Ultra-Fast-Lane-Detection v2 (UFLDv2)** với backbone ResNet-34 / ResNet-18.
+* **Mô hình**: **Ultra-Fast-Lane-Detection v2 (UFLDv2)** ([arXiv:2206.07389](https://arxiv.org/abs/2206.07389), IEEE TPAMI 2022) với backbone ResNet-34 / ResNet-18.
 * **Cơ chế cốt lõi**: Chuyển đổi bài toán phân vùng điểm ảnh nặng nề (Pixel-wise Segmentation) thành bài toán **Phân loại vị trí neo hàng (Row-based Anchor Classification)** trên lưới tọa độ thô:
   $$\text{Grid Dimension} = C \times N_{\text{row}} \times (N_{\text{col}} + 1)$$
 * **Điểm mới & Kỳ vọng cải thiện**:
@@ -178,7 +178,7 @@ flowchart LR
 ---
 
 ### 6.2. Đề xuất của Triết (Detection Track — YOLOv10 NMS-free & ByteTrack)
-* **Mô hình**: **YOLOv10s Fine-tuned trên BDD100K 10 lớp** tích hợp bộ bám vết **ByteTrack**.
+* **Mô hình**: **YOLOv10s Fine-tuned trên BDD100K 10 lớp** ([arXiv:2405.14458](https://arxiv.org/abs/2405.14458), Tsinghua Univ 2024) tích hợp bộ bám vết **ByteTrack** ([arXiv:2110.06864](https://arxiv.org/abs/2110.06864), ECCV 2022).
 * **Cơ chế cốt lõi**:
   1. **Dual Label Assignment (Huấn luyện đối ngẫu)**: Trong quá trình train, mạng sử dụng nhánh One-to-Many để học đa dạng đặc trưng và nhánh One-to-One để gán nhãn đơn nhất. Khi suy luận thực tế (Inference), chỉ giữ lại nhánh One-to-One $\rightarrow$ **Triệt tiêu hoàn toàn khâu NMS (NMS-free)**.
   2. **ByteTrack Association**: Tận dụng cả các hộp bao có độ tin cậy thấp ($0.1 \le \text{conf} < 0.25$) để ghép nối quỹ đạo với ma trận tương đồng Kalman Filter, giúp không bị mất dấu vật thể khi bị xe khác che khuất tạm thời.
@@ -192,7 +192,7 @@ flowchart LR
 ---
 
 ### 6.3. Đề xuất của Khang (Depth & TTC Track — Depth Anything V2 & FCW 3-Levels)
-* **Mô hình**: **Depth Anything V2 (ViT-Small Metric Depth)** kết hợp module tính toán **Time-to-Collision (`ttc.py`)**.
+* **Mô hình**: **Depth Anything V2 (ViT-Small Metric Depth)** ([arXiv:2406.09414](https://arxiv.org/abs/2406.09414), 2024) kết hợp module tính toán **Time-to-Collision (`ttc.py`)** chuẩn an toàn ô tô quốc tế [ISO 15623](https://www.iso.org/standard/57424.html).
 * **Cơ chế cốt lõi**:
   1. Sử dụng mạng Vision Transformer được chưng cất tri thức (Knowledge Distillation) từ mô hình nền tảng khổng lồ sang bản ViT-S nhẹ, cho bản đồ độ sâu khoảng cách metric thực tế $Z$ (mét).
   2. Trích xuất độ sâu trung vị của vật thể từ Bounding Box của Triết: $Z_{\text{obj}} = \text{median}(Z[\text{bbox}])$.
@@ -233,6 +233,7 @@ flowchart TD
 ```
 
 ### 7.1. Phân hệ Quân (CULane Dataset & Line IoU Preprocessing)
+* **Nguồn & Minh chứng**: [CULane Official Portal](https://xingangpan.github.io/projects/CULane.html), bài báo gốc CVPR 2018 ([arXiv:1712.06080](https://arxiv.org/abs/1712.06080)).
 * **Quy mô dữ liệu**: $133.235$ khung hình video từ camera hành trình với 9 kịch bản thực tế (đường phố, cao tốc, ban đêm, ngược sáng chói, bóng râm cây, thời tiết mưa).
 * **Quy trình xử lý dữ liệu**:
   1. Đọc tệp nhãn tọa độ đa giác rời rạc `.lines.txt`.
@@ -242,6 +243,7 @@ flowchart TD
 ---
 
 ### 7.2. Phân hệ Triết (BDD100K 10 Classes & Disjoint Manifests Chống Leakage)
+* **Nguồn & Minh chứng**: [Berkeley DeepDrive 100K Portal](https://www.bdd100k.com), bài báo gốc CVPR 2020 ([arXiv:1805.04687](https://arxiv.org/abs/1805.04687)).
 * **Quy mô dữ liệu**: $80.000$ ảnh kích thước chuẩn $1280 \times 720$ ($70.000$ Train / $10.000$ Validation).
 * **Cố định 10 lớp giao thông chuẩn hóa**:
   `0: pedestrian, 1: rider, 2: car, 3: truck, 4: bus, 5: train, 6: motorcycle, 7: bicycle, 8: traffic light, 9: traffic sign`.
@@ -254,6 +256,7 @@ flowchart TD
 ---
 
 ### 7.3. Phân hệ Khang (KITTI LiDAR & CARLA Optical Simulation)
+* **Nguồn & Minh chứng**: [KITTI Vision Benchmark Suite](https://www.cvlibs.net/datasets/kitti/raw_data.php) (CVPR 2012) & [CARLA Open-source Simulator](https://carla.org) (CoRL 2017).
 * **Quy mô dữ liệu**: Chuỗi ảnh stereo và đám mây điểm LiDAR từ KITTI Odometry/Raw Dataset kết hợp 5.000 ảnh mô phỏng hoàn hảo từ phần mềm CARLA Simulator.
 * **Quy trình xử lý dữ liệu**:
   1. Chiếu điểm LiDAR 3D $(X, Y, Z)$ lên mặt phẳng camera 2D $(u, v)$ thông qua ma trận nội chuẩn $K$ và ma trận ngoại chuẩn $[R | T]$.
@@ -328,6 +331,7 @@ gantt
   1. Đề xuất kiến trúc tích hợp đa nhiệm hướng hợp đồng (`IntegratedPipeline`) triệt tiêu xung đột gradient giữa các tác vụ so với mạng chia sẻ chung backbone như YOLOPv2.
   2. Bằng chứng định lượng về việc áp dụng YOLOv10 NMS-free giúp giảm $\text{p95 Latency}$ xuống $< 12\text{ ms}$, đạt thông lượng $> 80\text{ FPS}$ cho phân hệ phát hiện và bám vết.
   3. Thuật toán ước lượng $TTC$ chống nhiễu từ bản đồ Monocular Metric Depth của Depth Anything V2 cho camera đơn, giúp hạ tổng giá thành phần cứng hệ thống ADAS xuống dưới $\$800$ (kèm bộ xử lý AI nhúng).
+* **Tài liệu Phân tích Chuyên sâu (Reference)**: Toàn văn báo cáo phân tích tính học thuật tiên phong, tiềm năng thương mại hóa và danh mục 11 bài báo khoa học quốc tế đối chứng (CVPR, ECCV, TPAMI, ISO 15623) được lưu trữ tại [PHAN_TICH_TINH_HOC_THUAT_VA_TIEM_NANG_THUONG_MAI_KLTN_ADAS.html](file:///e:/KLTN-ADAS/reference/PHAN_TICH_TINH_HOC_THUAT_VA_TIEM_NANG_THUONG_MAI_KLTN_ADAS.html) (bản xem trực quan) và [PHAN_TICH_TINH_HOC_THUAT_VA_TIEM_NANG_THUONG_MAI_KLTN_ADAS.md](file:///e:/KLTN-ADAS/reference/PHAN_TICH_TINH_HOC_THUAT_VA_TIEM_NANG_THUONG_MAI_KLTN_ADAS.md) (bản markdown gốc).
 
 ---
 

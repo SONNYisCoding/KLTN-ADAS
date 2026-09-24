@@ -510,6 +510,94 @@
       font-size: 12.5px;
     }
 
+    /* Evidence Badges (Papers & Datasets) */
+    .card-evidence-wrap {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+      margin-bottom: 8px;
+    }
+
+    .badge-evidence {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .badge-evidence-paper {
+      background: rgba(56, 189, 248, 0.12);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    .badge-evidence-paper:hover {
+      background: rgba(56, 189, 248, 0.28);
+      color: #ffffff;
+      border-color: #38bdf8;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+    }
+
+    .badge-evidence-dataset {
+      background: rgba(167, 139, 250, 0.12);
+      color: #c084fc;
+      border: 1px solid rgba(167, 139, 250, 0.4);
+    }
+
+    .badge-evidence-dataset:hover {
+      background: rgba(167, 139, 250, 0.28);
+      color: #ffffff;
+      border-color: #c084fc;
+      box-shadow: 0 0 10px rgba(167, 139, 250, 0.4);
+    }
+
+    .badge-evidence-std {
+      background: rgba(16, 185, 129, 0.12);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .badge-evidence-std:hover {
+      background: rgba(16, 185, 129, 0.28);
+      color: #ffffff;
+      border-color: #34d399;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+    }
+
+    .badge-paper-sm {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1.5px 6px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      text-decoration: none;
+      background: rgba(56, 189, 248, 0.12);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    .badge-paper-sm:hover {
+      background: rgba(56, 189, 248, 0.28);
+      color: #ffffff;
+      border-color: #38bdf8;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+      transform: translateY(-1px);
+    }
+
     /* Pipeline Diagram */
     .pipeline-diagram {
       display: flex;
@@ -1344,11 +1432,20 @@
         <span class="slide-tag">Literature Benchmark</span>
       </div>
       <div class="slide-body" style="justify-content: center;">
-        <table class="hud-table">
+        <table class="hud-table" style="table-layout: fixed; width: 100%;">
+          <colgroup>
+            <col style="width: 24%;">
+            <col style="width: 6%;">
+            <col style="width: 21%;">
+            <col style="width: 13%;">
+            <col style="width: 12%;">
+            <col style="width: 11%;">
+            <col style="width: 13%;">
+          </colgroup>
           <thead>
             <tr>
               <th>Mô hình / Công trình</th>
-              <th>Năm</th>
+              <th style="text-align: center;">Năm</th>
               <th>Phương pháp / Kiến trúc</th>
               <th>Tập Dữ liệu</th>
               <th>Độ đo (Metrics)</th>
@@ -1358,58 +1455,88 @@
           </thead>
           <tbody>
             <tr>
-              <td><strong>YOLOv10</strong></td>
-              <td>2024</td>
+              <td>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                  <strong style="color: #ffffff;">YOLOv10</strong>
+                  <a href="https://arxiv.org/abs/2405.14458" target="_blank" class="badge-paper-sm" title="Paper: YOLOv10 (arXiv 2024)">arXiv 2024 ↗</a>
+                </div>
+              </td>
+              <td style="text-align: center;">2024</td>
               <td>NMS-free Dual Label Assignment</td>
               <td>COCO / BDD100K</td>
               <td>mAP@50-95, Latency</td>
-              <td>46.3% mAP, triệt tiêu NMS</td>
-              <td>Chưa tích hợp Tracking ID dài hạn</td>
+              <td>46.3% mAP, triệt NMS</td>
+              <td>Chưa có Tracking ID dài hạn</td>
             </tr>
             <tr>
-              <td><strong>ByteTrack</strong></td>
-              <td>2022</td>
+              <td>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                  <strong style="color: #ffffff;">ByteTrack</strong>
+                  <a href="https://arxiv.org/abs/2110.06864" target="_blank" class="badge-paper-sm" title="Paper: ByteTrack (ECCV 2022)">ECCV 2022 ↗</a>
+                </div>
+              </td>
+              <td style="text-align: center;">2022</td>
               <td>Low-Score Box Association</td>
               <td>MOT17 / MOT20</td>
               <td>MOTA, IDF1, FPS</td>
               <td>80.3 MOTA, 30 FPS CPU</td>
-              <td>Phụ thuộc hoàn toàn vào Detector</td>
+              <td>Phụ thuộc chất lượng BBox</td>
             </tr>
             <tr>
-              <td><strong>UFLDv2</strong></td>
-              <td>2022</td>
+              <td>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                  <strong style="color: #ffffff;">UFLDv2</strong>
+                  <a href="https://arxiv.org/abs/2206.07389" target="_blank" class="badge-paper-sm" title="Paper: UFLDv2 (IEEE TPAMI 2022)">TPAMI 2022 ↗</a>
+                </div>
+              </td>
+              <td style="text-align: center;">2022</td>
               <td>Row-based Anchor Classification</td>
               <td>CULane, TuSimple</td>
               <td>F1-score, FPS</td>
               <td>76.2% F1, &gt; 150 FPS</td>
-              <td>Nhạy cảm khi góc cua quá gắt (&gt; 90°)</td>
+              <td>Nhạy cảm khi cua gấp (&gt; 90°)</td>
             </tr>
             <tr>
-              <td><strong>CLRNet</strong></td>
-              <td>2022</td>
+              <td>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                  <strong style="color: #ffffff;">CLRNet</strong>
+                  <a href="https://arxiv.org/abs/2203.10350" target="_blank" class="badge-paper-sm" title="Paper: CLRNet (CVPR 2022)">CVPR 2022 ↗</a>
+                </div>
+              </td>
+              <td style="text-align: center;">2022</td>
               <td>Cross Layer Feature Refinement</td>
               <td>CULane</td>
               <td>F1-score, FPS</td>
               <td>79.6% F1 (SOTA)</td>
-              <td>Kiến trúc FPN nặng, tốc độ ~ 35 FPS</td>
+              <td>FPN nặng, tốc độ thấp ~ 35 FPS</td>
             </tr>
             <tr>
-              <td><strong>Depth Anything V2</strong></td>
-              <td>2024</td>
+              <td>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                  <strong style="color: #ffffff;">Depth Anything V2</strong>
+                  <a href="https://arxiv.org/abs/2406.09414" target="_blank" class="badge-paper-sm" title="Paper: Depth Anything V2 (arXiv 2024)">arXiv 2024 ↗</a>
+                </div>
+              </td>
+              <td style="text-align: center;">2024</td>
               <td>Foundation Model ViT Distillation</td>
               <td>Synthetic + Real</td>
               <td>AbsRel, RMSE, δ1</td>
               <td>0.075 AbsRel vượt trội</td>
-              <td>Là độ sâu tương đối, cần căn chỉnh Metric</td>
+              <td>Độ sâu tương đối, thiếu Metric</td>
             </tr>
             <tr>
-              <td><strong>YOLOPv2</strong></td>
-              <td>2022</td>
+              <td>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                  <strong style="color: #ffffff;">YOLOPv2</strong>
+                  <a href="https://arxiv.org/abs/2208.11434" target="_blank" class="badge-paper-sm" title="Paper: YOLOPv2 (arXiv 2022)">arXiv 2022 ↗</a>
+                </div>
+              </td>
+              <td style="text-align: center;">2022</td>
               <td>Panoptic Driving Shared Backbone</td>
               <td>BDD100K</td>
               <td>mAP, mIoU, Accuracy</td>
               <td>3 nhánh chung 1 mạng</td>
-              <td>Hiện tượng Gradient Conflict giữa các nhánh</td>
+              <td>Xung đột Gradient giữa các nhánh</td>
             </tr>
           </tbody>
         </table>
@@ -1431,40 +1558,42 @@
           <!-- Quân -->
           <div class="card track-quan">
             <div class="card-title" style="color: #38bdf8;">🛣️ Làn đường (Quân)</div>
+            <div class="card-evidence-wrap">
+              <a href="adas_baseline_verification.html#quan-baseline" target="_blank" class="badge-evidence badge-evidence-paper" title="Xem chi tiết Minh chứng & Đối chứng Baseline Làn đường">🔗 Link connect source ↗</a>
+            </div>
             <ul class="bullet-list">
-              <li><strong>Baseline 1: Canny-Hough Classical</strong><br>Lọc biên Canny + Vùng ROI hình thang. Tốc độ
-                &gt; 100 FPS nhưng F1 &lt; 40% (nhiễu bóng râm/nứt đường).</li>
-              <li><strong>Baseline 2: SCNN (Spatial CNN)</strong><br>Phân vùng ngữ nghĩa truyền thông điệp tuần tự. Độ
-                chính xác tốt nhưng tốc độ tụt sâu &lt; 15 FPS.</li>
-              <li><strong>Lý do chọn</strong>: Tạo mốc đối chứng giữa thị giác cổ điển và Deep Learning tuần tự.</li>
+              <li><strong>Baseline 1: Canny-Hough</strong> (Dataset: CULane)<br>Lọc biên + ROI hình thang. Nhanh (&gt; 100 FPS) nhưng F1 &lt; 40% (nhiễu bóng râm/chói sáng).</li>
+              <li><strong>Baseline 2: SCNN</strong> (Dataset: CULane)<br>Phân vùng tuần tự slice-by-slice. F1 = 71.6% nhưng tốc độ nghẽn sâu (~7.5 FPS / 133 ms).</li>
+              <li><strong>Selected Baseline: UFLDv2 ResNet-18</strong> (Dataset: CULane)<br>Phân loại neo hàng. <em>Kỳ vọng</em>: F1 ≥ 76.5%, Tốc độ &gt; 120 FPS (~7.5 ms).</li>
+              <li><strong>Lý do chọn</strong>: Phá vỡ thế lưỡng nan giữa tốc độ (Canny) và độ chính xác (SCNN).</li>
             </ul>
           </div>
 
           <!-- Triết -->
           <div class="card track-triet">
             <div class="card-title" style="color: #10b981;">🚗 Vật thể & Bám vết (Triết)</div>
+            <div class="card-evidence-wrap">
+              <a href="adas_baseline_verification.html#triet-baseline" target="_blank" class="badge-evidence badge-evidence-paper" title="Xem chi tiết Minh chứng & Đối chứng Baseline Vật thể">🔗 Link connect source ↗</a>
+            </div>
             <ul class="bullet-list">
-              <li><strong>Sàng lọc sơ bộ</strong>: Khảo sát Nano, Small, Medium ➔ Loại Medium vì chi phí tính toán cao
-                (&gt; 60 GFLOPs).</li>
-              <li><strong>Baseline 1: YOLOv8s (NMS Benchmark)</strong><br>mAP₅₀ ≈ 62.5%, khâu NMS chiếm 2.5 ~ 4.0 ms,
-                gây dao động trễ đỉnh p95.</li>
-              <li><strong>Baseline 2: YOLOv10n (Lower-bound)</strong><br>NMS-free 2.27M params, siêu nhanh (4.5 ms)
-                nhưng mAP₅₀ = 56.41% do mạng quá nhỏ.</li>
-              <li><strong>Lý do chọn</strong>: Thiết lập hệ tọa độ đối chứng khoa học: NMS Overhead vs Cận dưới tài
-                nguyên.</li>
+              <li><strong>Baseline 1: YOLOv8s</strong> (Dataset: COCO / BDD100K)<br>mAP₅₀ ≈ 62.5%, nhưng khâu lọc NMS tốn +2.5 ~ 4.0 ms, gây dao động trễ đỉnh p95.</li>
+              <li><strong>Baseline 2: YOLOv10n</strong> (Dataset: BDD100K 10 lớp)<br>Cận dưới 2.27M params, siêu nhanh (4.5 ms) nhưng mAP₅₀ = 56.41% do model quá bé.</li>
+              <li><strong>Selected Baseline: YOLOv10s NMS-free</strong> (Dataset: BDD100K)<br>Dual Heads. <em>Kỳ vọng</em>: mAP₅₀ ≥ 58 ~ 60%, 140 FPS, NMS Overhead 0.0 ms.</li>
+              <li><strong>Lý do chọn</strong>: Điểm ngọt tối ưu triệt tiêu NMS Overhead mà vẫn duy trì dung lượng nhận diện.</li>
             </ul>
           </div>
 
           <!-- Khang -->
           <div class="card track-khang">
             <div class="card-title" style="color: #f59e0b;">📏 Độ sâu & TTC (Khang)</div>
+            <div class="card-evidence-wrap">
+              <a href="adas_baseline_verification.html#khang-baseline" target="_blank" class="badge-evidence badge-evidence-paper" title="Xem chi tiết Minh chứng & Đối chứng Baseline Độ sâu">🔗 Link connect source ↗</a>
+            </div>
             <ul class="bullet-list">
-              <li><strong>Baseline 1: StereoSGBM Cổ điển</strong><br>Khớp ảnh Stereo 2 mắt (Z = f · B / d). Chuẩn vật lý
-                nhưng đòi hỏi 2 camera hiệu chỉnh quang học phức tạp.</li>
-              <li><strong>Baseline 2: Depth Anything V1</strong><br>Ước lượng độ sâu tương đối [0, 1], không có mét để
-                tính v_z và TTC.</li>
-              <li><strong>Lý do chọn</strong>: Chứng minh sự cần thiết phải nâng cấp lên Monocular Metric Depth (Depth
-                Anything V2).</li>
+              <li><strong>Baseline 1: StereoSGBM</strong> (Dataset: KITTI Stereo)<br>Đo mét vật lý (Z = f · B / d) nhưng bắt buộc hệ 2 camera hiệu chỉnh quang học phức tạp.</li>
+              <li><strong>Baseline 2: Depth Anything V1</strong> (Dataset: KITTI Eigen)<br>Monocular gọn nhẹ nhưng chỉ ra độ sâu tương đối [0, 1], thiếu mét để tính TTC.</li>
+              <li><strong>Selected Baseline: Depth Anything V2 ViT-S</strong> (Dataset: KITTI &amp; CARLA)<br>Monocular Metric Depth. <em>Kỳ vọng</em>: Đo mét Z, AbsRel &lt; 0.12, TTC &lt; 15 ms.</li>
+              <li><strong>Lý do chọn</strong>: Đột phá dùng 1 camera đơn thương mại vẫn đo được khoảng cách mét để tính TTC.</li>
             </ul>
           </div>
         </div>
@@ -1486,6 +1615,9 @@
           <!-- Quân -->
           <div class="card track-quan">
             <div class="card-title" style="color: #38bdf8;">🛣️ UFLDv2 Anchor-based (Quân)</div>
+            <div class="card-evidence-wrap">
+              <a href="adas_sources_verification.html#quan-ufldv2" target="_blank" class="badge-evidence badge-evidence-paper" title="Xem chi tiết Minh chứng & Nguồn mã/weights UFLDv2">🔗 Link connect source ↗</a>
+            </div>
             <ul class="bullet-list">
               <li><strong>Cơ chế</strong>: Phân loại vị trí neo hàng trên lưới thô C × N_row × (N_col + 1), giảm 90%
                 phép tính so với Segmentation.</li>
@@ -1497,6 +1629,9 @@
           <!-- Triết -->
           <div class="card track-triet">
             <div class="card-title" style="color: #10b981;">🚗 YOLOv10s + ByteTrack (Triết)</div>
+            <div class="card-evidence-wrap">
+              <a href="adas_sources_verification.html#triet-yolov10" target="_blank" class="badge-evidence badge-evidence-paper" title="Xem chi tiết Minh chứng & Nguồn mã/weights YOLOv10 & ByteTrack">🔗 Link connect source ↗</a>
+            </div>
             <ul class="bullet-list">
               <li><strong>Cơ chế NMS-free</strong>: Train với Dual Heads (One-to-Many + One-to-One), Inference chỉ dùng
                 One-to-One ➔ <strong>Triệt tiêu NMS</strong>.</li>
@@ -1513,6 +1648,9 @@
           <!-- Khang -->
           <div class="card track-khang">
             <div class="card-title" style="color: #f59e0b;">📏 Depth Anything V2 & FCW (Khang)</div>
+            <div class="card-evidence-wrap">
+              <a href="adas_sources_verification.html#khang-depth" target="_blank" class="badge-evidence badge-evidence-paper" title="Xem chi tiết Minh chứng & Nguồn mã/weights Depth Anything V2 & ISO 15623">🔗 Link connect source ↗</a>
+            </div>
             <ul class="bullet-list">
               <li><strong>Cơ chế</strong>: ViT-S Metric Depth trích xuất khoảng cách Z (mét); lấy Z_obj =
                 median(Z[bbox]).</li>
@@ -1554,6 +1692,9 @@
           <!-- Quân -->
           <div class="card track-quan">
             <div class="card-title" style="color: #38bdf8;">🛣️ CULane Dataset (Quân)</div>
+            <div class="card-evidence-wrap">
+              <a href="adas_sources_verification.html#quan-culane" target="_blank" class="badge-evidence badge-evidence-dataset" title="Xem chi tiết Minh chứng & Cổng tải CULane Dataset">🔗 Link connect source ↗</a>
+            </div>
             <ul class="bullet-list">
               <li><strong>Quy mô</strong>: 133.235 frames video với 9 kịch bản (đêm, ngược sáng, bóng râm, mưa).</li>
               <li><strong>Quy trình</strong>: Đọc nhãn tọa độ đa giác <code>.lines.txt</code> ➔ Chuẩn hóa tỉ lệ [0.0,
@@ -1565,6 +1706,9 @@
           <!-- Triết -->
           <div class="card track-triet">
             <div class="card-title" style="color: #10b981;">🚗 BDD100K 10 Classes (Triết)</div>
+            <div class="card-evidence-wrap">
+              <a href="adas_sources_verification.html#triet-bdd100k" target="_blank" class="badge-evidence badge-evidence-dataset" title="Xem chi tiết Minh chứng & Cổng tải BDD100K Dataset">🔗 Link connect source ↗</a>
+            </div>
             <ul class="bullet-list">
               <li><strong>Quy mô</strong>: 80.000 ảnh (70.000 train / 10.000 val) chuẩn hóa 10 lớp ADAS.</li>
               <li><strong>Chống Leakage 100%</strong>: Tích hợp hàm <code>validate_disjoint_manifests()</code> kiểm tra
@@ -1577,6 +1721,9 @@
           <!-- Khang -->
           <div class="card track-khang">
             <div class="card-title" style="color: #f59e0b;">📏 KITTI Raw & CARLA (Khang)</div>
+            <div class="card-evidence-wrap">
+              <a href="adas_sources_verification.html#khang-kitti" target="_blank" class="badge-evidence badge-evidence-dataset" title="Xem chi tiết Minh chứng & Cổng tải KITTI Raw / CARLA">🔗 Link connect source ↗</a>
+            </div>
             <ul class="bullet-list">
               <li><strong>Quy mô</strong>: Chuỗi ảnh Stereo + LiDAR Point Cloud từ KITTI kết hợp 5.000 ảnh từ CARLA
                 Simulator.</li>
@@ -2373,56 +2520,94 @@
       `,
 
       5: `
-        <h4>Slide 5: Tổng quan Nghiên cứu Tiên phong & SOTA</h4>
+        <h4>Slide 5: Tổng quan Nghiên cứu Tiên phong & SOTA (Đối sánh 6 Mô hình)</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN NÓI (THUYẾT TRÌNH):</div>
-          <p>Nhóm khảo sát và lập bảng đối sánh 6 mô hình tiên phong:</p>
+          <p>Kính thưa Hội đồng, để xây dựng nền tảng học thuật vững chắc, nhóm khảo sát toàn diện 6 mô hình tiên phong tiêu biểu nhất hiện nay. Mỗi mô hình đều có đột phá lớn nhưng đồng thời bộc lộ những hạn chế cốt lõi khi ứng dụng vào hệ thống ADAS thời gian thực:</p>
           <ul>
-            <li><strong>YOLOv10 (2024)</strong>: Đột phá loại bỏ khâu NMS, nhưng chưa có cơ chế Tracking dài hạn.</li>
-            <li><strong>ByteTrack (2022)</strong>: Tận dụng hộp tin cậy thấp để chống mất dấu ID khi bị che khuất.</li>
-            <li><strong>UFLDv2 (2022)</strong>: Phương pháp phân loại neo hàng đạt tốc độ &gt; 150 FPS trên CULane.</li>
-            <li><strong>Depth Anything V2 (2024)</strong>: Foundation Model cho bản đồ độ sâu chi tiết, cần căn chỉnh thang đo Metric.</li>
+            <li><strong>1. YOLOv10 (2024)</strong>: Đột phá loại bỏ 100% độ trễ khâu NMS, nhưng chỉ là Detector frame tĩnh, hoàn toàn thiếu bộ nhớ bám vết liên tục theo thời gian (Tracking ID).</li>
+            <li><strong>2. ByteTrack (2022)</strong>: Thuật toán liên kết 2 tầng thông minh, nhưng phụ thuộc hoàn toàn 100% vào chất lượng hộp của Detector, dễ sinh track giả nếu phát hiện sai.</li>
+            <li><strong>3. UFLDv2 (2022)</strong>: Tốc độ cực nhanh (&gt; 150 FPS) nhờ phân loại neo hàng, nhưng thuật toán quét ngang bị giới hạn hình học khi gặp góc cua gắt (&gt; 90°) hoặc ngã tư phân nhánh.</li>
+            <li><strong>4. CLRNet (2022)</strong>: Độ chính xác SOTA trên CULane (F1 = 79.6%), nhưng kiến trúc FPN đa tầng quá nặng, tốc độ chỉ ~ 35 FPS gây nghẽn toàn bộ hệ thống biên.</li>
+            <li><strong>5. Depth Anything V2 (2024)</strong>: Bản đồ độ sâu sắc nét chi tiết từ camera đơn, nhưng đầu ra chỉ là thang đo tương đối [0, 1], thiếu đơn vị mét vật lý để tính vận tốc và thời gian va chạm TTC.</li>
+            <li><strong>6. YOLOPv2 (2022)</strong>: Tích hợp 3 tác vụ trên 1 mạng duy nhất, nhưng chịu hiện tượng xung đột Gradient (Gradient Conflict) nghiêm trọng giữa các nhánh làm giảm độ chính xác chung.</li>
           </ul>
         </div>
         <div class="notes-section">
-          <div class="notes-heading" style="color: var(--amber-warn);">🔬 GIẢNG GIẢI CHI TIẾT & CƠ SỞ KỸ THUẬT:</div>
+          <div class="notes-heading" style="color: var(--amber-warn);">🔬 GIẢNG GIẢI CHI TIẾT & BẢN CHẤT KỸ THUẬT TỪNG HẠN CHẾ (PHỤC VỤ PHẢN BIỆN):</div>
           <ul>
-            <li><strong>YOLOv10 (Wang et al., Tsinghua 2024)</strong>: Phát minh cơ chế *Consistent Matching Metric* $\\mathcal{M} = s^\\alpha \\cdot \\text{IoU}^\\beta$ giúp nhánh One-to-One học chọn lọc đúng 1 bounding box tối ưu cho 1 vật thể. Nhờ đó, khi chạy suy luận (Inference), mô hình không cần chạy thuật toán Non-Maximum Suppression (NMS) để lọc trùng lặp $\\implies$ Giảm $2 \\sim 4\\text{ ms}$ độ trễ. Hạn chế: Chưa tích hợp bộ nhớ bám vết đối tượng dài hạn (Tracking).</li>
-            <li><strong>ByteTrack (Zhang et al., HKU 2022)</strong>: Thuật toán liên kết bám vết 2 tầng độc đáo. Khác với SORT truyền thống chỉ dùng hộp có điểm tin cậy cao ($> 0.5$), ByteTrack tận dụng cả các hộp tin cậy thấp ($0.1 \\le \\text{conf} < 0.25$) để ghép nối lại với các quỹ đạo cũ $\\implies$ Chống mất dấu ID cực tốt khi xe bị khuất nửa thân.</li>
-            <li><strong>UFLDv2 (Qin et al., Zhejiang Univ 2022)</strong>: Rời rạc hóa bài toán nhận diện làn đường thành việc dự đoán chỉ số cột trên các dòng quét ngang ($N_{\\text{row}} = 72$), giảm độ phức tạp từ $\\mathcal{O}(H \\times W)$ xuống $\\mathcal{O}(N_{\\text{row}} \\times N_{\\text{col}})$. Hạn chế: Khó xử lý góc cua quá gấp ($> 90^\\circ$).</li>
-            <li><strong>Depth Anything V2 (Yang et al., TikTok/HKUST 2024)</strong>: Huấn luyện trên hơn 62 triệu ảnh hỗn hợp (synthetic + real) bằng cơ chế học tự giám sát (self-distillation). Cho ra đường biên độ sâu cực nét giữa xe cộ và nền đường, nhưng thang đo mặc định là tương đối ($[0, 1]$), cần căn chỉnh tỷ lệ Metric (mét).</li>
+            <li><strong>YOLOv10 - Vì sao thiếu Temporal Tracking là điểm yếu lớn trong ADAS?</strong>
+              <br>• <em>Bản chất</em>: Cơ chế Dual Label Assignment giúp One-to-One Head chỉ dự đoán duy nhất 1 box/vật thể, loại bỏ triệt để NMS (tiết kiệm 2 ~ 4 ms). Tuy nhiên, mô hình chỉ nhận diện ảnh tĩnh độc lập từng frame, không có trạng thái không gian-thời gian (spatio-temporal continuity).
+              <br>• <em>Hệ quả trong ADAS</em>: Xe ô tô di chuyển liên tục, nếu không gán ID ổn định thì ID xe phía trước sẽ nhảy liên tục giữa các khung hình (ID Switches). Hệ quả là không thể tính toán đạo hàm vận tốc tiếp cận v_z và không thể dự đoán được quỹ đạo di chuyển của đối tượng. Nhóm giải quyết bằng cách ghép nối với ByteTrack.
+            </li>
+            <li><strong>ByteTrack - Vì sao phụ thuộc 100% vào chất lượng Bounding Box của Detector?</strong>
+              <br>• <em>Bản chất</em>: ByteTrack là thuật toán Tracking-by-Detection thuần túy dựa trên bộ lọc Kalman và Hungarian Matching theo ma trận hình học IoU, loại bỏ mạng trích xuất đặc trưng Re-ID nặng nề để đạt tốc độ cao.
+              <br>• <em>Hệ quả trong ADAS</em>: Nếu Detector dự đoán kích thước bounding box bị dao động co giật hoặc nhầm lẫn nền đường (False Positive), ByteTrack vẫn sẽ gán ghép và sinh ra các vết bám sai lệch (False Tracks). Ngược lại, nếu xe bị che khuất quá lâu vượt quá ngưỡng max_time_lost thì quỹ đạo sẽ bị cắt đứt. Nhóm khắc phục bằng cách thiết lập ngưỡng ghép nối 2 cấp nghiêm ngặt (0.1 ≤ conf &lt; 0.25).
+            </li>
+            <li><strong>UFLDv2 - Vì sao nhạy cảm khi góc cua quá gắt (&gt; 90°) và đường phân nhánh?</strong>
+              <br>• <em>Bản chất</em>: UFLDv2 rời rạc hóa bài toán nhận diện làn đường thành việc dự đoán ô cột trên N_row = 72 dòng quét ngang. Tiền đề hình học cốt lõi là: vạch kẻ đường luôn cắt ngang các dòng quét từ dưới lên trên và mỗi dòng quét chỉ có tối đa 1 điểm cắt cho mỗi làn.
+              <br>• <em>Hệ quả trong ADAS</em>: Khi xe vào khúc cua tay áo (hairpin bend) hoặc góc rẽ gắt (&gt; 90°), vạch kẻ đường sẽ nằm ngang song song với dòng quét hoặc uốn cong cắt nhiều lần trên cùng 1 dòng quét, khiến giả định toán học bị vi phạm hoàn toàn. Nhóm khắc phục bằng việc tích hợp thuật toán làm mịn đường cong tham số B-Spline để ngoại suy hình học.
+            </li>
+            <li><strong>CLRNet - Vì sao đạt SOTA (F1 = 79.6%) nhưng không phù hợp cho Edge ADAS?</strong>
+              <br>• <em>Bản chất</em>: CLRNet sử dụng cơ chế Cross Layer Refinement, liên tục truyền ngược và tinh chỉnh đặc trưng qua cả 3 tầng Feature Pyramid Network (FPN) từ low-level đến high-level.
+              <br>• <em>Hệ quả trong ADAS</em>: Mô hình này ngốn băng thông bộ nhớ (Memory Bandwidth) và tài nguyên tính toán cực lớn. Trên GPU nhúng như Jetson Orin Nano, CLRNet chỉ chạy được ~ 35 FPS khi chạy một mình; nếu chạy cùng lúc với Detection và Depth thì tốc độ toàn hệ thống sẽ sập xuống dưới 10 ~ 15 FPS, vi phạm tiêu chuẩn an toàn thời gian thực.
+            </li>
+            <li><strong>Depth Anything V2 - Vì sao độ sâu tương đối [0, 1] là rào cản chí mạng cho FCW?</strong>
+              <br>• <em>Bản chất</em>: Nhờ mô hình nền tảng ViT học tự giám sát trên 62 triệu ảnh, Depth Anything V2 phân biệt cực kỳ sắc nét ranh giới giữa các vật thể. Tuy nhiên, hàm loss chuẩn của mạng chỉ tối ưu thứ tự sâu/nông tương đối (Affine-invariant Relative Depth), giá trị đầu ra vô hướng d ∈ [0, 1].
+              <br>• <em>Hệ quả trong ADAS</em>: Tiêu chuẩn an toàn ô tô quốc tế ISO 15623 quy định công thức tính thời gian va chạm TTC = Z / v_z (trong đó khoảng cách Z và vận tốc tiếp cận v_z phải đo bằng mét và mét/giây). Nếu chỉ có thang đo [0, 1] thì không thể biết xe phía trước cách 5 mét hay 50 mét để kích hoạt phanh tự động. Nhóm giải quyết bằng cách căn chỉnh tỷ lệ Metric Depth trên tập dữ liệu KITTI/CARLA.
+            </li>
+            <li><strong>YOLOPv2 - Bản chất kỹ thuật của hiện tượng xung đột Gradient (Gradient Conflict)?</strong>
+              <br>• <em>Bản chất</em>: YOLOPv2 ép 1 backbone duy nhất phải chia sẻ đặc trưng đồng thời cho 3 nhánh đầu ra: Object Detection, Drivable Area Segmentation và Lane Detection.
+              <br>• <em>Hệ quả trong ADAS</em>: Trong quá trình lan truyền ngược (Backpropagation), gradient của nhánh Segmentation (vốn cần đặc trưng diện rộng và màu sắc mặt đường) thường có hướng vector đối nghịch hoặc triệt tiêu gradient của nhánh Detection (vốn cần đặc trưng viền cạnh sắc nhọn của xe cộ). Kết quả là cả 3 nhánh đều không đạt độ chính xác tối ưu. Hơn nữa, việc ghép chung vào 1 mạng khiến hệ thống mất tính linh hoạt, không thể nâng cấp từng module độc lập. Nhóm khắc phục bằng kiến trúc AI Pipeline hướng hợp đồng (Contract-driven Modular Pipeline).
+            </li>
           </ul>
         </div>
       `,
 
       6: `
-        <h4>Slide 6: Phân tích Riêng biệt Baseline Models (3 Phân hệ)</h4>
+        <h4>Slide 6: Phân tích Riêng biệt Baseline Models & Lựa chọn Kế thừa (3 Phân hệ)</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN NÓI (THUYẾT TRÌNH):</div>
-          <p>Nhóm thiết lập hệ tọa độ đối chứng khoa học với 2 Baseline độc lập cho từng thành viên:</p>
+          <p>Kính thưa Hội đồng, nhóm thiết lập hệ tọa độ đối chứng khoa học với 2 Baseline độc lập và 1 Selected Baseline được chọn kế thừa cho từng thành viên:</p>
           <ul>
-            <li><strong>Quân (Lane)</strong>: Chọn Canny-Hough (cổ điển) và SCNN (tuần tự) làm đối chứng để đo lường bước nhảy vọt của UFLDv2.</li>
-            <li><strong>Triết (Detection)</strong>: Tiến hành sàng lọc sơ bộ 3 quy mô (Nano, Small, Medium), loại bỏ Medium do chi phí tính toán lớn. Chọn <strong>YOLOv8s</strong> làm mốc đối chứng NMS truyền thống và <strong>YOLOv10n</strong> làm mốc đối chứng giới hạn tối thiểu (Lower-bound).</li>
-            <li><strong>Khang (Depth)</strong>: Chọn StereoSGBM và Depth Anything V1 (Relative) làm mốc đối chứng để chứng minh sự cần thiết của Monocular Metric Depth.</li>
+            <li><strong>Quân (Làn đường)</strong>:
+              <br>• Đối chứng <strong>Canny-Hough</strong> (cổ điển, CULane) chạy rất nhanh (&gt; 100 FPS) nhưng F1 &lt; 40%; đối chứng <strong>SCNN</strong> (CVPR 2018, CULane) chính xác (F1 = 71.6%) nhưng tốc độ tụt sâu nghẽn pipeline (~7.5 FPS / 133 ms).
+              <br>• <strong>Selected Baseline</strong>: Nhóm chọn <strong>UFLDv2 ResNet-18</strong> (Dataset: CULane) để giải quyết nghịch lý tốc độ - chính xác, kỳ vọng F1 ≥ 76.5% và tốc độ &gt; 120 FPS (~7.5 ms).
+            </li>
+            <li><strong>Triết (Vật thể & Bám vết)</strong>:
+              <br>• Khảo sát sơ bộ 3 quy mô (Nano, Small, Medium), loại Medium (&gt; 60 GFLOPs). Đối chứng <strong>YOLOv8s</strong> (COCO / BDD100K, mAP₅₀ ≈ 62.5%) bị trễ đuôi NMS +2.5 ~ 4.0 ms; đối chứng <strong>YOLOv10n</strong> (BDD100K 10 lớp) siêu nhanh (4.5 ms) nhưng mAP₅₀ = 56.41% do dung lượng quá nhỏ (2.27M params).
+              <br>• <strong>Selected Baseline</strong>: Nhóm chọn <strong>YOLOv10s NMS-free</strong> (Dataset: BDD100K) làm điểm ngọt tối ưu, kỳ vọng mAP₅₀ ≥ 58 ~ 60%, Detector &gt; 140 FPS (7.15 ms), Full Track &gt; 70 FPS, triệt tiêu 100% chi phí NMS.
+            </li>
+            <li><strong>Khang (Độ sâu & TTC)</strong>:
+              <br>• Đối chứng <strong>StereoSGBM</strong> (KITTI Stereo) đo được mét vật lý (Z = f · B / d) nhưng đòi hỏi hệ 2 camera hiệu chỉnh cơ khí quang học nghiêm ngặt; đối chứng <strong>Depth Anything V1</strong> (KITTI Eigen) chạy monocular nhưng chỉ ra độ sâu tương đối [0, 1], thiếu thang mét để tính v_z và TTC.
+              <br>• <strong>Selected Baseline</strong>: Nhóm chọn <strong>Depth Anything V2 ViT-S</strong> (Dataset: KITTI Raw & CARLA) để đột phá dùng 1 camera đơn thương mại vẫn đo được khoảng cách mét thực tế (AbsRel &lt; 0.12), phục vụ module cảnh báo TTC &lt; 15 ms theo chuẩn ISO 15623.
+            </li>
           </ul>
         </div>
         <div class="notes-section">
-          <div class="notes-heading" style="color: var(--amber-warn);">🔬 GIẢNG GIẢI CHI TIẾT & CƠ SỞ KỸ THUẬT:</div>
+          <div class="notes-heading" style="color: var(--amber-warn);">🔬 GIẢNG GIẢI CHI TIẾT & CƠ SỞ KỸ THUẬT (TRẢ LỜI PHẢN BIỆN):</div>
           <ul>
-            <li><strong>Quân (Lane)</strong>:
-              <br>• *Canny-Hough Classical*: Lọc biên đạo hàm Sobel + Biến đổi Hough trên ROI hình thang. Chạy cực nhanh ($> 100\\text{ FPS}$) nhưng $F_1 < 40\\%$ do hoàn toàn mất dấu khi đường có bóng cây, vạch kẻ đứt đoạn hoặc chói nắng.
-              <br>• *SCNN (Spatial CNN)*: Truyền thông điệp đặc trưng qua 4 hướng không gian (trên, dưới, trái, phải). Độ chính xác cao nhưng cấu trúc tuần tự khiến tốc độ tụt sâu $< 15\\text{ FPS}$, không đạt tiêu chuẩn thời gian thực.
+            <li><strong>Quân (Phân hệ Làn đường - CULane)</strong>:
+              <br>• <em>Cơ chế Canny-Hough</em>: Lọc biên đạo hàm Sobel + Biến đổi Hough trên ROI hình thang. Điểm nghẽn: Ngưỡng gradient tĩnh thất bại hoàn toàn khi đường có bóng cây râm, vạch mờ, ngược sáng hoặc nứt mặt đường ➔ F1 &lt; 40%.
+              <br>• <em>Cơ chế SCNN</em>: Truyền thông điệp đặc trưng 4 hướng không gian (Top➔Down, Down➔Top, Left➔Right, Right➔Left). Điểm nghẽn: Bản chất tính toán tuần tự từng lát cắt (sequential slice-by-slice) phá vỡ tính song song của GPU, gây độ trễ ~133 ms (~7.5 FPS), không thể chạy Real-time ADAS đa luồng.
+              <br>• <em>Lý do chọn UFLDv2</em>: Rời rạc hóa thành bài toán phân loại neo hàng (Row-based anchor classification) trên lưới thô 72 dòng quét ngang, giảm 90% phép tính so với segmentation tuần tự của SCNN. Nhóm kế thừa kiến trúc này và cải tiến thêm thuật toán làm mịn đường cong B-Spline để triệt tiêu rung giật vạch qua các frame.
             </li>
-            <li><strong>Triết (Detection)</strong>:
-              <br>• *Sàng lọc 3 quy mô (Screening)*: Khảo sát Nano ($2.27\\text{M}$ params), Small ($8.03\\text{M}$ params) và Medium ($16.5\\text{M}$ params). Loại bỏ bản Medium vì khối lượng tính toán quá nặng ($> 60\\text{ GFLOPs}$), gây quá tải GPU biên.
-              <br>• *YOLOv8s*: Mốc đối chứng NMS truyền thống ($mAP_{50} \\approx 62.5\\%$). Thuật toán NMS phụ thuộc số lượng hộp dự đoán, gây trễ $2.5 \\sim 4.0\\text{ ms}$ và làm tăng độ trễ đuôi $p95$.
-              <br>• *YOLOv10n*: Mốc cận dưới độ phức tạp ($4.5\\text{ ms}$ GPU), nhưng do dung lượng mô hình quá nhỏ nên $mAP_{50}$ chỉ đạt $56.41\\%$, bỏ sót nhiều đối tượng nhỏ ở xa.
+            <li><strong>Triết (Phân hệ Vật thể & Bám vết - BDD100K 10 lớp)</strong>:
+              <br>• <em>Sàng lọc 3 quy mô (Screening)</em>: Nano (2.27M params, 8.2 GFLOPs), Small (8.03M params, 24.8 GFLOPs), Medium (16.5M params, 68.5 GFLOPs). Bản Medium bị loại bỏ ngay vì vượt ngưỡng ngân sách tính toán trên GPU đơn.
+              <br>• <em>Hạn chế YOLOv8s</em>: Huấn luyện One-to-Many bắt buộc phải có thuật toán lọc Non-Maximum Suppression (NMS) ở khâu inference. NMS phụ thuộc số lượng box dự đoán; khi đường đông xe, NMS tốn thêm 2.5 ~ 4.0 ms, gây biến thiên trễ đuôi p95 rất nguy hiểm trong điều khiển xe tự hành.
+              <br>• <em>Hạn chế YOLOv10n</em>: Dù NMS-free nhưng dung lượng 2.27M tham số không đủ sức khái quát hóa các đối tượng dễ bị che khuất hoặc người đi bộ/xe đạp xa (VRUs).
+              <br>• <em>Lý do chọn YOLOv10s</em>: Cơ chế Dual Label Assignment dùng One-to-Many để học biểu diễn và One-to-One để suy luận ➔ Triệt tiêu NMS 100% trong khi dung lượng 8.0M params là điểm ngọt hoàn hảo. Kết hợp ByteTrack 2 tầng (tận dụng cả box conf thấp 0.1 ≤ conf &lt; 0.25) giúp bám vết ổn định khi xe bị che khuất tạm thời.
             </li>
-            <li><strong>Khang (Depth)</strong>:
-              <br>• *StereoSGBM*: Tính toán độ lệch pha disparity $d$ giữa 2 ảnh Stereo ($Z = \\frac{f \\cdot B}{d}$). Độ chính xác vật lý cao nhưng đòi hỏi 2 camera hiệu chỉnh cơ khí quang học nghiêm ngặt, chi phí phần cứng tăng gấp đôi.
-              <br>• *Depth Anything V1*: Dự đoán độ sâu tương đối (Relative Depth), chỉ biết vật nào gần hơn vật nào mà không có giá trị mét ($Z\\text{ [m]}$) thực tế $\\implies$ Không thể tính được vận tốc $v_z$ và thời gian $TTC$.
+            <li><strong>Khang (Phân hệ Độ sâu & TTC - KITTI & CARLA)</strong>:
+              <br>• <em>Hạn chế StereoSGBM</em>: Công thức tam giác đạc Z = (f · B) / d chuẩn lý thuyết. Nhưng nhược điểm chí mạng trong thực tế xe hơi là yêu cầu 2 camera với khoảng cách trục cơ sở B cố định. Chỉ cần rung lắc cơ khí hoặc giãn nở nhiệt là thông số hiệu chuẩn quang học ngoại vi sai lệch ➔ Disparity bị vỡ hoặc ra giá trị NaN.
+              <br>• <em>Hạn chế Depth Anything V1</em>: Huấn luyện self-distillation trên 62M ảnh không nhãn cho biên độ nét cao nhưng chỉ xuất ra thang đo tương đối vô hướng d ∈ [0, 1]. Không có đơn vị mét vật lý thì không thể tính vận tốc tiếp cận v_z = dZ/dt và TTC = Z / v_z để phát tín hiệu phanh khẩn cấp.
+              <br>• <em>Lý do chọn Depth Anything V2 ViT-S</em>: Là Foundation Model đầu tiên hỗ trợ ước lượng độ sâu vật lý Metric Depth trực tiếp từ 1 camera Monocular duy nhất. Nhóm kế thừa bản ViT-S nhỏ gọn (24.8M params) và tích hợp module tính TTC phân cấp 3 mức tuân thủ tiêu chuẩn an toàn ô tô quốc tế ISO 15623.
             </li>
           </ul>
+        </div>
+        <div class="notes-section" style="border-top: 1px dashed rgba(245, 158, 11, 0.3); padding-top: 8px; margin-top: 10px;">
+          <div class="notes-heading" style="color: var(--amber-warn);">📚 TRA CỨU CHI TIẾT TẠI SUB-PAGE MINH CHỨNG:</div>
+          <p style="font-size: 13px; font-family: var(--font-mono); color: #cbd5e1;">Bấm vào badge <code>🔗 Link connect source ↗</code> trên Slide 06 hoặc truy cập sub-page <a href="adas_baseline_verification.html" target="_blank" style="color: var(--cyan-neon);">adas_baseline_verification.html</a> để đối chiếu bảng chỉ số benchmark 3 hàng (Baseline 1 vs Baseline 2 vs Selected Baseline) cùng trích dẫn paper quốc tế đã được kiểm chứng 100%.</p>
         </div>
       `,
 
@@ -2456,6 +2641,16 @@
             <li><strong>Khung Tích hợp <code>IntegratedPipeline</code></strong>: Chuẩn hóa qua giao diện <code>BaseAdapter</code> bọc bộ quản lý ngữ cảnh Context Manager (<code>with torch.no_grad():</code>) và tự động giải phóng bộ nhớ đệm (<code>torch.cuda.empty_cache()</code>), bảo đảm tổng mức chiếm dụng GPU Peak VRAM luôn $< 2.5\\text{ GB}$.</li>
           </ul>
         </div>
+        <div class="notes-section" style="border-top: 1px dashed rgba(56, 189, 248, 0.3); padding-top: 8px; margin-top: 10px;">
+          <div class="notes-heading" style="color: var(--blue-accent);">📚 MINH CHỨNG HỌC THUẬT & TRÍCH DẪN CHUẨN IEEE:</div>
+          <ul style="font-size: 13px; font-family: var(--font-mono);">
+            <li><strong>[Quân - UFLDv2]</strong>: Z. Qin, P. Wang, and X. Li, <em>"Ultra Fast Deep Lane Detection with Hybrid Anchor Driving,"</em> <strong>IEEE Transactions on Pattern Analysis and Machine Intelligence (TPAMI)</strong>, vol. 45, no. 6, pp. 7800–7812, 2022. DOI: <a href="https://doi.org/10.1109/TPAMI.2022.3182081" target="_blank" style="color: var(--cyan-neon);">10.1109/TPAMI.2022.3182081</a> | <a href="https://arxiv.org/abs/2206.07389" target="_blank" style="color: var(--cyan-neon);">arXiv:2206.07389</a>.</li>
+            <li><strong>[Triết - YOLOv10]</strong>: A. Wang, H. Chen, L. Liu, K. Chen, Z. Lin, J. Han, and G. Ding, <em>"YOLOv10: Real-Time End-to-End Object Detection,"</em> <strong>arXiv preprint arXiv:2405.14458</strong> (Tsinghua University), 2024. Link: <a href="https://arxiv.org/abs/2405.14458" target="_blank" style="color: var(--cyan-neon);">arXiv:2405.14458</a>.</li>
+            <li><strong>[Triết - ByteTrack]</strong>: Y. Zhang, P. Sun, Y. Jiang, D. Yu, F. Weng, Z. Yuan, P. Luo, W. Liu, and X. Wang, <em>"ByteTrack: Multi-Object Tracking by Associating Every Detection Box,"</em> in <strong>European Conference on Computer Vision (ECCV)</strong>, Springer, pp. 1–21, 2022. Link: <a href="https://arxiv.org/abs/2110.06864" target="_blank" style="color: var(--cyan-neon);">arXiv:2110.06864</a>.</li>
+            <li><strong>[Khang - Depth Anything V2]</strong>: L. Yang, B. Kang, Z. Huang, Z. Zhao, X. Xu, J. Feng, and H. Zhao, <em>"Depth Anything V2: A Foundation Model for Monocular Depth Estimation,"</em> <strong>arXiv preprint arXiv:2406.09414</strong> (TikTok / HKU), 2024. Link: <a href="https://arxiv.org/abs/2406.09414" target="_blank" style="color: var(--cyan-neon);">arXiv:2406.09414</a>.</li>
+            <li><strong>[Khang - Chuẩn FCW ISO 15623]</strong>: ISO, <em>"ISO 15623:2013 - Intelligent transport systems — Forward collision warning systems — Performance requirements and test procedures,"</em> ISO Standard, 2013. Link: <a href="https://www.iso.org/standard/57424.html" target="_blank" style="color: var(--cyan-neon);">ISO 15623:2013</a>.</li>
+          </ul>
+        </div>
       `,
 
       8: `
@@ -2485,6 +2680,15 @@
               <br>• Quy trình hình học: Chiếu điểm 3D $(X, Y, Z)$ lên mặt phẳng ảnh 2D $(u, v)$ thông qua phương trình chiếu phối cảnh: $\\begin{bmatrix} u \\\\ v \\\\ 1 \\end{bmatrix} \\sim K \\cdot [R \\mid T] \\cdot \\begin{bmatrix} X \\\\ Y \\\\ Z \\\\ 1 \\end{bmatrix}$.
               <br>• Lọc ngưỡng an toàn $Z \\le 80\\text{m}$: Cắt bỏ các điểm mây ở cự ly $> 80\\text{m}$ (ngoài tầm kiểm soát phanh ở vận tốc $100\\text{ km/h}$) để tối ưu mật độ gradient cho vùng gần xe.
             </li>
+          </ul>
+        </div>
+        <div class="notes-section" style="border-top: 1px dashed rgba(56, 189, 248, 0.3); padding-top: 8px; margin-top: 10px;">
+          <div class="notes-heading" style="color: var(--blue-accent);">📚 NGUỒN DATASET & MINH CHỨNG CHUẨN IEEE:</div>
+          <ul style="font-size: 13px; font-family: var(--font-mono);">
+            <li><strong>[Quân - CULane Dataset]</strong>: X. Pan, J. Shi, P. Luo, X. Wang, and X. Tang, <em>"Spatial As Deep: Spatial CNN for Traffic Lane Detection,"</em> in <strong>IEEE/CVF CVPR</strong>, pp. 7260–7269, 2018. Portal: <a href="https://xingangpan.github.io/projects/CULane.html" target="_blank" style="color: var(--cyan-neon);">xingangpan.github.io/projects/CULane.html</a> | <a href="https://arxiv.org/abs/1712.06080" target="_blank" style="color: var(--cyan-neon);">arXiv:1712.06080</a>.</li>
+            <li><strong>[Triết - BDD100K Dataset]</strong>: F. Yu, H. Chen, X. Wang, W. Xian, Y. Chen, F. Liu, V. Madhavan, and T. Darrell, <em>"BDD100K: A Diverse Driving Dataset for Heterogeneous Multitask Learning,"</em> in <strong>IEEE/CVF CVPR</strong>, pp. 2636–2645, 2020. Portal: <a href="https://www.bdd100k.com" target="_blank" style="color: var(--cyan-neon);">bdd100k.com</a> | <a href="https://arxiv.org/abs/1805.04687" target="_blank" style="color: var(--cyan-neon);">arXiv:1805.04687</a>.</li>
+            <li><strong>[Khang - KITTI Vision Benchmark]</strong>: A. Geiger, P. Lenz, and R. Urtasun, <em>"Are we ready for Autonomous Driving? The KITTI Vision Benchmark Suite,"</em> in <strong>IEEE/CVF CVPR</strong>, pp. 3354–3361, 2012. Portal: <a href="https://www.cvlibs.net/datasets/kitti/raw_data.php" target="_blank" style="color: var(--cyan-neon);">cvlibs.net/datasets/kitti</a>.</li>
+            <li><strong>[Khang - CARLA Simulator]</strong>: A. Dosovitskiy, G. Ros, F. Codevilla, A. Lopez, and V. Koltun, <em>"CARLA: An Open Urban Driving Simulator,"</em> in <strong>Conference on Robot Learning (CoRL)</strong>, pp. 1–16, 2017. Portal: <a href="https://carla.org" target="_blank" style="color: var(--cyan-neon);">carla.org</a>.</li>
           </ul>
         </div>
       `,
@@ -2558,6 +2762,7 @@
             <li><strong>Đóng góp Khoa học 1 (Kiến trúc Hướng Hợp đồng)</strong>: Đề xuất giải pháp kiến trúc module hóa <code>IntegratedPipeline</code> với Data Contract <code>FrameRecord v1.0</code> giúp tránh hiện tượng cạnh tranh gradient (Gradient Conflict) cố hữu của các mô hình chia sẻ chung backbone như YOLOPv2, đồng thời loại bỏ rò rỉ VRAM.</li>
             <li><strong>Đóng góp Khoa học 2 (Định lượng NMS-Free trong ADAS Tracking)</strong>: Cung cấp bộ dữ liệu thực nghiệm định lượng đầu tiên chứng minh việc ứng dụng cơ chế NMS-free Dual Label Assignment của YOLOv10 kết hợp ByteTrack giúp triệt tiêu dao động độ trễ đuôi $p95\\text{ Latency} < 16\\text{ ms}$ và duy trì $> 70\\text{ FPS}$ trên tập dữ liệu BDD100K 10 lớp.</li>
             <li><strong>Đóng góp Khoa học 3 (Độ sâu Đơn ảnh & Thuật toán TTC Giá Rẻ)</strong>: Phát triển thuật toán lọc nhiễu vận tốc tiếp cận $v_z$ và tính $TTC$ chống rung lắc dựa trên bản đồ Monocular Metric Depth của Depth Anything V2 cho camera đơn, giúp toàn bộ hệ thống đạt chuẩn an toàn ISO 15623 với tổng chi phí phần cứng biên dưới $\$800$.</li>
+            <li><strong>Tài liệu Phân tích Học thuật & Tiềm năng Thương mại</strong>: Xem toàn văn báo cáo phân tích tính mới mẻ khoa học, so sánh đối chứng với các công trình SOTA (YOLOPv2, HybridNets, CLRNet) và hệ thống 11 bài báo quốc tế (CVPR, ECCV, TPAMI, ISO 15623) tại: <a href="PHAN_TICH_TINH_HOC_THUAT_VA_TIEM_NANG_THUONG_MAI_KLTN_ADAS.html" target="_blank" style="color: var(--cyan-neon); text-decoration: underline; font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;">📑 Báo cáo Phân tích Trực quan (.html)</a> | <a href="PHAN_TICH_TINH_HOC_THUAT_VA_TIEM_NANG_THUONG_MAI_KLTN_ADAS.md" target="_blank" style="color: var(--text-muted); text-decoration: underline; font-family: var(--font-mono); font-size: 11px;">[Bản Raw .md]</a>.</li>
           </ul>
         </div>
       `,
