@@ -1,7 +1,7 @@
 # Báo cáo Học thuật & Toàn văn Nội dung Slide Review 1 Khóa luận Tốt nghiệp (Capstone Project)
 
 > **Căn cứ pháp lý & học thuật**:
-> 1. Đề cương đăng ký KLTN chính thức: **FA26AI71** — *"Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance"*.
+> 1. Đề cương đăng ký KLTN chính thức: **FA26AI50** — *"Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance"*.
 > 2. Khung chuẩn hướng dẫn Review 1 từ Giảng viên hướng dẫn ([Slide Review Capstone Project.md](file:///e:/KLTN-ADAS/Slide%20Review%20Capstone%20Project.md)).
 > 3. Cơ sở mã nguồn thực nghiệm & Hợp đồng giao diện chuẩn hóa: Gói `src/adas_baselines/`.
 
@@ -42,7 +42,7 @@
 ### Slide 1: Title (Trang Bìa)
 * **Tên đề tài (Tiếng Anh)**: Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance
 * **Tên đề tài (Tiếng Việt)**: Hệ thống hỗ trợ lái xe thời gian thực dựa trên thị giác máy tính: nhận diện làn đường, vật cản và cảnh báo va chạm
-* **Mã đề tài**: **FA26AI71**
+* **Mã đề tài**: **FA26AI50**
 * **Chuyên ngành**: Trí tuệ Nhân tạo (Artificial Intelligence) — Khóa luận Tốt nghiệp 09/2026 – 03/2027
 * **Giảng viên hướng dẫn (Supervisors)**:
   1. **Thầy Nguyễn Xuân Huy** (Email: `Huynx23@fe.edu.vn` | SĐT: `094 3199 979`)
@@ -52,7 +52,7 @@
 | STT | Họ và Tên | MSSV | Vai trò | Nhiệm vụ Kỹ thuật Cốt lõi Chịu trách nhiệm |
 | :---: | :--- | :---: | :---: | :--- |
 | 1 | **Nguyễn Trần Minh Quân** | `SE194342` | **Leader** | • Nghiên cứu & triển khai Phân hệ **Lane Detection** (CULane, Canny-Hough, UFLDv2).<br>• Kiến trúc hóa bộ điều phối `IntegratedPipeline`, quản lý mã nguồn chung. |
-| 2 | **Nguyễn Minh Triết** | `SE184200` | **Member** | • Nghiên cứu & triển khai Phân hệ **Object Detection & Tracking** (BDD100K 10 classes, YOLOv10 NMS-free, ByteTrack).<br>• Tối ưu hóa Trade-off Pareto 4 chiều ($mAP$, Latency, FPS, VRAM). |
+| 2 | **Nguyễn Minh Triết** | `SE194257` | **Member** | • Nghiên cứu & triển khai Phân hệ **Object Detection & Tracking** (BDD100K 10 classes, YOLOv10 NMS-free, ByteTrack).<br>• Tối ưu hóa Trade-off Pareto 4 chiều ($mAP$, Latency, FPS, VRAM). |
 | 3 | **Đỗ Khang** | `SE196305` | **Member** | • Nghiên cứu & triển khai Phân hệ **Monocular Metric Depth & TTC** (KITTI, Depth Anything V2).<br>• Xây dựng thuật toán tính toán $TTC$ và logic cảnh báo va chạm trước (FCW 3-Levels). |
 
 ---
@@ -375,7 +375,7 @@ gantt
 
 ## 14. SLIDE 15: THANK YOU & Q&A (LỜI CẢM ƠN & PHIÊN CHẤT VẤN)
 * **Kịch bản nói**:
-  - Nhóm KLTN-ADAS FA26AI71 xin chân thành cảm ơn Thầy Nguyễn Trọng Tài, Thầy Lê Phú Nguyên cùng quý Thầy Cô trong Hội đồng Review 1 đã chú ý lắng nghe phần trình bày của nhóm!
+  - Nhóm KLTN-ADAS FA26AI50 xin chân thành cảm ơn Thầy Nguyễn Trọng Tài, Thầy Lê Phú Nguyên cùng quý Thầy Cô trong Hội đồng Review 1 đã chú ý lắng nghe phần trình bày của nhóm!
   - Nhóm kính mời quý Thầy Cô trong Hội đồng đặt câu hỏi chất vấn, nhận xét và đóng góp ý kiến chuyên môn để nhóm tiếp tục hoàn thiện các giai đoạn tiếp theo của Khóa luận Tốt nghiệp.
 
 ---
@@ -395,7 +395,7 @@ gantt
 ### 🟢 SLIDE 1: TITLE (TRANG BÌA)
 * **Đề tài**: REAL-TIME VISION-BASED LANE DETECTION, OBJECT DETECTION, AND COLLISION WARNING SYSTEM FOR DRIVER ASSISTANCE
 * **Tên tiếng Việt**: Hệ thống hỗ trợ lái xe thời gian thực: Nhận diện làn đường, vật cản và cảnh báo va chạm
-* **Mã đề tài**: `FA26AI71` | **Chuyên ngành**: Trí tuệ Nhân tạo (AI)
+* **Mã đề tài**: `FA26AI50` | **Chuyên ngành**: Trí tuệ Nhân tạo (AI)
 * **Giảng viên hướng dẫn**: 
   - Thầy Nguyễn Xuân Huy (`Huynx23@fe.edu.vn`)
   - Thầy Nguyễn Quốc Trung (`trungnq46@fe.edu.vn`)
@@ -407,7 +407,7 @@ gantt
 | Thành viên | MSSV | Vai trò | Phân hệ Chịu trách nhiệm Kỹ thuật |
 | :--- | :---: | :---: | :--- |
 | **Nguyễn Trần Minh Quân** | `SE194342` | **Leader** | 🛣️ **Phân hệ Làn đường (Lane Track)**<br>• CULane Dataset, Canny-Hough, UFLDv2<br>• Quản trị mã nguồn chung & `IntegratedPipeline` |
-| **Nguyễn Minh Triết** | `SE184200` | **Member** | 🚗 **Phân hệ Vật thể & Bám vết (Detection & Tracking Track)**<br>• BDD100K 10 Classes, YOLOv10 NMS-free, ByteTrack<br>• Tối ưu hóa Trade-off Pareto 4 chiều ($mAP$, Latency, FPS, VRAM) |
+| **Nguyễn Minh Triết** | `SE194257` | **Member** | 🚗 **Phân hệ Vật thể & Bám vết (Detection & Tracking Track)**<br>• BDD100K 10 Classes, YOLOv10 NMS-free, ByteTrack<br>• Tối ưu hóa Trade-off Pareto 4 chiều ($mAP$, Latency, FPS, VRAM) |
 | **Đỗ Khang** | `SE196305` | **Member** | 📏 **Phân hệ Độ sâu & Cảnh báo Va chạm (Depth & TTC Track)**<br>• KITTI Raw, CARLA, Depth Anything V2 ViT-S Metric Depth<br>• Thuật toán $TTC = \frac{Z}{v_z}$ & Cảnh báo va chạm trước FCW 3 cấp độ |
 
 ---
@@ -598,12 +598,12 @@ GIAI ĐOẠN 4 (12/2026)      : Xây dựng Demo Dashboard HUD, Hoàn thiện Pa
 ---
 
 ### 🟢 SLIDE 15: THANK YOU & Q&A (LỜI CẢM ƠN & CHẤT VẤN)
-* **Thông điệp**: NHÓM KLTN-ADAS FA26AI71 XIN CHÂN THÀNH CẢM ƠN HỘI ĐỒNG!
+* **Thông điệp**: NHÓM KLTN-ADAS FA26AI50 XIN CHÂN THÀNH CẢM ƠN HỘI ĐỒNG!
 * **Giảng viên Hướng dẫn**: Thầy Nguyễn Xuân Huy & Thầy Nguyễn Quốc Trung.
 * **Hội đồng Đánh giá Review 1**: Thầy Nguyễn Trọng Tài & Thầy Lê Phú Nguyên.
 * **Thành viên Nhóm**:
   - 🛣️ **Nguyễn Trần Minh Quân** (`SE194342` - Leader): Phân hệ Lane Perception
-  - 🚗 **Nguyễn Minh Triết** (`SE184200`): Phân hệ Detection & Tracking
+  - 🚗 **Nguyễn Minh Triết** (`SE194257`): Phân hệ Detection & Tracking
   - 📏 **Đỗ Khang** (`SE196305`): Phân hệ Monocular Depth & FCW Alert
 * **Mời Chất vấn**: *"Nhóm sẵn sàng lắng nghe và giải trình mọi câu hỏi chuyên môn từ Hội đồng."*
 * **Chứng nhận Kỹ thuật**: `CODEBASE: src/adas_baselines/` | `CONTRACT: FrameRecord v1.0` | `PYTEST: 100% PASS`
@@ -645,7 +645,7 @@ $$\textbf{Problem} \rightarrow \textbf{RQ} \rightarrow \textbf{Research Gap} \ri
 
 | Thứ tự 14 Slide | Yêu cầu trong Hướng dẫn | Đánh giá Mức độ Đáp ứng trong Tài liệu Hiện tại | Nhận xét Thẳng thắn |
 | :---: | :--- | :---: | :--- |
-| **Slide 1 & 2** | Title & Team Information | **100% ĐẠT** | Đầy đủ mã đề tài `FA26AI71`, 2 GVHD (Thầy Huy & Thầy Trung), Leader Quân, Member Triết & Khang kèm phân công kỹ thuật riêng biệt. |
+| **Slide 1 & 2** | Title & Team Information | **100% ĐẠT** | Đầy đủ mã đề tài `FA26AI50`, 2 GVHD (Thầy Huy & Thầy Trung), Leader Quân, Member Triết & Khang kèm phân công kỹ thuật riêng biệt. |
 | **Slide 3** | Problem Statement & Luồng Input $\rightarrow$ Pipeline $\rightarrow$ Output | **100% ĐẠT** | Làm rõ bài toán camera đơn thay thế LiDAR đắt đỏ ($>\$5.000$), có sơ đồ Mermaid luồng xử lý từ Frame RGB đến HUD & FCW Alerts. |
 | **Slide 4** | Research Questions & Research Gap | **100% ĐẠT** | Có 1 Main RQ bao quát, 3 Sub-RQs cho 3 người; chỉ rõ 3 Gap: *Task Isolation*, *Latency Bottleneck*, và *Data Contract Gap*. |
 | **Slide 5** | Related Work & SOTA | **100% ĐẠT** | Bảng so sánh 6 mô hình SOTA (YOLOv10, ByteTrack, UFLDv2, CLRNet, Depth Anything V2, YOLOPv2) với đầy đủ metric, kết quả và hạn chế. |

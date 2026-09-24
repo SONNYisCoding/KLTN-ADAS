@@ -152,7 +152,7 @@ $$\textbf{Problem} \rightarrow \textbf{RQ} \rightarrow \textbf{Research Gap} \ri
 
 | Thứ tự 14 Slide | Yêu cầu trong Hướng dẫn | Đánh giá Mức độ Đáp ứng trong Tài liệu Hiện tại | Nhận xét Thẳng thắn |
 | :---: | :--- | :---: | :--- |
-| **Slide 1 & 2** | Title & Team Information | **100% ĐẠT** | Đầy đủ mã đề tài `FA26AI71`, 2 GVHD (Thầy Huy & Thầy Trung), Leader Quân, Member Triết & Khang kèm phân công kỹ thuật riêng biệt. |
+| **Slide 1 & 2** | Title & Team Information | **100% ĐẠT** | Đầy đủ mã đề tài `FA26AI50`, 2 GVHD (Thầy Huy & Thầy Trung), Leader Quân, Member Triết & Khang kèm phân công kỹ thuật riêng biệt. |
 | **Slide 3** | Problem Statement & Luồng Input $\rightarrow$ Pipeline $\rightarrow$ Output | **100% ĐẠT** | Làm rõ bài toán camera đơn thay thế LiDAR đắt đỏ ($>\$5.000$), có sơ đồ Mermaid luồng xử lý từ Frame RGB đến HUD & FCW Alerts. |
 | **Slide 4** | Research Questions & Research Gap | **100% ĐẠT** | Có 1 Main RQ bao quát, 3 Sub-RQs cho 3 người; chỉ rõ 3 Gap: *Task Isolation*, *Latency Bottleneck*, và *Data Contract Gap*. |
 | **Slide 5** | Related Work & SOTA | **100% ĐẠT** | Bảng so sánh 6 mô hình SOTA (YOLOv10, ByteTrack, UFLDv2, CLRNet, Depth Anything V2, YOLOPv2) với đầy đủ metric, kết quả và hạn chế. |

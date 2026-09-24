@@ -1,4 +1,4 @@
-# FA26AI71 private upload packages
+# FA26AI50 private upload packages
 
 Không upload nguyên `E:\Đồ án\data`. Mỗi thành viên tải package chuyên sâu của mình và `00_SHARED_INTEGRATION`.
 

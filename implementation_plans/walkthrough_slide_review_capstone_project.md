@@ -1,12 +1,12 @@
 # Walkthrough: Hoàn tất Biên soạn Toàn văn Nội dung Slide Báo cáo Review 1 Khóa luận Tốt nghiệp (KLTN-ADAS)
 
 ## 1. Tóm tắt Nội dung Thực hiện
-Đã khởi tạo và hoàn thiện trọn vẹn tệp tài liệu tham chiếu học thuật [NOI_DUNG_SLIDE_REVIEW_1_CAPSTONE_PROJECT.md](file:///e:/KLTN-ADAS/reference/NOI_DUNG_SLIDE_REVIEW_1_CAPSTONE_PROJECT.md) bám sát $100\%$ cấu trúc 14 slide yêu cầu trong [Slide Review Capstone Project.md](file:///e:/KLTN-ADAS/Slide%20Review%20Capstone%20Project.md) và thông tin đề cương [FA26AI71_...md](file:///e:/KLTN-ADAS/reference/FA26AI71_Real-time%20Vision-Based%20Lane%20Detection,%20Object%20Detection,%20and%20Collision%20Warning%20System%20for%20Driver%20Assistance_Huynx23_trungnq46.md):
+Đã khởi tạo và hoàn thiện trọn vẹn tệp tài liệu tham chiếu học thuật [NOI_DUNG_SLIDE_REVIEW_1_CAPSTONE_PROJECT.md](file:///e:/KLTN-ADAS/reference/NOI_DUNG_SLIDE_REVIEW_1_CAPSTONE_PROJECT.md) bám sát $100\%$ cấu trúc 14 slide yêu cầu trong [Slide Review Capstone Project.md](file:///e:/KLTN-ADAS/Slide%20Review%20Capstone%20Project.md) và thông tin đề cương [FA26AI50_...md](file:///e:/KLTN-ADAS/reference/FA26AI50_Real-time%20Vision-Based%20Lane%20Detection,%20Object%20Detection,%20and%20Collision%20Warning%20System%20for%20Driver%20Assistance_Huynx23_trungnq46.md):
 
 1. **Thông tin Đề tài & Phân công Thành viên (Slide 1 & 2)**:
-   - Mã FA26AI71, GVHD: Thầy Nguyễn Xuân Huy & Thầy Nguyễn Quốc Trung.
+   - Mã FA26AI50, GVHD: Thầy Nguyễn Xuân Huy & Thầy Nguyễn Quốc Trung.
    - Leader: Nguyễn Trần Minh Quân (SE194342) - Phân hệ Lane Detection & Core Pipeline.
-   - Member: Nguyễn Minh Triết (SE184200) - Phân hệ Object Detection & Tracking (BDD100K 10 classes, YOLOv10, ByteTrack).
+   - Member: Nguyễn Minh Triết (SE194257) - Phân hệ Object Detection & Tracking (BDD100K 10 classes, YOLOv10, ByteTrack).
    - Member: Đỗ Khang (SE196305) - Phân hệ Monocular Metric Depth & Time-to-Collision (TTC).
 2. **Problem Statement (Slide 3)**:
    - Làm rõ luồng $\text{Input (1x Monocular RGB)} \rightarrow \text{AI Pipeline (IntegratedPipeline)} \rightarrow \text{Output (HUD & FCW Alerts)}$.

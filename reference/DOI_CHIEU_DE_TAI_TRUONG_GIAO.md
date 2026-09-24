@@ -1,7 +1,7 @@
 # BÁO CÁO ĐỐI CHIẾU NỘI DUNG ĐĂNG KÝ ĐỀ TÀI VÀ THỰC TRẠNG MÃ NGUỒN KLTN-ADAS
 > **Ngày lập báo cáo**: 16/09/2026  
 > **Văn bản đối chiếu**: 
-> 1. Bản đăng ký đề tài chính thức của trường: `FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance_Huynx23_trungnq46.docx`  
+> 1. Bản đăng ký đề tài chính thức của trường: `FA26AI50_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance_Huynx23_trungnq46.docx`  
 > 2. Toàn bộ mã nguồn triển khai trong thư mục: `Phân chia/` (`Khang/`, `Quân/`, `Triết/`)
 
 ---

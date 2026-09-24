@@ -41,7 +41,7 @@
 ---
 
 ### 2.4. Trụ cột 4: Khớp nối với Các Bài toán Kinh doanh trong Đề tài Trường giao
-Trong bản đăng ký chính thức của trường (`FA26AI71...docx` dòng 185 – 193), tính ứng dụng thực tế đã được Hội đồng Khoa học phê duyệt qua 6 trường hợp sử dụng (Business Cases):
+Trong bản đăng ký chính thức của trường (`FA26AI50...docx` dòng 185 – 193), tính ứng dụng thực tế đã được Hội đồng Khoa học phê duyệt qua 6 trường hợp sử dụng (Business Cases):
 1. **Driver assistance in urban traffic**: Hỗ trợ lái xe an toàn trong môi trường đô thị đông đúc, tầm nhìn hạn chế.
 2. **Lane departure warning (LDW)**: Cảnh báo tài xế lơ là, buồn ngủ đi lệch làn đường trên cao tốc.
 3. **Forward collision warning (FCW)**: Cảnh báo sớm nguy cơ đâm đuôi xe phía trước.

@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FA26AI71 — Real-Time Vision ADAS: Capstone Project Review 1 (English)</title>
+  <title>FA26AI50 — Real-Time Vision ADAS: Capstone Project Review 1 (English)</title>
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1031,7 +1031,7 @@
   <!-- HUD Navigation Header -->
   <header class="hud-header">
     <div class="hud-title-group">
-      <span class="badge-code">FA26AI71</span>
+      <span class="badge-code">FA26AI50</span>
       <span class="hud-project-name">Real-time Vision ADAS: Lane, Detection & Collision Warning</span>
     </div>
 
@@ -1062,7 +1062,7 @@
         <div style="max-width: 980px; display: flex; flex-direction: column; gap: 14px;">
           <div
             style="font-family: var(--font-mono); font-size: 20px; color: var(--cyan-neon); letter-spacing: 1.5px; font-weight: 700;">
-            PROJECT CODE: FA26AI71
+            PROJECT CODE: FA26AI50
           </div>
           <h1
             style="font-family: var(--font-heading); font-size: clamp(26px, 2.2vw, 34px); font-weight: 800; color: #ffffff; line-height: 1.25;">
@@ -2297,14 +2297,14 @@
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN NÓI (THUYẾT TRÌNH):</div>
           <p>Kính thưa Thầy Nguyễn Trọng Tài, Thầy Lê Phú Nguyên cùng quý Thầy Cô trong Hội đồng Review 1 Khóa luận Tốt nghiệp.</p>
-          <p>Hôm nay, nhóm chúng em xin đại diện báo cáo tiến độ Review 1 Đề tài <strong>FA26AI71: "Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance"</strong> dưới sự hướng dẫn chuyên môn của Thầy Nguyễn Xuân Huy và Thầy Nguyễn Quốc Trung.</p>
+          <p>Hôm nay, nhóm chúng em xin đại diện báo cáo tiến độ Review 1 Đề tài <strong>FA26AI50: "Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance"</strong> dưới sự hướng dẫn chuyên môn của Thầy Nguyễn Xuân Huy và Thầy Nguyễn Quốc Trung.</p>
           <p>Đề tài tập trung vào việc giải quyết bài toán cốt lõi: Mang lại khả năng cảnh báo va chạm sớm và giữ làn an toàn cho ô tô với chi phí phần cứng biên tối ưu (&lt; $800) dựa trên 01 camera RGB duy nhất kết hợp bộ xử lý AI nhúng NVIDIA Jetson.</p>
         </div>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--amber-warn);">🔬 GIẢNG GIẢI CHI TIẾT & CƠ SỞ KỸ THUẬT:</div>
           <ul>
             <li><strong>Ý nghĩa Đề tài</strong>: ADAS (Advanced Driver Assistance Systems) là hệ thống trợ lái nâng cao. Thay vì dùng cảm biến đắt đỏ, đề tài xây dựng chu trình khép kín 3 bài toán thị giác máy tính: Nhận diện làn đường (Lane Detection), Phát hiện & Bám vết vật thể (Object Detection & Tracking), Ước lượng độ sâu và Cảnh báo va chạm (Monocular Depth & FCW).</li>
-            <li><strong>Cấu trúc Đề tài & Mã nhóm</strong>: Mã đề tài đăng ký <code>FA26AI71</code> thuộc Học kỳ Fall 2026, Chuyên ngành AI, Khóa luận tốt nghiệp. Nhóm thực hiện <code>KLTN-AI-FA26AI50_GFA26AI09</code> gồm 3 thành viên: Nguyễn Trần Minh Quân (Leader), Nguyễn Minh Triết, Đỗ Khang.</li>
+            <li><strong>Cấu trúc Đề tài & Mã nhóm</strong>: Mã đề tài đăng ký <code>FA26AI50</code> thuộc Học kỳ Fall 2026, Chuyên ngành AI, Khóa luận tốt nghiệp. Nhóm thực hiện <code>KLTN-AI-FA26AI50_GFA26AI09</code> gồm 3 thành viên: Nguyễn Trần Minh Quân (Leader), Nguyễn Minh Triết, Đỗ Khang.</li>
             <li><strong>Ý nghĩa Kinh tế - Kỹ thuật</strong>: Hạ giá thành hệ thống từ $5.000 - $10.000 (hệ thống Radar/LiDAR xe sang) xuống dưới <strong>$800</strong> (Camera RGB $20 - $80 + Kit AI nhúng NVIDIA Jetson Orin Nano $300 - $499), mở ra cơ hội phổ cập ADAS cho xe phổ thông tại Việt Nam.</li>
           </ul>
         </div>
@@ -2326,7 +2326,7 @@
           <ul>
             <li><strong>Tính Độc lập Học thuật (Academic Independence)</strong>: Mỗi thành viên chịu trách nhiệm độc lập 100% về: Tập dữ liệu riêng, 2 Mô hình đối chứng Baseline riêng, 1 Mô hình đề xuất SOTA riêng, và Bộ độ đo định lượng riêng.</li>
             <li><strong>Vai trò Leader - Nguyễn Trần Minh Quân (SE194342)</strong>: Thiết kế kiến trúc tổng thể, xây dựng chuẩn Hợp đồng dữ liệu <code>FrameRecord v1.0</code>, điều phối luồng video đồng bộ giữa 3 nhánh, và tối ưu hóa mạng phân loại neo hàng UFLDv2 đạt $F_1 \\ge 76.5\\%$, tốc độ suy luận $> 120\\text{ FPS}$.</li>
-            <li><strong>Vai trò Member - Nguyễn Minh Triết (SE184200)</strong>: Triển khai bài toán Object Detection 10 lớp BDD100K; khai thác cơ chế Dual Label Assignment của YOLOv10 để triệt tiêu khâu NMS; tích hợp ByteTrack 2 tầng; giải quyết bài toán tối ưu Pareto 4 chiều ($mAP$, $p95\\text{ Latency}$, $\\text{FPS}$, $\\text{VRAM}$).</li>
+            <li><strong>Vai trò Member - Nguyễn Minh Triết (SE194257)</strong>: Triển khai bài toán Object Detection 10 lớp BDD100K; khai thác cơ chế Dual Label Assignment của YOLOv10 để triệt tiêu khâu NMS; tích hợp ByteTrack 2 tầng; giải quyết bài toán tối ưu Pareto 4 chiều ($mAP$, $p95\\text{ Latency}$, $\\text{FPS}$, $\\text{VRAM}$).</li>
             <li><strong>Vai trò Member - Đỗ Khang (SE196305)</strong>: Nghiên cứu mô hình nền tảng Depth Anything V2 ViT-S; chuyển đổi từ Relative Depth sang Metric Depth (mét thực tế); xây dựng module <code>ttc.py</code> tính vận tốc tiếp cận $v_z$ và thời gian va chạm $TTC = \\frac{Z}{v_z}$ để phân cấp cảnh báo FCW 3 mức.</li>
           </ul>
         </div>
@@ -2659,7 +2659,7 @@
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN NÓI (THUYẾT TRÌNH):</div>
           <p>Nhóm xin chân thành cảm ơn Thầy Nguyễn Trọng Tài, Thầy Lê Phú Nguyên cùng quý Thầy Cô trong Hội đồng Review 1 đã chú ý lắng nghe phần trình bày của nhóm!</p>
-          <p>Nhóm KLTN-ADAS FA26AI71 kính mời quý Thầy Cô trong Hội đồng đặt câu hỏi chất vấn và góp ý chuyên môn để nhóm hoàn thiện đồ án xuất sắc hơn trong các giai đoạn tiếp theo.</p>
+          <p>Nhóm KLTN-ADAS FA26AI50 kính mời quý Thầy Cô trong Hội đồng đặt câu hỏi chất vấn và góp ý chuyên môn để nhóm hoàn thiện đồ án xuất sắc hơn trong các giai đoạn tiếp theo.</p>
         </div>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--amber-warn);">🔬 GIẢNG GIẢI CHI TIẾT & CƠ SỞ KỸ THUẬT:</div>

@@ -1,7 +1,7 @@
 # CAPSTONE PROJECT REGISTER
 
 **Class:**  
-**Duration time:** from 09/2026 To 03/2027  
+**Duration time:** from 09/2026 To 12/2026  
 **(*) Profession:** <Artificial Intelligence>  
 **Specialty:**  
 * <ES>
@@ -28,7 +28,7 @@
 | No. | Full name | Student code | Phone | E-mail | Role in Group |
 | :---: | :--- | :---: | :---: | :--- | :---: |
 | 1 | Nguyễn Trần Minh Quân | SE194342 | 0858940434 | nguyentranminhquanb@gmail.com | Leader |
-| 2 | Nguyễn Minh Triết | | | | Member |
+| 2 | Nguyễn Minh Triết | SE194257 | 0981908680 | minhtriet.gect@gmail.com | Member |
 | 3 | Đỗ Khang | SE196305 | 0943091761 | dokhang307@gmail.com | Member |
 
 ---
