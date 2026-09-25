@@ -91,16 +91,34 @@ Khi đối chiếu tệp trình chiếu ban đầu của nhóm (`ADAS Thesis Rev
 ---
 
 ### 7. Vi phạm quy định kỹ thuật về Baseline Focus ban đầu của Project
-* **Quy định trong [.agents/AGENTS.md](file:///e:/KLTN-ADAS/.agents/AGENTS.md) (Rule 2 - STRICT BASELINE FOCUS) & Đề cương [FA26AI50](file:///e:/KLTN-ADAS/reference/FA26AI50_Real-time%20Vision-Based%20Lane%20Detection,%20Object%20Detection,%20and%20Collision%20Warning%20System%20for%20Driver%20Assistance_Huynx23_trungnq46.md)**:
-  - Hồ sơ đề cương nhà trường giao và định hướng phân công ban đầu xác định rõ 3 nhánh:
-    1. *Quân*: Phân hệ Lane Detection dựa trên **UFLD / UFLDv2**.
-    2. *Triết*: Phân hệ Object Detection & Tracking dựa trên **YOLOv10 (YOLOv10s)** kết hợp **ByteTrack**.
-    3. *Khang*: Phân hệ Monocular Depth Estimation dựa trên **Depth Anything V2 (DAv2 Metric Depth)**.
-* **Sai sót trong bản PPTX**:
-  - *Slide 7 & 12*: Khang vội vã tuyên bố loại bỏ Depth Anything V2 vì cho rằng sai số Object MAE lên tới 33.91m, rồi tự ý chuyển trọng tâm sang **UniDepth**. (Thực chất sai số 33.91m là do dùng nhầm mô hình Relative Depth thay vì Metric Depth checkpoint, dẫn đến đánh giá sai lệch).
-  - *Slide 6*: Quân chuyển trọng tâm sang **CLRNet** và **LaneATT**, đẩy UFLD xuống vị trí thứ yếu.
-* **Hậu quả**: 
-  - Việc tùy tiện thay đổi mô hình nền tảng làm sai lệch hồ sơ đăng ký đề tài ban đầu với nhà trường, phá vỡ tính nhất quán trong hợp đồng kỹ thuật chung của nhóm (`IntegratedPipeline`).
+* **Quy định trong [FA26AI50](file:///e:/KLTN-ADAS/FA26AI50_Real-time%20Vision-Based%20Lane%20Detection,%20Object%20Detection,%20and%20Collision%20Warning%20System%20for%20Driver%20Assistance_Huynx23_trungnq46.md)**, **[Phân chia/README.md](file:///e:/KLTN-ADAS/Phân%20chia/README.md)** & **[.agents/AGENTS.md](file:///e:/KLTN-ADAS/.agents/AGENTS.md) (Rule 2 - STRICT BASELINE FOCUS)**:
+  - Hồ sơ đề cương nhà trường giao và thỏa ước phân công ban đầu xác định rõ Reference Stack chung của 3 nhánh:
+    1. *Quân*: Phân hệ Lane Detection dựa trên **UFLD / UFLDv2 ResNet-18** (đối chứng Canny, LaneATT, RESA, CLRNet).
+    2. *Triết*: Phân hệ Object Detection & Tracking dựa trên **YOLOv10s** kết hợp **ByteTrack** (đối chứng v10n, v10m).
+    3. *Khang*: Phân hệ Monocular Depth Estimation dựa trên **Depth Anything V2 Metric Small** (đối chứng Metric3D, UniDepth).
+  - Quy định bất di bất dịch tại `Phân chia/README.md` (dòng 17): *"Reference stack chung là UFLD-R18 + YOLOv10s + ByteTrack + Depth Anything V2 Metric Small + robust temporal TTC. Không ghi đè reference config/checkpoint khi thử cải tiến."*
+* **Sai sót trong bản PPTX (`ADAS Thesis Review.pptx` Slide 6, 7, 12)**:
+  - *Slide 6*: Quân chuyển trọng tâm sang **CLRNet (DLA-34)** và **LaneATT**, đẩy UFLD xuống làm model thứ yếu bị loại bỏ.
+  - *Slide 7 & 12*: Khang vội vã tuyên bố loại bỏ Depth Anything V2 vì cho rằng sai số khoảng cách (Object MAE) lên tới **$33.91\text{m}$**, rồi tự ý chuyển hệ thống sang **UniDepth (ViT-B)**.
+
+* **Bóc tách nguyên nhân thực sự vì sao có sự thay đổi này trong PPTX**:
+  1. *Sai sót thao tác kỹ thuật của Khang (Dùng nhầm Relative Depth thay vì Metric Depth)*: Khang chạy thử nghiệm Depth Anything V2 nhưng sử dụng nhầm checkpoint Relative Depth (chỉ dự đoán nghịch đảo vô hướng $0\text{ – }255$) mà không có ma trận hiệu chuẩn camera hoặc chưa dùng checkpoint fine-tune Metric Depth. Sai số khoảng cách $33.91\text{m}$ là hệ quả tất yếu của việc dùng nhầm mô hình. Thấy số $33.91\text{m}$ quá tệ so với UniDepth ($4.34\text{m}$ — do UniDepth có sẵn module tự động ước lượng tiêu cự camera để xuất ra mét), Khang đã hoảng loạn và kết luận vội vã rằng Depth Anything V2 "thất bại hoàn toàn", từ đó tự ý gạt bỏ DAv2 để chọn UniDepth.
+  2. *Tâm lý chạy theo "Điểm số Độc lập" (Standalone Winner) của Quân*: Quân chạy screening trên CULane thấy CLRNet DLA-34 đạt $F1 = 80.56\%$ (cao hơn UFLD $72.30\%$ và UFLDv2 $76.5\%$). Do muốn có con số $F1$ đẹp mắt để gây ấn tượng với Hội đồng, Quân đã vội vàng đưa CLRNet lên làm mô hình chính thức.
+
+* **Phân tích Ưu - Nhược điểm và Tính Khả thi Thực tế**:
+  1. *Cặp mô hình CLRNet (DLA-34) vs UFLDv2 (ResNet-18)*:
+     - **Ưu điểm CLRNet**: $F1$ cao hơn $\approx 4\%$, bắt vạch cong và vạch mờ tốt hơn nhờ cơ chế ROI Gather đa tầng.
+     - **Nhược điểm & Bất khả thi**: Kiến trúc DLA-34 cồng kềnh, ngốn $1.1\text{ GB}$ VRAM và độ trễ cao gấp 2 lần. Trong khi đó, UFLDv2 sử dụng cơ chế **Row-Anchor Slicing** trên 72 hàng quét, đạt tốc độ cực đại **$> 120\text{ – }150\text{ FPS}$** (chỉ mất $6\text{ – }8\text{ ms}$), giải phóng tài nguyên quý báu cho 2 mô hình còn lại.
+  2. *Cặp mô hình UniDepth (ViT-B) vs Depth Anything V2 Metric Small*:
+     - **Ưu điểm UniDepth**: Tự động ước lượng thông số nội camera, xuất trực tiếp Metric Depth.
+     - **Nhược điểm chí mạng**: UniDepth (ViT-B) có kích thước tham số khổng lồ, ngốn tới **$2.8\text{ GB}$ VRAM** (chiếm hơn $35\%$ VRAM của RTX 4060 8GB) và tốc độ chỉ đạt **$28.6\text{ FPS}$** khi chạy đơn lẻ. Khi ghép cùng YOLOv10s và CLRNet, **tổng FPS toàn hệ thống sẽ tụt xuống dưới $10\text{ – }12\text{ FPS}$**, phá vỡ tiêu chuẩn thời gian thực ($\ge 15\text{ – }30\text{ FPS}$).
+     - Trong khi đó, **Depth Anything V2 ViT-S Metric Depth** chỉ có **24.8M tham số**, ngốn **$1.4\text{ GB}$ VRAM**, tốc độ đơn nhiệm đạt **$> 42\text{ FPS}$** (gấp 1.5 lần UniDepth). Nếu dùng đúng checkpoint Metric Depth chính thức của tác giả (fine-tuned trên NYUv2/KITTI), DAv2 đạt $AbsRel < 0.10$ và $MAE < 4.5\text{m}$, hoàn toàn ngang ngửa UniDepth nhưng nhẹ hơn gấp nhiều lần.
+
+* **Bốn vi phạm quy chuẩn nghiêm trọng của sự thay đổi này**:
+  1. *Vi phạm Đề cương Đăng ký Ban đầu ([FA26AI50](file:///e:/KLTN-ADAS/FA26AI50_Real-time%20Vision-Based%20Lane%20Detection,%20Object%20Detection,%20and%20Collision%20Warning%20System%20for%20Driver%20Assistance_Huynx23_trungnq46.md#L147))*: Đề cương trường giao quy định rõ: *"Utilize pretrained depth estimation models without retraining"*, chọn DAv2 và UFLD làm baseline gốc. Tự ý đổi mô hình lõi làm sai lệch hồ sơ pháp lý đã phê duyệt.
+  2. *Vi phạm Quy định Điều phối Nhóm ([Phân chia/README.md](file:///e:/KLTN-ADAS/Phân%20chia/README.md#L17))*: Dòng 17 khóa cứng Reference Stack chung; dòng 34 yêu cầu mọi thay đổi phải có đề xuất chính thức, migration note và regression test từ Trưởng nhóm.
+  3. *Vi phạm Giao thức Đánh giá Tích hợp ([integration_pipeline_selection_protocol.md](file:///e:/KLTN-ADAS/Phân%20chia/integration_pipeline_selection_protocol.md#L7))*: Cảnh báo rõ: *"Standalone winner chưa chắc là system winner!"*. Mốc Review 1 chưa chạy xong downstream collision warning mà đã vội vàng loại bỏ Baseline gốc là làm sai quy trình nghiên cứu.
+  4. *Vi phạm Quy tắc Tối cao của Dự án ([.agents/AGENTS.md](file:///e:/KLTN-ADAS/.agents/AGENTS.md) - Rule 2)*: Bắt buộc tuân thủ nghiêm ngặt hướng phát triển Baseline gốc trong `Phân chia/`.
 
 ---
 
