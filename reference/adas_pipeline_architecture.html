@@ -4,16 +4,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ADAS Pipeline Architecture - Interactive Flow</title>
+  <title>ADAS Pipeline Architecture - Harmonized 5-Stage Flow</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Orbitron:wght@700;800;900&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Orbitron:wght@700;800;900&display=swap"
     rel="stylesheet">
   <style>
     :root {
       --bg-space: #050813;
-      --bg-card: rgba(11, 19, 36, 0.9);
+      --bg-card: rgba(11, 19, 36, 0.92);
       --bg-card-hover: rgba(16, 28, 54, 0.98);
       --cyan-neon: #00e5ff;
       --blue-accent: #38bdf8;
@@ -38,67 +38,103 @@
       height: 100vh;
       overflow: hidden;
       background-color: var(--bg-space);
-      background-image:
-        radial-gradient(circle at 10% 20%, rgba(0, 229, 255, 0.08) 0%, transparent 40%),
-        radial-gradient(circle at 90% 80%, rgba(168, 85, 247, 0.08) 0%, transparent 40%),
-        linear-gradient(rgba(0, 229, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
-      color: #e2e8f0;
       font-family: var(--font-ui);
+      color: #e2e8f0;
+      user-select: none;
+    }
+
+    /* Ambient Cyber Background */
+    .bg-grid {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-image:
+        linear-gradient(to right, rgba(0, 229, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 229, 255, 0.035) 1px, transparent 1px);
+      background-size: 38px 38px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bg-radial {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 95vw;
+      height: 95vh;
+      background: radial-gradient(ellipse at center, rgba(14, 165, 233, 0.08) 0%, rgba(5, 8, 19, 0.95) 75%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* App Shell */
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      width: 100vw;
+      height: 100vh;
       display: flex;
       flex-direction: column;
     }
 
-    /* Ultra-Slim Top HUD Header */
+    /* Top Command Header (Clean & Minimal) */
     header.hud-header {
+      height: 48px;
+      padding: 0 24px;
+      background: rgba(8, 14, 28, 0.92);
+      border-bottom: 1.5px solid var(--border-hud);
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      height: 46px;
-      padding: 0 20px;
-      background: rgba(6, 11, 24, 0.96);
-      border-bottom: 1px solid var(--border-hud);
-      backdrop-filter: blur(14px);
+      justify-content: space-between;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
       flex-shrink: 0;
-      z-index: 100;
     }
 
-    .btn-back {
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 12px;
-      background: rgba(0, 229, 255, 0.1);
+      padding: 3px 9px;
+      border-radius: 4px;
+      background: rgba(0, 229, 255, 0.12);
       border: 1px solid var(--cyan-neon);
-      border-radius: 5px;
-      color: var(--cyan-neon);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 700;
-      text-decoration: none;
-      transition: all 0.2s ease;
-      cursor: pointer;
-    }
-
-    .btn-back:hover {
-      background: var(--cyan-neon);
-      color: #060b18;
-      box-shadow: 0 0 14px rgba(0, 229, 255, 0.6);
-      transform: translateX(-2px);
-    }
-
-    .header-title-main {
       font-family: var(--font-heading);
-      font-size: 16.5px;
+      font-size: 10.5px;
       font-weight: 800;
-      letter-spacing: 1.2px;
-      background: linear-gradient(135deg, #ffffff 40%, var(--cyan-neon) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      color: var(--cyan-neon);
+      letter-spacing: 0.8px;
+    }
+
+    .pulse-dot {
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+      background: var(--cyan-neon);
+      box-shadow: 0 0 8px var(--cyan-neon);
+      animation: blinkPulse 1.2s infinite ease-in-out;
+    }
+
+    @keyframes blinkPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+
+    .brand-title {
+      font-family: var(--font-heading);
+      font-size: 14.5px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 0.8px;
     }
 
     .header-ctrl-group {
@@ -110,8 +146,8 @@
     .btn-ctrl {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 5px 11px;
+      gap: 6px;
+      padding: 5px 12px;
       border-radius: 5px;
       font-family: var(--font-mono);
       font-size: 11.5px;
@@ -136,13 +172,24 @@
       box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
     }
 
-    /* Main Viewport (100% Fit Screen - Zero Horizontal Scroll) */
-    /* Main Viewport (100% Fit Screen - Zero Horizontal Scroll) */
+    .btn-ctrl.btn-cta {
+      background: rgba(0, 229, 255, 0.12);
+      border-color: rgba(0, 229, 255, 0.4);
+      color: var(--cyan-neon);
+    }
+
+    .btn-ctrl.btn-cta:hover {
+      background: rgba(0, 229, 255, 0.25);
+      border-color: var(--cyan-neon);
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.35);
+    }
+
+    /* Main Viewport (Full Screen - 0 Footer, Maximal Space) */
     main.pipeline-viewport {
       flex: 1;
       width: 100vw;
-      height: calc(100vh - 46px - 62px);
-      padding: 16px 24px;
+      height: calc(100vh - 48px);
+      padding: 16px 20px;
       position: relative;
       overflow: hidden;
       display: flex;
@@ -150,7 +197,7 @@
       justify-content: center;
     }
 
-    /* SVG Connecting Bus Layer - In front of Integrated AI Engine background */
+    /* SVG Connecting Bus Layer */
     .svg-bus-overlay {
       position: absolute;
       top: 0;
@@ -163,972 +210,1059 @@
 
     .bus-path-static {
       fill: none;
-      stroke: rgba(0, 229, 255, 0.22);
-      stroke-width: 2.5;
+      stroke-width: 2.4;
       stroke-linecap: round;
+      opacity: 0.75;
     }
 
     .bus-path-animated {
       fill: none;
-      stroke: var(--cyan-neon);
-      stroke-width: 2.5;
+      stroke-width: 2.4;
       stroke-linecap: round;
-      stroke-dasharray: 8 16;
+      stroke-dasharray: 7 14;
       animation: signalPulse 1.4s linear infinite;
     }
 
     @keyframes signalPulse {
-      from {
-        stroke-dashoffset: 48;
-      }
-      to {
-        stroke-dashoffset: 0;
-      }
+      from { stroke-dashoffset: 42; }
+      to { stroke-dashoffset: 0; }
     }
 
-    /* 6-Columns Horizontal Pipeline Grid (Shifted Left & Symmetrically Centered) */
+    /* 5-Columns Grid with Optimized Card Widths & Spacious Signal Corridors */
     .pipeline-track {
       width: 100%;
-      max-width: calc(100vw - 48px);
+      max-width: 1390px;
       height: 100%;
       display: grid;
-      grid-template-columns: 1fr 1fr 1.65fr 1fr 1fr 1fr;
-      gap: 24px;
+      grid-template-columns: 215px 235px 235px 230px 220px;
+      gap: 54px;
+      justify-content: center;
       align-items: center;
       position: relative;
       z-index: 2;
       margin: 0 auto;
-      transform: translateX(-30px);
+      transition: all 0.25s ease;
     }
 
+    @media (max-width: 1420px) {
+      .pipeline-track {
+        max-width: calc(100vw - 32px);
+        grid-template-columns: 1fr 1.15fr 1.15fr 1.12fr 1.05fr;
+        gap: 38px;
+      }
+    }
+
+    /* Stage Columns */
     .stage-col {
       display: flex;
       flex-direction: column;
       justify-content: center;
       height: 100%;
+      gap: 16px;
+      transition: gap 0.25s ease;
     }
 
     /* Presentation-Grade Cards */
     .node-card {
       background: var(--bg-card);
       border: 1.5px solid var(--border-hud);
-      border-radius: 10px;
-      padding: 14px 12px;
+      border-radius: 9px;
+      padding: 11px 10px;
       backdrop-filter: blur(10px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
       position: relative;
       z-index: 6;
       transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 5px;
+      justify-content: space-between;
+      min-height: 146px;
     }
 
     .node-card:hover {
       background: var(--bg-card-hover);
       border-color: var(--cyan-neon);
-      transform: translateY(-3px);
-      box-shadow: 0 12px 30px rgba(0, 229, 255, 0.25);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(0, 229, 255, 0.25);
+    }
+
+    /* Specific Card Heights in Detailed Mode */
+    #cardInPath, #cardBoxDepth {
+      min-height: 175px;
+    }
+
+    #cardFCW {
+      min-height: 235px;
+      padding: 11px 10px;
+    }
+
+    #cardHud {
+      min-height: 335px;
+      padding: 12px 10px;
+      border-color: rgba(0, 229, 255, 0.4);
+    }
+
+    /* Invisible Layout Spacer in Column 3 */
+    .card-spacer {
+      visibility: hidden !important;
+      pointer-events: none !important;
+      border-color: transparent !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      min-height: 38px;
+      height: 38px;
+    }
+
+    /* Top-aligned Stage Columns (Col 1, Col 4, Col 5) */
+    .col-2cards, .col-engines, .col-hud {
+      justify-content: flex-start !important;
+      gap: 16px;
+    }
+
+    /* COMPACT MODE STYLING (When Toggle Specs is OFF) */
+    .pipeline-track.compact-mode .specs-tag-list,
+    .pipeline-track.compact-mode .alert-pill-stack {
+      display: none !important;
+    }
+
+    .pipeline-track.compact-mode .node-card {
+      min-height: 0 !important;
+      height: auto !important;
+      padding: 9px 11px !important;
+      gap: 3px !important;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+    }
+
+    .pipeline-track.compact-mode .card-spacer {
+      display: none !important;
+      min-height: 0 !important;
+      height: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    .pipeline-track.compact-mode .stage-col {
+      justify-content: flex-start !important;
+      gap: 32px !important;
+    }
+
+    .pipeline-track.compact-mode .col-2cards {
+      gap: 32px !important;
     }
 
     .node-header-row {
       display: flex;
       align-items: center;
-      gap: 7px;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .node-title-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
       font-family: var(--font-heading);
-      font-size: 11.5px;
+      font-size: 10.5px;
       font-weight: 800;
       color: #ffffff;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
       white-space: nowrap;
     }
 
     .node-subtitle {
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 9.8px;
       font-weight: 700;
       color: var(--cyan-neon);
-      letter-spacing: 0.3px;
-      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
-    /* Presentation Spec Tags - Enlarged & Synchronized for High Readability */
     .specs-tag-list {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      margin-top: 2px;
+      gap: 3px;
+      margin-top: 1px;
     }
 
     .spec-tag {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+      padding: 2.2px 5.5px;
       font-family: var(--font-mono);
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 3.5px 7px;
-      border-radius: 5px;
-      background: rgba(0, 229, 255, 0.08);
-      color: var(--cyan-neon);
-      border: 1px solid rgba(0, 229, 255, 0.25);
-      text-align: center;
+      font-size: 8.8px;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       white-space: nowrap;
-    }
-
-    .spec-tag.tag-orange {
-      background: rgba(245, 158, 11, 0.12);
-      color: #fbbf24;
-      border-color: rgba(245, 158, 11, 0.4);
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .spec-tag.tag-green {
-      background: rgba(16, 185, 129, 0.12);
-      color: #34d399;
-      border-color: rgba(16, 185, 129, 0.4);
+      color: var(--emerald-safe);
+      border-color: rgba(16, 185, 129, 0.3);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .spec-tag.tag-orange {
+      color: var(--amber-warn);
+      border-color: rgba(245, 158, 11, 0.3);
+      background: rgba(245, 158, 11, 0.08);
     }
 
     .spec-tag.tag-purple {
-      background: rgba(168, 85, 247, 0.12);
-      color: #c084fc;
+      color: var(--purple-accent);
+      border-color: rgba(168, 85, 247, 0.3);
+      background: rgba(168, 85, 247, 0.08);
+    }
+
+    .spec-tag.tag-rose {
+      color: var(--rose-alert);
+      border-color: rgba(244, 63, 94, 0.3);
+      background: rgba(244, 63, 94, 0.08);
+    }
+
+    /* Distinct Card Colors */
+    .card-lane {
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+    .card-lane:hover {
+      border-color: var(--blue-accent);
+      box-shadow: 0 10px 25px rgba(56, 189, 248, 0.25);
+    }
+
+    .card-detection {
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+    .card-detection:hover {
+      border-color: var(--emerald-safe);
+      box-shadow: 0 10px 25px rgba(16, 185, 129, 0.25);
+    }
+
+    .card-depth {
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+    .card-depth:hover {
+      border-color: var(--amber-warn);
+      box-shadow: 0 10px 25px rgba(245, 158, 11, 0.25);
+    }
+
+    .card-association {
       border-color: rgba(168, 85, 247, 0.4);
+      background: rgba(15, 15, 35, 0.92);
+    }
+    .card-association:hover {
+      border-color: var(--purple-accent);
+      box-shadow: 0 10px 25px rgba(168, 85, 247, 0.25);
     }
 
-    /* Stage 3: 3 Parallel Tracks Container (Balanced Height & Zero Overflow) */
-    .parallel-container {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      background: rgba(12, 20, 38, 0.7);
-      border: 1.5px dashed rgba(0, 229, 255, 0.35);
-      border-radius: 12px;
-      padding: 11px 12px;
-      position: relative;
-      z-index: 1;
+    .card-fcw {
+      border-color: rgba(244, 63, 94, 0.45);
+      background: rgba(30, 10, 20, 0.9);
+    }
+    .card-fcw:hover {
+      border-color: var(--rose-alert);
+      box-shadow: 0 10px 25px rgba(244, 63, 94, 0.3);
     }
 
-    .parallel-title-row {
-      display: flex;
-      align-items: center;
-      padding-bottom: 5px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    .card-ldw {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(25, 20, 10, 0.9);
+    }
+    .card-ldw:hover {
+      border-color: var(--amber-warn);
+      box-shadow: 0 10px 25px rgba(245, 158, 11, 0.3);
     }
 
-    .parallel-title-row span {
-      font-family: var(--font-heading);
-      font-size: 11.5px;
-      font-weight: 800;
-      color: #ffffff;
-      letter-spacing: 0.5px;
-      white-space: nowrap;
-    }
-
-    .track-block {
-      background: rgba(9, 15, 30, 0.9);
-      border-radius: 7px;
-      padding: 8px 11px;
-      border: 1.5px solid rgba(255, 255, 255, 0.12);
-      position: relative;
-      z-index: 6;
-      transition: all 0.2s ease;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .track-block:hover {
-      transform: translateX(4px);
-    }
-
-    .track-block.track-quan {
-      border: 1.5px solid rgba(56, 189, 248, 0.35);
-    }
-
-    .track-block.track-quan:hover {
-      border-color: #38bdf8;
-      box-shadow: 0 0 16px rgba(56, 189, 248, 0.3);
-    }
-
-    .track-block.track-triet {
-      border: 1.5px solid rgba(16, 185, 129, 0.35);
-    }
-
-    .track-block.track-triet:hover {
-      border-color: #10b981;
-      box-shadow: 0 0 16px rgba(16, 185, 129, 0.3);
-    }
-
-    .track-block.track-khang {
-      border: 1.5px solid rgba(245, 158, 11, 0.35);
-    }
-
-    .track-block.track-khang:hover {
-      border-color: #f59e0b;
-      box-shadow: 0 0 16px rgba(245, 158, 11, 0.3);
-    }
-
-    .track-header-flex {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .track-main-name {
-      font-family: var(--font-heading);
-      font-size: 11px;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    .track-model-badge {
+    .model-badge {
       font-family: var(--font-mono);
-      font-size: 10.5px;
+      font-size: 8.8px;
       font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 4px;
-      white-space: nowrap;
+      padding: 1.8px 4.5px;
+      border-radius: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
     }
 
-    .track-badge-row {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .track-badge-row .spec-tag {
-      flex: 1;
-      padding: 3.5px 6px;
-      font-size: 11.5px;
-    }
-
-    /* Contract Card Glowing Effect */
-    .card-contract {
-      background: linear-gradient(135deg, rgba(14, 20, 42, 0.95), rgba(26, 16, 52, 0.9));
-      border: 1.5px solid var(--purple-accent);
-      box-shadow: 0 0 20px rgba(168, 85, 247, 0.2);
-    }
-
-    .card-contract:hover {
-      border-color: #d8b4fe;
-      box-shadow: 0 0 26px rgba(168, 85, 247, 0.4);
-    }
-
-    /* Alert Pills - Enlarged & Synchronized */
     .alert-pill-stack {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      margin-top: 3px;
+      gap: 3.5px;
+      margin-top: 1px;
     }
 
     .alert-pill {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 5px 8px;
-      border-radius: 5px;
       font-family: var(--font-mono);
-      font-size: 11.5px;
+      font-size: 9px;
       font-weight: 700;
-      white-space: nowrap;
+      padding: 2.5px 5.5px;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
     .alert-safe {
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      color: #34d399;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #6ee7b7;
     }
 
     .alert-warn {
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: #fde68a;
     }
 
     .alert-crit {
-      background: rgba(244, 63, 94, 0.16);
-      border: 1px solid rgba(244, 63, 94, 0.45);
-      color: #fb7185;
-      animation: pulseAlert 1.5s infinite alternate;
+      background: rgba(244, 63, 94, 0.15);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #fda4af;
     }
 
-    @keyframes pulseAlert {
-      from { box-shadow: 0 0 4px rgba(244, 63, 94, 0.2); }
-      to { box-shadow: 0 0 14px rgba(244, 63, 94, 0.6); }
-    }
-
-    /* Ultra-Compact Bottom HUD Footer (Symmetrical True-Center Layout: 1fr auto 1fr) */
-    footer.hud-footer {
-      height: 62px;
-      padding: 0 24px;
-      background: rgba(8, 13, 26, 0.96);
-      border-top: 1px solid var(--border-hud);
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      gap: 20px;
-      align-items: center;
-      flex-shrink: 0;
-      backdrop-filter: blur(12px);
-    }
-
-    .footer-guide {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: flex-start;
-      min-width: 0;
-      overflow: hidden;
-    }
-
-    .footer-guide h3 {
-      font-family: var(--font-heading);
-      font-size: 12.5px;
-      font-weight: 800;
-      color: var(--cyan-neon);
-      margin-bottom: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-    }
-
-    .footer-guide p {
-      font-size: 11px;
-      color: #94a3b8;
-      font-family: var(--font-mono);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-    }
-
-    .telemetry-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      background: rgba(15, 23, 42, 0.7);
-      padding: 6px 14px;
-      border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      width: 440px;
-      justify-self: center;
-    }
-
-    .footer-legend {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      color: #cbd5e1;
-      white-space: nowrap;
-      justify-self: end;
-      align-items: flex-start;
-    }
-
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      white-space: nowrap;
-    }
-
-    .metric-cell {
-      text-align: center;
-    }
-
-    .metric-num {
-      font-family: var(--font-heading);
-      font-size: 16px;
-      font-weight: 800;
-      color: #ffffff;
-    }
-
-    .metric-caption {
-      font-family: var(--font-mono);
-      font-size: 9.5px;
-      color: #64748b;
-      font-weight: 600;
-      text-transform: uppercase;
-    }
-
-    .dot-marker {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-    }
-
-    /* Modal / Inspector Dialog */
+    /* Right Slide-out Inspector Drawer */
     .inspector-modal {
       position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 17, 0.88);
-      backdrop-filter: blur(10px);
-      z-index: 200;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
+      top: 48px;
+      right: -480px;
+      width: 460px;
+      height: calc(100vh - 48px);
+      background: rgba(9, 14, 26, 0.98);
+      border-left: 1.5px solid var(--border-hud);
+      box-shadow: -10px 0 35px rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(16px);
+      z-index: 100;
+      transition: right 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
     }
 
     .inspector-modal.open {
-      display: flex;
+      right: 0;
     }
 
-    .inspector-card {
-      background: #0d1526;
-      border: 1.5px solid var(--cyan-neon);
-      border-radius: 12px;
-      width: 100%;
-      max-width: 740px;
-      box-shadow: 0 0 40px rgba(0, 229, 255, 0.35);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .inspector-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 20px;
-      background: rgba(15, 23, 42, 0.95);
+    .modal-header {
+      padding: 16px 20px;
       border-bottom: 1px solid var(--border-hud);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(15, 23, 42, 0.6);
     }
 
-    .inspector-header h2 {
+    .modal-title {
       font-family: var(--font-heading);
-      font-size: 16px;
+      font-size: 13.5px;
       font-weight: 800;
       color: var(--cyan-neon);
+      letter-spacing: 0.6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .btn-close-modal {
       background: transparent;
-      border: none;
-      color: #94a3b8;
-      font-size: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #cbd5e1;
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
       cursor: pointer;
-      line-height: 1;
-      padding: 4px 8px;
+      transition: all 0.2s ease;
     }
 
     .btn-close-modal:hover {
-      color: #fff;
+      border-color: var(--rose-alert);
+      color: var(--rose-alert);
+      background: rgba(244, 63, 94, 0.15);
     }
 
-    .inspector-body {
+    .modal-body {
       padding: 20px;
+      overflow-y: auto;
+      flex: 1;
       display: flex;
       flex-direction: column;
       gap: 14px;
-      max-height: 72vh;
-      overflow-y: auto;
-    }
-
-    .inspector-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
     }
 
     .spec-item {
-      background: rgba(15, 23, 42, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 6px;
       padding: 9px 12px;
     }
 
     .spec-item-label {
       font-family: var(--font-mono);
-      font-size: 11px;
-      color: #64748b;
-      margin-bottom: 3px;
+      font-size: 10px;
+      color: #94a3b8;
       text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 3px;
     }
 
     .spec-item-value {
       font-family: var(--font-mono);
-      font-size: 13px;
-      font-weight: 700;
-      color: #f1f5f9;
+      font-size: 11.5px;
+      color: #f8fafc;
+      font-weight: 600;
+      word-break: break-word;
     }
 
-    .code-block {
-      background: #050914;
-      border: 1px solid rgba(0, 229, 255, 0.2);
+    .code-box {
+      background: #020617;
+      border: 1px solid rgba(0, 229, 255, 0.25);
       border-radius: 6px;
-      padding: 10px 14px;
+      padding: 10px 12px;
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 11px;
       color: #38bdf8;
-      line-height: 1.5;
       overflow-x: auto;
+      line-height: 1.5;
     }
   </style>
 </head>
 
 <body>
+  <div class="bg-grid"></div>
+  <div class="bg-radial"></div>
 
-  <!-- ================= ULTRA-SLIM TOP HUD HEADER ================= -->
-  <header class="hud-header">
-    <a href="adas_review_1_presentation.html#slide-3" class="btn-back" title="Return to Slide 03 in Presentation">
-      <span>←</span> <span>SLIDE 03</span>
-    </a>
+  <div class="app-shell">
 
-    <div class="header-title-main">
-      <span>⚡ ADAS PIPELINE ARCHITECTURE</span>
-    </div>
-
-    <div class="header-ctrl-group">
-      <button class="btn-ctrl active" id="btnToggleAnim" title="Pause / Resume Animated Signal Flow">
-        <span id="animIcon">⏸</span> <span id="animText">Pause Flow</span>
-      </button>
-      <button class="btn-ctrl active" id="btnToggleSpecs" title="Toggle Technical Specification Badges">
-        <span>🔍</span> <span>Toggle Specs</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- ================= MAIN PANORAMIC VIEWPORT (100% FIT SCREEN) ================= -->
-  <main class="pipeline-viewport" id="viewportMain">
-
-    <!-- SVG Signal Bus Connections Layer -->
-    <svg class="svg-bus-overlay" id="svgOverlay">
-      <defs>
-        <!-- Marker Arrows -->
-        <marker id="arrowCyan" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
-          <path d="M0,0 L0,6 L6,3 z" fill="#00e5ff" />
-        </marker>
-        <marker id="arrowLane" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
-          <path d="M0,0 L0,6 L6,3 z" fill="#38bdf8" />
-        </marker>
-        <marker id="arrowDet" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
-          <path d="M0,0 L0,6 L6,3 z" fill="#10b981" />
-        </marker>
-        <marker id="arrowDepth" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
-          <path d="M0,0 L0,6 L6,3 z" fill="#f59e0b" />
-        </marker>
-      </defs>
-
-      <!-- Dynamic paths drawn by JS to guarantee pixel-perfect responsiveness -->
-      <g id="svgStaticGroup"></g>
-      <g id="svgAnimGroup"></g>
-    </svg>
-
-    <!-- 6-Columns Horizontal Pipeline Grid -->
-    <div class="pipeline-track" id="pipelineGrid">
-
-      <!-- ================= 1. CAMERA INGESTION ================= -->
-      <div class="stage-col">
-        <div class="node-card" id="cardCamera" onclick="openInspector('camera')">
-          <div class="node-header-row">
-            <span>📷</span>
-            <span>Camera Ingestion</span>
-          </div>
-          <div class="node-subtitle">1x Monocular RGB</div>
-          <div class="specs-tag-list">
-            <span class="spec-tag">1280x720 (720p)</span>
-            <span class="spec-tag tag-green">30.0 FPS</span>
-            <span class="spec-tag">V4L2 / OpenCV</span>
-            <span class="spec-tag">timestamp_ns</span>
-          </div>
+    <!-- Top Command Header (Clean & Minimal) -->
+    <header class="hud-header">
+      <div class="brand-group">
+        <div class="brand-badge">
+          <div class="pulse-dot"></div>
+          <span>FA26AI50</span>
         </div>
+        <div class="brand-title">ADAS PIPELINE ARCHITECTURE</div>
       </div>
 
-      <!-- ================= 2. PREPROCESSING & DISPATCH ================= -->
-      <div class="stage-col">
-        <div class="node-card" id="cardPreproc" onclick="openInspector('preprocess')">
-          <div class="node-header-row">
-            <span>⚙️</span>
-            <span>Preproc & Dispatch</span>
-          </div>
-          <div class="node-subtitle">Zero-Copy Buffer</div>
-          <div class="specs-tag-list">
-            <span class="spec-tag">[1, 3, 720, 1280]</span>
-            <span class="spec-tag tag-orange">RGB [0.0, 1.0]</span>
-            <span class="spec-tag tag-green">torch.no_grad()</span>
-            <span class="spec-tag">Shared Memory</span>
-          </div>
-        </div>
+      <div class="header-ctrl-group">
+        <button class="btn-ctrl active" id="btnToggleAnim">
+          <span id="animIcon">⏸</span>
+          <span id="animText">Pause Flow</span>
+        </button>
+        <button class="btn-ctrl active" id="btnToggleSpecs">
+          <span>🏷️</span>
+          <span id="specsBtnText">Toggle Specs</span>
+        </button>
+        <button class="btn-ctrl btn-cta" id="btnInspectorHint" onclick="openInspector('pipeline_overview')">
+          <span>🔍</span>
+          <span>Click blocks to details</span>
+        </button>
       </div>
+    </header>
 
-      <!-- ================= 3. 3 PARALLEL BASELINE TRACKS ================= -->
-      <div class="stage-col">
-        <div class="parallel-container" id="cardParallelEngine">
-          <div class="parallel-title-row">
-            <span>⚡ INTEGRATED AI ENGINE</span>
-          </div>
+    <!-- Main Viewport (5 Horizontal Columns with Balanced Vertical Stacking) -->
+    <main class="pipeline-viewport" id="viewportMain">
 
-          <!-- Track 1: Lane Perception -->
-          <div class="track-block track-quan" id="trackQuan" onclick="openInspector('lane')">
-            <div class="track-header-flex">
-              <span class="track-main-name" style="color: #38bdf8;">🛣️ Lane Perception</span>
-              <span class="track-model-badge" style="background: rgba(56,189,248,0.15); color: #38bdf8;">UFLDv2 ResNet-18</span>
+      <!-- Dynamic SVG Connecting Layer -->
+      <svg class="svg-bus-overlay" id="svgBusOverlay">
+        <defs>
+          <!-- Neon Glow Filters for Signal Arrowheads -->
+          <filter id="glowCyan" x="-50%" y="-50%" width="200%" height="200%">
+            <feDropShadow dx="0" dy="0" stdDeviation="2" flood-color="#00e5ff" flood-opacity="1"/>
+          </filter>
+          <filter id="glowLane" x="-50%" y="-50%" width="200%" height="200%">
+            <feDropShadow dx="0" dy="0" stdDeviation="2" flood-color="#38bdf8" flood-opacity="1"/>
+          </filter>
+          <filter id="glowDet" x="-50%" y="-50%" width="200%" height="200%">
+            <feDropShadow dx="0" dy="0" stdDeviation="2" flood-color="#10b981" flood-opacity="1"/>
+          </filter>
+          <filter id="glowDepth" x="-50%" y="-50%" width="200%" height="200%">
+            <feDropShadow dx="0" dy="0" stdDeviation="2" flood-color="#f59e0b" flood-opacity="1"/>
+          </filter>
+          <filter id="glowPurple" x="-50%" y="-50%" width="200%" height="200%">
+            <feDropShadow dx="0" dy="0" stdDeviation="2" flood-color="#a855f7" flood-opacity="1"/>
+          </filter>
+          <filter id="glowRose" x="-50%" y="-50%" width="200%" height="200%">
+            <feDropShadow dx="0" dy="0" stdDeviation="2" flood-color="#f43f5e" flood-opacity="1"/>
+          </filter>
+          <filter id="glowAmber" x="-50%" y="-50%" width="200%" height="200%">
+            <feDropShadow dx="0" dy="0" stdDeviation="2" flood-color="#fbbf24" flood-opacity="1"/>
+          </filter>
+
+          <marker id="arrowCyan" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#00e5ff" filter="url(#glowCyan)" />
+          </marker>
+          <marker id="arrowLane" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#38bdf8" filter="url(#glowLane)" />
+          </marker>
+          <marker id="arrowDet" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#10b981" filter="url(#glowDet)" />
+          </marker>
+          <marker id="arrowDepth" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#f59e0b" filter="url(#glowDepth)" />
+          </marker>
+          <marker id="arrowPurple" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#a855f7" filter="url(#glowPurple)" />
+          </marker>
+          <marker id="arrowRose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#f43f5e" filter="url(#glowRose)" />
+          </marker>
+          <marker id="arrowAmber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#fbbf24" filter="url(#glowAmber)" />
+          </marker>
+        </defs>
+        <g id="svgStaticGroup"></g>
+        <g id="svgAnimGroup"></g>
+      </svg>
+
+      <!-- 5-Columns Horizontal Pipeline Grid -->
+      <div class="pipeline-track" id="pipelineGrid">
+
+        <!-- ================= CỘT 1: INGESTION & PREPROCESSING ================= -->
+        <div class="stage-col col-2cards">
+
+          <!-- Khối 1A: Camera Ingest -->
+          <div class="node-card" id="cardCamera" onclick="openInspector('camera')">
+            <div class="node-header-row">
+              <div class="node-title-group">
+                <span>📷</span>
+                <span>Camera Ingest</span>
+              </div>
+            </div>
+            <div class="node-subtitle">
+              <span>1x Monocular RGB</span>
+              <span class="model-badge" style="background: rgba(0, 229, 255, 0.15); color: var(--cyan-neon);">V4L2</span>
             </div>
             <div class="specs-tag-list">
-              <span class="spec-tag">Row Anchor Discretization (72x100)</span>
-              <span class="spec-tag tag-green">Inference Speed &gt; 120 FPS</span>
-              <span class="spec-tag">B-Spline Polyline Interpolation</span>
+              <span class="spec-tag">1280x720 (720p / 1080p)</span>
+              <span class="spec-tag tag-green">Frame Rate: 30.0 FPS</span>
+              <span class="spec-tag">OpenCV VideoCapture</span>
+              <span class="spec-tag">Clock: timestamp_ns</span>
             </div>
           </div>
 
-          <!-- Track 2: Detection & Tracking -->
-          <div class="track-block track-triet" id="trackTriet" onclick="openInspector('detection')">
-            <div class="track-header-flex">
-              <span class="track-main-name" style="color: #10b981;">🚗 Detection & Tracking</span>
-              <span class="track-model-badge" style="background: rgba(16,185,129,0.15); color: #10b981;">YOLOv10s + ByteTrack</span>
+          <!-- Khối 1B: Preproc & Disp -->
+          <div class="node-card" id="cardPreproc" onclick="openInspector('preprocess')">
+            <div class="node-header-row">
+              <div class="node-title-group">
+                <span>⚙️</span>
+                <span>Preproc &amp; Disp</span>
+              </div>
+            </div>
+            <div class="node-subtitle">
+              <span>Zero-Copy Buffer</span>
+              <span class="model-badge" style="background: rgba(56, 189, 248, 0.15); color: var(--blue-accent);">Pinned</span>
             </div>
             <div class="specs-tag-list">
-              <span class="spec-tag tag-green">Dual Head NMS-Free (0.0 ms)</span>
-              <span class="spec-tag">10 Classes BDD100K Detection</span>
-              <span class="spec-tag">ByteTrack Invariant IDs (72.2 FPS)</span>
+              <span class="spec-tag">Tensor: [1, 3, 720, 1280]</span>
+              <span class="spec-tag tag-orange">RGB Normalization [0, 1]</span>
+              <span class="spec-tag tag-green">torch.no_grad() Context</span>
+              <span class="spec-tag">Dispatch Latency &lt; 2.5 ms</span>
             </div>
           </div>
 
-          <!-- Track 3: Depth & TTC -->
-          <div class="track-block track-khang" id="trackKhang" onclick="openInspector('depth')">
-            <div class="track-header-flex">
-              <span class="track-main-name" style="color: #f59e0b;">📏 Monocular Depth & TTC</span>
-              <span class="track-model-badge" style="background: rgba(245,158,11,0.15); color: #f59e0b;">Depth Anything V2</span>
+        </div>
+
+        <!-- ================= CỘT 2: 3 PERCEPTION BACKBONES ================= -->
+        <div class="stage-col">
+
+          <!-- Backbone 2A: Lane Slicing (HÀNG 1) -->
+          <div class="node-card card-lane" id="cardLane" onclick="openInspector('lane')">
+            <div class="node-header-row">
+              <div class="node-title-group">
+                <span>🛣️</span>
+                <span style="color: #38bdf8;">Lane Slicing</span>
+              </div>
+              <span class="model-badge" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;">UFLDv2 R18</span>
+            </div>
+            <div class="node-subtitle" style="color: #93c5fd;">
+              <span>Row-Anchor Slicing</span>
+              <span style="color: var(--emerald-safe); font-size: 10px;">&gt;120 FPS</span>
             </div>
             <div class="specs-tag-list">
-              <span class="spec-tag tag-orange">Metric Depth Alignment (m)</span>
-              <span class="spec-tag">Relative Velocity v_z = dZ/dt</span>
-              <span class="spec-tag">ISO 15623 TTC Warning Metric</span>
+              <span class="spec-tag">Grid: 72 rows × 100 cells</span>
+              <span class="spec-tag tag-green">Inference p95: ~6.8 ms</span>
+              <span class="spec-tag">B-Spline Cubic Polyline</span>
+              <span class="spec-tag">Contract: LaneEstimate</span>
+            </div>
+          </div>
+
+          <!-- Backbone 2B: Object Detection (HÀNG 2) -->
+          <div class="node-card card-detection" id="cardDetect" onclick="openInspector('detection')">
+            <div class="node-header-row">
+              <div class="node-title-group">
+                <span>🚗</span>
+                <span style="color: #10b981;">Object Detect</span>
+              </div>
+              <span class="model-badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">YOLOv10s</span>
+            </div>
+            <div class="node-subtitle" style="color: #6ee7b7;">
+              <span>Dual-Head NMS-Free</span>
+              <span style="color: var(--emerald-safe); font-size: 10px;">72.2 FPS</span>
+            </div>
+            <div class="specs-tag-list">
+              <span class="spec-tag tag-green">NMS Overhead: 0.0 ms</span>
+              <span class="spec-tag">10 Classes BDD100K</span>
+              <span class="spec-tag">Inference p95: ~13.8 ms</span>
+              <span class="spec-tag">Contract: Detection (BBoxes)</span>
+            </div>
+          </div>
+
+          <!-- Backbone 2C: Metric Depth (HÀNG 3) -->
+          <div class="node-card card-depth" id="cardDepth" onclick="openInspector('depth')">
+            <div class="node-header-row">
+              <div class="node-title-group">
+                <span>📏</span>
+                <span style="color: #f59e0b;">Metric Depth</span>
+              </div>
+              <span class="model-badge" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;">DA-V2 Metric-S</span>
+            </div>
+            <div class="node-subtitle" style="color: #fcd34d;">
+              <span>Vision Transformer</span>
+              <span style="color: var(--amber-warn); font-size: 10px;">&gt;42 FPS</span>
+            </div>
+            <div class="specs-tag-list">
+              <span class="spec-tag tag-orange">Outdoor LiDAR Metric Tuning</span>
+              <span class="spec-tag">AbsRel &le; 0.10, MAE &lt; 4.5m</span>
+              <span class="spec-tag tag-green">VRAM: ~1.4 GB (24.8M params)</span>
+              <span class="spec-tag">Contract: DepthArtifact (.npy)</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ================= CỘT 3: SPATIAL-TEMPORAL ASSOCIATION ================= -->
+        <div class="stage-col">
+
+          <!-- Invisible Layout Spacer reserving Row 1 for Horizontal LDW Line -->
+          <div class="node-card card-spacer" id="col3Spacer" aria-hidden="true">
+            <div class="node-header-row">
+              <div class="node-title-group"><span>🛣️</span><span>Spacer</span></div>
+            </div>
+            <div class="node-subtitle"><span>Spacer</span></div>
+            <div class="specs-tag-list">
+              <span class="spec-tag">Spacer</span>
+              <span class="spec-tag">Spacer</span>
+              <span class="spec-tag">Spacer</span>
+              <span class="spec-tag">Spacer</span>
+            </div>
+          </div>
+
+          <!-- Module 3A: In-Path Vehicle Filter (HÀNG 2 - ngang hàng Object Detect) -->
+          <div class="node-card card-association" id="cardInPath" onclick="openInspector('inpath')">
+            <div>
+              <div class="node-header-row">
+                <div class="node-title-group">
+                  <span>🛣️🚗</span>
+                  <span style="color: #d8b4fe;">In-Path Vehicle Filter</span>
+                </div>
+                <span class="model-badge" style="background: rgba(168, 85, 247, 0.2); color: #c084fc;">Obstacle Gating</span>
+              </div>
+              <div class="node-subtitle" style="color: #e9d5ff; margin-top: 3px;">
+                <span>Target Vehicle vs Ego-Corridor</span>
+              </div>
+            </div>
+            <div class="specs-tag-list" style="gap: 4px;">
+              <span class="spec-tag">Inputs: Ego-Lane Lines + Target BBoxes</span>
+              <span class="spec-tag tag-purple">Flags: in_ego_path = True / False</span>
+              <span class="spec-tag">Target Lateral Offset |d_lat| &lt; HalfLane</span>
+              <span class="spec-tag tag-green">FCW Anti-False-Alarm (Outer Lanes)</span>
+            </div>
+          </div>
+
+          <!-- Module 3B: ByteTrack & Box-to-Depth ROI -->
+          <div class="node-card card-association" id="cardBoxDepth" onclick="openInspector('association')">
+            <div>
+              <div class="node-header-row">
+                <div class="node-title-group">
+                  <span>📦📏</span>
+                  <span style="color: #d8b4fe;">ByteTrack + ROI</span>
+                </div>
+                <span class="model-badge" style="background: rgba(168, 85, 247, 0.2); color: #c084fc;">Box-to-Depth</span>
+              </div>
+              <div class="node-subtitle" style="color: #e9d5ff; margin-top: 3px;">
+                <span>Persistent ID &amp; Metric Distance</span>
+              </div>
+            </div>
+            <div class="specs-tag-list" style="gap: 4px;">
+              <span class="spec-tag">ByteTrack: 2-stage High/Low Match</span>
+              <span class="spec-tag tag-green">Invariant Track IDs (No Flickering)</span>
+              <span class="spec-tag tag-orange">Distance: median(DepthMap[BBox])</span>
+              <span class="spec-tag">1-D Kalman Filter Temporal Smooth</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ================= CỘT 4: DUAL RISK ENGINES ================= -->
+        <div class="stage-col col-engines">
+
+          <!-- Engine 4A: LDW Engine -->
+          <div class="node-card card-ldw" id="cardLDW" onclick="openInspector('ldw')">
+            <div>
+              <div class="node-header-row">
+                <div class="node-title-group">
+                  <span>🛣️</span>
+                  <span style="font-family: var(--font-mono); font-weight: 800; letter-spacing: 0.5px; color: #fbbf24;">LDW Engine</span>
+                </div>
+                <span class="model-badge" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24;">ISO 17361</span>
+              </div>
+              <div class="node-subtitle" style="color: #fde68a; margin-top: 3px;">
+                <span>Ego-Vehicle Lane Departure</span>
+              </div>
+            </div>
+            <div class="specs-tag-list" style="gap: 4px;">
+              <span class="spec-tag tag-orange">Independent Ego Signal from UFLDv2</span>
+              <span class="spec-tag">Zero Obstacle Dependency (Empty Roads)</span>
+              <span class="spec-tag tag-rose">Lateral Offset |y_off| &gt; 0.45m &amp; TLC &lt; 1.0s</span>
+              <span class="spec-tag tag-green">Decoupled from Obstacle Tracking</span>
+            </div>
+          </div>
+
+          <!-- Engine 4B: FCW Engine -->
+          <div class="node-card card-fcw" id="cardFCW" onclick="openInspector('fcw')">
+            <div>
+              <div class="node-header-row">
+                <div class="node-title-group">
+                  <span>🎯</span>
+                  <span style="font-family: var(--font-mono); font-weight: 800; letter-spacing: 0.5px; color: #fb7185;">FCW Engine</span>
+                </div>
+                <span class="model-badge" style="background: rgba(244, 63, 94, 0.2); color: #fb7185;">ISO 15623</span>
+              </div>
+              <div class="node-subtitle" style="color: #fda4af; margin-top: 4px;">
+                <span>Forward Collision Warning</span>
+              </div>
+            </div>
+
+            <div class="alert-pill-stack" style="gap: 4.5px; margin: 6px 0;">
+              <div class="alert-pill alert-safe">
+                <span>🟢 SAFE</span>
+                <span>TTC &gt; 3.0s</span>
+              </div>
+              <div class="alert-pill alert-warn">
+                <span>🟡 WARN</span>
+                <span>1.5 - 3.0s</span>
+              </div>
+              <div class="alert-pill alert-crit">
+                <span>🔴 BRAKE</span>
+                <span>&le; 1.5s / Z &le; 3m</span>
+              </div>
+            </div>
+
+            <div class="specs-tag-list" style="gap: 4px;">
+              <div class="spec-tag tag-purple">
+                <span>Input: in_ego_path Gating</span>
+                <span>In-Path</span>
+              </div>
+              <div class="spec-tag tag-rose">
+                <span>Relative Speed: v_z = dZ/dt</span>
+                <span>Kalman</span>
+              </div>
+              <div class="spec-tag tag-orange">
+                <span>Formula: TTC = -Z / v_z</span>
+                <span>Metric</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ================= CỘT 5: COCKPIT HUD & ARTIFACTS ================= -->
+        <div class="stage-col col-hud">
+          <div class="node-card" id="cardHud" onclick="openInspector('hud')">
+            <div>
+              <div class="node-header-row">
+                <div class="node-title-group">
+                  <span>🖥️</span>
+                  <span>Cockpit HUD</span>
+                </div>
+                <span class="model-badge" style="background: rgba(0, 229, 255, 0.15); color: var(--cyan-neon);">OpenGL / AR</span>
+              </div>
+              <div class="node-subtitle" style="margin-top: 5px;">
+                <span>Real-Time Live Overlay</span>
+                <span style="color: var(--emerald-safe); font-size: 10px;">&ge; 30 FPS</span>
+              </div>
+            </div>
+
+            <div class="specs-tag-list" style="gap: 7px; margin-top: 10px;">
+              <span class="spec-tag">Neon Green B-Spline Ego-Corridor</span>
+              <span class="spec-tag">3D BBox + [ID | Z: 18m | Speed]</span>
+              <span class="spec-tag">Depth Heatmap Inset (Top-Right)</span>
+              <span class="spec-tag tag-orange">LDW Banner (ISO 17361 Visual)</span>
+              <span class="spec-tag tag-rose">FCW Audio Alert (ISO 15623)</span>
+              <span class="spec-tag tag-green">Artifacts: frames.jsonl, summary</span>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- ================= 4. CONTRACT FUSION ================= -->
-      <div class="stage-col">
-        <div class="node-card card-contract" id="cardContract" onclick="openInspector('contract')">
-          <div class="node-header-row">
-            <span>📦</span>
-            <span style="color: #e9d5ff;">Contract Fusion</span>
-          </div>
-          <div class="node-subtitle" style="color: #d8b4fe;">FrameRecord v1.0</div>
-          <div class="specs-tag-list">
-            <span class="spec-tag tag-purple">IMMUTABLE</span>
-            <span class="spec-tag">No Race Condition</span>
-            <span class="spec-tag tag-green">cuda.empty_cache()</span>
-            <span class="spec-tag">Peak VRAM &lt; 2.5 GB</span>
-          </div>
-        </div>
       </div>
+    </main>
 
-      <!-- ================= 5. DECISION LOGIC ================= -->
-      <div class="stage-col">
-        <div class="node-card" id="cardDecision" onclick="openInspector('decision')">
-          <div class="node-header-row">
-            <span>🧠</span>
-            <span>Safety Decision</span>
-          </div>
-          <div class="node-subtitle" style="color: var(--amber-warn);">ISO 15623 Engine</div>
-          <div class="alert-pill-stack">
-            <div class="alert-pill alert-safe">
-              <span>🟢 SAFE</span>
-              <span>TTC &gt; 3.0s</span>
-            </div>
-            <div class="alert-pill alert-warn">
-              <span>🟡 WARN</span>
-              <span>1.5 - 3.0s</span>
-            </div>
-            <div class="alert-pill alert-crit">
-              <span>🔴 CRITICAL</span>
-              <span>≤ 1.5s</span>
-            </div>
-            <div class="spec-tag" style="background: rgba(56, 189, 248, 0.12); color: #38bdf8; border-color: rgba(56, 189, 248, 0.35); margin-top: 2px;">
-              🎯 Lead Target: Min TTC
-            </div>
-            <div class="spec-tag" style="background: rgba(245, 158, 11, 0.12); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35);">
-              🛣️ LDW: |Offset| &gt; 0.45m
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ================= 6. AR HUD VISUALIZER ================= -->
-      <div class="stage-col">
-        <div class="node-card" id="cardHud" onclick="openInspector('hud')">
-          <div class="node-header-row">
-            <span>🎬</span>
-            <span style="color: var(--emerald-safe);">Cockpit HUD</span>
-          </div>
-          <div class="node-subtitle" style="color: var(--emerald-safe);">Real-Time AR</div>
-          <div class="specs-tag-list">
-            <span class="spec-tag tag-green">Output: 720p @ 30+ FPS</span>
-            <span class="spec-tag">Neon B-Spline Lanes</span>
-            <span class="spec-tag">3D BBox + TTC Badge</span>
-            <span class="spec-tag">p95 &lt; 33.3 ms</span>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </main>
-
-  <!-- ================= COMPACT BOTTOM TELEMETRY FOOTER ================= -->
-  <footer class="hud-footer">
-    <div class="footer-guide">
-      <h3 id="infoTitle">SYSTEM PROCESSING HUB</h3>
-      <p id="infoDesc">Click stage to inspect specs</p>
-    </div>
-
-    <!-- Live Telemetry Monitor -->
-    <div class="telemetry-row">
-      <div class="metric-cell">
-        <div class="metric-num" id="metricFps" style="color: #10b981;">32.8</div>
-        <div class="metric-caption">Pipeline FPS</div>
-      </div>
-      <div class="metric-cell">
-        <div class="metric-num" id="metricP95" style="color: #38bdf8;">28.4 ms</div>
-        <div class="metric-caption">p95 Latency</div>
-      </div>
-      <div class="metric-cell">
-        <div class="metric-num" id="metricVram" style="color: #c084fc;">2.18 GB</div>
-        <div class="metric-caption">Peak VRAM</div>
-      </div>
-      <div class="metric-cell">
-        <div class="metric-num" style="color: #34d399;">STABLE</div>
-        <div class="metric-caption">Sync Status</div>
-      </div>
-    </div>
-
-    <!-- Color Legend -->
-    <div class="footer-legend">
-      <div class="legend-item">
-        <span class="dot-marker" style="background: #38bdf8; box-shadow: 0 0 6px #38bdf8;"></span>
-        <span>Lane Perception - UFLDv2 ResNet-18</span>
-      </div>
-      <div class="legend-item">
-        <span class="dot-marker" style="background: #10b981; box-shadow: 0 0 6px #10b981;"></span>
-        <span>Detection & Tracking - YOLOv10s + ByteTrack</span>
-      </div>
-      <div class="legend-item">
-        <span class="dot-marker" style="background: #f59e0b; box-shadow: 0 0 6px #f59e0b;"></span>
-        <span>Monocular Depth & TTC - Depth Anything V2</span>
-      </div>
-    </div>
-  </footer>
-
-  <!-- ================= TECHNICAL INSPECTOR MODAL ================= -->
-  <div class="inspector-modal" id="inspectorModal">
-    <div class="inspector-card">
-      <div class="inspector-header">
-        <h2 id="modalTitle">Component Detail Inspector</h2>
+    <!-- Right Slide-out Inspector Drawer -->
+    <div class="inspector-modal" id="inspectorModal">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle">🔍 COMPONENT SPECIFICATION</div>
         <button class="btn-close-modal" onclick="closeInspector()">✕</button>
       </div>
-      <div class="inspector-body" id="modalBody"></div>
+      <div class="modal-body" id="modalBody">
+        <!-- Content injected dynamically -->
+      </div>
     </div>
+
   </div>
 
   <script>
-    // Detailed component specifications dictionary
+    // ================= INSPECTOR DATA LINKED TO PHÂN CHIA/ CODEBASE =================
     const componentSpecs = {
-      camera: {
-        title: "Monocular Camera Ingestion & Frame Capture",
-        sourceFile: "src/ingestion/video_capture.py",
-        shortSource: "video_capture.py",
+      pipeline_overview: {
+        title: "Architecture Overview: 5-Stage Decoupled Dataflow",
+        sourceFile: "Phân chia/Triết/src/adas_baselines/pipeline.py",
+        shortSource: "Phân chia/Triết/src/adas_baselines/pipeline.py",
         specs: [
-          { label: "Hardware Sensor", value: "Monocular CMOS RGB Camera (1x Lens, FOV 120°)" },
-          { label: "Capture Resolution", value: "1280 x 720 (720p HD) @ 30.0 FPS" },
-          { label: "Color Space", value: "BGR Native (OpenCV V4L2 Backend)" },
-          { label: "Timestamping", value: "timestamp_seconds (Monotonic nanosecond clock)" },
-          { label: "Queue Strategy", value: "Single-slot Drop-oldest Buffer (Prevents accumulation lag)" },
-          { label: "Ingestion Latency", value: "1.2 ~ 1.8 ms" }
-        ]
+          { label: "Dataflow Paradigm", value: "Fork/Broadcast Topology to 3 Independent Perception Backbones" },
+          { label: "Hardware Scheduling", value: "Time-Multiplexed Sequential GPU Execution (Total p95: ~40.8 ms)" },
+          { label: "LDW vs FCW Decoupling", value: "LDW monitors Ego-Vehicle vs Lanes; FCW monitors Ego-Vehicle vs Target Obstacles" },
+          { label: "Memory Footprint", value: "1.84 GB Peak VRAM on single RTX 4060 Laptop GPU" },
+          { label: "Codebase Status", value: "100% Verified against Phân chia/ (Triết, Quân, Khang)" }
+        ],
+        codeSnippet: `# Integrated Pipeline Flow in Phân chia/Triết/src/adas_baselines/pipeline.py:\n# 1. Ingest & Preprocess (Shared Tensor [1, 3, 720, 1280])\n# 2. Parallel Fork: Lane (Quân) | Detection (Triết) | Depth (Khang)\n# 3. Spatial-Temporal: In-Path Vehicle Filter & ByteTrack+Depth Fusion\n# 4. Decoupled Dual Engines: LDW (ISO 17361) & FCW (ISO 15623)\n# 5. Cockpit HUD Live Overlay & Output Artifacts Generation`
+      },
+      camera: {
+        title: "Camera Ingestion & V4L2 Stream",
+        sourceFile: "Phân chia/Triết/src/adas_baselines/notebook_smoke.py",
+        shortSource: "notebook_smoke.py (OpenCV Capture)",
+        specs: [
+          { label: "Hardware Sensor", value: "1x Monocular RGB Dashcam (Aptina / Sony IMX sensor)" },
+          { label: "Native Resolution", value: "1280x720 (720p) at 30.0 FPS native capture" },
+          { label: "Software Interface", value: "V4L2 Linux Driver / OpenCV VideoCapture Video Stream" },
+          { label: "Timing Synchronizer", value: "POSIX monotonic timestamp_ns for exact dt calculation" },
+          { label: "Frame Dispatch Protocol", value: "Frame ID zero-padded index (frame_000001 ... frame_NNNNNN)" }
+        ],
+        codeSnippet: `cap = cv2.VideoCapture(video_path)\nret, frame = cap.read()\ntimestamp_seconds = frame_idx / fps`
       },
       preprocess: {
-        title: "Zero-Copy Preprocessing & Tensor Dispatcher",
-        sourceFile: "src/pipeline/dispatcher.py",
-        shortSource: "dispatcher.py",
+        title: "Preprocessing, Normalization & Dispatch",
+        sourceFile: "Phân chia/Triết/src/adas_baselines/pipeline.py",
+        shortSource: "pipeline.py (Preprocessing step)",
         specs: [
-          { label: "Input Format", value: "NumPy Array [720, 1280, 3] uint8" },
-          { label: "Color Conversion", value: "BGR ➔ RGB" },
-          { label: "Normalization", value: "Tensor [1, 3, 720, 1280] float32 in [0.0, 1.0]" },
-          { label: "GPU Memory Strategy", value: "Zero-copy Page-locked Pinned Memory" },
-          { label: "Execution Mode", value: "torch.no_grad() Context Manager" },
-          { label: "Preprocessing Latency", value: "2.1 ~ 2.6 ms" }
-        ]
+          { label: "Color Conversion", value: "BGR (OpenCV) ➔ RGB Tensor format" },
+          { label: "Normalization", value: "float32 in range [0.0, 1.0], mean/std normalized per model" },
+          { label: "Memory Strategy", value: "Page-locked Pinned Memory with zero-copy CPU-GPU transfer" },
+          { label: "Inference Context", value: "torch.no_grad() global inference manager" },
+          { label: "Preprocessing Latency", value: "2.1 ~ 2.5 ms on RTX 4060 Laptop GPU" }
+        ],
+        codeSnippet: `with torch.no_grad():\n    tensor = torch.from_numpy(frame).permute(2,0,1).float().div(255.0)`
       },
       lane: {
-        title: "Lane Perception: UFLDv2 & B-Spline Smoothing",
-        sourceFile: "src/adapters/ufldv2_adapter.py",
-        shortSource: "ufldv2_adapter.py",
+        title: "Lane Perception: UFLDv2 (ResNet-18)",
+        sourceFile: "Phân chia/Quân/src/adas_baselines/lane/external.py & canny_hough.py",
+        shortSource: "Phân chia/Quân/.../lane/external.py",
         specs: [
-          { label: "Model Architecture", value: "UFLDv2 ResNet-18 Row-Anchor Classification" },
-          { label: "Benchmark Dataset", value: "CULane (133,235 frames across 9 challenging scenarios)" },
-          { label: "Discretization Grid", value: "N_row = 72 scanlines, N_col = 100 anchor cells" },
-          { label: "Post-Processing", value: "Softmax argmax + B-Spline cubic interpolation" },
-          { label: "Benchmark Result", value: "F1 ≥ 76.5%, Speed > 120 FPS (~7.5 ms inference)" },
-          { label: "Downstream Output", value: "Left / Right Boundary Polylines + Lateral Ego Offset" }
-        ]
+          { label: "Architecture", value: "Ultra Fast Structure-aware Deep Lane Detection v2 (ResNet-18 backbone)" },
+          { label: "Discretization", value: "Row-Anchor Classification (72 rows × 100 column cells)" },
+          { label: "Output Representation", value: "B-Spline cubic polyline curve fitting (left_lane, right_lane)" },
+          { label: "Inference Latency", value: "p95 ~6.8 ms (> 120 FPS on RTX 4060)" },
+          { label: "Export Contract", value: "LaneEstimate(left_boundary, right_boundary, confidence)" }
+        ],
+        codeSnippet: `class ExternalLaneAdapter(LaneEstimator):\n    def estimate(self, frame_bgr: np.ndarray) -> LaneEstimate:\n        # Runs UFLDv2 row-anchor detection and outputs lane boundaries`
       },
       detection: {
-        title: "Detection & Tracking: YOLOv10s NMS-Free & ByteTrack",
-        sourceFile: "src/adapters/yolov10_bytetrack_adapter.py",
-        shortSource: "yolov10_bytetrack.py",
+        title: "Object Detection: YOLOv10s (NMS-Free)",
+        sourceFile: "Phân chia/Triết/src/adas_baselines/detection/external.py",
+        shortSource: "Phân chia/Triết/.../detection/external.py",
         specs: [
-          { label: "Model Architecture", value: "YOLOv10s (Consistent Dual Assignment Head)" },
-          { label: "Dataset & Classes", value: "BDD100K 10 traffic classes (Car, Bus, Pedestrian, etc.)" },
-          { label: "NMS Elimination", value: "NMS Overhead: 0.0 ms (Saves 2.5 ~ 4.0 ms p95 tail latency)" },
-          { label: "Tracking Algorithm", value: "ByteTrack 2-stage (High conf ≥ 0.25 & Low conf 0.10 ~ 0.25)" },
-          { label: "Benchmark Result", value: "mAP50 = 52.87% (Screening) ➔ ≥ 58~60% (Confirmation), 72.2 FPS" },
-          { label: "Downstream Output", value: "Persistent Track IDs, 2D Bounding Boxes, Velocity Vectors" }
-        ]
+          { label: "Architecture", value: "YOLOv10-Small with Dual-Label Assignments for One-to-One Head" },
+          { label: "NMS Overhead", value: "0.0 ms (Completely NMS-free end-to-end inference)" },
+          { label: "Class Vocabulary", value: "10 ADAS Classes (car, truck, bus, pedestrian, cyclist, etc.)" },
+          { label: "Inference Latency", value: "p95 ~13.8 ms (72.2 FPS on RTX 4060)" },
+          { label: "Export Contract", value: "Detection(boxes_xyxy, scores, class_ids, labels)" }
+        ],
+        codeSnippet: `class UltralyticsDetectorAdapter(ObjectDetector):\n    def detect(self, frame_bgr: np.ndarray) -> list[Detection]:\n        results = self.model.predict(frame_bgr, conf=0.25, verbose=False)`
       },
       depth: {
-        title: "Monocular Depth & TTC: Depth Anything V2 ViT-S",
-        sourceFile: "src/adapters/depth_anything_v2_adapter.py & src/core/ttc.py",
-        shortSource: "depth_anything_v2 & ttc.py",
+        title: "Metric Depth: Depth Anything V2 Metric-S",
+        sourceFile: "Phân chia/Khang/src/adas_baselines/depth/external.py",
+        shortSource: "Phân chia/Khang/.../depth/external.py",
         specs: [
-          { label: "Model Architecture", value: "Depth Anything V2 ViT-S (24.8M parameters)" },
-          { label: "Dataset Benchmark", value: "KITTI Raw & CARLA Synthetic LiDAR ground truth" },
-          { label: "Metric Conversion", value: "Z_metric = s * d_relative + t (AbsRel < 0.12)" },
-          { label: "Obstacle Depth", value: "Z_obj = median(DepthMap[bbox_roi])" },
-          { label: "Approach Velocity", value: "v_z = dZ/dt filtered via Moving Average Window" },
-          { label: "Time-to-Collision", value: "TTC = Z_obj / v_z (Strictly ISO 15623 compliant)" }
-        ]
+          { label: "Architecture", value: "Foundation Vision Transformer (DA-V2 Metric Small, 24.8M params)" },
+          { label: "Depth Domain", value: "Metric Depth in absolute meters (tuned for outdoor driving scenes)" },
+          { label: "Depth Precision", value: "AbsRel ≤ 0.10, MAE < 4.5m up to 80m range" },
+          { label: "Inference Latency", value: "p95 ~20.2 ms (> 42 FPS on RTX 4060)" },
+          { label: "Export Contract", value: "DepthArtifact(depth_map: float32 ndarray [H, W], min_depth, max_depth)" }
+        ],
+        codeSnippet: `class ExternalDepthAdapter(DepthEstimator):\n    def estimate(self, frame_bgr: np.ndarray) -> DepthArtifact:\n        depth_map = self.model.infer_image(frame_bgr)\n        return DepthArtifact(depth_map=depth_map, ...)`
       },
-      contract: {
-        title: "FrameRecord Contract v1.0 & GPU Memory Manager",
-        sourceFile: "src/core/contracts.py & src/pipeline/integrated_pipeline.py",
-        shortSource: "contracts.py & pipeline.py",
+      inpath: {
+        title: "In-Path Vehicle Filtering (Obstacle Gating)",
+        sourceFile: "Phân chia/Triết/src/adas_baselines/contracts.py & depth/ttc.py",
+        shortSource: "contracts.py (RiskAssessment.in_ego_path)",
         specs: [
-          { label: "Contract Version", value: "FrameRecord contract v1.0 (IMMUTABLE)" },
-          { label: "Payload Fields", value: "frame_id, timestamp, detections, lanes, risk, timing" },
-          { label: "Concurrency Safety", value: "Thread-safe sync barrier, zero race conditions" },
-          { label: "Memory Flush", value: "torch.cuda.empty_cache() after each merge cycle" },
-          { label: "Peak Memory Cap", value: "Peak GPU VRAM < 2.5 GB (Edge hardware friendly)" },
-          { label: "Merge Overhead", value: "0.8 ~ 1.2 ms" }
-        ]
+          { label: "Target Monitored", value: "TARGET OBSTACLES (Other vehicles in front) relative to Ego-Corridor" },
+          { label: "Input Requirements", value: "Both UFLDv2 Lane Polylines AND YOLOv10s BBoxes" },
+          { label: "Algorithmic Logic", value: "Checks if bottom-center of target vehicle BBox falls between left & right lane boundaries" },
+          { label: "Crucial Purpose", value: "FCW Gating: Prevents false emergency braking for vehicles in adjacent or oncoming lanes" },
+          { label: "Output Flag", value: "in_ego_path = True / False for each detected target obstacle" }
+        ],
+        codeSnippet: `def is_vehicle_in_corridor(bbox, lane_left, lane_right):\n    center_x = (bbox[0] + bbox[2]) / 2.0\n    return lane_left(bbox[3]) <= center_x <= lane_right(bbox[3])`
       },
-      decision: {
-        title: "Safety Decision Engine (ISO 15623 FCW & LDW)",
-        sourceFile: "src/core/decision_engine.py",
-        shortSource: "decision_engine.py",
+      association: {
+        title: "Spatial-Temporal Fusion: ByteTrack + ROI Depth",
+        sourceFile: "Phân chia/Triết/.../detection/external.py & notebooks/03_depth_ttc_baselines.ipynb",
+        shortSource: "Phân chia/Triết/.../UltralyticsByteTrackAdapter",
         specs: [
-          { label: "Safety Standard", value: "ISO 15623 (Forward Vehicle Collision Warning Systems)" },
-          { label: "Primary Threat Selector", value: "In-lane Lead Vehicle Filter: min(TTC) & min(Z_metric)" },
-          { label: "Multi-Target Telemetry", value: "Sequential distance ranking (e.g., 16m, 40m, 63m, 90m)" },
-          { label: "Dynamic Speed Ranging", value: "Ego speed v_ego (GPS/CAN) ➔ d_safe = v * t_react + v²/(2μg)" },
-          { label: "FCW Warning Levels", value: "🟢 Safe (>3.0s), 🟡 Warn (1.5~3.0s), 🔴 Critical (≤1.5s)" },
-          { label: "Lane Departure (LDW)", value: "Lateral ego offset |y_offset| > 0.45 m (without turn signal)" },
-          { label: "Decision Latency", value: "< 0.5 ms (Deterministic rule evaluation)" }
-        ]
+          { label: "Tracker Logic", value: "ByteTrack 2-stage association on high/low confidence detections" },
+          { label: "Temporal Coherence", value: "Persistent Track IDs across occlusions, preventing ID switch" },
+          { label: "Distance Extraction", value: "Robust median depth sampling: Z = median(DepthMap[ymin:ymax, xmin:xmax])" },
+          { label: "Filtering", value: "1-D Constant-Velocity Kalman Filter on (Z_t, v_z_t)" },
+          { label: "Downstream Target", value: "Feeds Metric Distance Z and TTC into FCW Engine" }
+        ],
+        codeSnippet: `class UltralyticsByteTrackAdapter:\n    def update(self, frame_bgr):\n        tracked = self.model.track(frame_bgr, persist=True, tracker="bytetrack.yaml")\n        z_metric = np.median(depth_map[ymin:ymax, xmin:xmax])`
+      },
+      ldw: {
+        title: "LDW Engine: Lane Departure Warning (ISO 17361)",
+        sourceFile: "Phân chia/Quân/src/adas_baselines/contracts.py & lane/external.py",
+        shortSource: "contracts.py & lane/external.py",
+        specs: [
+          { label: "International Standard", value: "ISO 17361: Intelligent Transport Systems - Lane Departure Warning" },
+          { label: "Target Monitored", value: "EGO-VEHICLE (Host car) position relative to lane boundaries" },
+          { label: "Obstacle Independence", value: "100% Decoupled from other vehicles (Operates continuously on empty roads)" },
+          { label: "Departure Logic", value: "Lateral offset |d_lat| > 0.45m or Time-to-Line-Crossing (TLC) < 1.0s" },
+          { label: "Alert Modes", value: "Audio beep + Left/Right Steering vibration warning" }
+        ],
+        codeSnippet: `# Ego-vehicle departure check (Independent of obstacles):\noffset = (dist_left - dist_right) / 2.0\nif abs(offset) > 0.45 or tlc < 1.0:\n    trigger_ldw_alert(direction="left" if offset < 0 else "right")`
+      },
+      fcw: {
+        title: "FCW Engine: Forward Collision Warning (ISO 15623)",
+        sourceFile: "Phân chia/Triết & Khang/src/adas_baselines/depth/ttc.py",
+        shortSource: "depth/ttc.py (estimate_ttc & classify_warning)",
+        specs: [
+          { label: "International Standard", value: "ISO 15623: Forward Vehicle Collision Warning Systems" },
+          { label: "Target Monitored", value: "TARGET OBSTACLES in ego path (Leading cars, trucks, pedestrians)" },
+          { label: "Input Convergence", value: "Gated by in_ego_path (from In-Path Filter) + Distance Z & TTC (from ByteTrack+Depth)" },
+          { label: "Relative Speed", value: "v_z = dZ/dt calculated via Theil-Sen or Kalman Constant Velocity" },
+          { label: "Warning Stages", value: "SAFE (> 3.0s), WARN (1.5s - 3.0s), CRITICAL BRAKE (≤ 1.5s or Z ≤ 3.0m)" }
+        ],
+        codeSnippet: `def classify_warning(ttc_seconds: float, distance_m: float, in_ego_path: bool) -> str:\n    if not in_ego_path:\n        return "safe"\n    if distance_m <= 3.0 or (ttc_seconds is not None and ttc_seconds <= 1.5):\n        return "warning"\n    elif ttc_seconds is not None and ttc_seconds <= 3.0:\n        return "caution"\n    return "safe"`
       },
       hud: {
-        title: "Real-Time AR Cockpit HUD Visualizer",
-        sourceFile: "src/visualization/hud_renderer.py",
-        shortSource: "hud_renderer.py",
+        title: "Cockpit HUD Visualizer & Output Artifacts",
+        sourceFile: "Phân chia/Triết/src/adas_baselines/pipeline.py & artifacts.py",
+        shortSource: "pipeline.py & artifacts.py",
         specs: [
-          { label: "Rendering Engine", value: "Hardware-accelerated OpenGL / OpenCV AR HUD" },
-          { label: "Primary Threat Banner", value: "Lead Vehicle ID, Metric Distance (16.2m), Dynamic TTC (1.4s)" },
-          { label: "Target Telemetry List", value: "Top in-path obstacles sorted by proximity (16m, 40m, 63m, 90m)" },
-          { label: "Speed & Safety Badges", value: "Live Speedometer (62 km/h GPS) & Status (SAFE/WARN/CRITICAL)" },
-          { label: "AR Visual Elements", value: "Cyan Driveable Corridor Polygon, Neon B-Spline, 3D Bounding Boxes" },
-          { label: "Performance Target", value: "FPS ≥ 30, p95 < 33.3 ms on NVIDIA Jetson Orin Nano (< $800)" }
-        ]
+          { label: "Render Engine", value: "High-FPS OpenCV / OpenGL UI Overlay renderer (≥ 30 FPS)" },
+          { label: "Visual Augmentations", value: "Neon Green Ego-Corridor B-Spline + 3D Bounding Boxes with Track ID, Z, Speed" },
+          { label: "Heatmap PIP", value: "Color-mapped Depth Heatmap thumbnail (Top-Right HUD corner)" },
+          { label: "Alert Banners", value: "Flashing Audio-Visual Warning Banners for FCW (ISO 15623) & LDW (ISO 17361)" },
+          { label: "Disk Artifacts", value: "Structured frames.jsonl, summary.json, run_manifest.json, demo_hud_annotated.mp4" }
+        ],
+        codeSnippet: `export_artifacts(frame_records, output_dir=output_dir, video_path=video_out)`
       }
     };
 
-    function openInspector(key) {
-      const comp = componentSpecs[key];
-      if (!comp) return;
+    // ================= INSPECTOR DRAWER CONTROLLER =================
+    function openInspector(componentKey) {
+      const data = componentSpecs[componentKey];
+      if (!data) return;
 
-      document.getElementById('modalTitle').innerHTML = `🔍 ${comp.title}`;
-      let specsHtml = comp.specs.map(s => `
+      document.getElementById('modalTitle').innerHTML = `🔍 ${data.title}`;
+      let specsHtml = data.specs.map(s => `
         <div class="spec-item">
           <div class="spec-item-label">${s.label}</div>
           <div class="spec-item-value">${s.value}</div>
         </div>
       `).join('');
 
-      document.getElementById('modalBody').innerHTML = `
-        <div style="font-size: 12.5px; color: #94a3b8; font-family: var(--font-mono); margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
-          📁 <strong>Module File:</strong> <code style="color: var(--cyan-neon); background: rgba(0, 229, 255, 0.08); padding: 2px 7px; border-radius: 4px; border: 1px solid rgba(0, 229, 255, 0.2);">${comp.sourceFile}</code>
+      let html = `
+        <div class="inspector-grid">
+          <div class="spec-item" style="border-color: rgba(0, 229, 255, 0.4); background: rgba(0, 229, 255, 0.06);">
+            <div class="spec-item-label" style="color: var(--cyan-neon);">Verified Source File (Phân chia/)</div>
+            <div class="spec-item-value" style="color: var(--cyan-neon); font-size: 11px;">${data.sourceFile}</div>
+          </div>
+          ${specsHtml}
+          <div class="spec-item">
+            <div class="spec-item-label">Baseline Code Excerpt</div>
+            <pre class="code-box"><code>${escapeHtml(data.codeSnippet)}</code></pre>
+          </div>
         </div>
-        <div class="inspector-grid">${specsHtml}</div>
       `;
 
+      document.getElementById('modalBody').innerHTML = html;
       document.getElementById('inspectorModal').classList.add('open');
-      document.getElementById('infoTitle').textContent = comp.title;
-      document.getElementById('infoDesc').textContent = `Source: ${comp.shortSource || comp.sourceFile}`;
     }
 
     function closeInspector() {
       document.getElementById('inspectorModal').classList.remove('open');
-      document.getElementById('infoTitle').textContent = "SYSTEM PROCESSING HUB";
-      document.getElementById('infoDesc').textContent = "Click stage to inspect specs";
     }
 
-    document.getElementById('inspectorModal').addEventListener('click', (e) => {
-      if (e.target.id === 'inspectorModal') closeInspector();
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    // ================= UI CONTROLS =================
+    let isAnimActive = true;
+    let isSpecsVisible = true;
+
+    document.getElementById('btnToggleAnim').addEventListener('click', function () {
+      isAnimActive = !isAnimActive;
+      const paths = document.querySelectorAll('.bus-path-animated');
+      paths.forEach(p => {
+        p.style.animationPlayState = isAnimActive ? 'running' : 'paused';
+      });
+      document.getElementById('animIcon').textContent = isAnimActive ? '⏸' : '▶';
+      document.getElementById('animText').textContent = isAnimActive ? 'Pause Flow' : 'Resume Flow';
+      this.classList.toggle('active', isAnimActive);
     });
 
-    document.addEventListener('keydown', (e) => {
+    document.getElementById('btnToggleSpecs').addEventListener('click', function () {
+      isSpecsVisible = !isSpecsVisible;
+      const grid = document.getElementById('pipelineGrid');
+      grid.classList.toggle('compact-mode', !isSpecsVisible);
+      this.classList.toggle('active', isSpecsVisible);
+      
+      // Update button text & icon
+      const btnText = document.getElementById('specsBtnText');
+      if (btnText) btnText.textContent = isSpecsVisible ? 'Toggle Specs' : 'Specs: Compact';
+
+      // Animate redraw of connecting lines during and after transition
+      setTimeout(drawConnectors, 20);
+      setTimeout(drawConnectors, 100);
+      setTimeout(drawConnectors, 280);
+    });
+
+    // Close modal on Escape key
+    window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeInspector();
     });
 
-    function escapeHtml(text) {
-      return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    }
-
-    // Toggle Animation
-    let isAnimActive = true;
-    const btnToggleAnim = document.getElementById('btnToggleAnim');
-    const animIcon = document.getElementById('animIcon');
-    const animText = document.getElementById('animText');
-
-    btnToggleAnim.addEventListener('click', () => {
-      isAnimActive = !isAnimActive;
-      const animPaths = document.querySelectorAll('.bus-path-animated');
-      if (isAnimActive) {
-        animPaths.forEach(p => p.style.animationPlayState = 'running');
-        animIcon.textContent = '⏸';
-        animText.textContent = 'Pause Flow';
-        btnToggleAnim.classList.add('active');
-      } else {
-        animPaths.forEach(p => p.style.animationPlayState = 'paused');
-        animIcon.textContent = '▶';
-        animText.textContent = 'Resume Flow';
-        btnToggleAnim.classList.remove('active');
-      }
-    });
-
-    // Toggle Specs Tags
-    let areSpecsVisible = true;
-    const btnToggleSpecs = document.getElementById('btnToggleSpecs');
-    btnToggleSpecs.addEventListener('click', () => {
-      areSpecsVisible = !areSpecsVisible;
-      document.querySelectorAll('.specs-tag-list, .track-badge-row').forEach(el => {
-        el.style.display = areSpecsVisible ? 'flex' : 'none';
-      });
-      btnToggleSpecs.classList.toggle('active', areSpecsVisible);
-      setTimeout(drawConnectors, 50);
-    });
-
-    // Telemetry Jitter Simulation
-    setInterval(() => {
-      if (!isAnimActive) return;
-      const baseFps = 32.8;
-      const jitterFps = (baseFps + (Math.random() * 2.2 - 1.1)).toFixed(1);
-      document.getElementById('metricFps').textContent = jitterFps;
-
-      const baseP95 = 28.4;
-      const jitterP95 = (baseP95 + (Math.random() * 1.4 - 0.7)).toFixed(1);
-      document.getElementById('metricP95').textContent = `${jitterP95} ms`;
-    }, 1800);
-
-    // ================= DYNAMIC RESPONSIVE CONNECTOR ARROWS =================
-    function getAnchor(element, side) {
+    // ================= DYNAMIC MULTI-ANCHOR CONNECTOR ARROWS =================
+    function getAnchor(element, side, offsetYRatio = 0.5) {
       const rect = element.getBoundingClientRect();
       const parent = document.getElementById('viewportMain').getBoundingClientRect();
-      const x = (side === 'right') ? rect.right - parent.left : rect.left - parent.left;
-      const y = rect.top + rect.height / 2 - parent.top;
+      let x, y;
+      if (side === 'right') {
+        x = rect.right - parent.left;
+        y = rect.top + rect.height * offsetYRatio - parent.top;
+      } else if (side === 'left') {
+        x = rect.left - parent.left;
+        y = rect.top + rect.height * offsetYRatio - parent.top;
+      } else if (side === 'bottom') {
+        x = rect.left + rect.width * 0.5 - parent.left;
+        y = rect.bottom - parent.top;
+      } else if (side === 'top') {
+        x = rect.left + rect.width * 0.5 - parent.left;
+        y = rect.top - parent.top;
+      }
       return { x, y };
     }
 
@@ -1137,7 +1271,7 @@
     }
 
     function createBezierD(p1, p2) {
-      const dx = (p2.x - p1.x) * 0.5;
+      const dx = (p2.x - p1.x) * 0.52;
       return `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} C ${(p1.x + dx).toFixed(1)} ${p1.y.toFixed(1)}, ${(p2.x - dx).toFixed(1)} ${p2.y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
     }
 
@@ -1151,88 +1285,101 @@
 
       const cam = document.getElementById('cardCamera');
       const pre = document.getElementById('cardPreproc');
-      const q = document.getElementById('trackQuan');
-      const t = document.getElementById('trackTriet');
-      const k = document.getElementById('trackKhang');
-      const con = document.getElementById('cardContract');
-      const dec = document.getElementById('cardDecision');
+      const lane = document.getElementById('cardLane');
+      const detect = document.getElementById('cardDetect');
+      const depth = document.getElementById('cardDepth');
+      const inpath = document.getElementById('cardInPath');
+      const boxdepth = document.getElementById('cardBoxDepth');
+      const ldw = document.getElementById('cardLDW');
+      const fcw = document.getElementById('cardFCW');
       const hud = document.getElementById('cardHud');
 
-      if (!cam || !pre || !q || !t || !k || !con || !dec || !hud) return;
-
-      // Anchors
-      const camR = getAnchor(cam, 'right');
-      const preL = getAnchor(pre, 'left');
-      const preR = getAnchor(pre, 'right');
-      const qL = getAnchor(q, 'left');
-      const qR = getAnchor(q, 'right');
-      const tL = getAnchor(t, 'left');
-      const tR = getAnchor(t, 'right');
-      const kL = getAnchor(k, 'left');
-      const kR = getAnchor(k, 'right');
-      const conL = getAnchor(con, 'left');
-      const conR = getAnchor(con, 'right');
-      const decL = getAnchor(dec, 'left');
-      const decR = getAnchor(dec, 'right');
-      const hudL = getAnchor(hud, 'left');
-
-      // The horizontal spine Y coordinate is locked to the center track (Track 2: Detection & Tracking)
-      const spineY = tL.y;
+      if (!cam || !pre || !lane || !detect || !depth || !inpath || !boxdepth || !ldw || !fcw || !hud) return;
 
       const connections = [
-        // 1. Camera -> Preproc (Straight horizontal line)
+        // 1. Column 1: Camera Ingest -> Preproc (Straight Vertical Downward Arrow)
         { 
-          d: createStraightD({ x: camR.x, y: spineY }, { x: preL.x, y: spineY }), 
+          d: createStraightD(getAnchor(cam, 'bottom'), getAnchor(pre, 'top')), 
           marker: 'arrowCyan', 
           color: '#00e5ff' 
         },
-        // 2a. Preproc -> Track 1 Lane (Smoothly branching up)
+        // 2a. Preproc -> UFLDv2 Lane Slicing (Branching Up-Right to Row 1)
         { 
-          d: createBezierD({ x: preR.x, y: spineY }, qL), 
+          d: createBezierD(getAnchor(pre, 'right', 0.25), getAnchor(lane, 'left', 0.5)), 
           marker: 'arrowLane', 
           color: '#38bdf8' 
         },
-        // 2b. Preproc -> Track 2 Detection & Tracking (Straight horizontal line across center)
+        // 2b. Preproc -> YOLOv10s Detection (100% Straight Horizontal Center Branch to Row 2)
         { 
-          d: createStraightD({ x: preR.x, y: spineY }, { x: tL.x, y: spineY }), 
+          d: createStraightD(getAnchor(pre, 'right', 0.5), getAnchor(detect, 'left', 0.5)), 
           marker: 'arrowDet', 
           color: '#10b981' 
         },
-        // 2c. Preproc -> Track 3 Depth & TTC (Smoothly branching down)
+        // 2c. Preproc -> Depth Anything V2 (Branching Down-Right to Row 3)
         { 
-          d: createBezierD({ x: preR.x, y: spineY }, kL), 
+          d: createBezierD(getAnchor(pre, 'right', 0.75), getAnchor(depth, 'left', 0.5)), 
           marker: 'arrowDepth', 
           color: '#f59e0b' 
         },
-        // 3a. Track 1 Lane -> Contract Fusion (Smoothly merging down to spine)
+
+        // 3. Lane Slicing -> DIRECT STRAIGHT HIGHWAY TO LDW ENGINE (ISO 17361)
+        // 100% Horizontal Straight Line flowing cleanly across Row 1 above Column 3
         { 
-          d: createBezierD(qR, { x: conL.x, y: spineY }), 
-          marker: 'arrowCyan', 
+          d: createStraightD({ x: getAnchor(lane, 'right').x, y: getAnchor(ldw, 'left', 0.5).y }, getAnchor(ldw, 'left', 0.5)), 
+          marker: 'arrowLane', 
           color: '#38bdf8' 
         },
-        // 3b. Track 2 Detection & Tracking -> Contract Fusion (Straight horizontal line across center)
+
+        // 4a. Lane Slicing -> In-Path Vehicle Filter (Lane Boundaries branching to In-Path Filter)
         { 
-          d: createStraightD({ x: tR.x, y: spineY }, { x: conL.x, y: spineY }), 
-          marker: 'arrowCyan', 
+          d: createBezierD(getAnchor(lane, 'right', 0.75), getAnchor(inpath, 'left', 0.28)), 
+          marker: 'arrowLane', 
+          color: '#38bdf8' 
+        },
+        // 4b. YOLOv10s -> In-Path Vehicle Filter (Vehicle BBoxes to In-Path Filter)
+        { 
+          d: createBezierD(getAnchor(detect, 'right', 0.35), getAnchor(inpath, 'left', 0.72)), 
+          marker: 'arrowDet', 
           color: '#10b981' 
         },
-        // 3c. Track 3 Depth & TTC -> Contract Fusion (Smoothly merging up to spine)
+
+        // 4c. YOLOv10s -> ByteTrack & Box-to-Depth ROI (Vehicle BBoxes to ByteTrack)
         { 
-          d: createBezierD(kR, { x: conL.x, y: spineY }), 
-          marker: 'arrowCyan', 
+          d: createBezierD(getAnchor(detect, 'right', 0.72), getAnchor(boxdepth, 'left', 0.28)), 
+          marker: 'arrowDet', 
+          color: '#10b981' 
+        },
+        // 4d. Depth Anything V2 -> ByteTrack & Box-to-Depth ROI (Metric Depth Map to ByteTrack)
+        { 
+          d: createBezierD(getAnchor(depth, 'right', 0.5), getAnchor(boxdepth, 'left', 0.72)), 
+          marker: 'arrowDepth', 
           color: '#f59e0b' 
         },
-        // 4. Contract Fusion -> Safety Decision (Straight horizontal line)
+
+        // 5a. In-Path Vehicle Filter -> FCW Engine (100% Straight Horizontal Line into FCW)
         { 
-          d: createStraightD({ x: conR.x, y: spineY }, { x: decL.x, y: spineY }), 
-          marker: 'arrowCyan', 
-          color: '#00e5ff' 
+          d: createStraightD(getAnchor(inpath, 'right', 0.5), { x: getAnchor(fcw, 'left').x, y: getAnchor(inpath, 'right', 0.5).y }), 
+          marker: 'arrowPurple', 
+          color: '#a855f7' 
         },
-        // 5. Safety Decision -> Cockpit HUD (Straight horizontal line)
+        // 5b. ByteTrack & Box-to-Depth -> FCW Engine (100% Straight Horizontal Line into FCW)
         { 
-          d: createStraightD({ x: decR.x, y: spineY }, { x: hudL.x, y: spineY }), 
-          marker: 'arrowCyan', 
-          color: '#00e5ff' 
+          d: createStraightD(getAnchor(boxdepth, 'right', 0.5), { x: getAnchor(fcw, 'left').x, y: getAnchor(boxdepth, 'right', 0.5).y }), 
+          marker: 'arrowRose', 
+          color: '#f43f5e' 
+        },
+
+        // 6a. LDW Engine -> Cockpit HUD (100% Straight Horizontal Line into HUD)
+        { 
+          d: createStraightD(getAnchor(ldw, 'right', 0.5), { x: getAnchor(hud, 'left').x, y: getAnchor(ldw, 'right', 0.5).y }), 
+          marker: 'arrowAmber', 
+          color: '#fbbf24' 
+        },
+        // 6b. FCW Engine -> Cockpit HUD (100% Straight Horizontal Line into HUD)
+        { 
+          d: createStraightD(getAnchor(fcw, 'right', 0.5), { x: getAnchor(hud, 'left').x, y: getAnchor(fcw, 'right', 0.5).y }), 
+          marker: 'arrowRose', 
+          color: '#f43f5e' 
         }
       ];
 
@@ -1256,7 +1403,7 @@
     }
 
     window.addEventListener('load', () => {
-      setTimeout(drawConnectors, 80);
+      setTimeout(drawConnectors, 100);
     });
     window.addEventListener('resize', drawConnectors);
   </script>
