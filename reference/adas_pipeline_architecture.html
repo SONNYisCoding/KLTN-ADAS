@@ -336,21 +336,31 @@
       box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
     }
 
+    .pipeline-track.compact-mode #cardFCW {
+      min-height: 110px !important;
+    }
+
+    .pipeline-track.compact-mode #cardHud {
+      min-height: 162px !important;
+    }
+
     .pipeline-track.compact-mode .card-spacer {
-      display: none !important;
+      display: block !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
       min-height: 0 !important;
-      height: 0 !important;
-      margin: 0 !important;
+      height: 36px !important;
       padding: 0 !important;
+      margin: 0 !important;
     }
 
     .pipeline-track.compact-mode .stage-col {
       justify-content: flex-start !important;
-      gap: 32px !important;
+      gap: 16px !important;
     }
 
     .pipeline-track.compact-mode .col-2cards {
-      gap: 32px !important;
+      gap: 16px !important;
     }
 
     .node-header-row {
