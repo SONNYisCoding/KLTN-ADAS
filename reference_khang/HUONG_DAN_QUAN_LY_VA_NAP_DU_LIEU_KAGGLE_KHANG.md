@@ -36,14 +36,22 @@ Dữ liệu phục vụ nghiên cứu của Khang nằm trong gốc `canonical/`
 ## 3. TRUY XUẤT DỮ LIỆU TRONG CELL 1 NOTEBOOK
 
 ```python
-# [CELL 1] Trỏ ADAS_DATA_ROOT
-import os
+# [CELL 1] Trỏ ADAS_DATA_ROOT & Thiết lập Thư mục Làm việc
+import os, glob
+from pathlib import Path
 
 WORKSPACE = "/kaggle/working/KLTN_Depth"
 os.makedirs(WORKSPACE, exist_ok=True)
-os.chdir(WORKSPACE)
+%cd {WORKSPACE}
 
-os.environ["ADAS_DATA_ROOT"] = "/kaggle/input/kltn-adas-merged-data"
+# Tự động quét tìm thư mục canonical
+possible_data_roots = glob.glob("/kaggle/input/**/canonical", recursive=True)
+if possible_data_roots:
+    os.environ["ADAS_DATA_ROOT"] = str(Path(possible_data_roots[0]).parent)
+else:
+    fallback_data = glob.glob("/kaggle/input/*merged-data*", recursive=True)
+    os.environ["ADAS_DATA_ROOT"] = fallback_data[0] if fallback_data else "/kaggle/input/kltn-adas-merged-data"
+
 print(f"✅ ADAS_DATA_ROOT = {os.environ['ADAS_DATA_ROOT']}")
 ```
 
