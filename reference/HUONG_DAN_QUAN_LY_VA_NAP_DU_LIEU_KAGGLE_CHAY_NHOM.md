@@ -4,15 +4,27 @@
 
 ---
 
-## 1. Quy chuẩn Đặt tên 3 Kaggle Private Datasets của Nhóm
+## 1. Quy chuẩn Đặt tên các Kaggle Private Datasets của Nhóm
 
-Để đảm bảo tính đồng bộ, cách ly tuyệt đối với các dataset khác trên Kaggle và tránh lỗi xung đột đường dẫn, cả nhóm thống nhất đặt tên **3 Private Datasets** theo quy chuẩn sau:
+Để đảm bảo tính đồng bộ, cách ly tuyệt đối với các dataset khác trên Kaggle và tránh lỗi xung đột đường dẫn, cả nhóm thống nhất cấu trúc gồm **3 Data Payload Datasets** và **1 Config/Metadata Dataset**:
 
-| Thành viên phụ trách | Tên Kaggle Private Dataset quy chuẩn | Dung lượng nén | Các thành phần dữ liệu chứa bên trong |
-|---|---|---:|---|
-| **Triết** (Track 1) | **`kltn-adas-merged-data`** | ~4.36 GiB | `canonical/BDD100K`, `canonical/KITTI/Tracking`, `canonical/Integration` |
-| **Khang** (Track 3) | **`kltn-adas-merged-data-depth`** | ~13.49 GiB | `canonical/KITTI/Depth`, `canonical/KITTI/Object`, `canonical/CCD`, `canonical/Integration` |
-| **Quân** (Track 2) | **`kltn-adas-merged-data-culane`** | ~41.42 GiB | `canonical/CULane`, `canonical/Integration` |
+| Phân loại | Tên Kaggle Private Dataset quy chuẩn | Phụ trách / Phạm vi | Dung lượng nén | Các thành phần dữ liệu chứa bên trong |
+|---|---|---|---:|---|
+| **Data Payload** | **`kltn-adas-merged-data`** | **Triết** (Track 1) | ~4.36 GiB (10.59 GB giải nén) | `canonical/BDD100K`, `canonical/KITTI/Tracking`, `canonical/Integration` |
+| **Data Payload** | **`kltn-adas-merged-data-depth`** | **Khang** (Track 3) | ~13.49 GiB | `canonical/KITTI/Depth`, `canonical/KITTI/Object`, `canonical/CCD`, `canonical/Integration` |
+| **Data Payload** | **`kltn-adas-merged-data-culane`** | **Quân** (Track 2) | ~41.42 GiB | `canonical/CULane`, `canonical/Integration` |
+| **Config & Metadata** | **`kltn-adas-config`** | **Dùng chung** (Toàn nhóm) | ~50 MB | `00_itegration`, `01_detection_tracking` |
+
+### Chi tiết Dataset Cấu hình Dùng chung `kltn-adas-config`:
+* **`00_itegration`**: Chứa toàn bộ nội dung trong gói dùng chung `00_SHARED_INTEGRATION` (ngoại trừ thư mục nặng `canonical`), bao gồm:
+  - `configs/timebase.template.yaml`: Mẫu cấu hình đồng bộ thời gian (timebase) camera - odometry - ground truth cho Full Pipeline Replay.
+  - Các script kiểm định toàn vẹn dữ liệu: `verify_data.py`, `prepare_member_view.py`.
+  - Toàn bộ metadata catalogs: `dataset_catalog.json`, `mount_points.json`, `package_summary.json`, `package_inventory.csv`, `SHA256SUMS.txt`, `SEALED_TEST_NOTICE.md`.
+  - Checkpoint metadata: `frozen_checkpoints/README.md`.
+* **`01_detection_tracking`**: Chứa toàn bộ nội dung trong gói của Triết `01_TRIET_KAGGLE/01_TRIET_KAGGLE` (ngoại trừ `canonical`), bao gồm:
+  - `bdd100k.yaml`: File cấu hình huấn luyện chuẩn nạp trực tiếp cho `YOLO(model).train(data=...)`.
+  - Các script kiểm tra và hướng dẫn upload: `verify_data.py`, `prepare_member_view.py`, `KAGGLE_UPLOAD.md`.
+  - Toàn bộ metadata catalogs và checksums: `dataset_catalog.json`, `mount_points.json`, `package_summary.json`, `package_inventory.csv`, `SHA256SUMS.txt`, `README_START_HERE.md`.
 
 ---
 
@@ -110,6 +122,23 @@ def setup_unified_adas_data_root(target_dir="/tmp/adas_data"):
     os.environ["ADAS_DATA_ROOT"] = str(data_root)
     
     print(f"[KAGGLE RECURSIVE SAFE SUCCESS] ADAS_DATA_ROOT = {data_root}")
+    # 4. Định tuyến Dataset Cấu hình Dùng chung (kltn-adas-config)
+    config_dataset_candidates = [
+        input_root / "datasets" / "sonnyiscoding" / "kltn-adas-config",
+        input_root / "kltn-adas-config"
+    ]
+    adas_config_root = None
+    for cand in config_dataset_candidates:
+        if cand.exists() and cand.is_dir():
+            adas_config_root = cand
+            break
+            
+    if adas_config_root:
+        os.environ["ADAS_CONFIG_ROOT"] = str(adas_config_root)
+        print(f"[KAGGLE CONFIG READY] ADAS_CONFIG_ROOT = {adas_config_root}")
+    else:
+        os.environ["ADAS_CONFIG_ROOT"] = ""
+        print("[WARNING] Chưa phát hiện dataset kltn-adas-config! Vui lòng mount vào kernel.")
     return data_root
 
 # Khởi chạy cài đặt dữ liệu ngay khi bắt đầu Notebook
@@ -178,10 +207,10 @@ extract_group_bundle()
 
 ## 6. Cấu trúc Đĩa Thống nhất sau khi Kích hoạt Symlink Đệ quy
 
-Bất kể thành viên nào mount 1, 2 hay cả 3 bộ dataset vào Notebook của mình, biến môi trường `ADAS_DATA_ROOT` luôn trỏ về gốc thống nhất:
+Bất kể thành viên nào mount 1, 2 hay cả 3 bộ dataset vào Notebook của mình, biến môi trường `ADAS_DATA_ROOT` và `ADAS_CONFIG_ROOT` luôn trỏ về gốc thống nhất:
 
 ```text
-$ADAS_DATA_ROOT/  (/tmp/adas_data/)
+$ADAS_DATA_ROOT/  (/tmp/adas_data/ - Tầng Data Payload)
 └── canonical/
     ├── BDD100K/      <-- Symlink trỏ tới /kltn-adas-merged-data/canonical/BDD100K
     ├── CULane/       <-- Symlink trỏ tới /kltn-adas-merged-data-culane/canonical/CULane
@@ -191,6 +220,17 @@ $ADAS_DATA_ROOT/  (/tmp/adas_data/)
     │   ├── Depth/    <-- Symlink trỏ tới /kltn-adas-merged-data-depth/canonical/KITTI/Depth
     │   └── Object/   <-- Symlink trỏ tới /kltn-adas-merged-data-depth/canonical/KITTI/Object
     └── Integration/  <-- Thư mục thực (Symlink các subfolders dev/val/test an toàn)
+
+$ADAS_CONFIG_ROOT/ (/kaggle/input/kltn-adas-config/ - Tầng Cấu hình & Siêu dữ liệu)
+├── 00_itegration/            <-- Toàn bộ nội dung 00_SHARED_INTEGRATION (trừ canonical/)
+│   ├── configs/timebase.template.yaml
+│   ├── frozen_checkpoints/README.md
+│   ├── dataset_catalog.json, mount_points.json, package_summary.json, package_inventory.csv
+│   └── prepare_member_view.py, verify_data.py, README_START_HERE.md, SEALED_TEST_NOTICE.md
+└── 01_detection_tracking/    <-- Toàn bộ nội dung 01_TRIET_KAGGLE/01_TRIET_KAGGLE (trừ canonical/)
+    ├── bdd100k.yaml          <-- File cấu hình chuẩn train YOLOv10
+    ├── dataset_catalog.json, mount_points.json, package_summary.json, package_inventory.csv
+    └── prepare_member_view.py, verify_data.py, README_START_HERE.md, KAGGLE_UPLOAD.md
 ```
 
 ---
@@ -214,4 +254,10 @@ if canonical_dir.exists():
 # Kiểm tra sự tồn tại của codebase vừa bung
 print("Kiểm tra src/adas_baselines:", os.path.exists("src/adas_baselines"))
 print("Kiểm tra manifests/culane_summary.json:", os.path.exists("manifests/culane_summary.json"))
+
+# Kiểm tra sự tồn tại của tầng cấu hình ADAS_CONFIG_ROOT
+cfg_root = os.environ.get("ADAS_CONFIG_ROOT")
+if cfg_root and os.path.exists(cfg_root):
+    print("Kiểm tra 00_itegration/timebase.template.yaml:", os.path.exists(os.path.join(cfg_root, "00_itegration/configs/timebase.template.yaml")))
+    print("Kiểm tra 01_detection_tracking/bdd100k.yaml:", os.path.exists(os.path.join(cfg_root, "01_detection_tracking/bdd100k.yaml")))
 ```

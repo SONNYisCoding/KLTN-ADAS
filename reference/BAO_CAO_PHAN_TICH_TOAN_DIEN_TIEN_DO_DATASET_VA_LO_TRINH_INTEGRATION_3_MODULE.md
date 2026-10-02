@@ -112,7 +112,8 @@ Khi rà soát từng dòng chỉ dẫn kỹ thuật trong thư mục `Phân chia
 - **Mục 3 Dataset và giới hạn hiện tại**:
   - *"KITTI Depth: 1.000 labeled validation, 500 unlabeled test, **0 training pairs**... Trước 10/10, dùng official pretrained depth checkpoints. **Không tuyên bố fine-tuning nếu training pairs chưa được bổ sung và kiểm định**."*
 - **Mục 4 Experiment Matrix**: Benchmark 3 depth models (`Depth Anything V2`, `Metric3D`, `UniDepth`) $\times$ 4 TTC methods (`finite_difference`, `linear_regression`, `theil_sen`, `kalman_constant_velocity`).
-- $\rightarrow$ **KẾT LUẬN**: Khang **bắt buộc thuộc Kịch bản 2 (Chạy Full Test Set trên Pretrained Checkpoints)**. Quy định cấm Khang tuyên bố train model.
+- **Lời giải thực nghiệm từ gói [`00_SHARED_INTEGRATION`](file:///e:/KLTN-ADAS/reference/CAU_TRUC_VA_MA_NGUON_GOI_00_SHARED_INTEGRATION.md)**: Khang được cung cấp **18 video sequences liên tục (6.551 frames)** từ KITTI Tracking kèm ma trận camera $P_2$ và nhãn ground-truth 3D LiDAR. Khang sử dụng chuỗi thời gian thực này để tính đạo hàm vận tốc $v_{rel} = -\frac{dd}{dt}$ và kiểm nghiệm độ trễ cảnh báo của 4 phương pháp TTC trên đường phố thật 100%, không phải dữ liệu giả lập.
+- $\rightarrow$ **KẾT LUẬN**: Khang **bắt buộc thuộc Kịch bản 2 (Chạy Full Test Set trên Pretrained Checkpoints kết hợp 18 sequences của 00_SHARED_INTEGRATION)**. Quy định cấm Khang tuyên bố train model.
 
 ### 3. Nhánh của Quân ([`Phân chia/Quân/README.md`](file:///e:/KLTN-ADAS/Phân%20chia/Quân/README.md)):
 - **Mục 4 & 6 Workflow**:
@@ -120,7 +121,8 @@ Khi rà soát từng dòng chỉ dẫn kỹ thuật trong thư mục `Phân chia
   - `UFLD-R18`, `LaneATT`, `RESA`, `CLRNet`: *"Train/evaluate official CULane config"*.
   - Bước 4: *"Train/evaluate UFLD, LaneATT, RESA, CLRNet"*.
   - Bước 5: *"Confirmation top hai và cải tiến/ablation nếu còn thời gian"*.
-- $\rightarrow$ **KẾT LUẬN**: Quy định gốc yêu cầu Quân thực hiện **Kịch bản 3 (Train/Fine-tune)** cả 4 mô hình. Tuy nhiên, điều này vấp phải rào cản tài nguyên GPU nghiêm trọng (41 GiB dữ liệu với 88.880 ảnh train cần hơn 30 giờ GPU).
+- **Lời giải thực nghiệm từ gói [`00_SHARED_INTEGRATION`](file:///e:/KLTN-ADAS/reference/CAU_TRUC_VA_MA_NGUON_GOI_00_SHARED_INTEGRATION.md)**: Quân đưa 18 video sequences liên tục vào mô hình Lane để kiểm nghiệm thuật toán làm mịn **B-Spline curve smoothing**, chứng minh triệt tiêu hiện tượng rung giật vạch phân làn (temporal jitter) và ngăn chặn cảnh báo chệch làn lệch tâm giả (**False LDW ISO 17361**) khi xe di chuyển thực tế.
+- $\rightarrow$ **KẾT LUẬN**: Để tránh cạn kiệt Quota GPU (41 GiB CULane cần >30h train), Quân thực hiện **Kịch bản 2 (Pretrained Benchmark trên 9 scenarios CULane)** kết hợp kiểm nghiệm B-Spline/LDW trên 18 sequences của `00_SHARED_INTEGRATION` và tối ưu cỗ máy tích hợp `IntegratedPipeline`.
 
 ---
 

@@ -140,6 +140,10 @@ Triết phân bổ 3 bài toán chạy đồng thời trên 3 tài khoản Kaggl
 ---
 
 ## BƯỚC 5: TÍCH HỢP VÀ ĐÁNH GIÁ BÁM VẾT BYTETRACK (`TR-07`)
+
+> 🌟 **MASTER RUNBOOK TÍCH HỢP TOÀN DIỆN (TR-07 ĐẾN TR-12)**:
+> Để thực thi kiểm thử độc lập một mạch duy nhất bằng lệnh **`Save & Run All (Commit)`** trên Kaggle (bao gồm Benchmark HOTA/MOTA, Bảng Pareto, Confirmation đa seeds, Ablation, và Full Pipeline Replay render Video Demo MP4), xem cẩm nang mã nguồn 8 Cells tại: [**`THIET_KE_NOTEBOOK_TEST_DOC_LAP_VA_REPLAY_TRIET.md`**](file:///e:/KLTN-ADAS/reference/THIET_KE_NOTEBOOK_TEST_DOC_LAP_VA_REPLAY_TRIET.md).
+
 - **Thời hạn hoàn thành**: 26/09 – 27/09/2026
 - **Files code liên quan**:
   - Adapter ByteTrack: [`src/adas_baselines/detection/external.py`](file:///j:/Capstone/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/src/adas_baselines/detection/external.py)
@@ -204,6 +208,10 @@ yolo detect train data=bdd100k.yaml model=yolov10s.pt epochs=100 patience=15 see
 ---
 
 ## BƯỚC 9: TÍCH HỢP VÀ ĐO ĐẠC BENCHMARK TRÊN GPU LOCAL (`TR-11`)
+
+> 🌟 **MASTER RUNBOOK TÍCH HỢP TOÀN DIỆN (TR-07 ĐẾN TR-12)**:
+> Để thực thi kiểm thử độc lập một mạch duy nhất bằng lệnh **`Save & Run All (Commit)`** trên Kaggle (bao gồm Benchmark HOTA/MOTA, Bảng Pareto, Confirmation đa seeds, Ablation, và Full Pipeline Replay render Video Demo MP4), xem cẩm nang mã nguồn 8 Cells tại: [**`THIET_KE_NOTEBOOK_TEST_DOC_LAP_VA_REPLAY_TRIET.md`**](file:///e:/KLTN-ADAS/reference/THIET_KE_NOTEBOOK_TEST_DOC_LAP_VA_REPLAY_TRIET.md).
+
 - **Thời hạn hoàn thành**: 04/10 – 06/10/2026
 - **Files code liên quan**:
   - Bộ điều phối tích hợp: [`src/adas_baselines/pipeline.py`](file:///j:/Capstone/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/src/adas_baselines/pipeline.py)
@@ -494,6 +502,10 @@ print(f"🎉 Huấn luyện nối tiếp hoàn tất! results.csv và best.pt đ
 ## 5. HƯỚNG DẪN THỰC THI NOTEBOOK BENCHMARK ĐỘC LẬP (`TR-07` & `TR-08`)
 
 > **Mục tiêu**: Sau khi đã hoàn tất 50 epochs cho cả 3 mô hình (`TR-04`, `TR-05`, `TR-06`) và có 3 Dataset trọng số (`kltn-detection-v2-yolov10n-end`, `kltn-detection-v2-yolov10s-end`, `kltn-detection-v2-yolov10m-end`), chúng ta tạo **Notebook mới** đặt tên là **`KLTN_Detection_Benchmark_TR07_TR08`** để chạy đánh giá so sánh tập trung (thời gian chạy chỉ $\sim 5 \text{ - } 10\text{ phút}$).
+
+> 🌟 **MASTER RUNBOOK TÍCH HỢP TOÀN DIỆN (TR-07 ĐẾN TR-12)**:
+> Để thực thi kiểm thử độc lập một mạch duy nhất bằng lệnh **`Save & Run All (Commit)`** trên Kaggle (bao gồm Benchmark HOTA/MOTA, Bảng Pareto, Confirmation đa seeds, Ablation, và Full Pipeline Replay render Video Demo MP4), xem cẩm nang mã nguồn 8 Cells tại: [**`THIET_KE_NOTEBOOK_TEST_DOC_LAP_VA_REPLAY_TRIET.md`**](file:///e:/KLTN-ADAS/reference/THIET_KE_NOTEBOOK_TEST_DOC_LAP_VA_REPLAY_TRIET.md).
+
 
 ### 📦 Các Nguồn Input Cần Nạp vào Notebook Benchmark:
 1. `kltn-adas-merged-data` *(Chứa BDD100K val và KITTI Tracking)*

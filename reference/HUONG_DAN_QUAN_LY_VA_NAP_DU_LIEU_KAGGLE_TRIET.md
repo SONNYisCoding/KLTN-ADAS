@@ -20,30 +20,33 @@ Hệ sinh thái KLTN-ADAS áp dụng nguyên tắc **Tách biệt tuyệt đối
 [ BƯỚC B: TẠO KAGGLE PRIVATE DATASET (Chạy 1 lần duy nhất) ]
   1. Mở Kaggle.com ──► Create New Dataset ──► Kéo thả file "canonical.zip".
   2. Đặt tên Dataset: "kltn-adas-merged-data" (Chế độ Private).
-  3. Server Kaggle tự động giải nén ngầm cho ra cây đĩa chuẩn:
-     /kaggle/input/kltn-adas-merged-data/canonical/
-     ├── BDD100K/
-     ├── KITTI/
-     └── Integration/
+  3. Serve                                        ▼
+[ BƯỚC C: MASTER TRAINING NOTEBOOK (KIẾN TRÚC 3 TẦNG KAGGLE) ]
+  • Mount Data Payload:        /kaggle/input/kltn-adas-merged-data (10.59 GB)
+  • Mount Config & Metadata:   /kaggle/input/kltn-adas-config (~50 MB)
+  • Mount Source Bundle:       /kaggle/input/kltn-adas-source-bundle (~300 KB)
 
-                                       │
-                                       ▼
-[ BƯỚC C: MASTER TRAINING NOTEBOOK (BƯỚC 11 Trong Tài Liệu) ]
-  • Mount Dataset: /kaggle/input/kltn-adas-merged-data
-  • Mount Source Bundle: /kaggle/input/kltn-adas-source-bundle
-
-  🧩 Cell 1: Trỏ ADAS_DATA_ROOT=/kaggle/input/kltn-adas-merged-data & cài đặt môi trường.
-  🧩 Cell 2: Kiểm tra GPU & Pytest xác thực.
-  🧩 Cell 3: Convert nhãn BDD100K & Symlink ảnh.
-  🧩 Cell 4: Tạo bdd100k.yaml.
+  🧩 Cell 1: Thiết lập ADAS_DATA_ROOT, ADAS_CONFIG_ROOT, cài đặt môi trường & bung source.
+  🧩 Cell 2: Kiểm tra GPU & Pytest xác thực codebase.
+  🧩 Cell 3: Convert nhãn BDD100K & Symlink ảnh (dùng bdd100k.py).
+  🧩 Cell 4: Nạp bdd100k.yaml trực tiếp từ ADAS_CONFIG_ROOT/01_detection_tracking/bdd100k.yaml.
   🧩 Cell 5: Train YOLOv10 (50 epochs).
-  🧩 Cell 6: Eval mAP & ByteTrack Adapter.
+  🧩 Cell 6: Eval mAP & ByteTrack Adapter độc lập trên 18 KITTI tracking sequences.
   🧩 Cell 7: Tính SHA-256 best.pt & Zip artifacts bàn giao.
 ```
 
-### Chi tiết dữ liệu phục vụ nhánh Triết:
-1. **`BDD100K` (4.36 GiB - 159,728 files)**: Chứa dữ liệu gốc `BDD100K` (`69,863` ảnh train có nhãn, `10,000` ảnh val có nhãn). Đã loại bỏ tập test không nhãn để ngăn ngừa rò rỉ dữ liệu.
-2. **`KITTI Tracking` & `Integration` (4.96 GiB - 6,607 files)**: Chứa dữ liệu dùng chung (`KITTI Tracking`, `Integration manifests`) phục vụ bài toán bám vết ByteTrack và Replay Full Pipeline 3 thành viên.
+### Chi tiết 3 tầng tài nguyên phục vụ nhánh Triết:
+1. **Tầng 1 - Data Payload (`kltn-adas-merged-data` - 10.59 GiB)**:
+   - `canonical/BDD100K/` (`69,863` ảnh train có nhãn, `10,000` ảnh val có nhãn).
+   - `canonical/KITTI/Tracking/` (Dữ liệu tracking benchmark cho ByteTrack - 21 train seqs, 29 test seqs).
+   - `canonical/Integration/` (Dữ liệu Replay Full Pipeline 3 thành viên: dev/val/test splits).
+2. **Tầng 2 - Source Code (`kltn-adas-source-bundle` - ~300 KB)**:
+   - Gói markdown đóng gói toàn bộ mã nguồn Python (`FULL_SOURCE_BUNDLE.md`).
+3. **Tầng 3 - Cấu hình & Siêu dữ liệu (`kltn-adas-config` - ~50 MB)**:
+   - Lưu trữ toàn bộ file cấu hình, metadata catalogs, checksums và verification scripts bị tách rời khỏi `canonical/` khi đóng gói dữ liệu nặng.
+   - Gồm 2 thư mục thành phần:
+     - **`00_itegration/`**: Chứa toàn bộ nội dung trong `00_SHARED_INTEGRATION` (ngoại trừ `canonical/`), bao gồm template đồng bộ thời gian `configs/timebase.template.yaml`, script kiểm định `verify_data.py`, `prepare_member_view.py`, metadata `dataset_catalog.json`, `package_summary.json`, `mount_points.json`, `package_inventory.csv`, `SHA256SUMS.txt`, `SEALED_TEST_NOTICE.md`.
+     - **`01_detection_tracking/`**: Chứa toàn bộ nội dung trong `01_TRIET_KAGGLE/01_TRIET_KAGGLE` (ngoại trừ `canonical/`), bao gồm file cấu hình huấn luyện chuẩn `bdd100k.yaml`, `dataset_catalog.json`, `package_summary.json`, `mount_points.json`, `prepare_member_view.py`, `verify_data.py`, `package_inventory.csv`, `SHA256SUMS.txt`, `README_START_HERE.md`, `KAGGLE_UPLOAD.md`.
 
 ---
 
@@ -60,17 +63,49 @@ Ba phần dữ liệu nằm ở các nhánh con hoàn toàn độc lập trong c
     └── Integration/          <-- Dữ liệu Full Pipeline Replay (Dùng chung)
 ```
 
-### Các chức năng tự động định tuyến dữ liệu (Data Resolution)
-Các module Python trong `adas_baselines` truy cập dữ liệu thông qua biến môi trường `ADAS_DATA_ROOT`:
+### Cấu trúc thư mục tầng Cấu hình (`kltn-adas-config`)
+```text
+/kaggle/input/kltn-adas-config/ (Biến môi trường ADAS_CONFIG_ROOT)
+├── 00_itegration/            <-- Cấu hình dùng chung và Replay Devkit
+│   ├── configs/
+│   │   └── timebase.template.yaml
+│   ├── frozen_checkpoints/
+│   │   └── README.md
+│   ├── dataset_catalog.json
+│   ├── mount_points.json
+│   ├── package_inventory.csv
+│   ├── package_summary.json
+│   ├── prepare_member_view.py
+│   ├── README_START_HERE.md
+│   ├── SEALED_TEST_NOTICE.md
+│   ├── SHA256SUMS.txt
+│   └── verify_data.py
+└── 01_detection_tracking/    <-- Cấu hình Detection & Tracking (Triết)
+    ├── bdd100k.yaml          <-- File cấu hình chuẩn nạp cho YOLOv10 train()
+    ├── dataset_catalog.json
+    ├── KAGGLE_UPLOAD.md
+    ├── mount_points.json
+    ├── package_inventory.csv
+    ├── package_summary.json
+    ├── prepare_member_view.py
+    ├── README_START_HERE.md
+    ├── SHA256SUMS.txt
+    └── verify_data.py
+```
+
+### Các chức năng tự động định tuyến dữ liệu & cấu hình (Data & Config Resolution)
+Các module Python trong `adas_baselines` truy cập dữ liệu thông qua biến môi trường `ADAS_DATA_ROOT` và `ADAS_CONFIG_ROOT`:
 * **Huấn luyện YOLOv10 (`bdd100k.py`)**: Tự động trỏ tới `ADAS_DATA_ROOT / "canonical/BDD100K"`.
+* **Cấu hình YOLOv10**: Nạp trực tiếp từ `ADAS_CONFIG_ROOT / "01_detection_tracking/bdd100k.yaml"`.
 * **Đánh giá ByteTrack (`external.py`)**: Tự động trỏ tới `ADAS_DATA_ROOT / "canonical/KITTI/Tracking"`.
-* **Full Pipeline Replay (`pipeline.py`)**: Tự động trỏ tới `ADAS_DATA_ROOT / "canonical/Integration"`.
+* **Full Pipeline Replay (`pipeline.py`)**: Tự động trỏ tới `ADAS_DATA_ROOT / "canonical/Integration"` kết hợp cấu hình `ADAS_CONFIG_ROOT / "00_itegration/configs/timebase.template.yaml"`.
+* **Kiểm định toàn vẹn**: Thực thi `python /kaggle/input/kltn-adas-config/00_itegration/verify_data.py` hoặc `01_detection_tracking/verify_data.py`.
 
 ---
 
 ## ⚡ 3. HƯỚNG DẪN TẠO VÀ UPLOAD DATASET LÊN KAGGLE (THAO TÁC 1 LẦN)
 
-### Bước 1: Đóng gói chuẩn hóa trên máy cá nhân (Local Machine)
+### 3.1. Tạo Dataset Dữ liệu Nặng: `kltn-adas-merged-data` (10.59 GB)
 1. Mở máy tính cá nhân, tạo một thư mục làm việc tạm đặt tên là **`canonical`**.
 2. Copy 3 thư mục dữ liệu vào bên trong thư mục `canonical`:
    * `BDD100K` (từ gói `01_TRIET_KAGGLE`)
@@ -78,30 +113,38 @@ Các module Python trong `adas_baselines` truy cập dữ liệu thông qua bi�
    * `Integration` (từ gói `00_SHARED_INTEGRATION`)
 3. **Thao tác nén chuẩn**: Bôi đen/Chọn cả 3 thư mục con này (`BDD100K`, `KITTI`, `Integration`) $\rightarrow$ Nhấp chuột phải chọn **Compress to ZIP** $\rightarrow$ Đặt tên file nén là **`canonical.zip`**.  
    *(Lưu ý: Không nhấp chuột phải vào thư mục mẹ `canonical` để nén, vì Kaggle sẽ dùng tên file zip tạo thêm 1 thư mục `canonical` gây ra lỗi lồng 2 tầng thư mục trùng tên).*
+4. Upload lên Kaggle:
+   - Truy cập [Kaggle.com](https://www.kaggle.com) $\rightarrow$ **`+ Create`** $\rightarrow$ **`New Dataset`**.
+   - Kéo thả file **`canonical.zip`**.
+   - Đặt tên Dataset: **`kltn-adas-merged-data`** (Private) $\rightarrow$ Nhấn **Create**.
 
-### Bước 2: Upload lên Kaggle Datasets
-1. Truy cập [Kaggle.com](https://www.kaggle.com) $\rightarrow$ Đăng nhập tài khoản.
-2. Tại menu góc trên bên trái, nhấn **`+ Create`** $\rightarrow$ Chọn **`New Dataset`**.
-3. Kéo thả duy nhất 1 file **`canonical.zip`** từ máy tính vào giao diện tải lên.
-4. Đặt tên cho Dataset: **`kltn-adas-merged-data`**.
-5. Chọn quyền riêng tư: **Private**.
-6. Nhấn **Create**. Hệ thống Kaggle sẽ tự động giải nén ngầm thành cây đĩa phẳng chuẩn `canonical/`.
+### 3.2. Tạo Dataset Cấu hình Siêu nhẹ: `kltn-adas-config` (~50 MB)
+1. Trên máy cá nhân, tạo thư mục làm việc tên là **`kltn-adas-config`**.
+2. Bên trong tạo 2 thư mục con:
+   * **`00_itegration`**: Copy toàn bộ nội dung trong `h:\My Drive\KLTN-ADAS\Data\00_SHARED_INTEGRATION` (ngoại trừ thư mục `canonical`) vào đây.
+   * **`01_detection_tracking`**: Copy toàn bộ nội dung trong `h:\My Drive\KLTN-ADAS\Data\01_TRIET_KAGGLE\01_TRIET_KAGGLE` (ngoại trừ thư mục `canonical`) vào đây.
+3. Nén thư mục hoặc trực tiếp upload thư mục `kltn-adas-config` lên Kaggle:
+   - Nhấn **`+ Create`** $\rightarrow$ **`New Dataset`**.
+   - Đặt tên Dataset: **`kltn-adas-config`** (Private) $\rightarrow$ Nhấn **Create**.
+   - Kết quả đường dẫn Kaggle: `/kaggle/input/kltn-adas-config/00_itegration/` và `/kaggle/input/kltn-adas-config/01_detection_tracking/`.
 
 ---
 
 ## 🎯 4. MASTER TRAINING NOTEBOOK (CELL 1 KIẾN TRÚC SẠCH)
 
-Khi khởi tạo Notebook B (Master Training Notebook), đính kèm Dataset `kltn-adas-merged-data` vừa tạo ở Bước 3. Mã nguồn Cell 1 đạt chuẩn Kiến trúc Sạch (Clean Architecture) cực kỳ ngắn gọn và mượt mà:
+Khi khởi tạo Master Training Notebook, đính kèm cả 3 Dataset (`kltn-adas-merged-data`, `kltn-adas-config`, `kltn-adas-source-bundle`). Mã nguồn Cell 1 đạt chuẩn Kiến trúc Sạch (Clean Architecture) cực kỳ ngắn gọn và mượt mà:
 
 ```python
-# [CELL 1] Cài đặt Môi trường & Thiết lập ADAS_DATA_ROOT
+# [CELL 1] Cài đặt Môi trường, Thiết lập ADAS_DATA_ROOT & ADAS_CONFIG_ROOT
 import os, sys, shutil
+from pathlib import Path
 
 # 1. Cài đặt các thư viện cần thiết
 !pip install -q --no-warn-conflicts ultralytics==8.2.50 lapx cython_bbox
 
-# 2. Định nghĩa cấu trúc thư mục làm việc và trỏ ADAS_DATA_ROOT với chuỗi Fallback Chain 3 cấp an toàn
+# 2. Định nghĩa cấu trúc thư mục làm việc và trỏ ADAS_DATA_ROOT với chuỗi Fallback Chain an toàn
 WORKSPACE = "/kaggle/working/KLTN_Detection"
+
 DATASET_INPUT_PRIMARY = "/kaggle/input/datasets/sonnyiscoding/kltn-adas-merged-data"
 DATASET_INPUT_SECONDARY = "/kaggle/input/kltn-adas-merged-data"
 
@@ -114,10 +157,29 @@ else:
 
 print(f"✅ ADAS_DATA_ROOT đã trỏ tới: {os.environ['ADAS_DATA_ROOT']}")
 
-# 3. Trích xuất mã nguồn tự động từ bundle (Chuẩn hóa CRLF thành LF cho Linux)
+# 3. Thiết lập ADAS_CONFIG_ROOT (Trỏ tới kltn-adas-config)
+CONFIG_INPUT_PRIMARY = "/kaggle/input/datasets/sonnyiscoding/kltn-adas-config"
+CONFIG_INPUT_SECONDARY = "/kaggle/input/kltn-adas-config"
+
+if os.path.exists(CONFIG_INPUT_PRIMARY):
+    os.environ["ADAS_CONFIG_ROOT"] = CONFIG_INPUT_PRIMARY
+elif os.path.exists(CONFIG_INPUT_SECONDARY):
+    os.environ["ADAS_CONFIG_ROOT"] = CONFIG_INPUT_SECONDARY
+else:
+    os.environ["ADAS_CONFIG_ROOT"] = ""
+    print("⚠️ CẢNH BÁO: Chưa tìm thấy dataset kltn-adas-config!")
+
+if os.environ.get("ADAS_CONFIG_ROOT"):
+    print(f"✅ ADAS_CONFIG_ROOT đã trỏ tới: {os.environ['ADAS_CONFIG_ROOT']}")
+    # Hiển thị kiểm tra nhanh sự hiện diện của bdd100k.yaml
+    cfg_file = Path(os.environ["ADAS_CONFIG_ROOT"]) / "01_detection_tracking" / "bdd100k.yaml"
+    print(f"   - File bdd100k.yaml: {'TỒN TẠI' if cfg_file.exists() else 'CHƯA TÌM THẤY'} ({cfg_file})")
+
+# 4. Trích xuất mã nguồn tự động từ bundle (Chuẩn hóa CRLF thành LF cho Linux)
 BUNDLE_FILE_PRIMARY = "/kaggle/input/datasets/sonnyiscoding/kltn-adas-source-bundle/FULL_SOURCE_BUNDLE.md"
 BUNDLE_FILE_SECONDARY = "/kaggle/input/kltn-adas-source-bundle/FULL_SOURCE_BUNDLE.md"
 BUNDLE_FILE = BUNDLE_FILE_PRIMARY if os.path.exists(BUNDLE_FILE_PRIMARY) else BUNDLE_FILE_SECONDARY
+
 if os.path.exists(BUNDLE_FILE):
     print("⏳ Đang tự động phục dựng 69 files mã nguồn từ bundle...")
     with open(BUNDLE_FILE, 'r', encoding='utf-8') as f:
@@ -135,11 +197,11 @@ if os.path.exists(BUNDLE_FILE):
                 out_f.write(raw_content)
         print(f"✅ Phục dựng thành công {len(blocks)} files mã nguồn vào {WORKSPACE}!")
 
-# 4. Đăng ký package adas_baselines ở dạng editable
+# 5. Đăng ký package adas_baselines ở dạng editable
 if os.path.exists(os.path.join(WORKSPACE, "pyproject.toml")):
     !pip install -e {WORKSPACE} -q
 
-print("🎉 Môi trường và Dữ liệu đã sẵn sàng 100% để thực thi!")
+print("🎉 Môi trường, Cấu hình và Dữ liệu đã sẵn sàng 100% để thực thi!")
 ```
 
 ---

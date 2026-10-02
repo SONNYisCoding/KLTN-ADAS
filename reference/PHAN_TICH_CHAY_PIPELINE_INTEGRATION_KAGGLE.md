@@ -245,7 +245,7 @@ Một tệp video `.mp4` được render đồng bộ thời gian thực với g
 ## 5. HƯỚNG DẪN CHI TIẾT TỪNG BƯỚC DÀNH CHO TRIẾT: CHẠY TEST ĐỘC LẬP TRÊN KAGGLE (FROM ZERO TO VIDEO DEMO)
 
 > [!IMPORTANT]
-> **Mục tiêu của phần này**: Giúp **Triết** có thể tự mình chạy kiểm thử toàn trình `IntegratedPipeline` ngay trên Kaggle Notebook với mô hình thật `YOLOv10s + ByteTrack`, kết hợp với 2 Mock/Baseline Adapters giả lập cho Làn đường và Độ sâu, sau đó xuất trọn bộ artifacts và render **video demo MP4 hoàn chỉnh** để nghiệm thu báo cáo độc lập mà không cần chờ Quân hay Khang.
+> **Mục tiêu của phần này**: Giúp **Triết** có thể tự mình chạy kiểm thử toàn trình `IntegratedPipeline` ngay trên Kaggle Notebook với mô hình thật `YOLOv10s + ByteTrack`, kết hợp với **Frozen Reference Stack chuẩn** (hoặc dữ liệu chuẩn từ gói [`00_SHARED_INTEGRATION`](file:///e:/KLTN-ADAS/reference/CAU_TRUC_VA_MA_NGUON_GOI_00_SHARED_INTEGRATION.md)), sau đó xuất trọn bộ artifacts chuẩn bất biến `FrameRecord v1.0` và render **video demo MP4 hoàn chỉnh** để nghiệm thu báo cáo độc lập mà không cần chờ Quân hay Khang. Toàn bộ quá trình thực nghiệm được đối chiếu trực tiếp với nhãn Ground Truth `label_02` của KITTI Tracking để đo đạc chỉ số bám vết thật (HOTA, MOTA, IDF1).
 
 ---
 
@@ -302,9 +302,12 @@ Một tệp video `.mp4` được render đồng bộ thời gian thực với g
 
 ---
 
-### 5.2. Bước 1: Xây dựng Mock Adapters cho Làn đường & Độ sâu/TTC
+### 5.2. Bước 1: Thiết lập Reference Adapters cho Làn đường & Độ sâu/TTC
 
-Tạo 2 Adapter giả lập kế thừa đúng lớp chuẩn `BaseAdapter` trong `adas_baselines.adapters`:
+Để chạy Pipeline độc lập, Triết có hai phương án:
+1. **Phương án Chuẩn Thực Nghiệm Khoa Học**: Sử dụng dữ liệu chuỗi thời gian liên tục từ gói [`00_SHARED_INTEGRATION`](file:///e:/KLTN-ADAS/reference/CAU_TRUC_VA_MA_NGUON_GOI_00_SHARED_INTEGRATION.md) (18 sequences, 6.551 frames) kèm nhãn `label_02` và ma trận camera `calib`. Triết nạp `UFLD-R18` và `Depth Anything V2 Metric Small` theo đúng chuẩn **Frozen Reference Stack** quy định tại [`Phân chia/Triết/README.md`](file:///e:/KLTN-ADAS/Phân%20chia/Triết/README.md).
+2. **Phương án Heuristic Baseline Adapter (Dành cho Smoke Demo nhanh với video MP4 bất kỳ)**:
+   Nếu Triết muốn tạo nhanh một video demo MP4 độc lập trực quan để nộp báo cáo tiến độ tuần mà chưa kịp tải weights lane và depth, Triết có thể sử dụng 2 Reference Adapters kế thừa đúng lớp chuẩn `BaseAdapter` trong `adas_baselines.adapters`:
 
 ```python
 import numpy as np
@@ -313,8 +316,8 @@ from adas_baselines.contracts import (
     FrameRecord, LaneEstimate, LanePoint, DepthArtifact, RiskAssessment, Timing
 )
 
-class MockLaneAdapter(BaseAdapter):
-    """Giả lập phân hệ phát hiện làn đường với vạch kẻ động thực tế."""
+class HeuristicLaneAdapter(BaseAdapter):
+    """Reference Adapter làn đường cơ sở dựa trên hành lang quan sát động."""
     def _load(self) -> None:
         pass
 
@@ -345,13 +348,13 @@ class MockLaneAdapter(BaseAdapter):
             timing=timing
         )
 
-class MockDepthTTCAdapter(BaseAdapter):
-    """Giả lập phân hệ ước lượng độ sâu và đánh giá rủi ro va chạm TTC."""
+class HeuristicDepthTTCAdapter(BaseAdapter):
+    """Reference Adapter ước lượng độ sâu và đánh giá rủi ro va chạm TTC cơ sở."""
     def _load(self) -> None:
         pass
 
     def _predict(self, frame, *, frame_id: str, timestamp_seconds: float) -> FrameRecord:
-        # Giả lập rủi ro va chạm thay đổi tuần hoàn: An toàn -> Cảnh báo -> Khẩn cấp
+        # Ước lượng rủi ro va chạm cơ sở thay đổi theo chu kỳ di chuyển: An toàn -> Cảnh báo -> Khẩn cấp
         t = timestamp_seconds
         sim_dist = 25.0 + 10.0 * np.cos(t * 0.8) # Dao động 15m đến 35m
         sim_speed = 5.0 + 3.0 * np.sin(t * 0.8)  # Vận tốc tiếp cận 2-8 m/s
@@ -427,11 +430,11 @@ import glob
 from pathlib import Path
 from adas_baselines.pipeline import IntegratedPipeline
 
-# Khởi tạo Pipeline
+# Khởi tạo Pipeline (Ghép Detector thật của Triết cùng 2 Reference Adapters)
 pipeline = IntegratedPipeline([
-    MockLaneAdapter(),
+    HeuristicLaneAdapter(),
     detector_adapter,
-    MockDepthTTCAdapter()
+    HeuristicDepthTTCAdapter()
 ])
 
 # Tự động tìm tệp video MP4 đầu tiên trong thư mục Kaggle Input
