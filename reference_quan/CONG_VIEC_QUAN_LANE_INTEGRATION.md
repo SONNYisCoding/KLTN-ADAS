@@ -1,7 +1,8 @@
 # Hướng dẫn Kỹ thuật Chi tiết Công việc của Quân (Track 2: Lane Detection & Master Pipeline Integration Architecture)
 
 > **Cảnh báo**: Tài liệu này tuân thủ 100% tệp kế hoạch dự án [`reference/excel_preview.txt`](file:///j:/Capstone/KLTN-ADAS/reference/excel_preview.txt) và mã nguồn thực tế trong thư mục [`Phân chia/Quân`](file:///j:/Capstone/KLTN-ADAS/Phân%20chia/Quân).
-> Bao gồm **14 nhiệm vụ cá nhân (`QU-01` đến `QU-14`)** và bộ **7 Notebook Cells chứa 100% Python Executable Code** chạy thực nghiệm trên Kaggle/Local GPU.
+> Bao gồm **14 nhiệm vụ cá nhân (`QU-01` đến `QU-14`)**.
+> 🌟 **MASTER NOTEBOOK THỰC THI CHÍNH THỨC**: Xem tài liệu hoàn thiện [THIET_KE_NOTEBOOK_TEST_DOC_LAP_VA_REPLAY_QUAN.md](file:///e:/KLTN-ADAS/reference_quan/THIET_KE_NOTEBOOK_TEST_DOC_LAP_VA_REPLAY_QUAN.md) tuân thủ nghiêm ngặt quy tắc [AGENTS.md](file:///e:/KLTN-ADAS/.agents/AGENTS.md) (Zero heuristic slicing, 9 kịch bản CULane, Replay đủ 834 frames KITTI, đo đạc Peak VRAM thực tế và gói nén bàn giao `artifacts_quan_master_pipeline.zip`).
 
 ---
 
