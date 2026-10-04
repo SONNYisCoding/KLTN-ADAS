@@ -1,0 +1,4 @@
+Model,Params (M),FLOPs (G),Size (MB),mAP50 (%),mAP50-95 (%),Precision (%),Recall (%),Det Latency (ms),Det FPS,Track Latency (ms),Track FPS,p95 Latency (ms),Peak VRAM (MB),HOTA (%),MOTA (%),IDF1 (%),ID Switches,Total Tracks,Total Detections,Best Epoch,Train Box Loss,Val Box Loss,Phân loại Pipeline
+yolov10n,2.71,6.6,5.47,45.9,26.84,72.79,41.04,3.63,275.8,12.46,80.3,13.71,304.4,4.85,47.16,49.87,102,117,2992,50,,1.8119,Ứng viên Fast Pipeline (Tốc độ cao / Edge)
+yolov10s,8.07,21.6,15.75,52.87,31.41,76.31,47.45,6.57,152.1,12.47,80.2,13.69,472.7,5.39,52.28,55.59,152,167,3976,48,,1.7302,Ứng viên Balanced Pipeline (Cân bằng Tối ưu)
+yolov10m,16.5,59.0,31.92,56.86,34.02,77.82,51.49,13.59,73.6,16.52,60.5,17.96,782.4,5.67,54.65,58.87,219,234,4620,47,,1.6928,Ứng viên Accurate Pipeline (Độ chính xác cao)

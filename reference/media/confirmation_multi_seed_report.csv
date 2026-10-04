@@ -1,0 +1,7 @@
+Cấu hình,Seed,Epochs,Best Epoch,mAP50 (%),mAP50-95 (%),Precision (%),Recall (%),Val Box Loss,Ghi chú Trạng thái
+YOLOv10n - Seed 17,17,100,100,47.64,27.85,72.67,42.95,1.8022,Hoàn tất trọn vẹn (Fully Trained)
+YOLOv10n - Seed 29,29,100,100,47.66,27.68,72.88,43.11,1.803,Hoàn tất trọn vẹn (Fully Trained)
+YOLOv10n - Seed 43,43,100,100,47.91,27.97,73.51,42.9,1.8026,Hoàn tất trọn vẹn (Fully Trained)
+YOLOv10s - Seed 17,17,98,83,53.9,31.86,76.75,48.39,1.724,Hoàn tất trọn vẹn (Fully Trained)
+YOLOv10s - Seed 29,29,96,81,53.97,31.87,76.72,48.44,1.7246,Hoàn tất trọn vẹn (Fully Trained)
+YOLOv10s - Seed 43,43,98,83,53.75,31.85,76.05,48.88,1.7235,Hoàn tất trọn vẹn (Fully Trained)

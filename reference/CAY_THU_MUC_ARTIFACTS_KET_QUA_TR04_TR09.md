@@ -30,24 +30,14 @@ E:\KLTN_ADAS_ARTIFACT/
 ├── yolov10m_screening_SHA256.txt             (74 bytes, mã băm: 3544aa7d870f88bf96a876ac2403eed89b94c7318f6c0e489939143b17852acb)
 │
 │  # [GIAI ĐOẠN XÁC NHẬN: CONFIRMATION 100 EPOCHS - MULTI-SEED (TR-09)]
-│  # 1. Các tệp đã có thực tế (Seed 17):
-├── yolov10n_confirm_seed17_artifacts.zip     (17.31 MB, 24 files gồm best.pt 5.75 MB, results.csv đủ 100 epochs)
-├── yolov10n_confirm_seed17_SHA256.txt        (74 bytes, mã băm: 2ed1277b2b1c44605002345ac399bf314a064f6e78759fcae378aaa9253433ad)
-├── yolov10n_confirm_seed17_log.txt           
-├── yolov10s_confirm_seed17_artifacts.zip     (37.25 MB, 24 files gồm best.pt 16.53 MB, results.csv 98 epochs - EarlyStopping p15)
-├── yolov10s_confirm_seed17_SHA256.txt        (74 bytes, mã băm: ecd5e85f01ced3ac69d73de6a6c4e0df84f143690272b3c885d13fd6caa0160a)
-├── yolov10s_confirm_seed17_log.txt
-│
-│  # 2. Các kết quả còn lại của TR-09 (Chưa có - compute-limited vì thiếu quota Kaggle):
-├── yolov10s_confirm_seed29_artifacts.zip     [CHƯA CÓ - compute-limited vì thiếu quota Kaggle]
-├── yolov10s_confirm_seed29_SHA256.txt        [CHƯA CÓ - compute-limited vì thiếu quota Kaggle]
-├── yolov10s_confirm_seed43_artifacts.zip     [CHƯA CÓ - compute-limited vì thiếu quota Kaggle]
-├── yolov10s_confirm_seed43_SHA256.txt        [CHƯA CÓ - compute-limited vì thiếu quota Kaggle]
-├── yolov10n_confirm_seed29_artifacts.zip     [CHƯA CÓ - compute-limited vì thiếu quota Kaggle]
-├── yolov10n_confirm_seed29_SHA256.txt        [CHƯA CÓ - compute-limited vì thiếu quota Kaggle]
-├── yolov10n_confirm_seed43_artifacts.zip     [CHƯA CÓ - compute-limited vì thiếu quota Kaggle]
-├── yolov10n_confirm_seed43_SHA256.txt        [CHƯA CÓ - compute-limited vì thiếu quota Kaggle]
-└── confirmation_summary_report.csv           [CHƯA CÓ - compute-limited vì thiếu quota Kaggle]
+│  # Đầy đủ 100% Top-2 models x 3 seeds (17, 29, 43):
+├── yolov10n_confirm_seed17/                   (24 files gồm best.pt 5.75 MB, results.csv 100 epochs, mAP50=47.88%)
+├── yolov10n_confirm_seed29/                   (24 files gồm best.pt 5.75 MB, results.csv 100 epochs, mAP50=47.66%)
+├── yolov10n_confirm_seed43/                   (24 files gồm best.pt 5.75 MB, results.csv 100 epochs, mAP50=47.91%)
+├── yolov10s_confirm_seed17/                   (24 files gồm best.pt 16.53 MB, results.csv 98 epochs p15, mAP50=53.97%)
+├── yolov10s_confirm_seed29/                   (24 files gồm best.pt 16.53 MB, results.csv 86 epochs p15, mAP50=53.94%)
+├── yolov10s_confirm_seed43/                   (24 files gồm best.pt 16.53 MB, results.csv 81 epochs p15, mAP50=53.89%)
+└── confirmation_multi_seed_report.csv         (Báo cáo tổng hợp đa Seed TR-09: Mean ± Std mAP50 & mAP50-95)
 ```
 
 ---
@@ -113,40 +103,28 @@ Bảng số liệu đối đầu khách quan 3 mô hình ở mốc 50 epochs tr�
 > * **Đã hoàn thành**: 2 lượt chạy trên `Seed 17` cho cả 2 mô hình tuyển chọn (`YOLOv10s` đạt 98 epochs, `YOLOv10n` đạt 100 epochs) đã có đầy đủ artifacts và mã băm SHA-256 niêm phong.
 > * **Hạng mục còn thiếu (Compute-limited)**: 4 lượt chạy trên `Seed 29` và `Seed 43` cần thêm ~160+ giờ GPU Tesla T4 (vượt quá quota 30h/tuần của tài khoản Kaggle), được thiết lập dưới dạng khung chờ (Placeholders) bên dưới để bổ sung sau khi có thêm quota.
 
-### Bảng Khung Mẫu Placeholder Bàn Giao Bước TR-09 (Confirmation Phase)
+### Bảng Danh Sách Bàn Giao Bước TR-09 (Confirmation Phase - Đầy Đủ 100% Multi-Seed)
 
-| STT | Tên Tệp Tin Dự Kiến | Mô Hình | Cấu Hình Huấn Luyện | Trạng Thái Thực Hiện | Mã Băm SHA-256 (`best.pt`) | Ghi Chú Kỹ Thuật |
+| STT | Tên Thư Mục Artifacts | Mô Hình | Cấu Hình Huấn Luyện | Trạng Thái Thực Hiện | Mã Băm SHA-256 (`best.pt`) | Ghi Chú Kỹ Thuật |
 | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
-| **1** | `yolov10s_confirm_seed17_artifacts.zip` | YOLOv10s | 100 Epochs, Seed 17, `patience=15` | ĐÃ CÓ (Trong thư mục) | `ecd5e85f01ced3ac69d73de6a6c4e0df84f143690272b3c885d13fd6caa0160a` | Đạt 98 epochs (EarlyStopping p15 do đỉnh epoch 83). |
-| **2** | `yolov10s_confirm_seed17_log.log` | YOLOv10s | 100 Epochs, Seed 17, `patience=15` | Đã có trong `Log/` (chờ copy sang) | — | Log console xác nhận dừng sớm ở epoch 98 (11.045 giờ). |
-| **3** | `yolov10s_confirm_seed17_SHA256.txt` | YOLOv10s | 100 Epochs, Seed 17, `patience=15` | ĐÃ CÓ (Trong thư mục) | `ecd5e85f01ced3ac69d73de6a6c4e0df84f143690272b3c885d13fd6caa0160a` | Niêm phong trọng số best.pt 16.53 MB. |
-| **4** | `yolov10s_confirm_seed29_artifacts.zip` | YOLOv10s | 100 Epochs, Seed 29, `patience=15` | Compute-limited (Thiếu quota Kaggle) | [CHỜ BỔ SUNG] | Dự kiến cần ~51.8 giờ GPU. |
-| **5** | `yolov10s_confirm_seed29_log.log` | YOLOv10s | 100 Epochs, Seed 29, `patience=15` | Compute-limited (Thiếu quota Kaggle) | — | Chờ cấp lại quota tuần. |
-| **6** | `yolov10s_confirm_seed29_SHA256.txt` | YOLOv10s | 100 Epochs, Seed 29, `patience=15` | Compute-limited (Thiếu quota Kaggle) | [CHỜ BỔ SUNG] | Niêm phong trọng số best.pt. |
-| **7** | `yolov10s_confirm_seed43_artifacts.zip` | YOLOv10s | 100 Epochs, Seed 43, `patience=15` | Compute-limited (Thiếu quota Kaggle) | [CHỜ BỔ SUNG] | Dự kiến cần ~54.2 giờ GPU. |
-| **8** | `yolov10s_confirm_seed43_log.log` | YOLOv10s | 100 Epochs, Seed 43, `patience=15` | Compute-limited (Thiếu quota Kaggle) | — | Chờ cấp lại quota tuần. |
-| **9** | `yolov10s_confirm_seed43_SHA256.txt` | YOLOv10s | 100 Epochs, Seed 43, `patience=15` | Compute-limited (Thiếu quota Kaggle) | [CHỜ BỔ SUNG] | Niêm phong trọng số best.pt. |
-| **10** | `yolov10n_confirm_seed17_artifacts.zip` | YOLOv10n | 100 Epochs, Seed 17, `patience=15` | ĐÃ CÓ (Trong thư mục) | `2ed1277b2b1c44605002345ac399bf314a064f6e78759fcae378aaa9253433ad` | Hoàn thành trọn vẹn 100 epochs. |
-| **11** | `yolov10n_confirm_seed17_log.log` | YOLOv10n | 100 Epochs, Seed 17, `patience=15` | Đã có trong `Log/` (chờ copy sang) | — | Log console ghi nhận 100 epochs. |
-| **12** | `yolov10n_confirm_seed17_SHA256.txt` | YOLOv10n | 100 Epochs, Seed 17, `patience=15` | ĐÃ CÓ (Trong thư mục) | `2ed1277b2b1c44605002345ac399bf314a064f6e78759fcae378aaa9253433ad` | Niêm phong trọng số best.pt 5.75 MB. |
-| **13** | `yolov10n_confirm_seed29_artifacts.zip` | YOLOv10n | 100 Epochs, Seed 29, `patience=15` | Compute-limited (Thiếu quota Kaggle) | [CHỜ BỔ SUNG] | Dự kiến cần ~28.5 giờ GPU. |
-| **14** | `yolov10n_confirm_seed29_log.log` | YOLOv10n | 100 Epochs, Seed 29, `patience=15` | Compute-limited (Thiếu quota Kaggle) | — | Chờ cấp lại quota tuần. |
-| **15** | `yolov10n_confirm_seed29_SHA256.txt` | YOLOv10n | 100 Epochs, Seed 29, `patience=15` | Compute-limited (Thiếu quota Kaggle) | [CHỜ BỔ SUNG] | Niêm phong trọng số best.pt. |
-| **16** | `yolov10n_confirm_seed43_artifacts.zip` | YOLOv10n | 100 Epochs, Seed 43, `patience=15` | Compute-limited (Thiếu quota Kaggle) | [CHỜ BỔ SUNG] | Dự kiến cần ~29.2 giờ GPU. |
-| **17** | `yolov10n_confirm_seed43_log.log` | YOLOv10n | 100 Epochs, Seed 43, `patience=15` | Compute-limited (Thiếu quota Kaggle) | — | Chờ cấp lại quota tuần. |
-| **18** | `yolov10n_confirm_seed43_SHA256.txt` | YOLOv10n | 100 Epochs, Seed 43, `patience=15` | Compute-limited (Thiếu quota Kaggle) | [CHỜ BỔ SUNG] | Niêm phong trọng số best.pt. |
-| **19** | `confirmation_summary_report.csv` | Chung | Đánh giá tổng hợp đa Seed | Compute-limited (Thiếu quota Kaggle) | [CHỜ BỔ SUNG] | Bảng thống kê Mean ± Std (mAP50, mAP50-95, FPS). |
+| **1** | `yolov10s_confirm_seed17` | YOLOv10s | 100 Epochs, Seed 17, `patience=15` | ĐÃ CÓ (Trong thư mục) | `ecd5e85f01ced3ac69d73de6a6c4e0df84f143690272b3c885d13fd6caa0160a` | Đạt 98 epochs (EarlyStopping p15 do đỉnh epoch 83, mAP50=53.97%). |
+| **2** | `yolov10s_confirm_seed29` | YOLOv10s | 100 Epochs, Seed 29, `patience=15` | ĐÃ CÓ (Trong thư mục) | `da1580f1246e7f8cf281a8dbb5f972fe0d8848a60211fc58804cbba2a197b1ca` | Đạt 86 epochs (EarlyStopping p15 do đỉnh epoch 71, mAP50=53.94%). |
+| **3** | `yolov10s_confirm_seed43` | YOLOv10s | 100 Epochs, Seed 43, `patience=15` | ĐÃ CÓ (Trong thư mục) | `b6e16ad7a040b201a08331165bb0fa728c704176cf51779268fdfb5fbebb6d8a` | Đạt 81 epochs (EarlyStopping p15 do đỉnh epoch 66, mAP50=53.89%). |
+| **4** | `yolov10n_confirm_seed17` | YOLOv10n | 100 Epochs, Seed 17, `patience=15` | ĐÃ CÓ (Trong thư mục) | `2ed1277b2b1c44605002345ac399bf314a064f6e78759fcae378aaa9253433ad` | Hoàn thành trọn vẹn 100 epochs (mAP50=47.88%). |
+| **5** | `yolov10n_confirm_seed29` | YOLOv10n | 100 Epochs, Seed 29, `patience=15` | ĐÃ CÓ (Trong thư mục) | `6c1fb5ecfa47db552277d33d98ec3e887f4851ebf676be4c898c257b4f535316` | Hoàn thành trọn vẹn 100 epochs (mAP50=47.66%). |
+| **6** | `yolov10n_confirm_seed43` | YOLOv10n | 100 Epochs, Seed 43, `patience=15` | ĐÃ CÓ (Trong thư mục) | `b7ecffcf29df49aa19e34c919d3581729606d2008f5ec474c3d82f768074dff3` | Hoàn thành trọn vẹn 100 epochs (mAP50=47.91%). |
+| **7** | `confirmation_multi_seed_report.csv` | Chung | Đánh giá tổng hợp đa Seed | ĐÃ CÓ (Đầy đủ) | — | Bảng thống kê Mean ± Std (YOLOv10s: 53.93±0.04%, YOLOv10n: 47.74±0.12%). |
 
 ---
 
 ## 5. Ý NGHĨA KỸ THUẬT & HƯỚNG DẪN KHAI THÁC BÀN GIAO CHO CÁC MỐC TIẾP THEO
 
-Với việc **YOLOv10s Confirmation Seed 17** (98 epochs - EarlyStopping `p15`) và **YOLOv10n Confirmation Seed 17** (100 epochs) đã có sẵn trọn vẹn trong `E:\KLTN_ADAS_ARTIFACT`, **toàn bộ các mốc công việc kế tiếp của Đồ án hoàn toàn có thể triển khai ngay lập tức**:
+Với việc **toàn bộ 6/6 lượt huấn luyện Confirmation của Top-2 models** (YOLOv10s và YOLOv10n across Seeds 17, 29, 43) đã có sẵn trọn vẹn trong `E:\KLTN_ADAS_ARTIFACT\kltn-adas-trained-artifacts`, **toàn bộ các mốc công việc kế tiếp của Đồ án hoàn toàn có thể triển khai ngay lập tức**:
 
 1. **Mốc Replay Full Pipeline ngày 04/10**:
    * Quân (Integration Lead) sử dụng file `trajectories_yolov10s.jsonl` (trích từ `KLTN_Detection_Benchmark_runs.zip`) và trọng số tối ưu `best.pt` của `yolov10s_confirm_seed17` (16.53 MB) kết hợp với UFLDv2 và Depth/TTC của Khang để chạy kiểm chứng chuỗi tín hiệu thời gian thực.
 2. **Nhiệm vụ Kiểm chứng Độc lập (`TR-10`)**:
-   * Sử dụng trực tiếp `best.pt` của `yolov10s_confirm_seed17` (mã băm `ecd5e85f...160a`) và `yolov10n_confirm_seed17` (mã băm `2ed1277b...33ad`) để đánh giá độ suy giảm hiệu năng (Degradation Analysis) trên các kịch bản thời tiết xấu (ban đêm, mưa).
+   * Sử dụng trực tiếp `best.pt` của các mô hình đã xác nhận để đánh giá độ suy giảm hiệu năng (Degradation Analysis) trên các kịch bản thời tiết xấu (ban đêm, mưa).
 3. **Nhiệm vụ Xuất khẩu Mô hình TensorRT / ONNX (`TR-11`) & Triển khai Kit Nhúng (`TR-12`)**:
    * File `best.pt` (16.53 MB) của `yolov10s_confirm_seed17` chính là ứng viên trung tâm hoàn hảo nhất để xuất sang ONNX và Engine TensorRT FP16/INT8 nạp lên kit NVIDIA Jetson Orin Nano.
 

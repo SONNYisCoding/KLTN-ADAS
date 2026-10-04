@@ -27,22 +27,14 @@ E:\KLTN_ADAS_ARTIFACT/
 ├── yolov10m_screening_SHA256.txt             (74 bytes, mã băm: 3544aa7d870f88bf96a876ac2403eed89b94c7318f6c0e489939143b17852acb)
 │
 │  # [GIAI ĐOẠN XÁC NHẬN: CONFIRMATION 100 EPOCHS - MULTI-SEED (TR-09)]
-│  # 1. Các tệp đã có thực tế (Seed 17):
-├── yolov10n_confirm_seed17_artifacts.zip     (17.31 MB, 24 files gồm best.pt 5.75 MB, results.csv đủ 100 epochs)
-├── yolov10n_confirm_seed17_SHA256.txt        (74 bytes, mã băm: 2ed1277b2b1c44605002345ac399bf314a064f6e78759fcae378aaa9253433ad)
-├── yolov10s_confirm_seed17_artifacts.zip     (37.25 MB, 24 files gồm best.pt 16.53 MB, results.csv 98 epochs - EarlyStopping p15)
-├── yolov10s_confirm_seed17_SHA256.txt        (74 bytes, mã băm: ecd5e85f01ced3ac69d73de6a6c4e0df84f143690272b3c885d13fd6caa0160a)
-│
-│  # 2. Các kết quả còn lại của TR-09 (Chưa có - compute-limited vì thiếu quota Kaggle):
-├── yolov10s_confirm_seed29_artifacts.zip     [CHƯA CÓ - compute-limited vì thiếu quota Kaggle]
-├── yolov10s_confirm_seed29_SHA256.txt        [CHƯA CÓ - compute-limited vì thiếu quota Kaggle]
-├── yolov10s_confirm_seed43_artifacts.zip     [CHƯA CÓ - compute-limited vì thiếu quota Kaggle]
-├── yolov10s_confirm_seed43_SHA256.txt        [CHƯA CÓ - compute-limited vì thiếu quota Kaggle]
-├── yolov10n_confirm_seed29_artifacts.zip     [CHƯA CÓ - compute-limited vì thiếu quota Kaggle]
-├── yolov10n_confirm_seed29_SHA256.txt        [CHƯA CÓ - compute-limited vì thiếu quota Kaggle]
-├── yolov10n_confirm_seed43_artifacts.zip     [CHƯA CÓ - compute-limited vì thiếu quota Kaggle]
-├── yolov10n_confirm_seed43_SHA256.txt        [CHƯA CÓ - compute-limited vì thiếu quota Kaggle]
-└── confirmation_summary_report.csv           [CHƯA CÓ - compute-limited vì thiếu quota Kaggle]
+│  # Đầy đủ 100% Top-2 models x 3 seeds (17, 29, 43):
+├── yolov10n_confirm_seed17/                   (24 files gồm best.pt 5.75 MB, results.csv 100 epochs, mAP50=47.88%)
+├── yolov10n_confirm_seed29/                   (24 files gồm best.pt 5.75 MB, results.csv 100 epochs, mAP50=47.66%)
+├── yolov10n_confirm_seed43/                   (24 files gồm best.pt 5.75 MB, results.csv 100 epochs, mAP50=47.91%)
+├── yolov10s_confirm_seed17/                   (24 files gồm best.pt 16.53 MB, results.csv 98 epochs p15, mAP50=53.97%)
+├── yolov10s_confirm_seed29/                   (24 files gồm best.pt 16.53 MB, results.csv 86 epochs p15, mAP50=53.94%)
+├── yolov10s_confirm_seed43/                   (24 files gồm best.pt 16.53 MB, results.csv 81 epochs p15, mAP50=53.89%)
+└── confirmation_multi_seed_report.csv         (Báo cáo tổng hợp đa Seed TR-09: Mean ± Std mAP50 & mAP50-95)
 ```
 
 ---

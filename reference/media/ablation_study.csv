@@ -1,0 +1,4 @@
+Mô hình,Ngưỡng Low Track,Tổng Tracks,Tổng Detections,ID Switches,MOTA (%),IDF1 (%),HOTA (%),Tracking Latency (ms),Tracking FPS,p95 Latency (ms)
+YOLOv10s,0.1,165,4116,150,52.46,58.52,5.54,12.74,78.5,14.21
+YOLOv10s,0.2,166,3954,151,52.29,57.93,5.5,12.57,79.5,14.04
+YOLOv10s,0.3,167,3861,152,52.17,57.34,5.47,12.5,80.0,13.96
