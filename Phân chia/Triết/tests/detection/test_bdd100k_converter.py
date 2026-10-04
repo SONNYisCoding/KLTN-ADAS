@@ -129,3 +129,34 @@ def test_split_manifests_reject_image_overlap(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="data leakage.*shared.jpg"):
         validate_disjoint_manifests({"train": train, "val": val})
+
+
+def test_bdd100k_raw_category_aliases_map_correctly(tmp_path: Path) -> None:
+    """Ensure raw BDD100K annotation keys ('person', 'motor', 'bike') map to official class IDs."""
+    image_root = tmp_path / "images"
+    image_root.mkdir()
+    (image_root / "raw_labels.jpg").write_bytes(b"dummy")
+    annotations = tmp_path / "labels.json"
+    _write_annotations(
+        annotations,
+        [{
+            "name": "raw_labels.jpg",
+            "labels": [
+                {"category": "person", "box2d": {"x1": 10, "y1": 10, "x2": 50, "y2": 90}},
+                {"category": "motor", "box2d": {"x1": 20, "y1": 20, "x2": 60, "y2": 80}},
+                {"category": "bike", "box2d": {"x1": 30, "y1": 30, "x2": 70, "y2": 70}},
+            ],
+        }],
+    )
+
+    result = convert_bdd100k_json(annotations, image_root, tmp_path / "out", image_size=(100, 100))
+    report = json.loads(result.report_path.read_text(encoding="utf-8"))
+    label_lines = (result.labels_dir / "raw_labels.txt").read_text(encoding="utf-8").strip().splitlines()
+
+    assert report["ignored_labels"] == 0
+    assert len(label_lines) == 3
+    # Check class IDs: person -> pedestrian (0), motor -> motorcycle (6), bike -> bicycle (7)
+    class_ids = [int(line.split()[0]) for line in label_lines]
+    assert 0 in class_ids  # pedestrian
+    assert 6 in class_ids  # motorcycle
+    assert 7 in class_ids  # bicycle

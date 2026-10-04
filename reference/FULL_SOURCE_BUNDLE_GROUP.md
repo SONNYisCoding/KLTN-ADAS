@@ -1007,6 +1007,20 @@ dependencies:
 
 ---
 
+=== START FILE: external/README.md ===
+- **Đường dẫn**: `external/README.md`
+- **Dung lượng**: 254 ký tự (277 bytes)
+- **SHA-256**: `0c0263ff1d7bd93e47a944b4c92df3551dc06bd9a8b13232ae0dbbece0ef89a4`
+
+--- RAW CONTENT BEGIN ---
+# Official repositories
+
+Clone repository chính thức vào đây, ghi exact commit/tag, license, checkpoint SHA-256 và command đã kiểm chứng. Không dùng fork hoặc notebook bên thứ ba làm research evidence. Không commit upstream source/checkpoint vào bundle.
+
+--- RAW CONTENT END ---
+
+---
+
 === START FILE: manifests/culane_summary.json ===
 - **Đường dẫn**: `manifests/culane_summary.json`
 - **Dung lượng**: 3120 ký tự (3120 bytes)
@@ -137145,8 +137159,8 @@ __all__ = [
 
 === START FILE: src/adas_baselines/detection/bdd100k.py ===
 - **Đường dẫn**: `src/adas_baselines/detection/bdd100k.py`
-- **Dung lượng**: 9080 ký tự (9080 bytes)
-- **SHA-256**: `6bf3c767d1afc21fcb9fd3454e642995499add7f81de6c61926ad25ddd1261a5`
+- **Dung lượng**: 9338 ký tự (9338 bytes)
+- **SHA-256**: `c9805ebd2b861876cfa6e2576b3a59576b280a4d10e4bc094d0359a0ba11cbc0`
 
 --- RAW CONTENT BEGIN ---
 """Deterministic BDD100K detection JSON to YOLO label conversion.
@@ -137178,6 +137192,13 @@ BDD100K_CLASSES = (
     "traffic sign",
 )
 BDD100K_CLASS_TO_ID = {name: index for index, name in enumerate(BDD100K_CLASSES)}
+
+# Canonical aliases from BDD100K raw labels to project standardized classes
+BDD100K_CATEGORY_ALIASES = {
+    "person": "pedestrian",
+    "motor": "motorcycle",
+    "bike": "bicycle",
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -137322,6 +137343,7 @@ def convert_bdd100k_json(
                 rejected_boxes += 1
                 continue
             category = label.get("category")
+            category = BDD100K_CATEGORY_ALIASES.get(category, category)
             if category not in BDD100K_CLASS_TO_ID:
                 ignored_labels += 1
                 continue
@@ -139045,8 +139067,8 @@ if __name__ == "__main__":
 
 === START FILE: tests/detection/test_bdd100k_converter.py ===
 - **Đường dẫn**: `tests/detection/test_bdd100k_converter.py`
-- **Dung lượng**: 5485 ký tự (5485 bytes)
-- **SHA-256**: `d00776f23a7ccd0ec95c0812f75aed98f90d02851aa456e75dadffaf02d36741`
+- **Dung lượng**: 6874 ký tự (6874 bytes)
+- **SHA-256**: `ef428bfdc994d23fbb2a5b0269e5e59b57b4f3ea61ff6e4a1423777ab96672dc`
 
 --- RAW CONTENT BEGIN ---
 import json
@@ -139180,6 +139202,37 @@ def test_split_manifests_reject_image_overlap(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="data leakage.*shared.jpg"):
         validate_disjoint_manifests({"train": train, "val": val})
+
+
+def test_bdd100k_raw_category_aliases_map_correctly(tmp_path: Path) -> None:
+    """Ensure raw BDD100K annotation keys ('person', 'motor', 'bike') map to official class IDs."""
+    image_root = tmp_path / "images"
+    image_root.mkdir()
+    (image_root / "raw_labels.jpg").write_bytes(b"dummy")
+    annotations = tmp_path / "labels.json"
+    _write_annotations(
+        annotations,
+        [{
+            "name": "raw_labels.jpg",
+            "labels": [
+                {"category": "person", "box2d": {"x1": 10, "y1": 10, "x2": 50, "y2": 90}},
+                {"category": "motor", "box2d": {"x1": 20, "y1": 20, "x2": 60, "y2": 80}},
+                {"category": "bike", "box2d": {"x1": 30, "y1": 30, "x2": 70, "y2": 70}},
+            ],
+        }],
+    )
+
+    result = convert_bdd100k_json(annotations, image_root, tmp_path / "out", image_size=(100, 100))
+    report = json.loads(result.report_path.read_text(encoding="utf-8"))
+    label_lines = (result.labels_dir / "raw_labels.txt").read_text(encoding="utf-8").strip().splitlines()
+
+    assert report["ignored_labels"] == 0
+    assert len(label_lines) == 3
+    # Check class IDs: person -> pedestrian (0), motor -> motorcycle (6), bike -> bicycle (7)
+    class_ids = [int(line.split()[0]) for line in label_lines]
+    assert 0 in class_ids  # pedestrian
+    assert 6 in class_ids  # motorcycle
+    assert 7 in class_ids  # bicycle
 
 --- RAW CONTENT END ---
 

@@ -1141,6 +1141,9 @@ with CellLogger("cell7_tr11_pipeline_replay.log"):
         writer = ArtifactWriter(output_dir=DETECT_DIR)
         processed_records = []
         global_frame_idx = 0
+        count_pedestrians = 0
+        count_vru_bikes = 0
+        count_vehicles = 0
 
         # Khởi động lại giám sát VRAM thực tế trên GPU
         if torch.cuda.is_available():
@@ -1171,6 +1174,7 @@ with CellLogger("cell7_tr11_pipeline_replay.log"):
                     processed_records.append(record)
 
                     # Vẽ Visual Overlay: Bounding Boxes + Track IDs + Lanes + Visual Banner
+                    # (Lưu ý: Đoạn đếm và tô màu nằm ngoài hàm đo latency của adapter nên bảo đảm giữ nguyên 100% độ trễ kỹ thuật)
                     annotated = frame.copy()
                     if record.detections:
                         for d in record.detections:
@@ -1178,8 +1182,20 @@ with CellLogger("cell7_tr11_pipeline_replay.log"):
                             x1, y1, x2, y2 = int(b.xmin), int(b.ymin), int(b.xmax), int(b.ymax)
                             tid_str = f"ID:{d.track_id} " if d.track_id is not None else ""
                             lbl = f"{tid_str}{d.label} {d.confidence:.2f}"
-                            cv2.rectangle(annotated, (x1, y1), (x2, y2), (0, 255, 0), 2)
-                            cv2.putText(annotated, lbl, (x1, max(20, y1 - 5)), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 2)
+                            
+                            # Phân biệt màu sắc trực quan: Người đi bộ = Vàng Cam, Xe 2 bánh = Xanh dương, Ô tô = Xanh lá
+                            if d.label in ["pedestrian", "person"]:
+                                color = (0, 165, 255)
+                                count_pedestrians += 1
+                            elif d.label in ["bicycle", "motorcycle", "bike", "motor", "rider"]:
+                                color = (255, 100, 0)
+                                count_vru_bikes += 1
+                            else:
+                                color = (0, 255, 0)
+                                count_vehicles += 1
+
+                            cv2.rectangle(annotated, (x1, y1), (x2, y2), color, 2)
+                            cv2.putText(annotated, lbl, (x1, max(20, y1 - 5)), cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 2)
 
                     if record.lanes and record.lanes.left and record.lanes.right:
                         for pt in record.lanes.left: cv2.circle(annotated, (int(pt.x * frame_w), int(pt.y * frame_h)), 4, (255, 0, 0), -1)
@@ -1205,6 +1221,10 @@ with CellLogger("cell7_tr11_pipeline_replay.log"):
         artifact_paths = writer.write(processed_records)
         t_total = time.perf_counter() - t_start
         print(f"🎉 Hoàn thành Replay trên {global_frame_idx} frames (3 video) trong {t_total:.2f}s (Trung bình {(global_frame_idx/max(1e-5, t_total)):.1f} FPS) | Peak VRAM: {peak_vram_mb} MB!")
+        print(f"📊 THỐNG KÊ NHẬN DIỆN TRONG VIDEO REPLAY:")
+        print(f"   • Phương tiện (Xe hơi/Xe tải/Xe buýt) : {count_vehicles} lượt")
+        print(f"   • Người đi bộ (Pedestrians)          : {count_pedestrians} lượt")
+        print(f"   • Xe hai bánh (Bicycle/Motorcycle)   : {count_vru_bikes} lượt")
 
         # Chuẩn hóa tên file theo quy ước TR-11
         jsonl_output_path = os.path.join(DETECT_DIR, "pipeline_replay_frames.jsonl")

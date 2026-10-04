@@ -6,9 +6,9 @@ def main():
     if hasattr(sys.stdout, 'reconfigure'):
         sys.stdout.reconfigure(encoding='utf-8')
         
-    root_triet = r"j:\Capstone\KLTN-ADAS\Phân chia\Triết"
-    root_quan = r"j:\Capstone\KLTN-ADAS\Phân chia\Quân"
-    reference_dir = r"j:\Capstone\KLTN-ADAS\reference"
+    root_triet = r"e:\KLTN-ADAS\Phân chia\Triết"
+    root_quan = r"e:\KLTN-ADAS\Phân chia\Quân"
+    reference_dir = r"e:\KLTN-ADAS\reference"
     out_file = os.path.join(reference_dir, "FULL_SOURCE_BUNDLE_GROUP.md")
     group_dataset_paths_file = os.path.join(reference_dir, "DATASET_PATHS_GROUP.md")
 

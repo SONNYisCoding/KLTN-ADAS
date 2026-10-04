@@ -5,8 +5,8 @@ import hashlib
 def main():
     if hasattr(sys.stdout, 'reconfigure'):
         sys.stdout.reconfigure(encoding='utf-8')
-    root = r"j:\Capstone\KLTN-ADAS\Phân chia\Triết"
-    out_file = r"j:\Capstone\KLTN-ADAS\reference\FULL_SOURCE_BUNDLE.md"
+    root = r"e:\KLTN-ADAS\Phân chia\Triết"
+    out_file = r"e:\KLTN-ADAS\reference\FULL_SOURCE_BUNDLE.md"
 
     files_to_pack = []
     for dp, _, fns in os.walk(root):

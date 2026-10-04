@@ -28,6 +28,13 @@ BDD100K_CLASSES = (
 )
 BDD100K_CLASS_TO_ID = {name: index for index, name in enumerate(BDD100K_CLASSES)}
 
+# Canonical aliases from BDD100K raw labels to project standardized classes
+BDD100K_CATEGORY_ALIASES = {
+    "person": "pedestrian",
+    "motor": "motorcycle",
+    "bike": "bicycle",
+}
+
 
 @dataclass(frozen=True, slots=True)
 class ConversionResult:
@@ -171,6 +178,7 @@ def convert_bdd100k_json(
                 rejected_boxes += 1
                 continue
             category = label.get("category")
+            category = BDD100K_CATEGORY_ALIASES.get(category, category)
             if category not in BDD100K_CLASS_TO_ID:
                 ignored_labels += 1
                 continue

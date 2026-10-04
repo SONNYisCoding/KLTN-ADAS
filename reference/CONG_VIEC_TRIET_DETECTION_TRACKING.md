@@ -61,10 +61,12 @@ Gói dữ liệu `01_TRIET_KAGGLE` đã được tiền xử lý (pre-converted)
 $ADAS_DATA_ROOT/canonical/BDD100K/labels/100k/train/*.txt
 $ADAS_DATA_ROOT/canonical/BDD100K/labels/100k/val/*.txt
 ```
-- **Cơ chế tự động**:
+- **Cơ chế tự động & Bản vá ánh xạ danh mục (Canonical Aliases Patch)**:
   - Map chuẩn 10 classes: `pedestrian` (0) → `traffic sign` (9).
+  - **Bản vá quan trọng trong `src/adas_baselines/detection/bdd100k.py`**: Áp dụng từ điển ánh xạ `BDD100K_CATEGORY_ALIASES = {"person": "pedestrian", "motor": "motorcycle", "bike": "bicycle"}` để bắt trọn 100% các bounding box từ raw annotations của BDD100K (vốn dùng key `person`, `motor`, `bike`), loại bỏ hoàn toàn nguy cơ mất nhãn người đi bộ và xe hai bánh.
   - Tự động normalize tọa độ $[0, 1]$, clip box tràn viền và xóa box lỗi.
   - Quét kiểm tra `Missing image = 0` và `Data leakage = 0` giữa Train/Val.
+  - Unit test kiểm định: [`tests/detection/test_bdd100k_converter.py`](file:///j:/Capstone/KLTN-ADAS/Ph%C3%A2n%20chia/Tri%E1%BA%BFt/tests/detection/test_bdd100k_converter.py) (đã tích hợp test case kiểm tra alias).
 
 ---
 
@@ -210,7 +212,8 @@ yolo detect train data=bdd100k.yaml model=yolov10s.pt epochs=100 patience=15 see
 ## BƯỚC 9: TÍCH HỢP VÀ ĐO ĐẠC BENCHMARK TRÊN GPU LOCAL (`TR-11`)
 
 > 🌟 **MASTER RUNBOOK TÍCH HỢP TOÀN DIỆN (TR-07 ĐẾN TR-12)**:
-> Để thực thi kiểm thử độc lập một mạch duy nhất bằng lệnh **`Save & Run All (Commit)`** trên Kaggle (bao gồm Benchmark HOTA/MOTA, Bảng Pareto, Confirmation đa seeds, Ablation, và Full Pipeline Replay render Video Demo MP4), xem cẩm nang mã nguồn 8 Cells tại: [**`THIET_KE_NOTEBOOK_TEST_DOC_LAP_VA_REPLAY_TRIET.md`**](file:///e:/KLTN-ADAS/reference/THIET_KE_NOTEBOOK_TEST_DOC_LAP_VA_REPLAY_TRIET.md).
+> 1. Để thực thi kiểm thử độc lập một mạch duy nhất bằng lệnh **`Save & Run All (Commit)`** trên Kaggle (bao gồm Benchmark HOTA/MOTA, Bảng Pareto, Confirmation đa seeds, Ablation, và Full Pipeline Replay render Video Demo MP4), xem cẩm nang mã nguồn 8 Cells tại: [**`THIET_KE_NOTEBOOK_TEST_DOC_LAP_VA_REPLAY_TRIET.md`**](file:///e:/KLTN-ADAS/reference/THIET_KE_NOTEBOOK_TEST_DOC_LAP_VA_REPLAY_TRIET.md).
+> 2. ⚡ **PHƯƠNG ÁN CHỮA CHÁY CẤP TỐC (FINE-TUNE 15 EPOCHS ĐỦ 10 LỚP)**: Trường hợp cần xuất gấp checkpoint mới nhận diện đầy đủ Người đi bộ & Xe hai bánh cho Video Demo và Slide Review 1 chỉ trong ~1.5 giờ GPU, xem toàn bộ mã nguồn Copy-Paste Ready tại: [**`NOTEBOOK_FINETUNE_15_EPOCHS_CHUA_CHAY_YOLOV10S.md`**](file:///e:/KLTN-ADAS/reference/NOTEBOOK_FINETUNE_15_EPOCHS_CHUA_CHAY_YOLOV10S.md).
 
 - **Thời hạn hoàn thành**: 04/10 – 06/10/2026
 - **Files code liên quan**:
