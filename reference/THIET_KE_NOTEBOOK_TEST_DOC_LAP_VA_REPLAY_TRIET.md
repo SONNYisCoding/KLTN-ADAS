@@ -63,26 +63,30 @@ DRY_RUN = True
 # ==============================================================================
 SELECTED_SEQUENCES = ["0005", "0014", "0019"]  # Mặc định 3 chuỗi chuẩn theo DoD Đề cương (1462 frames)
 
-def resolve_kitti_sequences(root_dir, selected_names=None, dry_run=False):
-    """Xác định và chuẩn hóa danh sách chuỗi video KITTI Tracking mục tiêu tập trung."""
+def resolve_kitti_sequences(root_dir=None, selected_names=None, dry_run=False):
+    """Xác định và chuẩn hóa danh sách chuỗi video KITTI Tracking mục tiêu (nhanh 0.001s, không quét đệ quy)."""
     if dry_run:
         dummy_dir = "/kaggle/working/KLTN_Detection/kitti_dummy/image_02/0000"
         return [dummy_dir] if os.path.exists(dummy_dir) else []
     
-    patterns = [
-        os.path.join(root_dir, "canonical", "KITTI", "Tracking", "training", "image_02", "*"),
-        os.path.join(root_dir, "canonical", "KITTI", "Tracking", "**", "image_02", "*"),
-        os.path.join(root_dir, "canonical", "Integration", "**", "image_02", "*")
+    # Quét trực tiếp các ứng viên thư mục cha chính xác
+    kitti_candidates = [
+        "/kaggle/input/kltn-adas-integration-data/canonical/KITTI/Tracking/training/image_02",
+        "/kaggle/input/datasets/sonnyiscoding/kltn-adas-integration-data/canonical/KITTI/Tracking/training/image_02",
+        "/kaggle/input/kltn-adas-integration-data/canonical/KITTI/Tracking/image_02",
+        "/kaggle/input/kltn-adas-integration-data/canonical/Integration/KITTI/Tracking/training/image_02",
     ]
-    all_dirs = []
-    for pat in patterns:
-        found = sorted([d for d in glob.glob(pat, recursive=True) if os.path.isdir(d)])
-        if found:
-            all_dirs = found
-            break
-            
-    if not all_dirs:
+    if root_dir:
+        kitti_candidates.extend([
+            os.path.join(root_dir, "canonical", "KITTI", "Tracking", "training", "image_02"),
+            os.path.join(root_dir, "canonical", "KITTI", "Tracking", "image_02"),
+        ])
+    
+    kitti_base = next((c for c in kitti_candidates if os.path.exists(c)), None)
+    if not kitti_base:
         return []
+        
+    all_dirs = sorted([os.path.join(kitti_base, d) for d in os.listdir(kitti_base) if os.path.isdir(os.path.join(kitti_base, d))])
     if not selected_names:
         return all_dirs
     
@@ -118,7 +122,17 @@ for p in DATA_CANDIDATES:
         break
 print(f"✅ ADAS_DATA_ROOT: {os.environ.get('ADAS_DATA_ROOT', 'CHƯA TÌM THẤY (Sẽ dùng Mock Data nếu DRY_RUN=True)')}")
 
-# 5. Thiết lập ADAS_CONFIG_ROOT
+# 5. Thiết lập ADAS_INTEGRATION_ROOT & ADAS_CONFIG_ROOT
+INTEGRATION_CANDIDATES = [
+    "/kaggle/input/datasets/sonnyiscoding/kltn-adas-integration-data",
+    "/kaggle/input/kltn-adas-integration-data"
+]
+for p in INTEGRATION_CANDIDATES:
+    if os.path.exists(p):
+        os.environ["ADAS_INTEGRATION_ROOT"] = p
+        break
+print(f"✅ ADAS_INTEGRATION_ROOT: {os.environ.get('ADAS_INTEGRATION_ROOT', 'CHƯA TÌM THẤY')}")
+
 CONFIG_CANDIDATES = [
     "/kaggle/input/datasets/sonnyiscoding/kltn-adas-config",
     "/kaggle/input/kltn-adas-config"
@@ -176,25 +190,26 @@ ADAS_ROOT = os.environ.get("ADAS_DATA_ROOT", "/kaggle/input/kltn-adas-merged-dat
 BDD_CANONICAL = os.path.join(ADAS_ROOT, "canonical", "BDD100K") if os.path.exists(os.path.join(ADAS_ROOT, "canonical", "BDD100K")) else ADAS_ROOT
 
 WORKSPACE = "/kaggle/working/KLTN_Detection"
-YOLO_DATA_DIR = os.path.join(WORKSPACE, "bdd100k_yolo")
+YOLO_DATA_DIR = os.path.join(WORKSPACE, "data", "bdd100k_yolo")
 val_img_dst = os.path.join(YOLO_DATA_DIR, "val", "images")
 val_lbl_dst = os.path.join(YOLO_DATA_DIR, "val", "labels")
 os.makedirs(val_img_dst, exist_ok=True)
 os.makedirs(val_lbl_dst, exist_ok=True)
 
-# 1. Liên kết Dữ liệu BDD100K Val (hoặc sinh Mock Data nếu DRY_RUN)
+# 1. Chuẩn hóa Dữ liệu BDD100K Val 10 lớp (Kế thừa Symlink nguyên thư mục cha 0.01s từ notebook chuẩn)
 val_img_src = os.path.join(BDD_CANONICAL, "images", "100k", "val")
 val_lbl_src = os.path.join(BDD_CANONICAL, "labels", "100k", "val")
 
 if not DRY_RUN and os.path.exists(val_img_src) and os.path.exists(val_lbl_src):
-    # Nạp dữ liệu thật 10,000 ảnh
-    for f in glob.glob(os.path.join(val_img_src, "*.jpg")):
-        dst = os.path.join(val_img_dst, os.path.basename(f))
-        if not os.path.exists(dst): os.symlink(f, dst)
-    for f in glob.glob(os.path.join(val_lbl_src, "*.txt")):
-        dst = os.path.join(val_lbl_dst, os.path.basename(f))
-        if not os.path.exists(dst): os.symlink(f, dst)
-    print(f"✅ Đã liên kết toàn bộ tập dữ liệu thật BDD100K Val (10,000 ảnh)!")
+    # Tạo Symlink nguyên cả thư mục cha trong 0.01 giây (kế thừa từ kltn-detection-v2-yolov10n-p15-s29-e100.ipynb)
+    if not os.path.exists(val_img_dst): os.symlink(val_img_src, val_img_dst)
+    if not os.path.exists(val_lbl_dst): os.symlink(val_lbl_src, val_lbl_dst)
+    print(f"✅ Đã tạo Symlink liên kết dữ liệu BDD100K Val 10 lớp chuẩn mực (10,000 ảnh) trong 0.01s!")
+elif not DRY_RUN and os.path.exists(val_img_src):
+    if not os.path.exists(val_img_dst): os.symlink(val_img_src, val_img_dst)
+    if os.path.exists(val_lbl_src) and not os.path.exists(val_lbl_dst):
+        os.symlink(val_lbl_src, val_lbl_dst)
+    print(f"✅ Đã tạo Symlink liên kết dữ liệu BDD100K Val có sẵn!")
 else:
     # Chế độ DRY_RUN: Sinh nhanh 3 ảnh giả lập 640x640 kèm file nhãn chuẩn YOLO (chỉ tốn 0.1 giây)
     print("⚡ [DRY_RUN] Tự động sinh dữ liệu giả lập (3 ảnh val + nhãn) để test luồng không cần dataset...")
@@ -213,7 +228,8 @@ else:
 
 # 2. Tạo chuỗi giả lập KITTI Tracking (5 frames) nếu ở chế độ DRY_RUN
 KITTI_DUMMY_DIR = os.path.join(WORKSPACE, "kitti_dummy", "image_02", "0000")
-if DRY_RUN or not glob.glob(os.path.join(ADAS_ROOT, "canonical", "KITTI", "**", "image_02", "*"), recursive=True):
+real_kitti = resolve_kitti_sequences(ADAS_ROOT, dry_run=False)
+if DRY_RUN or not real_kitti:
     os.makedirs(KITTI_DUMMY_DIR, exist_ok=True)
     for i in range(5):
         p = os.path.join(KITTI_DUMMY_DIR, f"{i:06d}.png")
@@ -252,20 +268,16 @@ def get_sha256(filepath):
         while chunk := f.read(8192): h.update(chunk)
     return h.hexdigest()
 
-# 5. Quét checkpoints từ Dataset kltn-adas-trained-artifacts
+# 5. Quét checkpoints từ Dataset kltn-adas-trained-artifacts (Danh sách ứng viên trực tiếp, không quét đệ quy)
 ARTIFACTS_DATASET_CANDIDATES = [
     "/kaggle/input/datasets/sonnyiscoding/kltn-adas-trained-artifacts",
-    "/kaggle/input/kltn-adas-trained-artifacts"
+    "/kaggle/input/kltn-adas-trained-artifacts",
+    "/kaggle/input/datasets/sonnyiscoding/kltn-detection-v2-yolov10s-end/KLTN_Detection/runs/detect",
+    "/kaggle/input/kltn-detection-v2-yolov10s-end/KLTN_Detection/runs/detect",
+    "/kaggle/working/KLTN_Detection/runs/detect",
+    "/kaggle/working/runs/detect"
 ]
-TRAINED_ARTIFACTS_ROOT = None
-for p in ARTIFACTS_DATASET_CANDIDATES:
-    if os.path.exists(p):
-        TRAINED_ARTIFACTS_ROOT = p
-        break
-
-if not TRAINED_ARTIFACTS_ROOT:
-    found_roots = glob.glob("/kaggle/input/**/yolov10s_screening", recursive=True)
-    if found_roots: TRAINED_ARTIFACTS_ROOT = os.path.dirname(found_roots[0])
+TRAINED_ARTIFACTS_ROOT = next((p for p in ARTIFACTS_DATASET_CANDIDATES if os.path.exists(p)), None)
 
 print(f"📦 TRAINED_ARTIFACTS_ROOT: {TRAINED_ARTIFACTS_ROOT or 'Chưa nạp (Sẽ dùng Mock Checkpoints nếu DRY_RUN=True)'}")
 
@@ -858,7 +870,7 @@ from ultralytics import YOLO
 
 WORKSPACE = "/kaggle/working/KLTN_Detection"
 DETECT_DIR = os.path.join(WORKSPACE, "runs", "detect")
-YOLO_DATA_DIR = os.path.join(WORKSPACE, "bdd100k_yolo")
+YOLO_DATA_DIR = os.path.join(WORKSPACE, "data", "bdd100k_yolo")
 
 with CellLogger("cell6_tr10_ablation_failure.log"):
     best_s = CHECKPOINTS.get("yolov10s_screening") or CHECKPOINTS.get("yolov10s_confirm_seed17")

@@ -17,50 +17,61 @@ Hệ sinh thái KLTN-ADAS áp dụng nguyên tắc **Tách biệt tuyệt đối
 
                                        │
                                        ▼
-[ BƯỚC B: TẠO KAGGLE PRIVATE DATASET (Chạy 1 lần duy nhất) ]
-  1. Mở Kaggle.com ──► Create New Dataset ──► Kéo thả file "canonical.zip".
-  2. Đặt tên Dataset: "kltn-adas-merged-data" (Chế độ Private).
-  3. Serve                                        ▼
-[ BƯỚC C: MASTER TRAINING NOTEBOOK (KIẾN TRÚC 3 TẦNG KAGGLE) ]
-  • Mount Data Payload:        /kaggle/input/kltn-adas-merged-data (10.59 GB)
+[ BƯỚC B: TẠO KAGGLE PRIVATE DATASETS (Đã Chuẩn Hóa Module) ]
+  1. Dataset 1: "kltn-adas-merged-data" (4.69 GB): Chuyên biệt BDD100K (ảnh + nhãn 10 lớp chuẩn).
+  2. Dataset 2: "kltn-adas-integration-data" (5.33 GB): Chuyên biệt Integration splits và KITTI Tracking.
+  3. Dataset 3: "kltn-adas-config": Cấu hình YAML dùng chung cho cả 2 dataset trên.
+
+                                       │
+                                       ▼
+[ BƯỚC C: MASTER TRAINING NOTEBOOK (KIẾN TRÚC MULTI-DATASET KAGGLE) ]
+  • Mount BDD100K Payload:     /kaggle/input/kltn-adas-merged-data (4.69 GB)
+  • Mount Integration/KITTI:   /kaggle/input/kltn-adas-integration-data (5.33 GB)
   • Mount Config & Metadata:   /kaggle/input/kltn-adas-config (~50 MB)
   • Mount Source Bundle:       /kaggle/input/kltn-adas-source-bundle (~300 KB)
 
-  🧩 Cell 1: Thiết lập ADAS_DATA_ROOT, ADAS_CONFIG_ROOT, cài đặt môi trường & bung source.
-  🧩 Cell 2: Kiểm tra GPU & Pytest xác thực codebase.
-  🧩 Cell 3: Convert nhãn BDD100K & Symlink ảnh (dùng bdd100k.py).
-  🧩 Cell 4: Nạp bdd100k.yaml trực tiếp từ ADAS_CONFIG_ROOT/01_detection_tracking/bdd100k.yaml.
-  🧩 Cell 5: Train YOLOv10 (50 epochs).
-  🧩 Cell 6: Eval mAP & ByteTrack Adapter độc lập trên 18 KITTI tracking sequences.
-  🧩 Cell 7: Tính SHA-256 best.pt & Zip artifacts bàn giao.
+  🧩 Cell 1: Thiết lập biến môi trường trỏ đúng các dataset, cài đặt môi trường.
+  🧩 Cell 2: Khởi tạo bdd100k.yaml trỏ trực tiếp vào kltn-adas-merged-data (Tự động nạp 10 lớp).
+  🧩 Cell 3: Huấn luyện YOLOv10 (15 epochs fine-tuning hoặc 50 epochs baseline).
+  🧩 Cell 4: Đánh giá mAP Val 10 lớp đầy đủ.
+  🧩 Cell 5: Replay Tracking với KITTI từ kltn-adas-integration-data.
+  🧩 Cell 6: Đóng gói artifacts bàn giao kèm SHA256SUMS.txt.
 ```
 
-### Chi tiết 3 tầng tài nguyên phục vụ nhánh Triết:
-1. **Tầng 1 - Data Payload (`kltn-adas-merged-data` - 10.59 GiB)**:
-   - `canonical/BDD100K/` (`69,863` ảnh train có nhãn, `10,000` ảnh val có nhãn).
-   - `canonical/KITTI/Tracking/` (Dữ liệu tracking benchmark cho ByteTrack - 21 train seqs, 29 test seqs).
-   - `canonical/Integration/` (Dữ liệu Replay Full Pipeline 3 thành viên: dev/val/test splits).
+### Chi tiết các tầng tài nguyên phục vụ nhánh Triết:
+1. **Tầng 1 - Data Payloads**:
+   - **`kltn-adas-merged-data` (4.69 GiB, 160k files)**:
+     + `canonical/BDD100K/images/100k/` (69,863 train, 10,000 val).
+     + `canonical/BDD100K/labels/100k/` (Đầy đủ 10 lớp chuẩn: khôi phục 100% pedestrian, bicycle, motorcycle).
+     + `conversion_report.json` và script chuyển đổi nhãn chính thức.
+   - **`kltn-adas-integration-data` (5.33 GiB)**:
+     + `canonical/KITTI/Tracking/` (Dữ liệu tracking benchmark cho ByteTrack - train image_02, label_02, calib, devkit).
+     + `canonical/Integration/` (Dữ liệu Replay Full Pipeline 3 thành viên: dev/val/test splits).
 2. **Tầng 2 - Source Code (`kltn-adas-source-bundle` - ~300 KB)**:
    - Gói markdown đóng gói toàn bộ mã nguồn Python (`FULL_SOURCE_BUNDLE.md`).
 3. **Tầng 3 - Cấu hình & Siêu dữ liệu (`kltn-adas-config` - ~50 MB)**:
-   - Lưu trữ toàn bộ file cấu hình, metadata catalogs, checksums và verification scripts bị tách rời khỏi `canonical/` khi đóng gói dữ liệu nặng.
-   - Gồm 2 thư mục thành phần:
-     - **`00_itegration/`**: Chứa toàn bộ nội dung trong `00_SHARED_INTEGRATION` (ngoại trừ `canonical/`), bao gồm template đồng bộ thời gian `configs/timebase.template.yaml`, script kiểm định `verify_data.py`, `prepare_member_view.py`, metadata `dataset_catalog.json`, `package_summary.json`, `mount_points.json`, `package_inventory.csv`, `SHA256SUMS.txt`, `SEALED_TEST_NOTICE.md`.
-     - **`01_detection_tracking/`**: Chứa toàn bộ nội dung trong `01_TRIET_KAGGLE/01_TRIET_KAGGLE` (ngoại trừ `canonical/`), bao gồm file cấu hình huấn luyện chuẩn `bdd100k.yaml`, `dataset_catalog.json`, `package_summary.json`, `mount_points.json`, `prepare_member_view.py`, `verify_data.py`, `package_inventory.csv`, `SHA256SUMS.txt`, `README_START_HERE.md`, `KAGGLE_UPLOAD.md`.
+   - File cấu hình YAML dùng chung (`bdd100k.yaml`, `bytetrack.yaml`...), catalogs và metadata.
 
 ---
 
-## 🏗️ 2. NGUYÊN TẮC HỢP NHẤT DỮ LIỆU VÀ TÍNH TƯƠNG THÍCH CHỨC NĂNG
+## 🏗️ 2. NGUYÊN TẮC PHÂN TÁCH VÀ TÍNH TƯƠNG THÍCH CHỨC NĂNG
 
-### Cấu trúc thư mục đĩa phẳng (Flat Directory Structure)
-Ba phần dữ liệu nằm ở các nhánh con hoàn toàn độc lập trong cùng một gốc `canonical/`:
+### Cấu trúc 2 Dataset dữ liệu độc lập
+Hai phần dữ liệu nằm ở 2 dataset riêng biệt để tối ưu tốc độ I/O và tính module hóa:
 ```text
 /kaggle/input/kltn-adas-merged-data/ (Biến môi trường ADAS_DATA_ROOT)
 └── canonical/
-    ├── BDD100K/              <-- Dữ liệu Train & Val YOLOv10 (Nhánh Triết)
-    ├── KITTI/                <-- Dữ liệu Benchmark ByteTrack (Dùng chung)
-    │   └── Tracking/
-    └── Integration/          <-- Dữ liệu Full Pipeline Replay (Dùng chung)
+    ├── BDD100K/
+    │   ├── images/100k/{train, val}
+    │   └── labels/100k/{train, val} (Chuẩn 10 lớp)
+    ├── conversion_report.json
+    └── convert_bdd100k_labels.py
+
+/kaggle/input/kltn-adas-integration-data/ (Biến môi trường ADAS_INTEGRATION_ROOT)
+└── canonical/
+    ├── Integration/          <-- Kịch bản tích hợp val / stress-test
+    └── KITTI/
+        └── Tracking/         <-- Benchmark ByteTrack & Replay Video
 ```
 
 ### Cấu trúc thư mục tầng Cấu hình (`kltn-adas-config`)

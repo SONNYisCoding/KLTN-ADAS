@@ -69,3 +69,44 @@ Agent BẮT BỘC phải tuân thủ 100% các ràng buộc phạm vi dữ liệ
 - **Cấm Liệt Kê Ảo**: Tuyệt đối CẤM đưa `run_manifest.json` vào danh sách `deliverables` đóng gói mà không có đoạn code thực sự khởi tạo và `json.dump(...)` ra đĩa trước đó (gây lỗi cảnh báo `⚠️ Thiếu file`).
 - **Niêm Phong Toàn Diện**: `run_manifest.json` bắt buộc phải được nén vào `artifacts_*.zip` và được niêm phong trong `SHA256SUMS.txt`.
 
+### 4.5. Quy Định Tập Trung Hóa Không Gian Làm Việc (Centralized Workspace Layout Rule)
+- **Tập trung một mối duy nhất**: Toàn bộ dữ liệu staging đệm (symlinks ảnh, nhãn `.txt` sau khi convert từ JSON), file cấu hình YAML (`bdd100k.yaml`), tệp nhật ký và kết quả thực nghiệm (`runs/detect/...`) BẮT BỘC phải được tổ chức tập trung bên trong thư mục làm việc chính (`WORKSPACE`, ví dụ: `/kaggle/working/KLTN_Detection` cho Triết, `KLTN_Lane` cho Quân, `KLTN_Depth` cho Khang).
+- **Cấm Lưu Phân Tán**: Tuyệt đối CẤM lưu dữ liệu staging hay file YAML vương vãi trực tiếp ngoài gốc `/kaggle/working/` (ví dụ: cấm dùng `/kaggle/working/bdd100k_yolo` hoặc `/kaggle/working/bdd100k.yaml`).
+- **Cấu trúc Thư mục Chuẩn mực cho Nhánh Triết**:
+  + Thư mục gốc dự án: `WORKSPACE = "/kaggle/working/KLTN_Detection"`
+  + Thư mục dữ liệu staging: `YOLO_DATA_DIR = Path(WORKSPACE) / "data" / "bdd100k_yolo"`
+  + Thư mục file cấu hình: `YAML_PATH = Path(WORKSPACE) / "bdd100k.yaml"` (hoặc `bdd100k_val.yaml`, `bdd100k_finetune.yaml`)
+  + Thư mục kết quả & checkpoint: `RUN_DIR = Path(WORKSPACE) / "runs" / "detect" / <run_name>`
+- **Bảo Vệ Tính Toàn Vẹn Khi Đóng Gói**: Khi nén artifacts bàn giao (`zip`), chỉ nén đúng thư mục kết quả (`runs/detect/<run_name>`) hoặc các deliverables đã quy định, loại trừ thư mục `data/` để không làm phình dung lượng gói nén quá giới hạn Kaggle (20GB).
+
+### 4.6. Lộ Trình Chuẩn Hóa Dataset BDD100K 10 Lớp (BDD100K 10-Class Dataset Roadmap)
+- **Bối Cảnh Lịch Sử & Bản Chất Kỹ Thuật**:
+  + Bộ nhãn BDD100K cũ trong `01_TRIET_KAGGLE` (`kltn-adas-merged-data`) bị sót quy tắc ánh xạ bí danh (`BDD100K_CATEGORY_ALIASES`), dẫn đến việc $755.927$ nhãn bị drop và 3 lớp quan trọng (`pedestrian`, `motorcycle`, `bicycle`) bị mang giá trị 0 instance trong toàn bộ tập train/val.
+  + Nhãn gốc đã được tải chính thức từ Berkeley DeepDrive tại `e:\KLTN_ADAS_LABEL_BDD100K\bdd100k_labels.zip` và đã được chuyển đổi hoàn chỉnh 100% ra đầy đủ 10 lớp tại `e:\KLTN_ADAS_LABEL_BDD100K\labels\` (gói nén `bdd100k_labels_10classes.zip`, 65.26 MB gồm đủ 91.405 pedestrians, 7.225 bicycles, 3.002 motorcycles).
+- **Lộ Trình Thực Thi 2 Giai Đoạn (Two-Stage Execution Protocol)**:
+  + **Giai đoạn 1 (Fast Verification / Thử nghiệm nhanh)**:
+    * Upload gói nhãn phụ `bdd100k_labels_10classes.zip` (65 MB) lên Kaggle làm Dataset riêng mang tên `bdd100k-labels-10classes`.
+    * Trong Notebook huấn luyện/fine-tune của Triết: Kết hợp ảnh từ dataset cũ (`01_TRIET_KAGGLE` / `kltn-adas-merged-data`) và nhãn từ dataset mới (`bdd100k-labels-10classes`).
+    * Chạy xác thực thực nghiệm 15 epochs (và các bài đo multi-seed) để đảm bảo mô hình nhận diện mượt mà và trọn vẹn cả 10 lớp đối tượng mà không tốn hàng giờ upload dữ liệu lớn.
+  + **Giai đoạn 2 (Canonical Consolidation / Đóng gói niêm phong lâu dài - ĐÃ HOÀN THÀNH)**:
+    * Thư mục nhãn 10 lớp chuẩn đã được tích hợp trực tiếp, đồng bộ song song cùng thư mục ảnh trong dataset mới: `canonical/BDD100K/images/100k/` và `canonical/BDD100K/labels/100k/` (train, val).
+    * Bộ dữ liệu BDD100K được niêm phong độc lập trong dataset `kltn-adas-merged-data` (4.69 GB, 160k files), tự túc hoàn toàn không cần nhãn phụ.
+
+### 4.7. Kiến Trúc Bộ Dữ Liệu Kaggle Chính Thức (Official Multi-Dataset Layout)
+Kể từ tháng 10/2026, toàn bộ hệ thống thực nghiệm KLTN-ADAS được chuẩn hóa thành 3 dataset dữ liệu và cấu hình độc lập, tối ưu tốc độ I/O và tính module hóa:
+1. **`kltn-adas-merged-data`** (4.69 GB, 160k files):
+   - **Mục đích**: Chuyên dụng duy nhất cho bài toán Object Detection (BDD100K 10 lớp).
+   - **Cấu trúc**:
+     + `canonical/BDD100K/images/100k/{train, val}`
+     + `canonical/BDD100K/labels/100k/{train, val}` (Đủ 10 lớp, khôi phục 100% pedestrian, bicycle, motorcycle)
+     + `canonical/conversion_report.json` và script chuyển đổi nhãn.
+2. **`kltn-adas-integration-data`** (5.33 GB):
+   - **Mục đích**: Chuyên dụng cho Replay Tracking, Monocular Metric Depth, TTC và Tích hợp liên module.
+   - **Cấu trúc**:
+     + `canonical/Integration/`: Dữ liệu kịch bản tích hợp val / stress-test.
+     + `canonical/KITTI/Tracking/`: Chuỗi hình ảnh KITTI Tracking thực tế (`training/image_02/`, `label_02/`, `calib/`, `devkit/`).
+3. **`kltn-adas-config`**:
+   - **Mục đích**: Lưu trữ các file cấu hình YAML dùng chung (`bdd100k.yaml`, `bytetrack.yaml`, các siêu tham số định lượng). Cung cấp chung cho cả 2 dataset trên.
+4. **`kltn-adas-trained-artifacts`**:
+   - **Mục đích**: Lưu trữ checkpoint mô hình (`best.pt`, `last.pt`) qua các mốc thực nghiệm.
+

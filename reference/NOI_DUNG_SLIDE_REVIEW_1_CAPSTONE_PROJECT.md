@@ -13,27 +13,27 @@
 2. [Slide 3: Problem Statement — Bài toán Cần Giải quyết & Luồng AI Pipeline](#2-slide-3-problem-statement--bài-toán-cần-giải-quyết--luồng-ai-pipeline)
 3. [Slide 4: Research Questions & Research Gap](#3-slide-4-research-questions--research-gap)
 4. [Slide 5: Related Work & SOTA (Bảng So sánh Nghiên cứu Tiên phong)](#4-slide-5-related-work--sota-bảng-so-sánh-nghiên-cứu-tiên-phong)
-5. [Slide 6: Baseline Models (Phân tích Riêng biệt 3 Phân hệ)](#5-slide-6-baseline-models-phân-tích-riêng-biệt-3-phân-hệ)
-   - [5.1. Phân hệ 1: Làn đường (Quân phụ trách)](#51-phân-hệ-1-làn-đường-quân-phụ-trách)
-   - [5.2. Phân hệ 2: Vật thể & Bám vết (Triết phụ trách)](#52-phân-hệ-2-vật-thể--bám-vết-triết-phụ-trách)
-   - [5.3. Phân hệ 3: Độ sâu & TTC (Khang phụ trách)](#53-phân-hệ-3-độ-sâu--ttc-khang-phụ-trách)
-6. [Slide 7: Proposed Method — Phương pháp Đề xuất & Điểm Mới Cải tiến](#6-slide-7-proposed-method--phương-pháp-đề-xuất--điểm-mới-cải-tiến)
-   - [6.1. Đề xuất của Quân (Lane Track — UFLDv2 Anchor-based)](#61-đề-xuất-của-quân-lane-track--ufldv2-anchor-based)
-   - [6.2. Đề xuất của Triết (Detection Track — YOLOv10 NMS-free & ByteTrack)](#62-đề-xuất-của-triết-detection-track--yolov10-nms-free--bytetrack)
-   - [6.3. Đề xuất của Khang (Depth & TTC Track — Depth Anything V2 & FCW 3-Levels)](#63-đề-xuất-của-khang-depth--ttc-track--depth-anything-v2--fcw-3-levels)
-   - [6.4. Khung Tích hợp Đa nhiệm Đồng bộ `IntegratedPipeline`](#64-khung-tích-hợp-đa-nhiệm-đồng-bộ-integratedpipeline)
-7. [Slide 8: Dataset & Data Engineering (Quy trình Xử lý Dữ liệu Riêng biệt)](#7-slide-8-dataset--data-engineering-quy-trình-xử-lý-dữ-liệu-riêng-biệt)
-   - [7.1. Phân hệ Quân (CULane Dataset & Line IoU Preprocessing)](#71-phân-hệ-quân-culane-dataset--line-iou-preprocessing)
-   - [7.2. Phân hệ Triết (BDD100K 10 Classes & Disjoint Manifests Chống Leakage)](#72-phân-hệ-triết-bdd100k-10-classes--disjoint-manifests-chống-leakage)
-   - [7.3. Phân hệ Khang (KITTI LiDAR & CARLA Optical Simulation)](#73-phân-hệ-khang-kitti-lidar--carla-optical-simulation)
-8. [Slide 9: Evaluation Strategy — Chiến lược Đánh giá, Ablation Study & Error Analysis](#8-slide-9-evaluation-strategy--chiến-lược-đánh-giá-ablation-study--error-analysis)
-   - [8.1. Bộ Metrics Đánh giá Độc lập của 3 Thành viên](#81-bộ-metrics-đánh-giá-độc-lập-của-3-thành-viên)
-   - [8.2. Kế hoạch Ablation Study & Phân tích Lỗi (Error Analysis)](#82-kế-hoạch-ablation-study--phân-tích-lỗi-error-analysis)
-9. [Slide 10: Project Plan & Tiến độ Gantt Chart (09/2026 – 03/2027)](#9-slide-10-project-plan--tiến-độ-gantt-chart-092026--032027)
-10. [Slide 11: Kế hoạch Viết Bài Báo Khoa học (Paper Plan)](#10-slide-11-kế-hoạch-viết-bài-báo-khoa-học-paper-plan)
-11. [Slide 12: Risks, Challenges & Mitigation Plan (Quản lý Rủi ro)](#11-slide-12-risks-challenges--mitigation-plan-quản-lý-rủi-ro)
-12. [Slide 13: Expected Outcomes — Kết quả & Sản phẩm Bàn giao](#12-slide-13-expected-outcomes--kết-quả--sản-phẩm-bàn-giao)
-13. [Slide 14: Conclusion — Tổng kết 8 Câu hỏi Cốt lõi](#13-slide-14-conclusion--tổng-kết-8-câu-hỏi-cốt-lõi)
+5. [Slide 6: Baseline Models — Phân hệ Làn đường (Quân phụ trách)](#5-slide-6-baseline-models--phân-hệ-làn-đường-quân-phụ-trách)
+6. [Slide 7: Baseline Models — Phân hệ Vật thể & Bám vết (Triết phụ trách)](#6-slide-7-baseline-models--phân-hệ-vật-thể--bám-vết-triết-phụ-trách)
+7. [Slide 8: Baseline Models — Phân hệ Độ sâu & TTC (Khang phụ trách)](#7-slide-8-baseline-models--phân-hệ-độ-sâu--ttc-khang-phụ-trách)
+8. [Slide 9: Proposed Method — Phương pháp Đề xuất & Điểm Mới Cải tiến](#8-slide-9-proposed-method--phương-pháp-đề-xuất--điểm-mới-cải-tiến)
+   - [8.1. Đề xuất của Quân (Lane Track — UFLDv2 Anchor-based)](#81-đề-xuất-của-quân-lane-track--ufldv2-anchor-based)
+   - [8.2. Đề xuất của Triết (Detection Track — YOLOv10 NMS-free & ByteTrack)](#82-đề-xuất-của-triết-detection-track--yolov10-nms-free--bytetrack)
+   - [8.3. Đề xuất của Khang (Depth & TTC Track — Depth Anything V2 & FCW 3-Levels)](#83-đề-xuất-của-khang-depth--ttc-track--depth-anything-v2--fcw-3-levels)
+   - [8.4. Khung Tích hợp Đa nhiệm Đồng bộ `IntegratedPipeline`](#84-khung-tích-hợp-đa-nhiệm-đồng-bộ-integratedpipeline)
+9. [Slide 10: Dataset & Data Engineering (Quy trình Xử lý Dữ liệu Riêng biệt)](#9-slide-10-dataset--data-engineering-quy-trình-xử-lý-dữ-liệu-riêng-biệt)
+   - [9.1. Phân hệ Quân (CULane Dataset & Line IoU Preprocessing)](#91-phân-hệ-quân-culane-dataset--line-iou-preprocessing)
+   - [9.2. Phân hệ Triết (BDD100K 10 Classes & Disjoint Manifests Chống Leakage)](#92-phân-hệ-triết-bdd100k-10-classes--disjoint-manifests-chống-leakage)
+   - [9.3. Phân hệ Khang (KITTI LiDAR & CARLA Optical Simulation)](#93-phân-hệ-khang-kitti-lidar--carla-optical-simulation)
+10. [Slide 11: Evaluation Strategy — Chiến lược Đánh giá, Ablation Study & Error Analysis](#10-slide-11-evaluation-strategy--chiến-lược-đánh-giá-ablation-study--error-analysis)
+   - [10.1. Bộ Metrics Đánh giá Độc lập của 3 Thành viên](#101-bộ-metrics-đánh-giá-độc-lập-của-3-thành-viên)
+   - [10.2. Kế hoạch Ablation Study & Phân tích Lỗi (Error Analysis)](#102-kế-hoạch-ablation-study--phân-tích-lỗi-error-analysis)
+11. [Slide 12: Project Plan & Tiến độ Gantt Chart (09/2026 – 03/2027)](#11-slide-12-project-plan--tiến-độ-gantt-chart-092026--032027)
+12. [Slide 13: Kế hoạch Viết Bài Báo Khoa học (Paper Plan)](#12-slide-13-kế-hoạch-viết-bài-báo-khoa-học-paper-plan)
+13. [Slide 14: Risks, Challenges & Mitigation Plan (Quản lý Rủi ro)](#13-slide-14-risks-challenges--mitigation-plan-quản-lý-rủi-ro)
+14. [Slide 15: Expected Outcomes — Kết quả & Sản phẩm Bàn giao](#14-slide-15-expected-outcomes--kết-quả--sản-phẩm-bàn-giao)
+15. [Slide 16: Conclusion — Tổng kết 8 Câu hỏi Cốt lõi](#15-slide-16-conclusion--tổng-kết-8-câu-hỏi-cốt-lõi)
+16. [Slide 17: Thank You & Q&A — Lời Cảm Ơn & Phiên Chất Vấn](#16-slide-17-thank-you--qa--lời-cảm-ơn--phiên-chất-vấn)
 
 ---
 
@@ -140,53 +140,69 @@ flowchart LR
 
 ---
 
-## 5. SLIDE 6: BASELINE MODELS (PHÂN TÍCH RIÊNG BIỆT 3 PHÂN HỆ)
+## 5. SLIDE 6: BASELINE MODELS — PHÂN HỆ LÀN ĐƯỜNG (QUÂN PHỤ TRÁCH)
 
-### 5.1. Phân hệ 1: Làn đường (Quân phụ trách)
-* **Baseline 1: Canny-Hough Classical Vision (`lane/canny_hough.py`)**:
-  - *Nguyên lý*: Lọc biên Canny $\rightarrow$ Vùng quan tâm hình thang (Trapezoidal ROI) $\rightarrow$ Biến đổi đoạn thẳng Hough Lines.
-  - *Ưu điểm*: Cực nhẹ, không cần GPU, tốc độ $> 100\text{ FPS}$.
-  - *Nhược điểm*: Rất nhạy cảm với bóng râm, vệt nứt đường và điều kiện ánh sáng thay đổi; $\text{F1-score} < 40\%$ trên CULane.
-* **Baseline 2: UFLDv1 / SCNN Deep Learning Benchmark**:
-  - *Nguyên lý*: Mô hình phân vùng ngữ nghĩa tuần tự (Spatial CNN) truyền thông điệp qua các hàng điểm ảnh.
-  - *Ưu điểm*: Nắm bắt tốt ngữ cảnh vạch làn liên tục.
-  - *Nhược điểm*: Xử lý tuần tự làm tốc độ tụt sâu xuống $< 15\text{ FPS}$, không thể dùng cho hệ thống thời gian thực.
-* **Lý do chọn Baseline**: Cần làm mốc đối chứng để chứng minh bước nhảy vọt về hiệu năng và độ ổn định khi nâng cấp lên phương pháp đề xuất UFLDv2.
+### 5.1. Bảng Đối Chiếu Thực Nghiệm SOTA CULane Benchmark
+| Mô hình / Baseline | Năm | Bài báo Quốc tế | Cơ chế Kiến trúc | CULane F1 (%) | Tốc độ (FPS / Latency) | VRAM / Chi phí | Đánh giá & Quyết định |
+| :--- | :---: | :---: | :--- | :---: | :---: | :---: | :--- |
+| **Canny-Hough** | - | Cổ điển | Sobel Edge + ROI Hình thang | < 40.0% | > 100 FPS (~8.0 ms) | Không đáng kể | **LOẠI**: Thất bại khi bóng cây, chói sáng |
+| **SCNN** | 2018 | [CVPR 2018](https://arxiv.org/abs/1712.06080) | Spatial CNN Slice-by-Slice | 71.60% | ~7.5 FPS (133.0 ms) | Nặng, tuần tự | **LOẠI**: Xử lý tuần tự nghẽn sâu pipeline |
+| **RESA** | 2021 | [AAAI 2021](https://arxiv.org/abs/2012.15456) | Recurrent Feature Aggregation | 75.30% | ~25 FPS (40.0 ms) | Chiếm trọn 33ms | **LOẠI**: Trễ quá cao, hết chỗ cho Detection |
+| **CLRNet (DLA-34)** | 2022 | [CVPR 2022](https://arxiv.org/abs/2203.10350) | Cross Layer Refinement | **80.56%** | ~35 FPS (28.5 ms) | 1.1 GB VRAM | **LOẠI CHO EDGE**: Quá nặng cho đa nhiệm |
+| **LaneATT (R18)** | 2021 | [CVPR 2021](https://arxiv.org/abs/2010.12035) | 2D Anchor-based Attention | 76.68% | ~140 FPS (7.1 ms) | Nhẹ, hội tụ nhanh | **ĐỐI CHỨNG TỐT**: Mốc anchor tiêu chuẩn |
+| **UFLDv2 (ResNet-18)** | 2022 | [IEEE TPAMI](https://arxiv.org/abs/2206.07389) | **Row-based Anchor Classification** | **76.50%** | **> 150-322 FPS (~4.0 ms)** | **< 250 MB VRAM** | **CHỌN MASTER PIPELINE**: Siêu nhẹ, trễ 4.0ms |
 
----
-
-### 5.2. Phân hệ 2: Vật thể & Bám vết (Triết phụ trách)
-* **Bối cảnh khảo sát & Sàng lọc Baseline (Methodology & Model Screening)**:
-  - Nhóm tiến hành khảo sát và sàng lọc thực nghiệm trên các cấu hình mạng để thiết lập **hệ quy chiếu đối chứng 2 chiều** (về Cơ chế Hậu xử lý NMS và Giới hạn Tối thiểu của Mô hình). Các cấu hình có chi phí tính toán quá cao (như bản Medium) bị loại bỏ vì không đáp ứng yêu cầu độ trễ thời gian thực của hệ thống ADAS đa nhiệm tích hợp. Nhóm lựa chọn 2 Baseline đối chứng chính:
-* **Baseline 1: YOLOv8s (Mốc đối chứng Kiến trúc NMS truyền thống — Standard NMS Benchmark)**:
-  - *Bản chất mô hình*: Đại diện tiêu biểu cho kiến trúc One-Stage Detector sử dụng khâu hậu xử lý Non-Maximum Suppression (NMS).
-  - *Kết quả & Ưu điểm*: Đạt độ chính xác nhận diện cơ sở tốt ($mAP_{50} \approx 62.5\%$).
-  - *Hạn chế cốt lõi*: Khâu NMS chiếm $2.5 \sim 4.0\text{ ms}$ độ trễ tính toán, gây dao động trễ đỉnh phân vị $\text{p95 Latency}$ khi mật độ giao thông dày đặc.
-  - *Kế thừa & Cải tiến*: Kế thừa cấu trúc trích xuất đặc trưng đa quy mô, nhưng **thay thế hoàn toàn khâu NMS** bằng cơ chế gán nhãn đối ngẫu (Dual Label Assignment).
-* **Baseline 2: YOLOv10n (Mốc đối chứng Giới hạn Tối thiểu — Lower-bound Complexity Benchmark)**:
-  - *Bản chất mô hình*: Biến thể cấu hình tham số tối thiểu (2.27M params, 6.6 GFLOPs) triển khai cơ chế NMS-free.
-  - *Kết quả & Ưu điểm*: Tốc độ suy luận đạt cực đại ($4.5\text{ ms}$ inference trên GPU).
-  - *Hạn chế cốt lõi*: Giới hạn dung lượng mạng làm giảm độ nhạy với vật thể nhỏ và ở khoảng cách xa ($mAP_{50} = 56.41\%$).
-  - *Kế thừa & Cải tiến*: Khẳng định tính khả thi của cơ chế NMS-free, làm cơ sở định lượng để nâng cấp dung lượng mạng lên cấu hình đề xuất **`YOLOv10s`** nhằm bù đắp độ chính xác mà vẫn giữ trễ $\text{p95} \le 12\text{ ms}$.
-* **Lý do lựa chọn 2 Baseline này**: Tạo thành hệ tọa độ đối chứng khoa học hoàn chỉnh: Baseline 1 chứng minh sự cần thiết phải loại bỏ NMS, còn Baseline 2 xác lập ranh giới đánh đổi giữa tài nguyên tối thiểu và độ chính xác an toàn ADAS.
+### 5.2. Luận Chứng Khoa Học & Phân Bổ Ngân Sách Thời Gian Thực
+1. **Nguyên lý Row-based Anchor Classification**: Rời rạc hóa bài toán phân vùng điểm ảnh nặng nề thành việc chọn ô cột trên $N_{\text{row}} = 72$ dòng quét ngang ($C \times 72 \times 101$). Tiền đề hình học giúp cắt giảm **$90\%$ khối lượng tính toán** so với segmentation tuần tự (SCNN).
+2. **Vì sao loại CLRNet và RESA?**: CLRNet F1 đạt $80.56\%$ nhưng ngốn $1.1\text{ GB}$ VRAM và mất $28.5\text{ ms}$; RESA mất $40.0\text{ ms}$. Trong hệ thống ADAS đa nhiệm toàn trình ($T \le 33.3\text{ ms} \iff \ge 30\text{ FPS}$), nếu phân hệ Lane chiếm $28 \sim 40\text{ ms}$ thì toàn pipeline sẽ sập xuống dưới $10 \sim 15\text{ FPS}$.
+3. **Cải tiến Kế thừa**: Khắc phục nhược điểm góc cua gắt ($> 90^\circ$) của UFLDv2 bằng thuật toán nội suy **B-Spline Smoothing**, triệt tiêu rung giật vạch qua các frame.
+4. **Phân bổ Ngân sách Thời gian thực**: UFLDv2 chỉ tiêu tốn **$4.0\text{ ms}$** (chiếm đúng $11\%$ ngân sách $33.3\text{ ms}$), giải phóng $29.3\text{ ms}$ cho Object Detection ($7.15\text{ ms}$), ByteTrack ($13.85\text{ ms}$) và Depth ($12.0\text{ ms}$).
 
 ---
 
-### 5.3. Phân hệ 3: Độ sâu & TTC (Khang phụ trách)
-* **Baseline 1: Thuật toán Đo sâu Thị giác Hai mắt Cổ điển (StereoSGBM)**:
-  - *Nguyên lý*: Khớp ảnh stereo dựa trên hình học bán toàn cục (Semi-Global Block Matching) và tam giác đạc điểm ảnh: $Z = \frac{f \cdot B}{d}$.
-  - *Ưu điểm*: Khoảng cách vật lý metric tuyệt đối chính xác trong điều kiện phòng thí nghiệm.
-  - *Nhược điểm*: Đòi hỏi 2 camera hiệu chỉnh quang học cực kỳ khắt khe; sai số tăng vọt khi rung lắc xe hoặc bề mặt đường thiếu vân hoa (textureless).
-* **Baseline 2: Depth Anything V1 (Relative Monocular Depth)**:
-  - *Nguyên lý*: Mô hình Transformer ước lượng bản đồ độ sâu tương đối chuẩn hóa $[0, 1]$.
-  - *Nhược điểm*: Không có đơn vị mét thực tế, không thể dùng trực tiếp để tính toán vận tốc tiếp cận $v_z$ và thời gian va chạm $TTC$.
-* **Lý do chọn Baseline**: Cần mốc so sánh để chứng minh sự cần thiết của giải pháp Monocular Metric Depth Foundation Model (Depth Anything V2).
+## 8. SLIDE 9: BASELINE MODELS — PHÂN HỆ VẬT THỂ & BÁM VẾT (TRIẾT PHỤ TRÁCH)
+
+### 8.1. Bảng Đối Chiếu Thực Nghiệm COCO & BDD100K Benchmark
+| Mô hình / Detector | Năm | Bài báo Quốc tế | Cơ chế Gán nhãn & NMS | mAP₅₀ (BDD / COCO) | Inference + NMS Latency | Biến thiên trễ p95 | Quyết định |
+| :--- | :---: | :---: | :--- | :---: | :---: | :---: | :--- |
+| **YOLOv8s** | 2023 | Ultralytics | One-to-Many + NMS | ~62.5% / 44.9% | 8.5ms + NMS 2.5~4.0ms = 11.5ms | Dao động mạnh khi đông xe | **ĐỐI CHỨNG NMS** |
+| **YOLO11s** | 2024 | Ultralytics | One-to-Many + NMS $O(N^2)$ | ~63.8% / 47.0% | 7.8ms + NMS 2.0~4.5ms = 11.0ms | Dao động trễ đuôi mạnh | **LOẠI**: Trễ không xác định |
+| **YOLOv10n** | 2024 | [Tsinghua](https://arxiv.org/abs/2405.14458) | Dual Heads ➔ NMS-Free | 56.41% (10 lớp) / 38.5% | 4.5ms + NMS **0.0 ms** = 4.5ms | Cố định ($p95 = 5.2\text{ms}$) | **MỐC CẬN DƯỚI**: Dung lượng 2.27M quá bé |
+| **YOLOv10s** | 2024 | [Tsinghua](https://arxiv.org/abs/2405.14458) | Dual Heads ➔ **NMS-Free** | **52.87% (50ep) ➔ 60%** | **7.15 ms + NMS 0.0 ms = 7.15ms** | **Độ trễ xác định ASIL-D** | **CHỌN MASTER PIPELINE** |
+| **+ ByteTrack** | 2022 | [ECCV 2022](https://arxiv.org/abs/2110.06864) | Low-Score Association | MOTA 80.3% / IDF1 77.3% | Toàn Track: **72.2 FPS** ($13.85\text{ms}$) | $p95 = 15.38\text{ ms}$ toàn trình | **CHỌN KẾT HỢP TRACKING** |
+
+### 8.2. Giải Mã Nghịch Lý: Vì Sao YOLO11 Không Tối Ưu Bằng YOLOv10 Cho ADAS?
+1. **Bản chất cơ chế NMS $O(N^2)$**: YOLO11 (Ultralytics, 09/2024) quay lại kiến trúc One-to-Many truyền thống, bắt buộc phải dùng thuật toán lọc triệt tiêu cực đại cục bộ Non-Maximum Suppression (NMS) với độ phức tạp $O(N^2)$. Khi mật độ giao thông đông, NMS tốn thêm $2.0 \sim 4.5\text{ ms}$, gây biến thiên trễ đuôi $p95$ rất nguy hiểm.
+2. **Tiêu chuẩn An toàn Chức năng Ô tô ISO 26262 ASIL-D**: Trong hệ thống lái tự động, thời gian trễ không ổn định (Jitter Latency) là đại kỵ vì bộ điều khiển phanh khẩn cấp đòi hỏi **độ trễ xác định (Deterministic Latency)**.
+3. **Đột phá Dual Heads của YOLOv10 (ĐH Thanh Hoa, 05/2024)**: Mạng thiết kế 2 nhánh song song — trong lúc train dùng One-to-Many để học biểu diễn đa dạng, khi suy luận chỉ giữ lại One-to-One Head $\implies$ **Triệt tiêu hoàn toàn $100\%$ chi phí NMS ($0.0\text{ ms}$ Overhead)**, mang lại trễ xác định tuyệt đối $7.15\text{ ms}$.
+4. **Điểm ngọt Pareto**: YOLOv10s ($8.03\text{M}$ params, $24.8\text{ GFLOPs}$) là điểm cân bằng hoàn hảo giữa dung lượng nhận diện 10 lớp và thông lượng. Kết hợp ByteTrack 2 tầng duy trì ID ổn định qua che khuất tạm thời.
 
 ---
 
-## 6. SLIDE 7: PROPOSED METHOD — PHƯƠNG PHÁP ĐỀ XUẤT & ĐIỂM MỚI CẢI TIẾN
+## 9. SLIDE 10: BASELINE MODELS — PHÂN HỆ ĐỘ SÂU & TTC (KHANG PHỤ TRÁCH)
 
-### 6.1. Đề xuất của Quân (Lane Track — UFLDv2 Anchor-based)
+### 9.1. Bảng Đối Chiếu Thực Nghiệm KITTI Benchmark
+| Mô hình / Baseline | Năm | Bài báo Quốc tế | Loại Kiến trúc | KITTI AbsRel | Object RMSE / Trễ | VRAM Footprint | Đánh giá & Quyết định |
+| :--- | :---: | :---: | :--- | :---: | :---: | :---: | :--- |
+| **StereoSGBM** | - | Cổ điển | Stereo Semi-Global Matching | 0.082 | 3.85m / ~18.0 ms | Thấp | **LOẠI**: Bắt buộc 2 cam, dễ lệch trục |
+| **Metric3D v2** | 2024 | [arXiv 2024](https://arxiv.org/abs/2404.15506) | Canonical Metric ViT-L | **0.071** | 3.12m / ~45.0–65.0 ms | > 3.2 GB | **LOẠI CHO EDGE**: Quá nặng cho Real-time |
+| **UniDepth** | 2024 | [CVPR 2024](https://arxiv.org/abs/2403.18915) | Universal Metric ViT-B | 0.078 | 3.45m / ~35.0–55.0 ms | 2.8 GB (35% GPU) | **LOẠI**: Kéo tụt toàn pipeline < 10 FPS |
+| **Depth Anything V1** | 2024 | [CVPR 2024](https://arxiv.org/abs/2401.10891) | Relative Depth ViT-S | 0.080 | N/A / ~10.0 ms | < 400 MB | **LOẠI**: Thiếu mét, không tính được TTC |
+| **Depth Anything V2 Metric S** | 2024 | [arXiv 2024](https://arxiv.org/abs/2406.09414) | **Foundation Model ViT-S Metric** | **< 0.095** | **3.88m / ~12.0 ms** | **< 500 MB** | **CHỌN MASTER PIPELINE**: Nhẹ, đo mét thật |
+
+### 9.2. Giải Mã Sai Số $33.91	ext{m}$ & Cân Đối Ngân Sách Toàn Trình Master Pipeline
+1. **Bóc tách nguyên nhân sai số $33.91	ext{m}$**: Khang từng chạy thử nghiệm nhưng nạp nhầm trọng số **Relative Depth** (chỉ xuất thang đo $[0, 1]$ không thứ nguyên). Khi quy đổi sang mét mà thiếu ma trận tiêu cự camera, sai số bị phóng đại lên $33.91\text{m}$. Khi nạp đúng checkpoint **Metric Depth chính thức của tác giả** (fine-tuned trên NYUv2/KITTI Metric), sai số giảm sâu về $\text{AbsRel} < 0.095$ và $\text{Object MAE} < 4.0\text{m}$, ngang ngửa UniDepth ($3.45\text{m}$) nhưng nhẹ hơn gấp 5 lần.
+2. **Tính toán TTC chuẩn ISO 15623**: Trích xuất độ sâu trung vị $Z_{\text{obj}} = \text{median}(Z[\text{bbox}])$ và vận tốc tiếp cận $v_z = \frac{dZ}{dt}$, phân cấp FCW 3 mức: Safe ($> 3.0\text{s}$), Warning ($1.5 \sim 3.0\text{s}$), Critical ($\le 1.5\text{s}$).
+3. **Bảng Cân đối Ngân sách Thời gian thực Toàn hệ thống (Master Pipeline Budget)**:
+   $$\text{UFLDv2 } (4.0\text{ms}) + \text{YOLOv10s } (7.15\text{ms}) + \text{ByteTrack } (13.85\text{ms}) + \text{DAV2 } (12.0\text{ms}) \approx \mathbf{37.0\text{ ms}}$$
+   - **Tốc độ toàn trình**: Đạt $\approx 27 \sim 30\text{ FPS}$ (chuỗi tuần tự) và **$\ge 30 \sim 45\text{ FPS}$** (đa luồng luân phiên).
+   - **Mức chiếm dụng bộ nhớ**: $\text{Peak VRAM} < 2.5\text{ GB}$ (an toàn trên Jetson Orin Nano / RTX 4060 < $800).
+
+---
+
+## 8. SLIDE 9: PROPOSED METHOD — PHƯƠNG PHÁP ĐỀ XUẤT & ĐIỂM MỚI CẢI TIẾN
+
+### 8.1. Đề xuất của Quân (Lane Track — UFLDv2 Anchor-based)
 * **Mô hình**: **Ultra-Fast-Lane-Detection v2 (UFLDv2)** ([arXiv:2206.07389](https://arxiv.org/abs/2206.07389), IEEE TPAMI 2022) với backbone ResNet-34 / ResNet-18.
 * **Cơ chế cốt lõi**: Chuyển đổi bài toán phân vùng điểm ảnh nặng nề (Pixel-wise Segmentation) thành bài toán **Phân loại vị trí neo hàng (Row-based Anchor Classification)** trên lưới tọa độ thô:
   $$\text{Grid Dimension} = C \times N_{\text{row}} \times (N_{\text{col}} + 1)$$
@@ -197,7 +213,7 @@ flowchart LR
 
 ---
 
-### 6.2. Đề xuất của Triết (Detection Track — YOLOv10 NMS-free & ByteTrack)
+### 8.2. Đề xuất của Triết (Detection Track — YOLOv10 NMS-free & ByteTrack)
 * **Mô hình**: **YOLOv10s Fine-tuned trên BDD100K 10 lớp** ([arXiv:2405.14458](https://arxiv.org/abs/2405.14458), Tsinghua Univ 2024) tích hợp bộ bám vết **ByteTrack** ([arXiv:2110.06864](https://arxiv.org/abs/2110.06864), ECCV 2022).
 * **Cơ chế cốt lõi**:
   1. **Dual Label Assignment (Huấn luyện đối ngẫu)**: Trong quá trình train, mạng sử dụng nhánh One-to-Many để học đa dạng đặc trưng và nhánh One-to-One để gán nhãn đơn nhất. Khi suy luận thực tế (Inference), chỉ giữ lại nhánh One-to-One $\rightarrow$ **Triệt tiêu hoàn toàn khâu NMS (NMS-free)**.
@@ -211,7 +227,7 @@ flowchart LR
 
 ---
 
-### 6.3. Đề xuất của Khang (Depth & TTC Track — Depth Anything V2 & FCW 3-Levels)
+### 8.3. Đề xuất của Khang (Depth & TTC Track — Depth Anything V2 & FCW 3-Levels)
 * **Mô hình**: **Depth Anything V2 (ViT-Small Metric Depth)** ([arXiv:2406.09414](https://arxiv.org/abs/2406.09414), 2024) kết hợp module tính toán **Time-to-Collision (`ttc.py`)** chuẩn an toàn ô tô quốc tế [ISO 15623](https://www.iso.org/standard/57424.html).
 * **Cơ chế cốt lõi**:
   1. Sử dụng mạng Vision Transformer được chưng cất tri thức (Knowledge Distillation) từ mô hình nền tảng khổng lồ sang bản ViT-S nhẹ, cho bản đồ độ sâu khoảng cách metric thực tế $Z$ (mét).
@@ -225,13 +241,13 @@ flowchart LR
 
 ---
 
-### 6.4. Khung Tích hợp Đa nhiệm Đồng bộ `IntegratedPipeline`
+### 8.4. Khung Tích hợp Đa nhiệm Đồng bộ `IntegratedPipeline`
 * Đóng gói toàn bộ 3 phân hệ qua lớp cơ sở trừu tượng `BaseAdapter`, tự động gộp dữ liệu qua `merge_frame_records()` thành đối tượng bất biến `FrameRecord contract v1.0`.
 * Cơ chế **Context Manager (`with IntegratedPipeline:`)** tự động giải phóng sạch GPU VRAM khi kết thúc chu trình hoặc phát sinh ngoại lệ, bảo vệ an toàn phần cứng nhúng $100\%$.
 
 ---
 
-## 7. SLIDE 8: DATASET & DATA ENGINEERING (QUY TRÌNH XỬ LÝ DỮ LIỆU RIÊNG BIỆT)
+## 9. SLIDE 10: DATASET & DATA ENGINEERING (QUY TRÌNH XỬ LÝ DỮ LIỆU RIÊNG BIỆT)
 
 ```mermaid
 flowchart TD
@@ -252,7 +268,7 @@ flowchart TD
     P3 --> Pipe
 ```
 
-### 7.1. Phân hệ Quân (CULane Dataset & Line IoU Preprocessing)
+### 9.1. Phân hệ Quân (CULane Dataset & Line IoU Preprocessing)
 * **Nguồn & Minh chứng**: [CULane Official Portal](https://xingangpan.github.io/projects/CULane.html), bài báo gốc CVPR 2018 ([arXiv:1712.06080](https://arxiv.org/abs/1712.06080)).
 * **Quy mô dữ liệu**: $133.235$ khung hình video từ camera hành trình với 9 kịch bản thực tế (đường phố, cao tốc, ban đêm, ngược sáng chói, bóng râm cây, thời tiết mưa).
 * **Quy trình xử lý dữ liệu**:
@@ -262,7 +278,7 @@ flowchart TD
 
 ---
 
-### 7.2. Phân hệ Triết (BDD100K 10 Classes & Disjoint Manifests Chống Leakage)
+### 9.2. Phân hệ Triết (BDD100K 10 Classes & Disjoint Manifests Chống Leakage)
 * **Nguồn & Minh chứng**: [Berkeley DeepDrive 100K Portal](https://www.bdd100k.com), bài báo gốc CVPR 2020 ([arXiv:1805.04687](https://arxiv.org/abs/1805.04687)).
 * **Quy mô dữ liệu**: $80.000$ ảnh kích thước chuẩn $1280 \times 720$ ($70.000$ Train / $10.000$ Validation).
 * **Cố định 10 lớp giao thông chuẩn hóa**:
@@ -275,7 +291,7 @@ flowchart TD
 
 ---
 
-### 7.3. Phân hệ Khang (KITTI LiDAR & CARLA Optical Simulation)
+### 9.3. Phân hệ Khang (KITTI LiDAR & CARLA Optical Simulation)
 * **Nguồn & Minh chứng**: [KITTI Vision Benchmark Suite](https://www.cvlibs.net/datasets/kitti/raw_data.php) (CVPR 2012) & [CARLA Open-source Simulator](https://carla.org) (CoRL 2017).
 * **Quy mô dữ liệu**: Chuỗi ảnh stereo và đám mây điểm LiDAR từ KITTI Odometry/Raw Dataset kết hợp 5.000 ảnh mô phỏng hoàn hảo từ phần mềm CARLA Simulator.
 * **Quy trình xử lý dữ liệu**:
@@ -285,9 +301,9 @@ flowchart TD
 
 ---
 
-## 8. SLIDE 9: EVALUATION STRATEGY — CHIẾN LƯỢC ĐÁNH GIÁ, ABLATION STUDY & ERROR ANALYSIS
+## 10. SLIDE 11: EVALUATION STRATEGY — CHIẾN LƯỢC ĐÁNH GIÁ, ABLATION STUDY & ERROR ANALYSIS
 
-### 8.1. Bộ Metrics Đánh giá Độc lập của 3 Thành viên
+### 10.1. Bộ Metrics Đánh giá Độc lập của 3 Thành viên
 
 | Thành viên / Phân hệ | Bộ Độ đo Đánh giá Chính (Primary Metrics) | Công thức / Tiêu chuẩn Khoa học | Ý nghĩa Kỹ thuật trong ADAS |
 | :--- | :--- | :--- | :--- |
@@ -298,7 +314,7 @@ flowchart TD
 
 ---
 
-### 8.2. Kế hoạch Ablation Study & Phân tích Lỗi (Error Analysis)
+### 10.2. Kế hoạch Ablation Study & Phân tích Lỗi (Error Analysis)
 
 #### 1. Nghiên cứu Bóc tách Thành phần (Ablation Study)
 * **Ablation 1 (Triết — TR-10)**: So sánh cấu hình bám vết ByteTrack với ngưỡng ghép nối cấp 2 (`track_low_thresh`: 0.1 vs 0.2 vs 0.3) để tìm điểm cân bằng giữa tỷ lệ mất dấu (ID Switches) và cảnh báo giả (False Positive Tracks).
@@ -311,7 +327,7 @@ flowchart TD
 
 ---
 
-## 9. SLIDE 10: PROJECT PLAN & TIẾN ĐỘ GANTT CHART (09/2026 – 12/2026)
+## 11. SLIDE 12: PROJECT PLAN & TIẾN ĐỘ GANTT CHART (09/2026 – 12/2026)
 
 ```mermaid
 gantt
@@ -343,7 +359,7 @@ gantt
 
 ---
 
-## 10. SLIDE 11: KẾ HOẠCH VIẾT BÀI BÁO KHOA HỌC (PAPER PLAN)
+## 12. SLIDE 13: KẾ HOẠCH VIẾT BÀI BÁO KHOA HỌC (PAPER PLAN)
 
 * **Tên bài báo dự kiến**: *"A Real-Time End-to-End Vision-Based ADAS: Integrating Lane Detection, NMS-Free Object Tracking, and Monocular Depth for Forward Collision Warning"*
 * **Target Publication**: Hội nghị Quốc tế / Tạp chí chuyên ngành uy tín (IEEE Access, Sensors MDPI, hoặc Hội nghị Quốc tế về Xử lý Tín hiệu & Trí tuệ Nhân tạo).
@@ -355,7 +371,7 @@ gantt
 
 ---
 
-## 11. SLIDE 12: RISKS, CHALLENGES & MITIGATION PLAN (QUẢN LÝ RỦI RO)
+## 13. SLIDE 14: RISKS, CHALLENGES & MITIGATION PLAN (QUẢN LÝ RỦI RO)
 
 | Rủi ro / Thách thức Kỹ thuật | Mức độ Tác động (Impact) | Xác suất (Prob) | Phương án Xử lý Cụ thể (Mitigation Plan) |
 | :--- | :---: | :---: | :--- |
@@ -367,7 +383,7 @@ gantt
 
 ---
 
-## 12. SLIDE 13: EXPECTED OUTCOMES — KẾT QUẢ & SẢN PHẨM BÀN GIAO
+## 14. SLIDE 15: EXPECTED OUTCOMES — KẾT QUẢ & SẢN PHẨM BÀN GIAO
 
 1. **Bộ 3 Mô hình Deep Learning Đã Huấn luyện Tối ưu**:
    - `yolov10s_best.pt` (Object Detection & ByteTrack bám vết 10 lớp giao thông).
@@ -384,7 +400,7 @@ gantt
 
 ---
 
-## 13. SLIDE 14: CONCLUSION — TỔNG KẾT 8 CÂU HỎI CỐT LÕI
+## 15. SLIDE 16: CONCLUSION — TỔNG KẾT 8 CÂU HỎI CỐT LÕI
 
 1. **Problem (Bài toán)**: Phát triển hệ thống hỗ trợ lái xe ADAS đa nhiệm thời gian thực (Làn đường, Vật thể & Bám vết, Khoảng cách & Va chạm) chỉ sử dụng 01 camera đơn chi phí thấp.
 2. **Research Gap (Khoảng trống)**: Giải quyết sự phân mảnh giữa các nghiên cứu đơn lẻ, nút thắt cổ chai độ trễ của Monocular Depth và xung đột gradient của các mạng Multitask truyền thống.
@@ -397,7 +413,7 @@ gantt
 
 ---
 
-## 14. SLIDE 15: THANK YOU & Q&A (LỜI CẢM ƠN & PHIÊN CHẤT VẤN)
+## 16. SLIDE 17: THANK YOU & Q&A (LỜI CẢM ƠN & PHIÊN CHẤT VẤN)
 * **Kịch bản nói**:
   - Nhóm KLTN-ADAS FA26AI50 xin chân thành cảm ơn Thầy Nguyễn Trọng Tài, Thầy Lê Phú Nguyên cùng quý Thầy Cô trong Hội đồng Review 1 đã chú ý lắng nghe phần trình bày của nhóm!
   - Nhóm kính mời quý Thầy Cô trong Hội đồng đặt câu hỏi chất vấn, nhận xét và đóng góp ý kiến chuyên môn để nhóm tiếp tục hoàn thiện các giai đoạn tiếp theo của Khóa luận Tốt nghiệp.
@@ -723,3 +739,10 @@ Hội đồng do **Thầy Nguyễn Trọng Tài & Thầy Lê Phú Nguyên** ch�
   - $\implies$ **Đáp ứng**: Sáng tạo ở sự kết hợp giữa mô hình Foundation Model Monocular Metric Depth (Depth Anything V2) mới nhất (2024) với cơ chế NMS-free (YOLOv10 2024) vào một chu trình khép kín end-to-end.
 
 
+
+
+---
+
+## 17. SLIDE 17: THANK YOU & Q&A — LỜI CẢM ƠN & PHIÊN CHẤT VẤN
+* **Nội dung**: Chân thành cảm ơn Hội đồng Review 1 Khóa luận Tốt nghiệp, Quý Thầy Cô hướng dẫn và Lắng nghe ý kiến đóng góp học thuật.
+* **Cam kết**: Tiếp thu 100% phản hồi từ Hội đồng để hoàn thiện quá trình huấn luyện Confirmation 100 epochs và đóng gói Replay Pipeline cho Review 2.

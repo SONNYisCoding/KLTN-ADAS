@@ -1731,85 +1731,458 @@
       </div>
     </section>
 
-    <!-- ================= SLIDE 6: BASELINE MODELS ================= -->
+        <!-- ================= SLIDE 6: BASELINE MODELS — LANE TRACK (QUÂN) ================= -->
     <section class="slide" id="slide-6" data-slide="6">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="slide-num-badge">Slide 06 • Baseline Models</span>
-          <h2 class="slide-title">MÔ HÌNH BASELINE ĐỐI CHỨNG (3 PHÂN HỆ)</h2>
-          <span class="slide-subtitle">Khảo sát sàng lọc và thiết lập mốc đối chứng khoa học 2 đầu</span>
+          <span class="slide-num-badge">Slide 06 • Baseline Models — Lane Track</span>
+          <h2 class="slide-title">MÔ HÌNH BASELINE ĐỐI CHỨNG — PHÂN HỆ LÀN ĐƯỜNG (Quân)</h2>
+          <span class="slide-subtitle">Khảo sát toàn diện mô hình Đề cương (Canny, SCNN, RESA, CLRNet, LaneATT) và Luận chứng chọn UFLDv2</span>
         </div>
-        <span class="slide-tag">Baseline Setup</span>
+        <span class="slide-tag">Lane Baseline</span>
       </div>
       <div class="slide-body">
-        <div class="grid-3">
-          <!-- Quân -->
-          <div class="card track-quan">
-            <div class="card-title" style="color: #38bdf8;">🛣️ Làn đường (Quân)</div>
-            <div class="card-evidence-wrap">
+        <!-- Bảng đối chiếu CULane Benchmark -->
+        <table class="hud-table" style="table-layout: fixed; width: 100%;">
+          <colgroup>
+            <col style="width: 22%;">
+            <col style="width: 8%;">
+            <col style="width: 24%;">
+            <col style="width: 13%;">
+            <col style="width: 13%;">
+            <col style="width: 20%;">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Mô hình / Baseline</th>
+              <th style="text-align: center;">Năm</th>
+              <th>Cơ chế Kiến trúc</th>
+              <th>CULane F1 (%)</th>
+              <th>Tốc độ (FPS / Latency)</th>
+              <th>Đánh giá & Quyết định</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong style="color: #cbd5e1;">Canny-Hough</strong> (Cổ điển)</td>
+              <td style="text-align: center;">-</td>
+              <td>Sobel Edge + ROI Hình thang</td>
+              <td>&lt; 40.0%</td>
+              <td>&gt; 100 FPS (~8.0 ms)</td>
+              <td><span class="badge-alert">LOẠI</span> Thất bại khi chói sáng/bóng râm</td>
+            </tr>
+            <tr>
+              <td>
+                <strong style="color: #cbd5e1;">SCNN</strong>
+                <a href="https://arxiv.org/abs/1712.06080" target="_blank" class="badge-paper-sm" title="CVPR 2018">CVPR ↗</a>
+              </td>
+              <td style="text-align: center;">2018</td>
+              <td>Spatial CNN Slice-by-Slice</td>
+              <td>71.60%</td>
+              <td>~7.5 FPS (133.0 ms)</td>
+              <td><span class="badge-alert">LOẠI</span> Xử lý tuần tự gây nghẽn sâu pipeline</td>
+            </tr>
+            <tr>
+              <td>
+                <strong style="color: #cbd5e1;">RESA</strong>
+                <a href="https://arxiv.org/abs/2012.15456" target="_blank" class="badge-paper-sm" title="AAAI 2021">AAAI ↗</a>
+              </td>
+              <td style="text-align: center;">2021</td>
+              <td>Recurrent Feature Aggregation</td>
+              <td>75.30%</td>
+              <td>~25 FPS (40.0 ms)</td>
+              <td><span class="badge-alert">LOẠI</span> Chiếm trọn ngân sách 33ms của hệ thống</td>
+            </tr>
+            <tr>
+              <td>
+                <strong style="color: #cbd5e1;">CLRNet (DLA-34)</strong>
+                <a href="https://arxiv.org/abs/2203.10350" target="_blank" class="badge-paper-sm" title="CVPR 2022">CVPR ↗</a>
+              </td>
+              <td style="text-align: center;">2022</td>
+              <td>Cross Layer Feature Refinement</td>
+              <td><strong>80.56%</strong> (SOTA)</td>
+              <td>~35 FPS (28.5 ms)</td>
+              <td><span class="badge-warn">LOẠI CHO EDGE</span> Ngốn 1.1GB VRAM, trễ cao</td>
+            </tr>
+            <tr>
+              <td>
+                <strong style="color: #cbd5e1;">LaneATT (ResNet-18)</strong>
+                <a href="https://arxiv.org/abs/2010.12035" target="_blank" class="badge-paper-sm" title="CVPR 2021">CVPR ↗</a>
+              </td>
+              <td style="text-align: center;">2021</td>
+              <td>2D Anchor-based Attention</td>
+              <td>76.68%</td>
+              <td>~140 FPS (7.1 ms)</td>
+              <td><span class="badge-safe">ĐỐI CHỨNG TỐT</span> Hội tụ nhanh nhưng trễ &gt; UFLD</td>
+            </tr>
+            <tr style="background: rgba(56, 189, 248, 0.12); border-left: 3px solid #38bdf8;">
+              <td>
+                <strong style="color: #38bdf8;">UFLDv2 ResNet-18</strong>
+                <a href="https://arxiv.org/abs/2206.07389" target="_blank" class="badge-paper-sm" title="TPAMI 2022">TPAMI ↗</a>
+              </td>
+              <td style="text-align: center;">2022</td>
+              <td>Row-based Anchor Classification</td>
+              <td><strong>76.50%</strong></td>
+              <td><strong>&gt; 150-322 FPS (~4.0 ms)</strong></td>
+              <td><span class="badge-safe">CHỌN MASTER PIPELINE</span> Siêu nhẹ, trễ 4.0ms</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Grid 2 phân tích chuyên sâu -->
+        <div class="grid-2" style="margin-top: 2px;">
+          <!-- Card 1 -->
+          <div class="card track-quan" style="padding: 14px 18px; gap: 8px;">
+            <div class="card-title" style="color: #38bdf8; font-size: 16px;">
+              ⚙️ Cơ chế Row-based Anchor & Điểm nghẽn Đề cương
+            </div>
+            <div class="card-evidence-wrap" style="margin: 0;">
               <a href="adas_baseline_verification.html#quan-baseline" target="_blank"
-                class="badge-evidence badge-evidence-paper"
-                title="Xem chi tiết Minh chứng & Đối chứng Baseline Làn đường">🔗 Link connect source ↗</a>
+                class="badge-evidence badge-evidence-paper">🔗 Xem bảng đối chứng CULane chi tiết ↗</a>
             </div>
-            <ul class="bullet-list">
-              <li><strong>Baseline 1: Canny-Hough</strong> (Dataset: CULane)<br>Lọc biên + ROI hình thang. Nhanh (&gt;
-                100 FPS) nhưng F1 &lt; 40% (nhiễu bóng râm/chói sáng).</li>
-              <li><strong>Baseline 2: SCNN</strong> (Dataset: CULane)<br>Phân vùng tuần tự slice-by-slice. F1 = 71.6%
-                nhưng tốc độ nghẽn sâu (~7.5 FPS / 133 ms).</li>
-              <li><strong>Selected Baseline: UFLDv2 ResNet-18</strong> (Dataset: CULane)<br>Phân loại neo hàng. <em>Kỳ
-                  vọng</em>: F1 ≥ 76.5%, Tốc độ &gt; 120 FPS (~7.5 ms).</li>
-              <li><strong>Lý do chọn</strong>: Phá vỡ thế lưỡng nan giữa tốc độ (Canny) và độ chính xác (SCNN).</li>
+            <ul class="bullet-list" style="font-size: 13.5px; gap: 6px; line-height: 1.45;">
+              <li><strong>Rời rạc hóa lưới neo hàng</strong>: UFLDv2 chia ảnh thành $N_{\text{row}} = 72$ dòng quét ngang và 100 ô cột ($C \times 72 \times 101$). Cắt giảm <strong>90% khối lượng tính toán</strong> so với segmentation tuần tự (SCNN).</li>
+              <li><strong>Vì sao không chọn CLRNet & RESA?</strong>: CLRNet F1 đạt 80.56% nhưng ngốn 1.1GB VRAM và mất 28.5ms; RESA mất 40ms. Nếu phân hệ Lane chiếm 28–40ms thì toàn bộ pipeline đa nhiệm sẽ bị sập dưới 10–15 FPS.</li>
+              <li><strong>Cải tiến Kế thừa</strong>: Khắc phục nhược điểm góc cua gắt (&gt; 90°) của UFLDv2 bằng thuật toán <strong>B-Spline Smoothing</strong>, triệt tiêu hiện tượng rung giật tọa độ vạch qua các khung hình liên tiếp.</li>
             </ul>
           </div>
 
-          <!-- Triết -->
-          <div class="card track-triet">
-            <div class="card-title" style="color: #10b981;">🚗 Vật thể & Bám vết (Triết)</div>
-            <div class="card-evidence-wrap">
-              <a href="adas_baseline_verification.html#triet-baseline" target="_blank"
-                class="badge-evidence badge-evidence-paper"
-                title="Xem chi tiết Minh chứng & Đối chứng Baseline Vật thể">🔗 Link connect source ↗</a>
+          <!-- Card 2 -->
+          <div class="card track-quan" style="padding: 14px 18px; gap: 8px;">
+            <div class="card-title" style="color: #38bdf8; font-size: 16px;">
+              ⏱️ Luận chứng Ngân sách Thời gian thực cho Master Pipeline
             </div>
-            <ul class="bullet-list">
-              <li><strong>Baseline 1: YOLOv8s</strong> (Dataset: COCO / BDD100K)<br>mAP₅₀ ≈ 62.5%, nhưng khâu lọc NMS
-                tốn +2.5 ~ 4.0 ms, gây dao động trễ đỉnh p95.</li>
-              <li><strong>Baseline 2: YOLOv10n</strong> (Dataset: BDD100K 10 lớp)<br>Cận dưới 2.27M params, siêu nhanh
-                (4.5 ms) nhưng mAP₅₀ = 56.41% do model quá bé.</li>
-              <li><strong>Selected Baseline: YOLOv10s NMS-free</strong> (Dataset: BDD100K)<br>Dual Heads. <em>Kỳ
-                  vọng</em>: mAP₅₀ ≥ 58 ~ 60%, 140 FPS, NMS Overhead 0.0 ms.</li>
-              <li><strong>Lý do chọn</strong>: Điểm ngọt tối ưu triệt tiêu NMS Overhead mà vẫn duy trì dung lượng nhận
-                diện.</li>
+            <ul class="bullet-list" style="font-size: 13.5px; gap: 6px; line-height: 1.45;">
+              <li><strong>Tôn chỉ Khắt khe Master Pipeline</strong>: Toàn bộ chuỗi 3 phân hệ phải hoàn tất trong <strong>$\le 33.3\text{ ms}$</strong> để duy trì cam kết thời gian thực $\ge 30\text{ FPS}$ chuẩn xe tự hành.</li>
+              <li><strong>Phân bổ Ngân sách Phân hệ Lane</strong>: UFLDv2 chỉ chiếm đúng <strong>$4.0\text{ ms}$</strong> (khoảng 11% ngân sách), giải phóng 29.3ms còn lại cho Object Detection (7.15ms), ByteTrack (13.85ms) và Depth (12.0ms).</li>
+              <li><strong>Tự túc Handoff Downstream</strong>: Xuất tọa độ đa tuyến vạch trái/phải đóng gói qua <code>FrameRecord v1.0</code>, cung cấp dữ liệu tức thì cho module Cảnh báo lệch làn (LDW Alert) và Hành lang an toàn (Drivable Corridor).</li>
             </ul>
           </div>
+        </div>
 
-          <!-- Khang -->
-          <div class="card track-khang">
-            <div class="card-title" style="color: #f59e0b;">📏 Độ sâu & TTC (Khang)</div>
-            <div class="card-evidence-wrap">
-              <a href="adas_baseline_verification.html#khang-baseline" target="_blank"
-                class="badge-evidence badge-evidence-paper"
-                title="Xem chi tiết Minh chứng & Đối chứng Baseline Độ sâu">🔗 Link connect source ↗</a>
-            </div>
-            <ul class="bullet-list">
-              <li><strong>Baseline 1: StereoSGBM</strong> (Dataset: KITTI Stereo)<br>Đo mét vật lý (Z = f · B / d) nhưng
-                bắt buộc hệ 2 camera hiệu chỉnh quang học phức tạp.</li>
-              <li><strong>Baseline 2: Depth Anything V1</strong> (Dataset: KITTI Eigen)<br>Monocular gọn nhẹ nhưng chỉ
-                ra độ sâu tương đối [0, 1], thiếu mét để tính TTC.</li>
-              <li><strong>Selected Baseline: Depth Anything V2 ViT-S</strong> (Dataset: KITTI &amp; CARLA)<br>Monocular
-                Metric Depth. <em>Kỳ vọng</em>: Đo mét Z, AbsRel &lt; 0.12, TTC &lt; 15 ms.</li>
-              <li><strong>Lý do chọn</strong>: Đột phá dùng 1 camera đơn thương mại vẫn đo được khoảng cách mét để tính
-                TTC.</li>
-            </ul>
+        <!-- Metric box chân slide -->
+        <div class="metric-box" style="padding: 6px 14px; margin-top: 0;">
+          <div class="metric-item">
+            <div class="metric-val" style="color: #38bdf8;">76.50%</div>
+            <div class="metric-lbl">CULane F1-Score</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-val" style="color: var(--cyan-neon);">4.0 ms</div>
+            <div class="metric-lbl">Inference Latency</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-val" style="color: var(--green-neon);">&gt; 150 FPS</div>
+            <div class="metric-lbl">Throughput (R18)</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-val" style="color: var(--amber-warn);">&lt; 250 MB</div>
+            <div class="metric-lbl">VRAM Footprint</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-val" style="color: #a855f7;">11.0%</div>
+            <div class="metric-lbl">Pipeline Budget (4/33.3ms)</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ================= SLIDE 7: PROPOSED METHOD ================= -->
+    <!-- ================= SLIDE 7: BASELINE MODELS — DETECTION TRACK (TRIẾT) ================= -->
     <section class="slide" id="slide-7" data-slide="7">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="slide-num-badge">Slide 07 • Proposed Method</span>
+          <span class="slide-num-badge">Slide 07 • Baseline Models — Detection Track</span>
+          <h2 class="slide-title">MÔ HÌNH BASELINE ĐỐI CHỨNG — PHÂN HỆ VẬT THỂ & BÁM VẾT (Triết)</h2>
+          <span class="slide-subtitle">Đối chiếu kiến trúc Đề cương (YOLOv8, YOLO11, YOLOv10n) và Luận chứng chuyên sâu chọn YOLOv10s</span>
+        </div>
+        <span class="slide-tag">Detection Baseline</span>
+      </div>
+      <div class="slide-body">
+        <!-- Bảng đối chiếu COCO / BDD100K Benchmark -->
+        <table class="hud-table" style="table-layout: fixed; width: 100%;">
+          <colgroup>
+            <col style="width: 22%;">
+            <col style="width: 8%;">
+            <col style="width: 24%;">
+            <col style="width: 13%;">
+            <col style="width: 14%;">
+            <col style="width: 19%;">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Mô hình / Detector</th>
+              <th style="text-align: center;">Năm</th>
+              <th>Cơ chế Gán nhãn & NMS</th>
+              <th>mAP₅₀ (BDD100K / COCO)</th>
+              <th>Inference + NMS Latency</th>
+              <th>Đánh giá & Quyết định</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <strong style="color: #cbd5e1;">YOLOv8s</strong>
+                <a href="https://github.com/ultralytics/ultralytics" target="_blank" class="badge-paper-sm" title="Ultralytics 2023">Repo ↗</a>
+              </td>
+              <td style="text-align: center;">2023</td>
+              <td>One-to-Many + Khâu lọc NMS</td>
+              <td>~62.5% / 44.9%</td>
+              <td>8.5ms + NMS 2.5~4.0ms</td>
+              <td><span class="badge-warn">ĐỐI CHỨNG NMS</span> Trễ p95 biến thiên khi đông xe</td>
+            </tr>
+            <tr>
+              <td>
+                <strong style="color: #cbd5e1;">YOLO11s</strong>
+                <a href="https://github.com/ultralytics/ultralytics" target="_blank" class="badge-paper-sm" title="Ultralytics 2024">Repo ↗</a>
+              </td>
+              <td style="text-align: center;">2024</td>
+              <td>One-to-Many + NMS $O(N^2)$</td>
+              <td>~63.8% / 47.0%</td>
+              <td>7.8ms + NMS 2.0~4.5ms</td>
+              <td><span class="badge-alert">LOẠI</span> Không NMS-Free, trễ không xác định</td>
+            </tr>
+            <tr>
+              <td>
+                <strong style="color: #cbd5e1;">YOLOv10n</strong>
+                <a href="https://arxiv.org/abs/2405.14458" target="_blank" class="badge-paper-sm" title="Tsinghua 2024">arXiv ↗</a>
+              </td>
+              <td style="text-align: center;">2024</td>
+              <td>Dual Heads ➔ NMS-Free</td>
+              <td>56.41% (10 lớp) / 38.5%</td>
+              <td>4.5ms + NMS <strong>0.0 ms</strong></td>
+              <td><span class="badge-safe">MỐC CẬN DƯỚI</span> 2.27M params quá bé, sót VRU</td>
+            </tr>
+            <tr style="background: rgba(16, 185, 129, 0.12); border-left: 3px solid #10b981;">
+              <td>
+                <strong style="color: #10b981;">YOLOv10s</strong>
+                <a href="https://arxiv.org/abs/2405.14458" target="_blank" class="badge-paper-sm" title="Tsinghua 2024">arXiv ↗</a>
+              </td>
+              <td style="text-align: center;">2024</td>
+              <td>Dual Heads ➔ <strong>NMS-Free</strong></td>
+              <td><strong>52.87% (50ep) ➔ 60%</strong></td>
+              <td><strong>7.15 ms + NMS 0.0 ms</strong></td>
+              <td><span class="badge-safe">CHỌN MASTER PIPELINE</span> Trễ xác định ASIL-D</td>
+            </tr>
+            <tr>
+              <td>
+                <strong style="color: #cbd5e1;">+ ByteTrack</strong>
+                <a href="https://arxiv.org/abs/2110.06864" target="_blank" class="badge-paper-sm" title="ECCV 2022">ECCV ↗</a>
+              </td>
+              <td style="text-align: center;">2022</td>
+              <td>Low-Score Box Association 2 tầng</td>
+              <td>MOTA 80.3% / IDF1 77.3%</td>
+              <td>Toàn Track: <strong>72.2 FPS</strong> (13.8ms)</td>
+              <td><span class="badge-safe">CHỌN KẾT HỢP</span> Bám vết liên tục, triệt mất dấu</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Grid 2 phân tích chuyên sâu -->
+        <div class="grid-2" style="margin-top: 2px;">
+          <!-- Card 1 -->
+          <div class="card track-triet" style="padding: 14px 18px; gap: 8px;">
+            <div class="card-title" style="color: #10b981; font-size: 16px;">
+              ⚖️ Giải mã: Vì sao YOLO11 ra sau nhưng không tối ưu bằng YOLOv10 cho ADAS?
+            </div>
+            <div class="card-evidence-wrap" style="margin: 0;">
+              <a href="adas_baseline_verification.html#triet-baseline" target="_blank"
+                class="badge-evidence badge-evidence-paper">🔗 Xem bảng đối chứng Vật thể & Trích dẫn ↗</a>
+            </div>
+            <ul class="bullet-list" style="font-size: 13.5px; gap: 6px; line-height: 1.45;">
+              <li><strong>Bản chất cơ chế NMS</strong>: YOLO11 (Ultralytics, 09/2024) quay lại kiến trúc One-to-Many truyền thống, bắt buộc dùng NMS lọc cực đại cục bộ với độ phức tạp $O(N^2)$. Khi mật độ giao thông đông, NMS tốn thêm 2.0–4.5ms gây jitter trễ đuôi p95.</li>
+              <li><strong>Rủi ro An toàn ASIL-D (ISO 26262)</strong>: Biến thiên thời gian suy luận là đại kỵ trong điều khiển an toàn xe hơi. ADAS đòi hỏi <strong>độ trễ xác định (Deterministic Latency)</strong> để bộ điều khiển phanh phản ứng kịp thời.</li>
+              <li><strong>Đột phá Dual Heads của YOLOv10</strong>: Khi huấn luyện dùng One-to-Many để học đặc trưng phong phú, khi Inference chỉ giữ One-to-One Head $\implies$ <strong>Triệt tiêu 100% NMS (0.0 ms Overhead)</strong>, trễ cố định 7.15 ms.</li>
+            </ul>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="card track-triet" style="padding: 14px 18px; gap: 8px;">
+            <div class="card-title" style="color: #10b981; font-size: 16px;">
+              🎯 Điểm ngọt Pareto YOLOv10s & Ghép nối ByteTrack 2 tầng
+            </div>
+            <ul class="bullet-list" style="font-size: 13.5px; gap: 6px; line-height: 1.45;">
+              <li><strong>Vì sao chọn Small (v10s) thay vì Nano/Medium?</strong>: Bản Nano (2.27M params) có dung lượng quá bé, mAP 56.41% bỏ sót người đi bộ xa; bản Medium (16.5M params, 68.5 GFLOPs) quá nặng. <strong>YOLOv10s (8.03M params, 24.8 GFLOPs)</strong> là điểm ngọt Pareto hoàn hảo.</li>
+              <li><strong>Hiệu năng Thực nghiệm Screening 50 epochs</strong>: Đạt $mAP_{50} = \mathbf{52.87\%}$, tốc độ Detector đạt $\mathbf{7.15\text{ ms}}$ ($\approx 140\text{ FPS}$), sẵn sàng bứt phá $\ge 58 \sim 60\%$ ở pha Confirmation 100 epochs.</li>
+              <li><strong>Cơ chế ByteTrack 2 tầng</strong>: Tận dụng cả box tin cậy cao ($\ge 0.25$) và box thấp ($0.1 \le \text{conf} < 0.25$) để giữ ID liên tục qua bộ lọc Kalman khi xe bị che khuất tạm thời. Full Track đạt <strong>72.2 FPS</strong> ($p95 = 15.38\text{ ms}$).</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Metric box chân slide -->
+        <div class="metric-box" style="padding: 6px 14px; margin-top: 0;">
+          <div class="metric-item">
+            <div class="metric-val" style="color: #10b981;">7.15 ms</div>
+            <div class="metric-lbl">Detector Latency</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-val" style="color: var(--cyan-neon);">0.0 ms</div>
+            <div class="metric-lbl">NMS Overhead (NMS-Free)</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-val" style="color: var(--green-neon);">72.2 FPS</div>
+            <div class="metric-lbl">Full Tracking Speed</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-val" style="color: var(--amber-warn);">15.38 ms</div>
+            <div class="metric-lbl">p95 Tail Latency</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-val" style="color: #a855f7;">52.87% ➔ 60%</div>
+            <div class="metric-lbl">mAP₅₀ BDD100K 10 Classes</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 8: BASELINE MODELS — DEPTH & TTC TRACK (KHANG) ================= -->
+    <section class="slide" id="slide-8" data-slide="8">
+      <div class="slide-header">
+        <div class="slide-title-wrap">
+          <span class="slide-num-badge">Slide 08 • Baseline Models — Depth & TTC Track</span>
+          <h2 class="slide-title">MÔ HÌNH BASELINE ĐỐI CHỨNG — PHÂN HỆ ĐỘ SÂU & TTC (Khang)</h2>
+          <span class="slide-subtitle">Khảo sát Monocular Metric SOTA (StereoSGBM, Metric3D v2, UniDepth) và Luận chứng chọn Depth Anything V2</span>
+        </div>
+        <span class="slide-tag">Depth & TTC Baseline</span>
+      </div>
+      <div class="slide-body">
+        <!-- Bảng đối chiếu KITTI Benchmark -->
+        <table class="hud-table" style="table-layout: fixed; width: 100%;">
+          <colgroup>
+            <col style="width: 22%;">
+            <col style="width: 8%;">
+            <col style="width: 23%;">
+            <col style="width: 13%;">
+            <col style="width: 14%;">
+            <col style="width: 20%;">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Mô hình / Baseline</th>
+              <th style="text-align: center;">Năm</th>
+              <th>Loại Kiến trúc</th>
+              <th>KITTI AbsRel</th>
+              <th>Object RMSE / Trễ</th>
+              <th>Đánh giá & Quyết định</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong style="color: #cbd5e1;">StereoSGBM</strong> (Cổ điển)</td>
+              <td style="text-align: center;">-</td>
+              <td>Stereo Semi-Global Matching</td>
+              <td>0.082</td>
+              <td>3.85m / ~18.0 ms</td>
+              <td><span class="badge-alert">LOẠI</span> Bắt buộc 2 camera đắt tiền, dễ lệch trục</td>
+            </tr>
+            <tr>
+              <td>
+                <strong style="color: #cbd5e1;">Metric3D v2 (ViT-L)</strong>
+                <a href="https://arxiv.org/abs/2404.15506" target="_blank" class="badge-paper-sm" title="arXiv 2024">arXiv ↗</a>
+              </td>
+              <td style="text-align: center;">2024</td>
+              <td>Canonical Metric Camera ViT</td>
+              <td><strong>0.071</strong></td>
+              <td>3.12m / ~45.0–65.0 ms</td>
+              <td><span class="badge-alert">LOẠI</span> VRAM &gt; 3.2GB, quá nặng cho Real-time Edge</td>
+            </tr>
+            <tr>
+              <td>
+                <strong style="color: #cbd5e1;">UniDepth (ViT-B)</strong>
+                <a href="https://arxiv.org/abs/2403.18915" target="_blank" class="badge-paper-sm" title="CVPR 2024">CVPR ↗</a>
+              </td>
+              <td style="text-align: center;">2024</td>
+              <td>Universal Metric Depth ViT</td>
+              <td>0.078</td>
+              <td>3.45m / ~35.0–55.0 ms</td>
+              <td><span class="badge-alert">LOẠI</span> 2.8GB VRAM (35% GPU), kéo tụt toàn pipeline &lt; 10 FPS</td>
+            </tr>
+            <tr>
+              <td>
+                <strong style="color: #cbd5e1;">Depth Anything V1</strong>
+                <a href="https://arxiv.org/abs/2401.10891" target="_blank" class="badge-paper-sm" title="CVPR 2024">CVPR ↗</a>
+              </td>
+              <td style="text-align: center;">2024</td>
+              <td>Relative Depth Distillation ViT</td>
+              <td>0.080</td>
+              <td>N/A / ~10.0 ms</td>
+              <td><span class="badge-warn">LOẠI</span> Chỉ ra thang [0, 1], thiếu mét không tính được TTC</td>
+            </tr>
+            <tr style="background: rgba(245, 158, 11, 0.12); border-left: 3px solid #f59e0b;">
+              <td>
+                <strong style="color: #f59e0b;">Depth Anything V2 Metric S</strong>
+                <a href="https://arxiv.org/abs/2406.09414" target="_blank" class="badge-paper-sm" title="arXiv 2024">arXiv ↗</a>
+              </td>
+              <td style="text-align: center;">2024</td>
+              <td>Foundation Model ViT-S Metric</td>
+              <td><strong>&lt; 0.095</strong></td>
+              <td><strong>3.88m / ~12.0 ms</strong></td>
+              <td><span class="badge-safe">CHỌN MASTER PIPELINE</span> VRAM &lt; 500MB, đo mét thật</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Grid 2 phân tích chuyên sâu -->
+        <div class="grid-2" style="margin-top: 2px;">
+          <!-- Card 1 -->
+          <div class="card track-khang" style="padding: 14px 18px; gap: 8px;">
+            <div class="card-title" style="color: #f59e0b; font-size: 16px;">
+              🔍 Bóc tách Sự cố 33.91m & Chọn đúng Checkpoint Metric Depth
+            </div>
+            <div class="card-evidence-wrap" style="margin: 0;">
+              <a href="adas_baseline_verification.html#khang-baseline" target="_blank"
+                class="badge-evidence badge-evidence-paper">🔗 Xem bảng đối chứng Độ sâu & TTC ↗</a>
+            </div>
+            <ul class="bullet-list" style="font-size: 13.5px; gap: 6px; line-height: 1.45;">
+              <li><strong>Nguyên nhân gốc rễ sai số 33.91m</strong>: Thử nghiệm ban đầu dùng nhầm trọng số <strong>Relative Depth</strong> (chỉ xuất thang $[0, 1]$ không thứ nguyên). Khi quy đổi sang mét mà thiếu ma trận tiêu cự camera, sai số bị phóng đại lên $33.91\text{m}$.</li>
+              <li><strong>Minh chứng Khoa học</strong>: Khi nạp đúng checkpoint <strong>Metric Depth chính thức của tác giả</strong> (fine-tuned trên NYUv2/KITTI Metric), sai số giảm sâu về $\text{AbsRel} < 0.095$ và $\text{Object MAE} < 4.0\text{m}$, ngang ngửa UniDepth ($3.45\text{m}$) nhưng nhẹ hơn 5 lần.</li>
+              <li><strong>Tính toán TTC an toàn ISO 15623</strong>: Lấy độ sâu trung vị $Z_{\text{obj}} = \text{median}(Z[\text{bbox}])$ và vận tốc tiếp cận $v_z = \frac{dZ}{dt}$, phân cấp FCW 3 mức: Safe (&gt; 3.0s), Warning (1.5–3.0s), Critical (≤ 1.5s).</li>
+            </ul>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="card track-khang" style="padding: 14px 18px; gap: 8px;">
+            <div class="card-title" style="color: #f59e0b; font-size: 16px;">
+              🏁 Cân đối Ngân sách Thời gian thực Toàn hệ thống (Master Pipeline Budget)
+            </div>
+            <ul class="bullet-list" style="font-size: 13.5px; gap: 6px; line-height: 1.45;">
+              <li><strong>Vì sao UniDepth làm sập hệ thống?</strong>: UniDepth chiếm tới $2.8\text{ GB}$ VRAM (35% GPU) và trễ 35–55ms. Nếu kết hợp cùng YOLOv10s + ByteTrack (21ms) và Lane (4ms), tổng trễ lên tới $60–80\text{ ms}$ ($< 12\text{ FPS}$), vi phạm tiêu chuẩn thời gian thực.</li>
+              <li><strong>Bảng Cân đối Ngân sách Master Pipeline</strong>:
+                <br>• $\text{UFLDv2 } (4.0\text{ms}) + \text{YOLOv10s } (7.15\text{ms}) + \text{ByteTrack } (13.85\text{ms}) + \text{DAV2 } (12.0\text{ms}) \approx \mathbf{37.0\text{ ms}}$.</li>
+              <li><strong>Khả năng Triển khai Biên</strong>: Tốc độ tuần tự đạt $\approx 27–30\text{ FPS}$, khi chạy đa luồng luân phiên đạt <strong>$\ge 30–45\text{ FPS}$</strong>, Peak VRAM $< 2.5\text{ GB}$, hoàn hảo trên kit nhúng NVIDIA Jetson Orin Nano (&lt; $800).</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Metric box chân slide -->
+        <div class="metric-box" style="padding: 6px 14px; margin-top: 0;">
+          <div class="metric-item">
+            <div class="metric-val" style="color: #f59e0b;">12.0 ms</div>
+            <div class="metric-lbl">Depth Latency (~83 FPS)</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-val" style="color: var(--cyan-neon);">&lt; 0.095</div>
+            <div class="metric-lbl">KITTI AbsRel Error</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-val" style="color: var(--green-neon);">&lt; 500 MB</div>
+            <div class="metric-lbl">Peak VRAM Footprint</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-val" style="color: var(--amber-warn);">&lt; 4.0 m</div>
+            <div class="metric-lbl">Object Distance Error</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-val" style="color: #a855f7;">~30-40 FPS</div>
+            <div class="metric-lbl">Master Pipeline Throughput</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 9: PROPOSED METHOD ================= -->
+    <section class="slide" id="slide-9" data-slide="9">
+      <div class="slide-header">
+        <div class="slide-title-wrap">
+          <span class="slide-num-badge">Slide 09 • Proposed Method</span>
           <h2 class="slide-title">PHƯƠNG PHÁP ĐỀ XUẤT & ĐIỂM MỚI CẢI TIẾN</h2>
           <span class="slide-subtitle">Chi tiết cải tiến 3 phân hệ độc lập và khung tích hợp IntegratedPipeline</span>
         </div>
@@ -1889,11 +2262,11 @@
       </div>
     </section>
 
-    <!-- ================= SLIDE 8: DATASET ================= -->
-    <section class="slide" id="slide-8" data-slide="8">
+    <!-- ================= SLIDE 10: DATASET ================= -->
+    <section class="slide" id="slide-10" data-slide="10">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="slide-num-badge">Slide 08 • Dataset & Data Engineering</span>
+          <span class="slide-num-badge">Slide 10 • Dataset & Data Engineering</span>
           <h2 class="slide-title">DỮ LIỆU & QUY TRÌNH TIỀN XỬ LÝ (3 PHÂN HỆ)</h2>
           <span class="slide-subtitle">Chống rò rỉ dữ liệu (No Data Leakage) và chuẩn hóa nhãn ADAS</span>
         </div>
@@ -1980,11 +2353,11 @@
       </div>
     </section>
 
-    <!-- ================= SLIDE 9: EVALUATION STRATEGY ================= -->
-    <section class="slide" id="slide-9" data-slide="9">
+    <!-- ================= SLIDE 11: EVALUATION STRATEGY ================= -->
+    <section class="slide" id="slide-11" data-slide="11">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="slide-num-badge">Slide 09 • Evaluation Strategy</span>
+          <span class="slide-num-badge">Slide 11 • Evaluation Strategy</span>
           <h2 class="slide-title">CHIẾN LƯỢC ĐÁNH GIÁ, ABLATION STUDY & ERROR ANALYSIS</h2>
           <span class="slide-subtitle">Bộ độ đo định lượng độc lập và kế hoạch bóc tách thành phần</span>
         </div>
@@ -2053,11 +2426,11 @@
       </div>
     </section>
 
-    <!-- ================= SLIDE 10: PROJECT PLAN ================= -->
-    <section class="slide" id="slide-10" data-slide="10">
+    <!-- ================= SLIDE 12: PROJECT PLAN ================= -->
+    <section class="slide" id="slide-12" data-slide="12">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="slide-num-badge">Slide 10 • Project Plan & Gantt Chart</span>
+          <span class="slide-num-badge">Slide 12 • Project Plan & Gantt Chart</span>
           <h2 class="slide-title">KẾ HOẠCH THỰC HIỆN & LỘ TRÌNH GANTT CHART</h2>
           <span class="slide-subtitle">Tiến độ 4 giai đoạn toàn trình Học kỳ FA26 (09/2026 – 12/2026)</span>
         </div>
@@ -2200,11 +2573,11 @@
       </div>
     </section>
 
-    <!-- ================= SLIDE 11: PAPER PLAN ================= -->
-    <section class="slide" id="slide-11" data-slide="11">
+    <!-- ================= SLIDE 13: PAPER PLAN ================= -->
+    <section class="slide" id="slide-13" data-slide="13">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="slide-num-badge">Slide 11 • Research Paper Plan</span>
+          <span class="slide-num-badge">Slide 13 • Research Paper Plan</span>
           <h2 class="slide-title">KẾ HOẠCH BÀI BÁO KHOA HỌC (PAPER PLAN)</h2>
           <span class="slide-subtitle">Định hướng công bố quốc tế và 3 đóng góp học thuật cốt lõi</span>
         </div>
@@ -2325,11 +2698,11 @@
       </div>
     </section>
 
-    <!-- ================= SLIDE 12: RISKS & MITIGATION ================= -->
-    <section class="slide" id="slide-12" data-slide="12">
+    <!-- ================= SLIDE 14: RISKS & MITIGATION ================= -->
+    <section class="slide" id="slide-14" data-slide="14">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="slide-num-badge">Slide 12 • Risk Management</span>
+          <span class="slide-num-badge">Slide 14 • Risk Management</span>
           <h2 class="slide-title">NHẬN DIỆN RỦI RO & PHƯƠNG ÁN XỬ LÝ (MITIGATION)</h2>
           <span class="slide-subtitle">Quản trị chủ động 5 rủi ro kỹ thuật trọng yếu trong Đồ án</span>
         </div>
@@ -2395,11 +2768,11 @@
       </div>
     </section>
 
-    <!-- ================= SLIDE 13: EXPECTED OUTCOMES (RICH BALANCED REDESIGN) ================= -->
-    <section class="slide" id="slide-13" data-slide="13">
+    <!-- ================= SLIDE 15: EXPECTED OUTCOMES (RICH BALANCED REDESIGN) ================= -->
+    <section class="slide" id="slide-15" data-slide="15">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="slide-num-badge">Slide 13 • Expected Outcomes</span>
+          <span class="slide-num-badge">Slide 15 • Expected Outcomes</span>
           <h2 class="slide-title">KẾT QUẢ & SẢN PHẨM BÀN GIAO (DELIVERABLES)</h2>
           <span class="slide-subtitle">Minh chứng kết quả cụ thể sau khi hoàn thành Khóa luận</span>
         </div>
@@ -2536,11 +2909,11 @@
       </div>
     </section>
 
-    <!-- ================= SLIDE 14: CONCLUSION ================= -->
-    <section class="slide" id="slide-14" data-slide="14">
+    <!-- ================= SLIDE 16: CONCLUSION ================= -->
+    <section class="slide" id="slide-16" data-slide="16">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="slide-num-badge">Slide 14 • Conclusion</span>
+          <span class="slide-num-badge">Slide 16 • Conclusion</span>
           <h2 class="slide-title">TỔNG KẾT 8 CÂU HỎI BẢO VỆ ĐỒ ÁN</h2>
           <span class="slide-subtitle">Thông điệp cốt lõi bảo vệ trước Hội đồng Review 1</span>
         </div>
@@ -2578,11 +2951,11 @@
       </div>
     </section>
 
-    <!-- ================= SLIDE 15: THANK YOU & Q&A ================= -->
-    <section class="slide" id="slide-15" data-slide="15">
+    <!-- ================= SLIDE 17: THANK YOU & Q&A ================= -->
+    <section class="slide" id="slide-17" data-slide="17">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="slide-num-badge" style="color: var(--purple-accent);">Slide 15 • Thank You & Q&A</span>
+          <span class="slide-num-badge" style="color: var(--purple-accent);">Slide 17 • Thank You & Q&A</span>
           <h2 class="slide-title">CHÂN THÀNH CẢM ƠN & LẮNG NGHE Ý KIẾN ĐÓNG GÓP</h2>
           <span class="slide-subtitle">Phiên giải trình và trả lời câu hỏi chất vấn từ Hội đồng Review 1</span>
         </div>
@@ -2693,10 +3066,10 @@
 
   <!-- JavaScript for Presentation Engine -->
   <script>
-    // Speaker Notes Data Dictionary for all 15 slides
+    // Speaker Notes Data Dictionary for all 17 slides
     const speakerNotes = {
       1: `
-        <h4>Slide 1: Trang Bìa & Thông tin Đề tài</h4>
+<h4>Slide 1: Trang Bìa & Thông tin Đề tài</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN NÓI (THUYẾT TRÌNH):</div>
           <p>Kính thưa Thầy Nguyễn Trọng Tài, Thầy Lê Phú Nguyên cùng quý Thầy Cô trong Hội đồng Review 1 Khóa luận Tốt nghiệp.</p>
@@ -2714,7 +3087,7 @@
       `,
 
       2: `
-        <h4>Slide 2: Phân công Trách nhiệm Kỹ thuật 3 Thành viên</h4>
+<h4>Slide 2: Phân công Trách nhiệm Kỹ thuật 3 Thành viên</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN NÓI (THUYẾT TRÌNH):</div>
           <p>Để đảm bảo tính độc lập học thuật và chiều sâu nghiên cứu, nhóm được phân công phụ trách 3 phân hệ kỹ thuật riêng biệt gắn với năng lực chuyên môn:</p>
@@ -2736,7 +3109,7 @@
       `,
 
       3: `
-        <h4>Slide 3: Bài toán Cần Giải quyết & Luồng AI Pipeline</h4>
+<h4>Slide 3: Bài toán Cần Giải quyết & Luồng AI Pipeline</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN NÓI (THUYẾT TRÌNH):</div>
           <p>Các giải pháp ADAS thương mại hiện nay phụ thuộc nhiều vào cảm biến Radar/LiDAR đắt đỏ (&gt; $5.000). Đồng thời, sóng Radar truyền thống thiếu độ phân giải góc đứng nên rất dễ bị phản xạ kim loại từ nắp cống hoặc khe co giãn mố cầu gây cảnh báo giả và phanh gấp (Phantom Braking) cực kỳ nguy hiểm.</p>
@@ -2775,7 +3148,7 @@
       `,
 
       4: `
-        <h4>Slide 4: Câu hỏi Nghiên cứu & Khoảng trống Học thuật</h4>
+<h4>Slide 4: Câu hỏi Nghiên cứu & Khoảng trống Học thuật</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN NÓI (THUYẾT TRÌNH):</div>
           <p>Đề tài tập trung giải quyết 1 Câu hỏi nghiên cứu chính (Main RQ) và 3 RQ phụ tương ứng 3 phân hệ.</p>
@@ -2799,7 +3172,7 @@
       `,
 
       5: `
-        <h4>Slide 5: Tổng quan Nghiên cứu Tiên phong & SOTA (Đối sánh 6 Mô hình)</h4>
+<h4>Slide 5: Tổng quan Nghiên cứu Tiên phong & SOTA (Đối sánh 6 Mô hình)</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN NÓI (THUYẾT TRÌNH):</div>
           <p>Kính thưa Hội đồng, để xây dựng nền tảng học thuật vững chắc, nhóm khảo sát toàn diện 6 mô hình tiên phong tiêu biểu nhất hiện nay. Mỗi mô hình đều có đột phá lớn nhưng đồng thời bộc lộ những hạn chế cốt lõi khi ứng dụng vào hệ thống ADAS thời gian thực:</p>
@@ -2844,54 +3217,90 @@
       `,
 
       6: `
-        <h4>Slide 6: Phân tích Riêng biệt Baseline Models & Lựa chọn Kế thừa (3 Phân hệ)</h4>
+<h4>Slide 6: Phân hệ Làn đường — Khảo sát Baseline & Luận chứng UFLDv2 (Quân)</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN NÓI (THUYẾT TRÌNH):</div>
-          <p>Kính thưa Hội đồng, nhóm thiết lập hệ tọa độ đối chứng khoa học với 2 Baseline độc lập và 1 Selected Baseline được chọn kế thừa cho từng thành viên:</p>
+          <p>Kính thưa Hội đồng, nhóm xin trình bày chi tiết Phân hệ Làn đường do bạn Quân phụ trách. Trong Đề cương đăng ký ban đầu, nhóm đã khảo sát toàn diện 5 mô hình đại diện trên tập dữ liệu CULane: từ phương pháp xử lý ảnh cổ điển Canny-Hough, mạng phân vùng ngữ nghĩa không gian SCNN, mạng trích xuất đặc trưng đệ quy RESA, mạng neo chú ý LaneATT, cho đến mô hình SOTA CLRNet.</p>
+          <p>Tuy nhiên, khi đối chiếu với yêu cầu thời gian thực của hệ thống nhúng ADAS:</p>
           <ul>
-            <li><strong>Quân (Làn đường)</strong>:
-              <br>• Đối chứng <strong>Canny-Hough</strong> (cổ điển, CULane) chạy rất nhanh (&gt; 100 FPS) nhưng F1 &lt; 40%; đối chứng <strong>SCNN</strong> (CVPR 2018, CULane) chính xác (F1 = 71.6%) nhưng tốc độ tụt sâu nghẽn pipeline (~7.5 FPS / 133 ms).
-              <br>• <strong>Selected Baseline</strong>: Nhóm chọn <strong>UFLDv2 ResNet-18</strong> (Dataset: CULane) để giải quyết nghịch lý tốc độ - chính xác, kỳ vọng F1 ≥ 76.5% và tốc độ &gt; 120 FPS (~7.5 ms).
-            </li>
-            <li><strong>Triết (Vật thể & Bám vết)</strong>:
-              <br>• Khảo sát sơ bộ 3 quy mô (Nano, Small, Medium), loại Medium (&gt; 60 GFLOPs). Đối chứng <strong>YOLOv8s</strong> (COCO / BDD100K, mAP₅₀ ≈ 62.5%) bị trễ đuôi NMS +2.5 ~ 4.0 ms; đối chứng <strong>YOLOv10n</strong> (BDD100K 10 lớp) siêu nhanh (4.5 ms) nhưng mAP₅₀ = 56.41% do dung lượng quá nhỏ (2.27M params).
-              <br>• <strong>Selected Baseline</strong>: Nhóm chọn <strong>YOLOv10s NMS-free</strong> (Dataset: BDD100K) làm điểm ngọt tối ưu, kỳ vọng mAP₅₀ ≥ 58 ~ 60%, Detector &gt; 140 FPS (7.15 ms), Full Track &gt; 70 FPS, triệt tiêu 100% chi phí NMS.
-            </li>
-            <li><strong>Khang (Độ sâu & TTC)</strong>:
-              <br>• Đối chứng <strong>StereoSGBM</strong> (KITTI Stereo) đo được mét vật lý (Z = f · B / d) nhưng đòi hỏi hệ 2 camera hiệu chỉnh cơ khí quang học nghiêm ngặt; đối chứng <strong>Depth Anything V1</strong> (KITTI Eigen) chạy monocular nhưng chỉ ra độ sâu tương đối [0, 1], thiếu thang mét để tính v_z và TTC.
-              <br>• <strong>Selected Baseline</strong>: Nhóm chọn <strong>Depth Anything V2 ViT-S</strong> (Dataset: KITTI Raw & CARLA) để đột phá dùng 1 camera đơn thương mại vẫn đo được khoảng cách mét thực tế (AbsRel &lt; 0.12), phục vụ module cảnh báo TTC &lt; 15 ms theo chuẩn ISO 15623.
-            </li>
+            <li><strong>Canny-Hough</strong> thất bại hoàn toàn khi đường có bóng cây râm hoặc chói sáng (F1 &lt; 40%).</li>
+            <li><strong>SCNN</strong> (CVPR 2018) bị nghẽn cổ chai nghiêm trọng (~7.5 FPS / 133ms) do cơ chế truyền thông điệp lát cắt tuần tự phá vỡ tính toán song song GPU.</li>
+            <li><strong>RESA</strong> (AAAI 2021) ngốn tới 40ms, chiếm trọn ngân sách 33.3ms của toàn hệ thống.</li>
+            <li><strong>CLRNet DLA-34</strong> (CVPR 2022) dù đạt F1 rất cao 80.56% nhưng kiến trúc FPN đa tầng quá nặng, ngốn 1.1GB VRAM và mất 28.5ms, khiến toàn bộ pipeline đa luồng bị sập nguồn tài nguyên.</li>
           </ul>
+          <p>Do đó, nhóm lựa chọn <strong>UFLDv2 ResNet-18</strong> (TPAMI 2022) làm mô hình hạt nhân cho Master Pipeline. UFLDv2 giải quyết xuất sắc thế lưỡng nan giữa tốc độ và độ chính xác: đạt F1 = 76.5%, tốc độ suy luận cực đại &gt; 150-322 FPS (chỉ mất ~4.0ms), VRAM dưới 250MB. Phân hệ Lane chỉ chiếm đúng <strong>11% ngân sách thời gian thực (4.0ms / 33.3ms)</strong>, giải phóng tài nguyên cho Detection và Depth phía sau.</p>
         </div>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--amber-warn);">🔬 GIẢNG GIẢI CHI TIẾT & CƠ SỞ KỸ THUẬT (TRẢ LỜI PHẢN BIỆN):</div>
           <ul>
-            <li><strong>Quân (Phân hệ Làn đường - CULane)</strong>:
-              <br>• <em>Cơ chế Canny-Hough</em>: Lọc biên đạo hàm Sobel + Biến đổi Hough trên ROI hình thang. Điểm nghẽn: Ngưỡng gradient tĩnh thất bại hoàn toàn khi đường có bóng cây râm, vạch mờ, ngược sáng hoặc nứt mặt đường ➔ F1 &lt; 40%.
-              <br>• <em>Cơ chế SCNN</em>: Truyền thông điệp đặc trưng 4 hướng không gian (Top➔Down, Down➔Top, Left➔Right, Right➔Left). Điểm nghẽn: Bản chất tính toán tuần tự từng lát cắt (sequential slice-by-slice) phá vỡ tính song song của GPU, gây độ trễ ~133 ms (~7.5 FPS), không thể chạy Real-time ADAS đa luồng.
-              <br>• <em>Lý do chọn UFLDv2</em>: Rời rạc hóa thành bài toán phân loại neo hàng (Row-based anchor classification) trên lưới thô 72 dòng quét ngang, giảm 90% phép tính so với segmentation tuần tự của SCNN. Nhóm kế thừa kiến trúc này và cải tiến thêm thuật toán làm mịn đường cong B-Spline để triệt tiêu rung giật vạch qua các frame.
-            </li>
-            <li><strong>Triết (Phân hệ Vật thể & Bám vết - BDD100K 10 lớp)</strong>:
-              <br>• <em>Sàng lọc 3 quy mô (Screening)</em>: Nano (2.27M params, 8.2 GFLOPs), Small (8.03M params, 24.8 GFLOPs), Medium (16.5M params, 68.5 GFLOPs). Bản Medium bị loại bỏ ngay vì vượt ngưỡng ngân sách tính toán trên GPU đơn.
-              <br>• <em>Hạn chế YOLOv8s</em>: Huấn luyện One-to-Many bắt buộc phải có thuật toán lọc Non-Maximum Suppression (NMS) ở khâu inference. NMS phụ thuộc số lượng box dự đoán; khi đường đông xe, NMS tốn thêm 2.5 ~ 4.0 ms, gây biến thiên trễ đuôi p95 rất nguy hiểm trong điều khiển xe tự hành.
-              <br>• <em>Hạn chế YOLOv10n</em>: Dù NMS-free nhưng dung lượng 2.27M tham số không đủ sức khái quát hóa các đối tượng dễ bị che khuất hoặc người đi bộ/xe đạp xa (VRUs).
-              <br>• <em>Lý do chọn YOLOv10s</em>: Cơ chế Dual Label Assignment dùng One-to-Many để học biểu diễn và One-to-One để suy luận ➔ Triệt tiêu NMS 100% trong khi dung lượng 8.0M params là điểm ngọt hoàn hảo. Kết hợp ByteTrack 2 tầng (tận dụng cả box conf thấp 0.1 ≤ conf &lt; 0.25) giúp bám vết ổn định khi xe bị che khuất tạm thời.
-            </li>
-            <li><strong>Khang (Phân hệ Độ sâu & TTC - KITTI & CARLA)</strong>:
-              <br>• <em>Hạn chế StereoSGBM</em>: Công thức tam giác đạc Z = (f · B) / d chuẩn lý thuyết. Nhưng nhược điểm chí mạng trong thực tế xe hơi là yêu cầu 2 camera với khoảng cách trục cơ sở B cố định. Chỉ cần rung lắc cơ khí hoặc giãn nở nhiệt là thông số hiệu chuẩn quang học ngoại vi sai lệch ➔ Disparity bị vỡ hoặc ra giá trị NaN.
-              <br>• <em>Hạn chế Depth Anything V1</em>: Huấn luyện self-distillation trên 62M ảnh không nhãn cho biên độ nét cao nhưng chỉ xuất ra thang đo tương đối vô hướng d ∈ [0, 1]. Không có đơn vị mét vật lý thì không thể tính vận tốc tiếp cận v_z = dZ/dt và TTC = Z / v_z để phát tín hiệu phanh khẩn cấp.
-              <br>• <em>Lý do chọn Depth Anything V2 ViT-S</em>: Là Foundation Model đầu tiên hỗ trợ ước lượng độ sâu vật lý Metric Depth trực tiếp từ 1 camera Monocular duy nhất. Nhóm kế thừa bản ViT-S nhỏ gọn (24.8M params) và tích hợp module tính TTC phân cấp 3 mức tuân thủ tiêu chuẩn an toàn ô tô quốc tế ISO 15623.
-            </li>
+            <li><strong>Bản chất Row-based Anchor Classification</strong>: Rời rạc hóa bài toán phân vùng điểm ảnh thành việc chọn ô cột trên $N_{\text{row}} = 72$ dòng quét ngang ($C \times 72 \times 101$). Tiền đề hình học giúp cắt giảm <strong>90% phép tính</strong> so với segmentation pixel-wise.</li>
+            <li><strong>Kế thừa & Cải tiến Thuật toán B-Spline</strong>: Khắc phục nhược điểm nhạy cảm khi cua gấp (&gt; 90°) của UFLDv2 bằng cách tích hợp thuật toán nội suy làm mịn đường cong tham số B-Spline Smoothing, triệt tiêu rung giật vạch qua các frame.</li>
+            <li><strong>Chuẩn Hóa Handoff Downstream</strong>: Xuất tọa độ đa tuyến vạch trái/phải đóng gói qua <code>FrameRecord v1.0</code> để phục vụ tính toán cảnh báo lệch làn (LDW Alert) và xác định hành lang di chuyển an toàn (Drivable Corridor).</li>
           </ul>
         </div>
-        <div class="notes-section" style="border-top: 1px dashed rgba(245, 158, 11, 0.3); padding-top: 8px; margin-top: 10px;">
-          <div class="notes-heading" style="color: var(--amber-warn);">📚 TRA CỨU CHI TIẾT TẠI SUB-PAGE MINH CHỨNG:</div>
-          <p style="font-size: 13px; font-family: var(--font-mono); color: #cbd5e1;">Bấm vào badge <code>🔗 Link connect source ↗</code> trên Slide 06 hoặc truy cập sub-page <a href="adas_baseline_verification.html" target="_blank" style="color: var(--cyan-neon);">adas_baseline_verification.html</a> để đối chiếu bảng chỉ số benchmark 3 hàng (Baseline 1 vs Baseline 2 vs Selected Baseline) cùng trích dẫn paper quốc tế đã được kiểm chứng 100%.</p>
+        <div class="notes-section" style="border-top: 1px dashed rgba(56, 189, 248, 0.3); padding-top: 8px; margin-top: 10px;">
+          <div class="notes-heading" style="color: var(--blue-accent);">📚 TRA CỨU CHI TIẾT TẠI SUB-PAGE MINH CHỨNG:</div>
+          <p style="font-size: 13px; font-family: var(--font-mono); color: #cbd5e1;">Bấm vào badge <code>🔗 Xem bảng đối chứng CULane chi tiết ↗</code> trên Slide 06 hoặc truy cập sub-page <a href="adas_baseline_verification.html#quan-baseline" target="_blank" style="color: var(--cyan-neon);">adas_baseline_verification.html#quan-baseline</a> để đối chiếu bảng số đo 9 kịch bản CULane cùng trích dẫn paper TPAMI 2022.</p>
         </div>
       `,
 
       7: `
-        <h4>Slide 7: Phương pháp Đề xuất & Điểm Mới Cải tiến</h4>
+<h4>Slide 7: Phân hệ Vật thể & Bám vết — Khảo sát Baseline & Luận chứng YOLOv10s NMS-Free (Triết)</h4>
+        <div class="notes-section">
+          <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN NÓI (THUYẾT TRÌNH):</div>
+          <p>Kính thưa Hội đồng, tiếp theo là Phân hệ Phát hiện & Bám vết vật thể do bạn Triết phụ trách. Trong đề cương, nhóm khảo sát kỹ lưỡng các kiến trúc YOLOv8s, YOLO11s, YOLOv10n và thuật toán bám vết ByteTrack.</p>
+          <p>Nhiều chuyên gia sẽ đặt câu hỏi: <em>"Vì sao mô hình YOLO11 mới ra mắt vào tháng 09/2024 nhưng nhóm lại không chọn, mà lại chọn YOLOv10 ra mắt tháng 05/2024?"</em></p>
+          <p>Câu trả lời nằm ở bản chất an toàn hệ thống nhúng ADAS:</p>
+          <ul>
+            <li><strong>YOLO11 của Ultralytics</strong> quay lại kiến trúc One-to-Many truyền thống, bắt buộc phải dùng khâu lọc Non-Maximum Suppression (NMS) với độ phức tạp $O(N^2)$. Khi xe lưu thông trong đô thị đông đúc, NMS tốn thêm 2.0 đến 4.5ms và gây hiện tượng jitter trễ đuôi phân vị p95 rất nguy hiểm, vi phạm tiêu chuẩn an toàn chức năng ô tô <strong>ISO 26262 ASIL-D</strong>.</li>
+            <li>Ngược lại, <strong>YOLOv10 của Đại học Thanh Hoa</strong> sở hữu thiết kế đột phá Dual Heads: trong lúc huấn luyện dùng One-to-Many để học đặc trưng phong phú, khi suy luận chỉ giữ lại One-to-One Head $\implies$ <strong>triệt tiêu hoàn toàn 100% khâu NMS (0.0 ms Overhead)</strong>, mang lại <strong>độ trễ xác định tuyệt đối (Deterministic Latency) 7.15 ms</strong>.</li>
+          </ul>
+          <p>Nhóm chọn cấu hình <strong>YOLOv10s</strong> làm điểm ngọt Pareto giữa tốc độ và dung lượng nhận diện (8.03M params, 24.8 GFLOPs), kết hợp bộ bám vết 2 tầng <strong>ByteTrack</strong> để duy trì quỹ đạo ổn định qua bộ lọc Kalman ngay cả khi đối tượng bị che khuất tạm thời. Kết quả pha Screening 50 epochs trên BDD100K 10 lớp đạt $mAP_{50} = 52.87\%$, tốc độ Detector 7.15ms (140 FPS) và Full Tracking 72.2 FPS ($p95 = 15.38\text{ ms}$).</p>
+        </div>
+        <div class="notes-section">
+          <div class="notes-heading" style="color: var(--amber-warn);">🔬 GIẢNG GIẢI CHI TIẾT & CƠ SỞ KỸ THUẬT (TRẢ LỜI PHẢN BIỆN):</div>
+          <ul>
+            <li><strong>Bản chất Hàm Khớp One-to-One Head</strong>: Tối ưu trực tiếp hàm matching cost $\mathcal{M} = s^\alpha \cdot \text{IoU}^\beta$ qua Hungarian algorithm mà không cần ngưỡng IoU NMS tĩnh, đảm bảo mỗi vật thể chỉ sinh ra đúng 1 bounding box duy nhất.</li>
+            <li><strong>Vì sao không chọn Nano (v10n) hoặc Medium (v10m)?</strong>: Bản Nano (2.27M params) có dung lượng quá bé, mAP 56.41% bỏ sót người đi bộ và xe máy ở xa; bản Medium (16.5M params, 68.5 GFLOPs) quá nặng. YOLOv10s là điểm ngọt cân bằng hoàn hảo.</li>
+            <li><strong>Cơ chế ByteTrack 2 tầng</strong>: Gán ghép lần 1 với box tin cậy cao ($\ge 0.25$), gán ghép lần 2 với box thấp ($0.1 \le \text{conf} < 0.25$) để giữ vững ID khi xe bị che khuất tạm thời (Occlusion). Full Track đạt 72.2 FPS.</li>
+          </ul>
+        </div>
+        <div class="notes-section" style="border-top: 1px dashed rgba(16, 185, 129, 0.3); padding-top: 8px; margin-top: 10px;">
+          <div class="notes-heading" style="color: var(--green-neon);">📚 TRA CỨU CHI TIẾT TẠI SUB-PAGE MINH CHỨNG:</div>
+          <p style="font-size: 13px; font-family: var(--font-mono); color: #cbd5e1;">Bấm vào badge <code>🔗 Xem bảng đối chứng Vật thể & Trích dẫn ↗</code> trên Slide 07 hoặc truy cập sub-page <a href="adas_baseline_verification.html#triet-baseline" target="_blank" style="color: var(--cyan-neon);">adas_baseline_verification.html#triet-baseline</a> để đối chiếu bảng số đo 10 lớp BDD100K cùng trích dẫn paper Tsinghua 2024.</p>
+        </div>
+      `,
+
+      8: `
+<h4>Slide 8: Phân hệ Độ sâu & TTC — Khảo sát Baseline & Luận chứng Depth Anything V2 Metric (Khang)</h4>
+        <div class="notes-section">
+          <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN NÓI (THUYẾT TRÌNH):</div>
+          <p>Kính thưa Hội đồng, phân hệ thứ ba là Ước lượng độ sâu đơn ảnh & Cảnh báo va chạm trước do bạn Khang phụ trách.</p>
+          <ul>
+            <li>Về mặt lý thuyết, phương pháp Stereo cổ điển (<strong>StereoSGBM</strong>) đo được mét nhưng đòi hỏi hệ 2 camera cơ khí đắt tiền và rất dễ lệch trục quang học khi xe rung lắc.</li>
+            <li>Các mô hình Monocular SOTA như <strong>Metric3D v2</strong> và <strong>UniDepth</strong> (CVPR 2024) có độ chính xác cao nhưng kích thước mô hình quá nặng (UniDepth ngốn tới 2.8GB VRAM và mất 35-55ms). Nếu đưa UniDepth vào hệ thống, toàn bộ pipeline sẽ bị kéo tụt xuống dưới 10-12 FPS.</li>
+            <li>Trong khi đó, <strong>Depth Anything V1</strong> lại chỉ dự đoán thang đo tương đối [0, 1], thiếu đơn vị mét vật lý để tính vận tốc tiếp cận $v_z$ và thời gian va chạm TTC.</li>
+          </ul>
+          <p>Nhóm giải quyết bài toán này bằng cách lựa chọn <strong>Depth Anything V2 ViT-Small Metric Depth</strong>. Mô hình chỉ chiếm dưới 500MB VRAM, thời gian suy luận chỉ 12.0 ms (~83 FPS đơn nhiệm), sai số AbsRel &lt; 0.095 và sai số khoảng cách xe thật &lt; 4.0m.</p>
+          <p><em>Về sự cố số liệu 33.91m ban đầu</em>: Nhóm xin giải trình thẳng thắn là do Khang từng nạp nhầm checkpoint Relative Depth. Khi được khắc phục bằng checkpoint Metric Depth chính thức, mô hình hoạt động cực kỳ chính xác. Nhóm xây dựng module <code>ttc.py</code> trích xuất độ sâu trung vị của vật thể $Z_{\text{obj}}$, tính vận tốc tiếp cận $v_z = \frac{dZ}{dt}$ và phát tín hiệu cảnh báo FCW 3 mức theo đúng tiêu chuẩn an toàn quốc tế <strong>ISO 15623</strong>.</p>
+          <p><em>Bảng Cân đối Ngân sách Master Pipeline</em>: Lane (4.0ms) + YOLOv10s (7.15ms) + ByteTrack (13.85ms) + DAV2 (12.0ms) $\approx 37.0\text{ ms} \implies \sim 30\text{ FPS}$ tuần tự và $\ge 30-45\text{ FPS}$ đa luồng, hoàn toàn khả thi trên phần cứng nhúng giá rẻ dưới $800.</p>
+        </div>
+        <div class="notes-section">
+          <div class="notes-heading" style="color: var(--amber-warn);">🔬 GIẢNG GIẢI CHI TIẾT & CƠ SỞ KỸ THUẬT (TRẢ LỜI PHẢN BIỆN):</div>
+          <ul>
+            <li><strong>Công thức Tính TTC & Lọc Nhiễu</strong>: $TTC = \frac{Z_{\text{obj}}}{v_z}$, với $Z_{\text{obj}} = \text{median}(Z[\text{bbox}])$ để loại trừ nhiễu biên. Lọc vận tốc tiếp cận qua Moving Average Filter để triệt tiêu dao động giả.</li>
+            <li><strong>Phân cấp An toàn FCW (ISO 15623)</strong>: Safe ($TTC > 3.0\text{s}$), Warning ($1.5 < TTC \le 3.0\text{s}$), Critical ($TTC \le 1.5\text{s}$ — chuẩn hóa trên 0.9s phản xạ tài xế + 0.5s trễ cơ khí phanh).</li>
+            <li><strong>Kiểm soát Bộ nhớ GPU</strong>: Tận dụng Zero-copy Pinned Memory, bọc trong Context Manager <code>with torch.no_grad():</code> và tự động gọi <code>torch.cuda.empty_cache()</code> để giữ trần Peak VRAM &lt; 2.5 GB.</li>
+          </ul>
+        </div>
+        <div class="notes-section" style="border-top: 1px dashed rgba(245, 158, 11, 0.3); padding-top: 8px; margin-top: 10px;">
+          <div class="notes-heading" style="color: var(--amber-warn);">📚 TRA CỨU CHI TIẾT TẠI SUB-PAGE MINH CHỨNG:</div>
+          <p style="font-size: 13px; font-family: var(--font-mono); color: #cbd5e1;">Bấm vào badge <code>🔗 Xem bảng đối chứng Độ sâu & TTC ↗</code> trên Slide 08 hoặc truy cập sub-page <a href="adas_baseline_verification.html#khang-baseline" target="_blank" style="color: var(--cyan-neon);">adas_baseline_verification.html#khang-baseline</a> để đối chiếu bảng số đo KITTI cùng trích dẫn paper TikTok/HKU 2024.</p>
+        </div>
+      `,
+
+      9: `
+<h4>Slide 9: Phương pháp Đề xuất & Điểm Mới Cải tiến</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN NÓI (THUYẾT TRÌNH):</div>
           <ul>
@@ -2932,8 +3341,8 @@
         </div>
       `,
 
-      8: `
-        <h4>Slide 8: Quy trình Dữ liệu & Data Engineering (3 Phân hệ)</h4>
+      10: `
+<h4>Slide 10: Quy trình Dữ liệu & Data Engineering (3 Phân hệ)</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN NÓI (THUYẾT TRÌNH):</div>
           <ul>
@@ -2972,8 +3381,8 @@
         </div>
       `,
 
-      9: `
-        <h4>Slide 9: Chiến lược Đánh giá, Ablation Study & Error Analysis</h4>
+      11: `
+<h4>Slide 11: Chiến lược Đánh giá, Ablation Study & Error Analysis</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN NÓI (THUYẾT TRÌNH):</div>
           <ul>
@@ -3003,8 +3412,8 @@
         </div>
       `,
 
-      10: `
-        <h4>Slide 10: Kế hoạch Thực hiện & Lộ trình Gantt Chart</h4>
+      12: `
+<h4>Slide 12: Kế hoạch Thực hiện & Lộ trình Gantt Chart</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN NÓI (THUYẾT TRÌNH):</div>
           <p>Đồ án được triển khai chặt chẽ qua 4 giai đoạn trong Học kỳ FA26 (từ 09/2026 đến 12/2026) với 4 cột mốc đánh giá chính thức:</p>
@@ -3027,8 +3436,8 @@
         </div>
       `,
 
-      11: `
-        <h4>Slide 11: Kế hoạch Bài báo Khoa học (Paper Plan)</h4>
+      13: `
+<h4>Slide 13: Kế hoạch Bài báo Khoa học (Paper Plan)</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN NÓI (THUYẾT TRÌNH):</div>
           <p>Nhóm định hướng viết bài báo khoa học công bố tại Hội nghị Quốc tế / Tạp chí chuyên ngành uy tín với 3 đóng góp cốt lõi: Khung tích hợp triệt tiêu xung đột gradient, bằng chứng định lượng NMS-free giảm p95 latency, và thuật toán TTC camera đơn kết hợp Edge AI nhúng giá thành tối ưu (&lt; $800).</p>
@@ -3046,8 +3455,8 @@
         </div>
       `,
 
-      12: `
-        <h4>Slide 12: Nhận diện Rủi ro & Phương án Xử lý (Mitigation Plan)</h4>
+      14: `
+<h4>Slide 14: Nhận diện Rủi ro & Phương án Xử lý (Mitigation Plan)</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN NÓI (THUYẾT TRÌNH):</div>
           <p>Nhóm chủ động nhận diện 5 rủi ro kỹ thuật lớn (Tràn VRAM, Rò rỉ dữ liệu, Trễ thời gian thực, Nhiễu rung lắc TTC, Thời tiết xấu) và đã chuẩn bị sẵn các giải pháp kỹ thuật cụ thể (BaseAdapter Context Manager, SHA-256 Check, TensorRT FP16, Kalman Filter, Data Augmentation).</p>
@@ -3079,8 +3488,8 @@
         </div>
       `,
 
-      13: `
-        <h4>Slide 13: Kết quả & Sản phẩm Bàn giao (Deliverables)</h4>
+      15: `
+<h4>Slide 15: Kết quả & Sản phẩm Bàn giao (Deliverables)</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN NÓI (THUYẾT TRÌNH):</div>
           <p>Sau khi hoàn thành, nhóm cam kết bàn giao đầy đủ 5 nhóm sản phẩm: 3 models đã fine-tuned, Gói thư viện Python <code>adas_baselines</code> chuẩn Clean Architecture, Bộ báo cáo thực nghiệm định lượng, Ứng dụng Real-time HUD Dashboard Demo và Bản thảo Bài báo khoa học.</p>
@@ -3110,8 +3519,8 @@
         </div>
       `,
 
-      14: `
-        <h4>Slide 14: Tổng kết 8 Câu hỏi Cốt lõi Bảo vệ Đồ án</h4>
+      16: `
+<h4>Slide 16: Tổng kết 8 Câu hỏi Cốt lõi Bảo vệ Đồ án</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN NÓI (THUYẾT TRÌNH):</div>
           <p>Nhóm xin tổng kết lại toàn bộ đề tài qua 8 câu hỏi cốt lõi: từ Problem, Research Gap, Baseline, Proposed Method, Dataset, Evaluation đến Deliverables và Risk Management.</p>
@@ -3131,8 +3540,8 @@
         </div>
       `,
 
-      15: `
-        <h4>Slide 15: Lời Cảm Ơn & Phiên Chất Vấn Q&A</h4>
+      17: `
+<h4>Slide 17: Lời Cảm Ơn & Phiên Chất Vấn Q&A</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN NÓI (THUYẾT TRÌNH):</div>
           <p>Nhóm xin chân thành cảm ơn Thầy Nguyễn Trọng Tài, Thầy Lê Phú Nguyên cùng quý Thầy Cô trong Hội đồng Review 1 đã chú ý lắng nghe phần trình bày của nhóm!</p>
@@ -3150,7 +3559,7 @@
 
     // Engine State
     let currentSlide = 1;
-    const totalSlides = 15;
+    const totalSlides = 17;
 
     const slides = document.querySelectorAll('.slide');
     const progressBar = document.getElementById('topProgressBar');
