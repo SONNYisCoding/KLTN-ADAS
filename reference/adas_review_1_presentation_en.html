@@ -193,17 +193,18 @@
       border: 1px solid var(--border-card);
       border-radius: 16px;
       padding: 24px 34px;
-      display: flex;
+      display: none;
       flex-direction: column;
       opacity: 0;
       pointer-events: none;
       transform: translateY(16px) scale(0.985);
-      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
       overflow-y: hidden;
     }
 
     .slide.active {
+      display: flex;
       opacity: 1;
       pointer-events: auto;
       transform: translateY(0) scale(1);
@@ -446,6 +447,51 @@
       color: #94a3b8;
       text-transform: uppercase;
       letter-spacing: 0.5px;
+    }
+
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+      margin-right: 4px;
+    }
+
+    .status-pick {
+      background: rgba(16, 185, 129, 0.15);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .status-ref {
+      background: rgba(245, 158, 11, 0.15);
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .status-reject {
+      background: rgba(244, 63, 94, 0.15);
+      color: #f43f5e;
+      border: 1px solid rgba(244, 63, 94, 0.4);
+    }
+
+    .hud-table-compact td {
+      padding: 6px 10px !important;
+      font-size: 13.5px !important;
+      line-height: 1.3 !important;
+      white-space: nowrap;
+    }
+
+    .hud-table-compact th {
+      padding: 7px 10px !important;
+      font-size: 13.5px !important;
+      white-space: nowrap;
     }
 
     /* Tables */
@@ -1437,7 +1483,7 @@
                   by a single RGB camera</strong>, utilizing <strong>Vision Semantics</strong> to eliminate false
                 braking triggers.</li>
               <li><strong>Edge Hardware Cost</strong>: Optimized for embedded edge AI deployment (NVIDIA Jetson Orin
-                Nano, <strong>total hardware BOM &lt; $800</strong>), unlocking ADAS accessibility for mass-market
+                Nano, <strong>total hardware BOM &lt; \$800</strong>), unlocking ADAS accessibility for mass-market
                 vehicles.</li>
               <li><strong>Real-Time Constraint</strong>: Achieve strict real-time throughput <strong>≥ 30 FPS</strong>
                 and tail latency <strong>p95 &lt; 33 ms</strong> on commodity edge GPUs.</li>
@@ -1728,26 +1774,27 @@
       </div>
     </section>
 
-        <!-- ================= SLIDE 6: BASELINE MODELS — LANE TRACK (QUAN) ================= -->
+    <!-- ================= SLIDE 6: BASELINE MODELS — LANE TRACK (QUAN) ================= -->
     <section class="slide" id="slide-6" data-slide="6">
       <div class="slide-header">
         <div class="slide-title-wrap">
           <span class="slide-num-badge">Slide 06 • Baseline Models — Lane Track</span>
-          <h2 class="slide-title">BASELINE BENCHMARK MODELS — LANE PERCEPTION (Quan)</h2>
-          <span class="slide-subtitle">Comprehensive evaluation of syllabus models (Canny, SCNN, RESA, CLRNet, LaneATT) & Rationale for UFLDv2</span>
+          <h2 class="slide-title">BASELINE BENCHMARK MODELS — LANE DETECTION</h2>
+          <span class="slide-subtitle">Comprehensive evaluation of syllabus models (Canny, SCNN, RESA, CLRNet, LaneATT)
+            & Rationale for UFLDv2</span>
         </div>
         <span class="slide-tag">Lane Baseline</span>
       </div>
       <div class="slide-body">
         <!-- CULane Benchmark Table -->
-        <table class="hud-table" style="table-layout: fixed; width: 100%;">
+        <table class="hud-table hud-table-compact" style="table-layout: fixed; width: 100%;">
           <colgroup>
-            <col style="width: 22%;">
-            <col style="width: 8%;">
+            <col style="width: 18%;">
+            <col style="width: 5%;">
             <col style="width: 24%;">
-            <col style="width: 13%;">
-            <col style="width: 13%;">
-            <col style="width: 20%;">
+            <col style="width: 12%;">
+            <col style="width: 15%;">
+            <col style="width: 26%;">
           </colgroup>
           <thead>
             <tr>
@@ -1761,148 +1808,136 @@
           </thead>
           <tbody>
             <tr>
-              <td><strong style="color: #cbd5e1;">Canny-Hough</strong> (Classical)</td>
+              <td><strong style="color: #cbd5e1;">Canny-Hough</strong></td>
               <td style="text-align: center;">-</td>
               <td>Sobel Edge + Trapezoidal ROI</td>
               <td>&lt; 40.0%</td>
               <td>&gt; 100 FPS (~8.0 ms)</td>
-              <td><span class="badge-alert">REJECTED</span> Fails on glare & tree shadows</td>
+              <td><span class="status-badge status-reject">✕ REJECTED</span> Fails on glare & tree shadows</td>
             </tr>
             <tr>
               <td>
                 <strong style="color: #cbd5e1;">SCNN</strong>
-                <a href="https://arxiv.org/abs/1712.06080" target="_blank" class="badge-paper-sm" title="CVPR 2018">CVPR ↗</a>
+                <a href="https://arxiv.org/abs/1712.06080" target="_blank" class="badge-paper-sm" title="CVPR 2018">CVPR
+                  ↗</a>
               </td>
               <td style="text-align: center;">2018</td>
-              <td>Spatial CNN Slice-by-Slice</td>
+              <td>Spatial CNN (Sequential)</td>
               <td>71.60%</td>
               <td>~7.5 FPS (133.0 ms)</td>
-              <td><span class="badge-alert">REJECTED</span> Sequential slice bottlenecks pipeline</td>
+              <td><span class="status-badge status-reject">✕ REJECTED</span> Pipeline bottleneck (133ms)</td>
             </tr>
             <tr>
               <td>
                 <strong style="color: #cbd5e1;">RESA</strong>
-                <a href="https://arxiv.org/abs/2012.15456" target="_blank" class="badge-paper-sm" title="AAAI 2021">AAAI ↗</a>
+                <a href="https://arxiv.org/abs/2012.15456" target="_blank" class="badge-paper-sm" title="AAAI 2021">AAAI
+                  ↗</a>
               </td>
               <td style="text-align: center;">2021</td>
               <td>Recurrent Feature Aggregation</td>
               <td>75.30%</td>
               <td>~25 FPS (40.0 ms)</td>
-              <td><span class="badge-alert">REJECTED</span> Exceeds 33ms full pipeline budget</td>
+              <td><span class="status-badge status-reject">✕ REJECTED</span> Exceeds 33ms budget (40ms)</td>
             </tr>
             <tr>
               <td>
                 <strong style="color: #cbd5e1;">CLRNet (DLA-34)</strong>
-                <a href="https://arxiv.org/abs/2203.10350" target="_blank" class="badge-paper-sm" title="CVPR 2022">CVPR ↗</a>
+                <a href="https://arxiv.org/abs/2203.10350" target="_blank" class="badge-paper-sm" title="CVPR 2022">CVPR
+                  ↗</a>
               </td>
               <td style="text-align: center;">2022</td>
               <td>Cross Layer Feature Refinement</td>
               <td><strong>80.56%</strong> (SOTA)</td>
               <td>~35 FPS (28.5 ms)</td>
-              <td><span class="badge-warn">REJECTED FOR EDGE</span> Heavy 1.1GB VRAM, slow</td>
+              <td><span class="status-badge status-ref">※ BASELINE</span> SOTA F1, 1.1GB VRAM, slow</td>
             </tr>
             <tr>
               <td>
                 <strong style="color: #cbd5e1;">LaneATT (ResNet-18)</strong>
-                <a href="https://arxiv.org/abs/2010.12035" target="_blank" class="badge-paper-sm" title="CVPR 2021">CVPR ↗</a>
+                <a href="https://arxiv.org/abs/2010.12035" target="_blank" class="badge-paper-sm" title="CVPR 2021">CVPR
+                  ↗</a>
               </td>
               <td style="text-align: center;">2021</td>
               <td>2D Anchor-based Attention</td>
               <td>76.68%</td>
               <td>~140 FPS (7.1 ms)</td>
-              <td><span class="badge-safe">VALID BASELINE</span> Fast but latency &gt; UFLD</td>
+              <td><span class="status-badge status-ref">※ BASELINE</span> Fast convergence, latency &gt; UFLD</td>
             </tr>
             <tr style="background: rgba(56, 189, 248, 0.12); border-left: 3px solid #38bdf8;">
               <td>
                 <strong style="color: #38bdf8;">UFLDv2 ResNet-18</strong>
-                <a href="https://arxiv.org/abs/2206.07389" target="_blank" class="badge-paper-sm" title="TPAMI 2022">TPAMI ↗</a>
+                <a href="https://arxiv.org/abs/2206.07389" target="_blank" class="badge-paper-sm"
+                  title="TPAMI 2022">TPAMI ↗</a>
               </td>
               <td style="text-align: center;">2022</td>
               <td>Row-based Anchor Classification</td>
               <td><strong>76.50%</strong></td>
               <td><strong>&gt; 150-322 FPS (~4.0 ms)</strong></td>
-              <td><span class="badge-safe">SELECTED MASTER PIPELINE</span> Ultra-fast 4ms, light</td>
+              <td><span class="status-badge status-pick">✓ SELECTED</span> Ultra-fast 4.0ms, lightweight</td>
             </tr>
           </tbody>
         </table>
 
-        <!-- Grid 2 Deep Analysis Cards -->
-        <div class="grid-2" style="margin-top: 2px;">
+        <!-- Grid 2 phân tích chuyên sâu đồng bộ -->
+        <div class="grid-2" style="margin-top: 14px;">
           <!-- Card 1 -->
-          <div class="card track-quan" style="padding: 14px 18px; gap: 8px;">
-            <div class="card-title" style="color: #38bdf8; font-size: 16px;">
-              ⚙️ Row-based Anchor Mechanism & Syllabus Bottlenecks
+          <div class="card track-quan" style="padding: 16px 20px; gap: 8px;">
+            <div class="card-title" style="color: #38bdf8; font-size: 15.5px;">
+              ⚙️ Architectural Mechanism & Trade-offs: Row-based Anchor
             </div>
             <div class="card-evidence-wrap" style="margin: 0;">
               <a href="adas_baseline_verification.html#quan-baseline" target="_blank"
-                class="badge-evidence badge-evidence-paper">🔗 View CULane Evidence Benchmark ↗</a>
+                class="badge-evidence badge-evidence-paper">🔗 View CULane Detailed Verification ↗</a>
             </div>
             <ul class="bullet-list" style="font-size: 13.5px; gap: 6px; line-height: 1.45;">
-              <li><strong>Row-Anchor Discretization</strong>: UFLDv2 slices the image into $N_{\text{row}} = 72$ horizontal rows and 100 column cells ($C \times 72 \times 101$). Slashes <strong>90% computational overhead</strong> compared to pixel segmentation (SCNN).</li>
-              <li><strong>Why Reject CLRNet & RESA?</strong>: CLRNet achieves F1 80.56% but demands 1.1GB VRAM and takes 28.5ms; RESA takes 40ms. If Lane alone takes 28–40ms, the multi-task system collapses below 10–15 FPS.</li>
-              <li><strong>Inherited Innovation</strong>: Resolves UFLDv2's sharp curve sensitivity (&gt; 90°) by incorporating <strong>B-Spline Smoothing</strong>, eliminating temporal jitter across video frames.</li>
+              <li><strong>Row-wise 72-line classification</strong>: Splits image into 72 horizontal scanlines & 100
+                column bins; cuts <strong>90% computation</strong> vs pixel-wise segmentation (SCNN).</li>
+              <li><strong>SOTA CLRNet vs UFLDv2 trade-off</strong>: CLRNet reaches $F_1 = 80.56\%$ but takes 28.5ms and
+                1.1GB VRAM; UFLDv2 trades $4\%$ $F_1$ for $4\times$ higher throughput.</li>
+              <li><strong>B-Spline smoothing refinement</strong>: Integrates parametric B-Spline interpolation to
+                eliminate lane coordinate jitter on sharp turns ($> 90^\circ$).</li>
             </ul>
           </div>
 
           <!-- Card 2 -->
-          <div class="card track-quan" style="padding: 14px 18px; gap: 8px;">
-            <div class="card-title" style="color: #38bdf8; font-size: 16px;">
-              ⏱️ Real-time Latency Budget Rationale for Master Pipeline
+          <div class="card track-quan" style="padding: 16px 20px; gap: 8px;">
+            <div class="card-title" style="color: #38bdf8; font-size: 15.5px;">
+              ⏱️ Master Pipeline Integration: Real-time Budget 4.0ms
             </div>
             <ul class="bullet-list" style="font-size: 13.5px; gap: 6px; line-height: 1.45;">
-              <li><strong>Strict Master Pipeline Target</strong>: The entire 3-branch pipeline must execute in <strong>$\le 33.3\text{ ms}$</strong> to maintain automotive real-time throughput $\ge 30\text{ FPS}$.</li>
-              <li><strong>Lane Subsystem Budget Allocation</strong>: UFLDv2 consumes only <strong>$4.0\text{ ms}$</strong> (approx. 11% of budget), freeing 29.3ms for Object Detection (7.15ms), ByteTrack (13.85ms), and Depth (12.0ms).</li>
-              <li><strong>Downstream Handoff Integrity</strong>: Exports left/right ego-lane polylines encapsulated in immutable <code>FrameRecord v1.0</code>, instantly feeding Lane Departure Warning (LDW) and Drivable Corridor.</li>
+              <li><strong>$\le 33.3\text{ ms}$ cycle commitment</strong>: Guarantees full 3-subsystem pipeline completes
+                within $\ge 30\text{ FPS}$ automotive standard.</li>
+              <li><strong>11% lane budget allocation</strong>: UFLDv2 consumes only <strong>$4.0\text{ ms}$</strong>,
+                freeing 29.3ms for Detection (7.15ms), ByteTrack (13.85ms), and Depth (12.0ms).</li>
+              <li><strong>Downstream handoff</strong>: Emits polylines via <code>FrameRecord v1.0</code>, feeding
+                immediate input to LDW Alert and Drivable Corridor modules.</li>
             </ul>
-          </div>
-        </div>
-
-        <!-- Metric box footer -->
-        <div class="metric-box" style="padding: 6px 14px; margin-top: 0;">
-          <div class="metric-item">
-            <div class="metric-val" style="color: #38bdf8;">76.50%</div>
-            <div class="metric-lbl">CULane F1-Score</div>
-          </div>
-          <div class="metric-item">
-            <div class="metric-val" style="color: var(--cyan-neon);">4.0 ms</div>
-            <div class="metric-lbl">Inference Latency</div>
-          </div>
-          <div class="metric-item">
-            <div class="metric-val" style="color: var(--green-neon);">&gt; 150 FPS</div>
-            <div class="metric-lbl">Throughput (R18)</div>
-          </div>
-          <div class="metric-item">
-            <div class="metric-val" style="color: var(--amber-warn);">&lt; 250 MB</div>
-            <div class="metric-lbl">VRAM Footprint</div>
-          </div>
-          <div class="metric-item">
-            <div class="metric-val" style="color: #a855f7;">11.0%</div>
-            <div class="metric-lbl">Pipeline Budget (4/33.3ms)</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ================= SLIDE 7: BASELINE MODELS — DETECTION TRACK (TRIET) ================= -->
+    <!-- ================= SLIDE 7 ================= -->
     <section class="slide" id="slide-7" data-slide="7">
       <div class="slide-header">
         <div class="slide-title-wrap">
           <span class="slide-num-badge">Slide 07 • Baseline Models — Detection Track</span>
-          <h2 class="slide-title">BASELINE BENCHMARK MODELS — DETECTION & TRACKING (Triet)</h2>
-          <span class="slide-subtitle">Comparison of syllabus architectures (YOLOv8, YOLO11, YOLOv10n) & In-depth rationale for YOLOv10s</span>
+          <h2 class="slide-title">BASELINE BENCHMARK MODELS — DETECTION & TRACKING</h2>
+          <span class="slide-subtitle">Syllabus architecture comparison (YOLOv8, YOLO11, YOLOv10n) & In-depth rationale
+            for YOLOv10s</span>
         </div>
         <span class="slide-tag">Detection Baseline</span>
       </div>
       <div class="slide-body">
         <!-- COCO / BDD100K Benchmark Table -->
-        <table class="hud-table" style="table-layout: fixed; width: 100%;">
+        <table class="hud-table hud-table-compact" style="table-layout: fixed; width: 100%;">
           <colgroup>
-            <col style="width: 22%;">
-            <col style="width: 8%;">
+            <col style="width: 18%;">
+            <col style="width: 5%;">
             <col style="width: 24%;">
-            <col style="width: 13%;">
-            <col style="width: 14%;">
-            <col style="width: 19%;">
+            <col style="width: 12%;">
+            <col style="width: 15%;">
+            <col style="width: 26%;">
           </colgroup>
           <thead>
             <tr>
@@ -1918,138 +1953,127 @@
             <tr>
               <td>
                 <strong style="color: #cbd5e1;">YOLOv8s</strong>
-                <a href="https://github.com/ultralytics/ultralytics" target="_blank" class="badge-paper-sm" title="Ultralytics 2023">Repo ↗</a>
+                <a href="https://github.com/ultralytics/ultralytics" target="_blank" class="badge-paper-sm"
+                  title="Ultralytics 2023">Repo ↗</a>
               </td>
               <td style="text-align: center;">2023</td>
-              <td>One-to-Many + NMS Filtering</td>
+              <td>One-to-Many + NMS Filter</td>
               <td>~62.5% / 44.9%</td>
               <td>8.5ms + NMS 2.5~4.0ms</td>
-              <td><span class="badge-warn">NMS BASELINE</span> Severe p95 jitter in dense traffic</td>
+              <td><span class="status-badge status-ref">※ BASELINE</span> p95 latency jitter in traffic</td>
             </tr>
             <tr>
               <td>
                 <strong style="color: #cbd5e1;">YOLO11s</strong>
-                <a href="https://github.com/ultralytics/ultralytics" target="_blank" class="badge-paper-sm" title="Ultralytics 2024">Repo ↗</a>
+                <a href="https://github.com/ultralytics/ultralytics" target="_blank" class="badge-paper-sm"
+                  title="Ultralytics 2024">Repo ↗</a>
               </td>
               <td style="text-align: center;">2024</td>
               <td>One-to-Many + NMS $O(N^2)$</td>
               <td>~63.8% / 47.0%</td>
               <td>7.8ms + NMS 2.0~4.5ms</td>
-              <td><span class="badge-alert">REJECTED</span> Not NMS-Free, non-deterministic latency</td>
+              <td><span class="status-badge status-reject">✕ REJECTED</span> Not NMS-Free, non-deterministic</td>
             </tr>
             <tr>
               <td>
                 <strong style="color: #cbd5e1;">YOLOv10n</strong>
-                <a href="https://arxiv.org/abs/2405.14458" target="_blank" class="badge-paper-sm" title="Tsinghua 2024">arXiv ↗</a>
+                <a href="https://arxiv.org/abs/2405.14458" target="_blank" class="badge-paper-sm"
+                  title="Tsinghua 2024">arXiv ↗</a>
               </td>
               <td style="text-align: center;">2024</td>
               <td>Dual Heads ➔ NMS-Free</td>
-              <td>56.41% (10 classes) / 38.5%</td>
-              <td>4.5ms + NMS <strong>0.0 ms</strong></td>
-              <td><span class="badge-safe">LOWER-BOUND</span> 2.27M params drops distant VRUs</td>
+              <td>56.41% (10 cls) / 38.5%</td>
+              <td>4.5ms + NMS 0.0 ms</td>
+              <td><span class="status-badge status-ref">※ BASELINE</span> Model too small (2.2M), drops VRU</td>
             </tr>
             <tr style="background: rgba(16, 185, 129, 0.12); border-left: 3px solid #10b981;">
               <td>
                 <strong style="color: #10b981;">YOLOv10s</strong>
-                <a href="https://arxiv.org/abs/2405.14458" target="_blank" class="badge-paper-sm" title="Tsinghua 2024">arXiv ↗</a>
+                <a href="https://arxiv.org/abs/2405.14458" target="_blank" class="badge-paper-sm"
+                  title="Tsinghua 2024">arXiv ↗</a>
               </td>
               <td style="text-align: center;">2024</td>
               <td>Dual Heads ➔ <strong>NMS-Free</strong></td>
               <td><strong>52.87% (50ep) ➔ 60%</strong></td>
               <td><strong>7.15 ms + NMS 0.0 ms</strong></td>
-              <td><span class="badge-safe">SELECTED MASTER PIPELINE</span> Deterministic ASIL-D latency</td>
+              <td><span class="status-badge status-pick">✓ SELECTED</span> ASIL-D deterministic latency</td>
             </tr>
             <tr>
               <td>
                 <strong style="color: #cbd5e1;">+ ByteTrack</strong>
-                <a href="https://arxiv.org/abs/2110.06864" target="_blank" class="badge-paper-sm" title="ECCV 2022">ECCV ↗</a>
+                <a href="https://arxiv.org/abs/2110.06864" target="_blank" class="badge-paper-sm" title="ECCV 2022">ECCV
+                  ↗</a>
               </td>
               <td style="text-align: center;">2022</td>
-              <td>2-Stage Low-Score Box Assoc.</td>
+              <td>2-Stage Low-Score Association</td>
               <td>MOTA 80.3% / IDF1 77.3%</td>
               <td>Full Track: <strong>72.2 FPS</strong> (13.8ms)</td>
-              <td><span class="badge-safe">SELECTED TRACKER</span> Continuous ID, robust to occlusion</td>
+              <td><span class="status-badge status-pick">✓ SELECTED</span> Robust tracking, zero track loss</td>
             </tr>
           </tbody>
         </table>
 
-        <!-- Grid 2 Deep Analysis Cards -->
-        <div class="grid-2" style="margin-top: 2px;">
+        <!-- Grid 2 phân tích chuyên sâu đồng bộ -->
+        <div class="grid-2" style="margin-top: 14px;">
           <!-- Card 1 -->
-          <div class="card track-triet" style="padding: 14px 18px; gap: 8px;">
-            <div class="card-title" style="color: #10b981; font-size: 16px;">
-              ⚖️ Paradox Resolved: Why YOLO11 is Inferior to YOLOv10 for Embedded ADAS
+          <div class="card track-triet" style="padding: 16px 20px; gap: 8px;">
+            <div class="card-title" style="color: #10b981; font-size: 15.5px;">
+              ⚙️ Architectural Mechanism & Trade-offs: Dual Heads NMS-Free
             </div>
             <div class="card-evidence-wrap" style="margin: 0;">
               <a href="adas_baseline_verification.html#triet-baseline" target="_blank"
-                class="badge-evidence badge-evidence-paper">🔗 View Detection Benchmark Evidence ↗</a>
+                class="badge-evidence badge-evidence-paper">🔗 View Detection Benchmark & Citations ↗</a>
             </div>
             <ul class="bullet-list" style="font-size: 13.5px; gap: 6px; line-height: 1.45;">
-              <li><strong>NMS Algorithmic Bottleneck</strong>: YOLO11 (Ultralytics, 09/2024) reverted to One-to-Many architecture, mandating $O(N^2)$ Non-Maximum Suppression. In crowded traffic, NMS adds 2.0–4.5ms causing unpredictable p95 tail latency spikes.</li>
-              <li><strong>ISO 26262 ASIL-D Safety Hazard</strong>: Variable execution time violates strict automotive functional safety standards. Autonomous ADAS controllers require <strong>Deterministic Latency</strong> for timely brake actuation.</li>
-              <li><strong>Tsinghua YOLOv10 Dual Heads Breakthrough</strong>: One-to-Many during training for rich representations, but One-to-One during inference $\implies$ <strong>Eliminates 100% NMS overhead (0.0 ms)</strong>, locking deterministic 7.15 ms latency.</li>
+              <li><strong>One-to-Many NMS bottleneck</strong>: YOLO11 returns to traditional NMS $O(N^2)$, adding
+                2.0–4.5ms tail jitter under dense traffic conditions.</li>
+              <li><strong>ISO 26262 ASIL-D safety</strong>: Latency variance is hazardous in automotive control; ADAS
+                requires <strong>deterministic latency</strong> for rapid braking response.</li>
+              <li><strong>One-to-One Head breakthrough</strong>: Train One-to-Many, infer One-to-One $\implies$
+                <strong>100% NMS elimination (0.0 ms overhead)</strong>, fixed 7.15 ms.</li>
             </ul>
           </div>
 
           <!-- Card 2 -->
-          <div class="card track-triet" style="padding: 14px 18px; gap: 8px;">
-            <div class="card-title" style="color: #10b981; font-size: 16px;">
-              🎯 Pareto Sweet Spot YOLOv10s & 2-Stage ByteTrack Association
+          <div class="card track-triet" style="padding: 16px 20px; gap: 8px;">
+            <div class="card-title" style="color: #10b981; font-size: 15.5px;">
+              ⏱️ Master Pipeline Integration: Pareto Sweet Spot & ByteTrack
             </div>
             <ul class="bullet-list" style="font-size: 13.5px; gap: 6px; line-height: 1.45;">
-              <li><strong>Why Small (v10s) Over Nano/Medium?</strong>: Nano (2.27M params) capacity is too weak (56.41% mAP misses distant pedestrians); Medium (16.5M params, 68.5 GFLOPs) is too heavy. <strong>YOLOv10s (8.03M params, 24.8 GFLOPs)</strong> is the optimal Pareto sweet spot.</li>
-              <li><strong>Screening 50 Epochs Empirical Proof</strong>: Achieved $mAP_{50} = \mathbf{52.87\%}$, Detector latency $\mathbf{7.15\text{ ms}}$ ($\approx 140\text{ FPS}$), on track for $\ge 58 \sim 60\%$ in 100-epoch Confirmation phase.</li>
-              <li><strong>2-Stage ByteTrack Association</strong>: Associates both high-confidence ($\ge 0.25$) and low-confidence boxes ($0.1 \le \text{conf} < 0.25$) via Kalman Filter, preventing ID switches under occlusion. Full Track hits <strong>72.2 FPS</strong> ($p95 = 15.38\text{ ms}$).</li>
+              <li><strong>YOLOv10s Pareto sweet spot</strong>: Nano (2.27M params) drops distant VRUs; Medium (16.5M
+                params) is too heavy. YOLOv10s (8.03M params) is the optimal balance.</li>
+              <li><strong>Screening 50ep performance</strong>: Achieved $mAP_{50} = \mathbf{52.87\%}$, detector latency
+                $\mathbf{7.15\text{ ms}}$ (140 FPS), scaling to $\ge 58 \sim 60\%$ in confirmation.</li>
+              <li><strong>2-stage ByteTrack fusion</strong>: Leverages Kalman filtering with high ($\\ge 0.25$) and low
+                ($0.1 \\le \\text{conf} &lt; 0.25$) boxes; Full Track reaches <strong>72.2 FPS</strong> ($p95 =
+                15.38\\text{ ms}$).</li>
             </ul>
-          </div>
-        </div>
-
-        <!-- Metric box footer -->
-        <div class="metric-box" style="padding: 6px 14px; margin-top: 0;">
-          <div class="metric-item">
-            <div class="metric-val" style="color: #10b981;">7.15 ms</div>
-            <div class="metric-lbl">Detector Latency</div>
-          </div>
-          <div class="metric-item">
-            <div class="metric-val" style="color: var(--cyan-neon);">0.0 ms</div>
-            <div class="metric-lbl">NMS Overhead (NMS-Free)</div>
-          </div>
-          <div class="metric-item">
-            <div class="metric-val" style="color: var(--green-neon);">72.2 FPS</div>
-            <div class="metric-lbl">Full Tracking Speed</div>
-          </div>
-          <div class="metric-item">
-            <div class="metric-val" style="color: var(--amber-warn);">15.38 ms</div>
-            <div class="metric-lbl">p95 Tail Latency</div>
-          </div>
-          <div class="metric-item">
-            <div class="metric-val" style="color: #a855f7;">52.87% ➔ 60%</div>
-            <div class="metric-lbl">mAP₅₀ BDD100K 10 Classes</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ================= SLIDE 8: BASELINE MODELS — DEPTH & TTC TRACK (KHANG) ================= -->
+    <!-- ================= SLIDE 8 ================= -->
     <section class="slide" id="slide-8" data-slide="8">
       <div class="slide-header">
         <div class="slide-title-wrap">
           <span class="slide-num-badge">Slide 08 • Baseline Models — Depth & TTC Track</span>
-          <h2 class="slide-title">BASELINE BENCHMARK MODELS — MONOCULAR METRIC DEPTH & TTC (Khang)</h2>
-          <span class="slide-subtitle">SOTA Metric Depth Survey (StereoSGBM, Metric3D v2, UniDepth) & Selection of Depth Anything V2</span>
+          <h2 class="slide-title">BASELINE BENCHMARK MODELS — DEPTH & TTC</h2>
+          <span class="slide-subtitle">SOTA Monocular Metric evaluation (Stereo Geometry/Matching, Metric3D v2,
+            UniDepth) & Rationale for Depth Anything V2</span>
         </div>
         <span class="slide-tag">Depth & TTC Baseline</span>
       </div>
       <div class="slide-body">
-        <!-- KITTI Benchmark Table -->
-        <table class="hud-table" style="table-layout: fixed; width: 100%;">
+        <!-- KITTI Benchmark Table (5 Models) -->
+        <table class="hud-table hud-table-compact" style="table-layout: fixed; width: 100%;">
           <colgroup>
-            <col style="width: 22%;">
-            <col style="width: 8%;">
-            <col style="width: 23%;">
-            <col style="width: 13%;">
-            <col style="width: 14%;">
-            <col style="width: 20%;">
+            <col style="width: 18%;">
+            <col style="width: 5%;">
+            <col style="width: 24%;">
+            <col style="width: 12%;">
+            <col style="width: 15%;">
+            <col style="width: 26%;">
           </colgroup>
           <thead>
             <tr>
@@ -2063,119 +2087,108 @@
           </thead>
           <tbody>
             <tr>
-              <td><strong style="color: #cbd5e1;">StereoSGBM</strong> (Classical)</td>
+              <td><strong style="color: #cbd5e1;">Stereo Geometry</strong> <a
+                  href="https://www.nature.com/articles/293133a0" target="_blank" class="badge-paper-sm"
+                  title="Nature 1981">Nature ↗</a></td>
               <td style="text-align: center;">-</td>
-              <td>Stereo Semi-Global Matching</td>
+              <td>Epipolar 3D Triangulation</td>
+              <td>0.085</td>
+              <td>N/A / ~10.0 ms</td>
+              <td><span class="status-badge status-reject">✕ REJECTED</span> Needs calibration, vibration drift</td>
+            </tr>
+            <tr>
+              <td><strong style="color: #cbd5e1;">Stereo Matching</strong> <a
+                  href="https://doi.org/10.1109/TPAMI.2007.1166" target="_blank" class="badge-paper-sm"
+                  title="IEEE TPAMI 2008">TPAMI ↗</a></td>
+              <td style="text-align: center;">-</td>
+              <td>Semi-Global Block Matching</td>
               <td>0.082</td>
               <td>3.85m / ~18.0 ms</td>
-              <td><span class="badge-alert">REJECTED</span> Expensive dual cameras, optical calibration drift</td>
+              <td><span class="status-badge status-reject">✕ REJECTED</span> Fails on textureless roads, high VRAM</td>
             </tr>
             <tr>
               <td>
-                <strong style="color: #cbd5e1;">Metric3D v2 (ViT-L)</strong>
-                <a href="https://arxiv.org/abs/2404.15506" target="_blank" class="badge-paper-sm" title="arXiv 2024">arXiv ↗</a>
+                <strong style="color: #cbd5e1;">Metric3D v2</strong>
+                <a href="https://arxiv.org/abs/2404.15506" target="_blank" class="badge-paper-sm"
+                  title="arXiv 2024">arXiv ↗</a>
               </td>
               <td style="text-align: center;">2024</td>
               <td>Canonical Metric Camera ViT</td>
-              <td><strong>0.071</strong></td>
+              <td><strong>0.071</strong> (SOTA)</td>
               <td>3.12m / ~45.0–65.0 ms</td>
-              <td><span class="badge-alert">REJECTED</span> VRAM &gt; 3.2GB, too heavy for Real-time Edge</td>
+              <td><span class="status-badge status-ref">※ BASELINE</span> SOTA AbsRel, VRAM &gt; 3.2GB</td>
             </tr>
             <tr>
               <td>
-                <strong style="color: #cbd5e1;">UniDepth (ViT-B)</strong>
-                <a href="https://arxiv.org/abs/2403.18915" target="_blank" class="badge-paper-sm" title="CVPR 2024">CVPR ↗</a>
+                <strong style="color: #cbd5e1;">UniDepth</strong>
+                <a href="https://arxiv.org/abs/2403.18915" target="_blank" class="badge-paper-sm" title="CVPR 2024">CVPR
+                  ↗</a>
               </td>
               <td style="text-align: center;">2024</td>
               <td>Universal Metric Depth ViT</td>
               <td>0.078</td>
               <td>3.45m / ~35.0–55.0 ms</td>
-              <td><span class="badge-alert">REJECTED</span> 2.8GB VRAM (35% GPU), drags pipeline &lt; 10 FPS</td>
-            </tr>
-            <tr>
-              <td>
-                <strong style="color: #cbd5e1;">Depth Anything V1</strong>
-                <a href="https://arxiv.org/abs/2401.10891" target="_blank" class="badge-paper-sm" title="CVPR 2024">CVPR ↗</a>
-              </td>
-              <td style="text-align: center;">2024</td>
-              <td>Relative Depth Distillation ViT</td>
-              <td>0.080</td>
-              <td>N/A / ~10.0 ms</td>
-              <td><span class="badge-warn">REJECTED</span> Unitless [0, 1], lacks metric meters for TTC</td>
+              <td><span class="status-badge status-ref">※ BASELINE</span> 2.8GB VRAM, drops pipeline &lt; 10 FPS</td>
             </tr>
             <tr style="background: rgba(245, 158, 11, 0.12); border-left: 3px solid #f59e0b;">
               <td>
-                <strong style="color: #f59e0b;">Depth Anything V2 Metric S</strong>
-                <a href="https://arxiv.org/abs/2406.09414" target="_blank" class="badge-paper-sm" title="arXiv 2024">arXiv ↗</a>
+                <strong style="color: #f59e0b;">Depth Anything V2</strong>
+                <a href="https://arxiv.org/abs/2406.09414" target="_blank" class="badge-paper-sm"
+                  title="arXiv 2024">arXiv ↗</a>
               </td>
               <td style="text-align: center;">2024</td>
               <td>Foundation Model ViT-S Metric</td>
               <td><strong>&lt; 0.095</strong></td>
               <td><strong>3.88m / ~12.0 ms</strong></td>
-              <td><span class="badge-safe">SELECTED MASTER PIPELINE</span> VRAM &lt; 500MB, true metric meters</td>
+              <td><span class="status-badge status-pick">✓ SELECTED</span> VRAM &lt; 500MB, physical metric depth</td>
             </tr>
           </tbody>
         </table>
 
-        <!-- Grid 2 Deep Analysis Cards -->
-        <div class="grid-2" style="margin-top: 2px;">
+        <!-- Grid 2 phân tích chuyên sâu đồng bộ -->
+        <div class="grid-2" style="margin-top: 14px;">
           <!-- Card 1 -->
-          <div class="card track-khang" style="padding: 14px 18px; gap: 8px;">
-            <div class="card-title" style="color: #f59e0b; font-size: 16px;">
-              🔍 Root Cause of 33.91m Error & Correct Metric Checkpoint Selection
+          <div class="card track-khang" style="padding: 16px 20px; gap: 8px;">
+            <div class="card-title" style="color: #f59e0b; font-size: 15.5px;">
+              ⚙️ Architectural Mechanism & Trade-offs: Resolving Scale Ambiguity
             </div>
             <div class="card-evidence-wrap" style="margin: 0;">
               <a href="adas_baseline_verification.html#khang-baseline" target="_blank"
-                class="badge-evidence badge-evidence-paper">🔗 View Depth & TTC Evidence Benchmark ↗</a>
+                class="badge-evidence badge-evidence-paper">🔗 View Depth & TTC Verification ↗</a>
             </div>
             <ul class="bullet-list" style="font-size: 13.5px; gap: 6px; line-height: 1.45;">
-              <li><strong>Root Cause of Initial 33.91m Error</strong>: Early tests loaded the uncalibrated <strong>Relative Depth</strong> weights (unitless $[0, 1]$ scale). Converting to meters without camera focal length blew up the error to $33.91\text{m}$.</li>
-              <li><strong>Empirical Verification</strong>: Loading the author's official <strong>Metric Depth checkpoint</strong> (fine-tuned on NYUv2/KITTI Metric) reduced error to $\text{AbsRel} < 0.095$ and $\text{Object MAE} < 4.0\text{m}$, rivaling UniDepth ($3.45\text{m}$) at 5x lower compute.</li>
-              <li><strong>ISO 15623 Safety Warning Logic</strong>: Median object depth $Z_{\text{obj}} = \text{median}(Z[\text{bbox}])$ and approach velocity $v_z = \frac{dZ}{dt}$ trigger 3-level FCW: Safe (&gt; 3.0s), Warning (1.5–3.0s), Critical (≤ 1.5s).</li>
+              <li><strong>Scale Ambiguity Challenge</strong>: Monocular 2D images mathematically map to infinite 3D
+                scenes; standard models only predict dimensionless Relative Depth $[0, 1]$.</li>
+              <li><strong>Metric Scale Recovery Breakthrough</strong>: Depth Anything V2 extracts global geometry from
+                ViT Foundation Model (62M images), applying Canonical Metric Scale Alignment to directly regress metric
+                depth $Z$ [m].</li>
+              <li><strong>ISO 15623 TTC Safety Computation</strong>: Extracts object median depth $Z_{\\text{obj}} =
+                \\text{median}(Z[\\text{bbox}])$ and range-rate $v_z = \frac{dZ}{dt}$, driving 3-tier standardized FCW
+                alerts: Safe, Warning, Critical.</li>
             </ul>
           </div>
 
           <!-- Card 2 -->
-          <div class="card track-khang" style="padding: 14px 18px; gap: 8px;">
-            <div class="card-title" style="color: #f59e0b; font-size: 16px;">
-              🏁 Master Pipeline Latency Budget & Edge Deployment Feasibility
+          <div class="card track-khang" style="padding: 16px 20px; gap: 8px;">
+            <div class="card-title" style="color: #f59e0b; font-size: 15.5px;">
+              ⏱️ Master Pipeline Integration: Total Latency 37ms & TTC
             </div>
             <ul class="bullet-list" style="font-size: 13.5px; gap: 6px; line-height: 1.45;">
-              <li><strong>Why UniDepth Collapses the System</strong>: UniDepth drains $2.8\text{ GB}$ VRAM (35% GPU) and takes 35–55ms. Coupled with YOLOv10s + ByteTrack (21ms) and Lane (4ms), total latency climbs to $60–80\text{ ms}$ ($< 12\text{ FPS}$), breaking real-time bounds.</li>
-              <li><strong>Strict Master Pipeline Latency Budget</strong>:
-                <br>• $\text{UFLDv2 } (4.0\text{ms}) + \text{YOLOv10s } (7.15\text{ms}) + \text{ByteTrack } (13.85\text{ms}) + \text{DAV2 } (12.0\text{ms}) \approx \mathbf{37.0\text{ ms}}$.</li>
-              <li><strong>Edge Deployment Viability</strong>: Delivers $\approx 27–30\text{ FPS}$ sequential and <strong>$\ge 30–45\text{ FPS}$</strong> threaded, keeping Peak VRAM $< 2.5\text{ GB}$, fully compatible with NVIDIA Jetson Orin Nano (&lt; $800).</li>
+              <li><strong>Why UniDepth breaks the pipeline</strong>: Requires $2.8\text{ GB}$ VRAM (35% GPU) and
+                35–55ms; cascading with other models drops throughput to $&lt; 12\text{ FPS}$.</li>
+              <li><strong>Master Pipeline budget balance</strong>: $\text{UFLDv2 } (4.0\text{ms}) + \text{YOLOv10s }
+                (7.15\text{ms}) + \text{ByteTrack } (13.85\text{ms}) + \text{DAV2 } (12.0\text{ms}) \approx
+                \mathbf{37.0\text{ ms}}$.</li>
+              <li><strong>Low-cost Edge feasibility</strong>: Sequential reaches $\approx 27–30\text{ FPS}$, interleaved
+                multithreading reaches $\ge 30–45\text{ FPS}$, Peak VRAM $&lt; 2.5\text{ GB}$ on NVIDIA Jetson Orin Nano
+                ($&lt; \\$800).</li>
             </ul>
-          </div>
-        </div>
-
-        <!-- Metric box footer -->
-        <div class="metric-box" style="padding: 6px 14px; margin-top: 0;">
-          <div class="metric-item">
-            <div class="metric-val" style="color: #f59e0b;">12.0 ms</div>
-            <div class="metric-lbl">Depth Latency (~83 FPS)</div>
-          </div>
-          <div class="metric-item">
-            <div class="metric-val" style="color: var(--cyan-neon);">&lt; 0.095</div>
-            <div class="metric-lbl">KITTI AbsRel Error</div>
-          </div>
-          <div class="metric-item">
-            <div class="metric-val" style="color: var(--green-neon);">&lt; 500 MB</div>
-            <div class="metric-lbl">Peak VRAM Footprint</div>
-          </div>
-          <div class="metric-item">
-            <div class="metric-val" style="color: var(--amber-warn);">&lt; 4.0 m</div>
-            <div class="metric-lbl">Object Distance Error</div>
-          </div>
-          <div class="metric-item">
-            <div class="metric-val" style="color: #a855f7;">~30-40 FPS</div>
-            <div class="metric-lbl">Master Pipeline Throughput</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ================= SLIDE 9: PROPOSED METHOD ================= -->
+    <!-- ================= SLIDE 9 ================= -->
     <section class="slide" id="slide-9" data-slide="9">
       <div class="slide-header">
         <div class="slide-title-wrap">
@@ -2189,7 +2202,7 @@
         <div class="grid-3">
           <!-- Quan -->
           <div class="card track-quan">
-            <div class="card-title" style="color: #38bdf8;">🛣️ UFLDv2 Anchor-based (Quan)</div>
+            <div class="card-title" style="color: #38bdf8;">🛣️ UFLDv2 Anchor-based</div>
             <div class="card-evidence-wrap">
               <a href="adas_sources_verification.html#quan-ufldv2" target="_blank"
                 class="badge-evidence badge-evidence-paper" title="View Verification & Model/Weights for UFLDv2">🔗 Link
@@ -2206,7 +2219,7 @@
 
           <!-- Triet -->
           <div class="card track-triet">
-            <div class="card-title" style="color: #10b981;">🚗 YOLOv10s + ByteTrack (Triet)</div>
+            <div class="card-title" style="color: #10b981;">🚗 YOLOv10s + ByteTrack</div>
             <div class="card-evidence-wrap">
               <a href="adas_sources_verification.html#triet-yolov10" target="_blank"
                 class="badge-evidence badge-evidence-paper"
@@ -2227,7 +2240,7 @@
 
           <!-- Khang -->
           <div class="card track-khang">
-            <div class="card-title" style="color: #f59e0b;">📏 Depth Anything V2 & FCW (Khang)</div>
+            <div class="card-title" style="color: #f59e0b;">📏 Depth Anything V2 & FCW</div>
             <div class="card-evidence-wrap">
               <a href="adas_sources_verification.html#khang-depth" target="_blank"
                 class="badge-evidence badge-evidence-paper"
@@ -2239,7 +2252,7 @@
               <li><strong>TTC Computation</strong>: Approach velocity v_z = dZ/dt ➔ TTC = Z_obj / v_z.</li>
               <li><strong>3-Tier FCW Alerts</strong>:
                 <br>• <span class="badge-safe">SAFE</span>: TTC &gt; 3.0s or Z &gt; 30m
-                <br>• <span class="badge-warn">WARNING</span>: 1.5s &lt; TTC ≤ 3.0s
+                <br>• <span class="badge-warn">WARNING</span>: 1.5s &lt; \TTC ≤ 3.0s
                 <br>• <span class="badge-alert">CRITICAL</span>: TTC ≤ 1.5s (Emergency Braking)
               </li>
             </ul>
@@ -2273,7 +2286,7 @@
         <div class="grid-3">
           <!-- Quan -->
           <div class="card track-quan">
-            <div class="card-title" style="color: #38bdf8;">🛣️ CULane Dataset (Quan)</div>
+            <div class="card-title" style="color: #38bdf8;">🛣️ CULane Dataset</div>
             <div class="card-evidence-wrap">
               <a href="adas_sources_verification.html#quan-culane" target="_blank"
                 class="badge-evidence badge-evidence-dataset" title="View Verification & CULane Dataset Repository">🔗
@@ -2291,7 +2304,7 @@
 
           <!-- Triet -->
           <div class="card track-triet">
-            <div class="card-title" style="color: #10b981;">🚗 BDD100K 10 Classes (Triet)</div>
+            <div class="card-title" style="color: #10b981;">🚗 BDD100K 10 Classes</div>
             <div class="card-evidence-wrap">
               <a href="adas_sources_verification.html#triet-bdd100k" target="_blank"
                 class="badge-evidence badge-evidence-dataset" title="View Verification & BDD100K Dataset Repository">🔗
@@ -2309,7 +2322,7 @@
 
           <!-- Khang -->
           <div class="card track-khang">
-            <div class="card-title" style="color: #f59e0b;">📏 KITTI Raw & CARLA (Khang)</div>
+            <div class="card-title" style="color: #f59e0b;">📏 KITTI Raw & CARLA</div>
             <div class="card-evidence-wrap">
               <a href="adas_sources_verification.html#khang-kitti" target="_blank"
                 class="badge-evidence badge-evidence-dataset" title="View Verification & KITTI / CARLA Repositories">🔗
@@ -2929,7 +2942,7 @@
           <div class="card" style="padding: 22px 26px; justify-content: space-between;">
             <ul class="bullet-list" style="font-size: 15px; gap: 13px;">
               <li><strong>1. Problem</strong>: Full-stack real-time multitask ADAS running strictly on 1x RGB camera and
-                edge AI (&lt; $800).</li>
+                edge AI (&lt; \$800).</li>
               <li><strong>2. Research Gap</strong>: Bridging task isolation, monocular depth latency bottleneck, and
                 multitask gradient conflict.</li>
               <li><strong>3. Baseline</strong>: Canny-Hough / SCNN (Lane), YOLOv8s / YOLOv10n (Detection), StereoSGBM /
@@ -3081,14 +3094,14 @@
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN NÓI (THUYẾT TRÌNH):</div>
           <p>Kính thưa Thầy Nguyễn Trọng Tài, Thầy Lê Phú Nguyên cùng quý Thầy Cô trong Hội đồng Review 1 Khóa luận Tốt nghiệp.</p>
           <p>Hôm nay, nhóm chúng em xin đại diện báo cáo tiến độ Review 1 Đề tài <strong>FA26AI50: "Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance"</strong> dưới sự hướng dẫn chuyên môn của Thầy Nguyễn Xuân Huy và Thầy Nguyễn Quốc Trung.</p>
-          <p>Đề tài tập trung vào việc giải quyết bài toán cốt lõi: Mang lại khả năng cảnh báo va chạm sớm và giữ làn an toàn cho ô tô với chi phí phần cứng biên tối ưu (&lt; $800) dựa trên 01 camera RGB duy nhất kết hợp bộ xử lý AI nhúng NVIDIA Jetson.</p>
+          <p>Đề tài tập trung vào việc giải quyết bài toán cốt lõi: Mang lại khả năng cảnh báo va chạm sớm và giữ làn an toàn cho ô tô với chi phí phần cứng biên tối ưu (< $800) dựa trên 01 camera RGB duy nhất kết hợp bộ xử lý AI nhúng NVIDIA Jetson.</p>
         </div>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--amber-warn);">🔬 GIẢNG GIẢI CHI TIẾT & CƠ SỞ KỸ THUẬT:</div>
           <ul>
             <li><strong>Ý nghĩa Đề tài</strong>: ADAS (Advanced Driver Assistance Systems) là hệ thống trợ lái nâng cao. Thay vì dùng cảm biến đắt đỏ, đề tài xây dựng chu trình khép kín 3 bài toán thị giác máy tính: Nhận diện làn đường (Lane Detection), Phát hiện & Bám vết vật thể (Object Detection & Tracking), Ước lượng độ sâu và Cảnh báo va chạm (Monocular Depth & FCW).</li>
             <li><strong>Cấu trúc Đề tài & Mã nhóm</strong>: Mã đề tài đăng ký <code>FA26AI50</code> thuộc Học kỳ Fall 2026, Chuyên ngành AI, Khóa luận tốt nghiệp. Nhóm thực hiện <code>KLTN-AI-FA26AI50_GFA26AI09</code> gồm 3 thành viên: Nguyễn Trần Minh Quân (Leader), Nguyễn Minh Triết, Đỗ Khang.</li>
-            <li><strong>Ý nghĩa Kinh tế - Kỹ thuật</strong>: Hạ giá thành hệ thống từ $5.000 - $10.000 (hệ thống Radar/LiDAR xe sang) xuống dưới <strong>$800</strong> (Camera RGB $20 - $80 + Kit AI nhúng NVIDIA Jetson Orin Nano $300 - $499), mở ra cơ hội phổ cập ADAS cho xe phổ thông tại Việt Nam.</li>
+            <li><strong>Ý nghĩa Kinh tế - Kỹ thuật</strong>: Hạ giá thành hệ thống từ \$5.000 - $10.000 (hệ thống Radar/LiDAR xe sang) xuống dưới <strong>$800</strong> (Camera RGB $20 - $80 + Kit AI nhúng NVIDIA Jetson Orin Nano $300 - $499), mở ra cơ hội phổ cập ADAS cho xe phổ thông tại Việt Nam.</li>
           </ul>
         </div>
       `,
@@ -3119,13 +3132,13 @@
 <h4>Slide 3: Bài toán Cần Giải quyết & Luồng AI Pipeline</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN NÓI (THUYẾT TRÌNH):</div>
-          <p>Các giải pháp ADAS thương mại hiện nay phụ thuộc nhiều vào cảm biến Radar/LiDAR đắt đỏ (&gt; $5.000). Đồng thời, sóng Radar truyền thống thiếu độ phân giải góc đứng nên rất dễ bị phản xạ kim loại từ nắp cống hoặc khe co giãn mố cầu gây cảnh báo giả và phanh gấp (Phantom Braking) cực kỳ nguy hiểm.</p>
-          <p>Nhóm đề xuất giải pháp <strong>AI Pipeline toàn trình trên 01 Camera RGB đơn kết hợp bộ xử lý AI nhúng</strong> (tổng chi phí phần cứng &lt; $800):</p>
+          <p>Các giải pháp ADAS thương mại hiện nay phụ thuộc nhiều vào cảm biến Radar/LiDAR đắt đỏ (> $5.000). Đồng thời, sóng Radar truyền thống thiếu độ phân giải góc đứng nên rất dễ bị phản xạ kim loại từ nắp cống hoặc khe co giãn mố cầu gây cảnh báo giả và phanh gấp (Phantom Braking) cực kỳ nguy hiểm.</p>
+          <p>Nhóm đề xuất giải pháp <strong>AI Pipeline toàn trình trên 01 Camera RGB đơn kết hợp bộ xử lý AI nhúng</strong> (tổng chi phí phần cứng < $800):</p>
           <ul>
             <li><strong>Ngữ nghĩa Hình ảnh (Vision Semantics)</strong>: Camera nhận biết chính xác nắp cống/gờ cầu thuộc mặt đường di chuyển (drivable road surface), loại bỏ triệt để hiện tượng kích hoạt phanh giả.</li>
             <li><strong>Input</strong>: Luồng video 720p @ 30 FPS từ 01 camera RGB đơn giản gắn kính lái.</li>
             <li><strong>Pipeline</strong>: 3 nhánh mạng xử lý song song/tuần tự, đóng gói đầu ra qua hợp đồng dữ liệu bất biến <code>FrameRecord contract v1.0</code>.</li>
-            <li><strong>Output</strong>: Giao diện HUD trực quan kèm cảnh báo va chạm trước FCW 3 màu (Xanh/Vàng/Đỏ) với độ trễ phân vị p95 &lt; 33ms.</li>
+            <li><strong>Output</strong>: Giao diện HUD trực quan kèm cảnh báo va chạm trước FCW 3 màu (Xanh/Vàng/Đỏ) với độ trễ phân vị p95 < 33ms.</li>
           </ul>
         </div>
         <div class="notes-section">
@@ -3134,21 +3147,21 @@
             <li><strong>1. Camera Ingestion</strong>: 01 Monocular CMOS RGB Camera 720p @ 30 FPS gắn sau kính chiếu hậu. Giao tiếp V4L2/OpenCV đọc frame trực tiếp vào bộ đệm đơn single-slot tránh trễ tích lũy, gán nhãn <code>timestamp_seconds</code> độ chính xác nano-giây.</li>
             <li><strong>2. Preprocessing & Tensor Dispatcher</strong>: Chuẩn hóa màu RGB [0.0, 1.0], tạo Tensor [1, 3, 720, 1280]. Tận dụng bộ nhớ chia sẻ Zero-copy Pinned Memory phân phối cho 3 luồng công nhân xử lý song song dưới cơ chế bảo vệ an toàn bộ nhớ <code>with torch.no_grad():</code>.</li>
             <li><strong>3. Bộ 3 Luồng Baseline Hoạt động Song song</strong>:
-              <br>• <em>Quân (Lane)</em>: UFLDv2 ResNet-18 phân loại neo hàng 72 dòng x 100 cột trên CULane, tốc độ &gt; 120 FPS (~7.5 ms). Kết hợp thuật toán nội suy B-Spline làm mịn đường cong, triệt tiêu rung giật vạch kẻ qua các khung hình.
-              <br>• <em>Triết (Detection & Track)</em>: YOLOv10s NMS-Free (Dual Label Assignment One-to-One) trên BDD100K 10 lớp, triệt tiêu hoàn toàn 100% độ trễ NMS (tiết kiệm 2.5 ~ 4.0 ms đuôi p95). Kết hợp ByteTrack 2 tầng (tận dụng cả box cao ≥ 0.25 và box thấp 0.1 ≤ conf &lt; 0.25) để giữ ID ổn định khi xe bị che khuất tạm thời (Full Track 72.2 FPS).
-              <br>• <em>Khang (Depth & TTC)</em>: Foundation Model Depth Anything V2 ViT-S ước lượng độ sâu đơn mục, chuyển đổi sang Metric Depth Z (mét) nhờ hiệu chuẩn dữ liệu KITTI/CARLA (AbsRel &lt; 0.12). Lấy giá trị trung vị Z_obj = median(Z[bbox]), lọc vận tốc tiếp cận v_z = dZ/dt qua Moving Average Filter để tính thời gian va chạm TTC = Z_obj / v_z.
+              <br>• <em>Quân (Lane)</em>: UFLDv2 ResNet-18 phân loại neo hàng 72 dòng x 100 cột trên CULane, tốc độ > 120 FPS (~7.5 ms). Kết hợp thuật toán nội suy B-Spline làm mịn đường cong, triệt tiêu rung giật vạch kẻ qua các khung hình.
+              <br>• <em>Triết (Detection & Track)</em>: YOLOv10s NMS-Free (Dual Label Assignment One-to-One) trên BDD100K 10 lớp, triệt tiêu hoàn toàn 100% độ trễ NMS (tiết kiệm 2.5 ~ 4.0 ms đuôi p95). Kết hợp ByteTrack 2 tầng (tận dụng cả box cao ≥ 0.25 và box thấp 0.1 ≤ conf < 0.25) để giữ ID ổn định khi xe bị che khuất tạm thời (Full Track 72.2 FPS).
+              <br>• <em>Khang (Depth & TTC)</em>: Foundation Model Depth Anything V2 ViT-S ước lượng độ sâu đơn mục, chuyển đổi sang Metric Depth Z (mét) nhờ hiệu chuẩn dữ liệu KITTI/CARLA (AbsRel < 0.12). Lấy giá trị trung vị Z_obj = median(Z[bbox]), lọc vận tốc tiếp cận v_z = dZ/dt qua Moving Average Filter để tính thời gian va chạm TTC = Z_obj / v_z.
             </li>
-            <li><strong>4. Immutable Contract Fusion Layer</strong>: Cấu trúc dữ liệu bất biến <code>FrameRecord contract v1.0</code> đóng gói toàn bộ kết quả thành một đối tượng dữ liệu duy nhất kèm timestamp đồng bộ, loại trừ hoàn toàn hiện tượng race condition. Context Manager tự động dọn rác bằng <code>torch.cuda.empty_cache()</code> để giữ mức trần Peak VRAM &lt; 2.5 GB.</li>
+            <li><strong>4. Immutable Contract Fusion Layer</strong>: Cấu trúc dữ liệu bất biến <code>FrameRecord contract v1.0</code> đóng gói toàn bộ kết quả thành một đối tượng dữ liệu duy nhất kèm timestamp đồng bộ, loại trừ hoàn toàn hiện tượng race condition. Context Manager tự động dọn rác bằng <code>torch.cuda.empty_cache()</code> để giữ mức trần Peak VRAM < 2.5 GB.</li>
             <li><strong>5. Safety Decision Logic (Chuẩn ISO 15623)</strong>:
-              <br>• <em>Phân cấp rủi ro FCW 3 mức</em>: 🟢 Safe (TTC &gt; 3.0s hoặc cự ly &gt; 30m), 🟡 Warning (1.5s &lt; TTC ≤ 3.0s), 🔴 Critical (TTC ≤ 1.5s — tính trên 0.9s phản xạ tài xế + 0.5s trễ kích hoạt phanh cơ học).
+              <br>• <em>Phân cấp rủi ro FCW 3 mức</em>: 🟢 Safe (TTC > 3.0s hoặc cự ly > 30m), 🟡 Warning (1.5s < TTC ≤ 3.0s), 🔴 Critical (TTC ≤ 1.5s — tính trên 0.9s phản xạ tài xế + 0.5s trễ kích hoạt phanh cơ học).
               <br>• <em>Lọc Mục tiêu Trọng tâm (Primary Threat / Lead Vehicle Filter)</em>: Quét toàn bộ các vật thể trong làn di chuyển để tìm xe dẫn đầu nguy hiểm nhất theo tiêu chí min(TTC) và min(Z), gắn nhãn mục tiêu ưu tiên xử lý tức thì.
               <br>• <em>Khoảng cách an toàn động theo vận tốc xe</em>: Căn cứ vận tốc xe chủ v_ego (từ GPS/CAN bus) để ước lượng cự ly phanh an toàn: <code>d_safe = v_ego × t_react + v_ego² / (2μg)</code>, thích ứng linh hoạt giữa môi trường đô thị và cao tốc thay vì dùng ngưỡng khoảng cách cố định (Fixed Distance Threshold) dễ gây cảnh báo giả.
-              <br>• <em>Cảnh báo lệch làn (LDW Alert)</em>: Kích hoạt khi độ lệch tâm ngang xe chủ so với tim đường |y_offset| &gt; 0.45m mà không bật đèn xi-nhan.
+              <br>• <em>Cảnh báo lệch làn (LDW Alert)</em>: Kích hoạt khi độ lệch tâm ngang xe chủ so với tim đường |y_offset| > 0.45m mà không bật đèn xi-nhan.
             </li>
             <li><strong>6. Real-time AR Cockpit HUD & Telemetry</strong>:
               <br>• <em>Trực quan hóa AR Cockpit HUD</em>: Lớp phủ hành lang di chuyển an toàn màu Cyan (Drivable Corridor Polygon), vạch làn Neon B-Spline, Bounding Box 3D, thẻ đo khoảng cách thực tế (mét) và thời gian va chạm TTC (giây).
               <br>• <em>Bảng Đo lường Hành trình (Object Telemetry List)</em>: Thống kê danh sách vật thể phía trước xếp theo cự ly tiệm cận (ví dụ: các mốc 16m, 40m, 63m, 90m), huy hiệu xe nguy hiểm nhất (Lead Vehicle ID & Cự ly) và đồng hồ đo vận tốc GPS (62 km/h) kèm thẻ trạng thái an toàn (SAFE DIST / WARNING / CRITICAL).
-              <br>• <em>Cam kết Hiệu năng Công nghiệp</em>: Thông lượng toàn trình ≥ 30 FPS và trễ đuôi p95 &lt; 33.3 ms trên Kit AI nhúng giá rẻ NVIDIA Jetson Orin Nano (&lt; $800).
+              <br>• <em>Cam kết Hiệu năng Công nghiệp</em>: Thông lượng toàn trình ≥ 30 FPS và trễ đuôi p95 < 33.3 ms trên Kit AI nhúng giá rẻ NVIDIA Jetson Orin Nano (< $800).
             </li>
           </ul>
         </div>
@@ -3186,7 +3199,7 @@
           <ul>
             <li><strong>1. YOLOv10 (2024)</strong>: Đột phá loại bỏ 100% độ trễ khâu NMS, nhưng chỉ là Detector frame tĩnh, hoàn toàn thiếu bộ nhớ bám vết liên tục theo thời gian (Tracking ID).</li>
             <li><strong>2. ByteTrack (2022)</strong>: Thuật toán liên kết 2 tầng thông minh, nhưng phụ thuộc hoàn toàn 100% vào chất lượng hộp của Detector, dễ sinh track giả nếu phát hiện sai.</li>
-            <li><strong>3. UFLDv2 (2022)</strong>: Tốc độ cực nhanh (&gt; 150 FPS) nhờ phân loại neo hàng, nhưng thuật toán quét ngang bị giới hạn hình học khi gặp góc cua gắt (&gt; 90°) hoặc ngã tư phân nhánh.</li>
+            <li><strong>3. UFLDv2 (2022)</strong>: Tốc độ cực nhanh (> 150 FPS) nhờ phân loại neo hàng, nhưng thuật toán quét ngang bị giới hạn hình học khi gặp góc cua gắt (> 90°) hoặc ngã tư phân nhánh.</li>
             <li><strong>4. CLRNet (2022)</strong>: Độ chính xác SOTA trên CULane (F1 = 79.6%), nhưng kiến trúc FPN đa tầng quá nặng, tốc độ chỉ ~ 35 FPS gây nghẽn toàn bộ hệ thống biên.</li>
             <li><strong>5. Depth Anything V2 (2024)</strong>: Bản đồ độ sâu sắc nét chi tiết từ camera đơn, nhưng đầu ra chỉ là thang đo tương đối [0, 1], thiếu đơn vị mét vật lý để tính vận tốc và thời gian va chạm TTC.</li>
             <li><strong>6. YOLOPv2 (2022)</strong>: Tích hợp 3 tác vụ trên 1 mạng duy nhất, nhưng chịu hiện tượng xung đột Gradient (Gradient Conflict) nghiêm trọng giữa các nhánh làm giảm độ chính xác chung.</li>
@@ -3201,11 +3214,11 @@
             </li>
             <li><strong>ByteTrack - Vì sao phụ thuộc 100% vào chất lượng Bounding Box của Detector?</strong>
               <br>• <em>Bản chất</em>: ByteTrack là thuật toán Tracking-by-Detection thuần túy dựa trên bộ lọc Kalman và Hungarian Matching theo ma trận hình học IoU, loại bỏ mạng trích xuất đặc trưng Re-ID nặng nề để đạt tốc độ cao.
-              <br>• <em>Hệ quả trong ADAS</em>: Nếu Detector dự đoán kích thước bounding box bị dao động co giật hoặc nhầm lẫn nền đường (False Positive), ByteTrack vẫn sẽ gán ghép và sinh ra các vết bám sai lệch (False Tracks). Ngược lại, nếu xe bị che khuất quá lâu vượt quá ngưỡng max_time_lost thì quỹ đạo sẽ bị cắt đứt. Nhóm khắc phục bằng cách thiết lập ngưỡng ghép nối 2 cấp nghiêm ngặt (0.1 ≤ conf &lt; 0.25).
+              <br>• <em>Hệ quả trong ADAS</em>: Nếu Detector dự đoán kích thước bounding box bị dao động co giật hoặc nhầm lẫn nền đường (False Positive), ByteTrack vẫn sẽ gán ghép và sinh ra các vết bám sai lệch (False Tracks). Ngược lại, nếu xe bị che khuất quá lâu vượt quá ngưỡng max_time_lost thì quỹ đạo sẽ bị cắt đứt. Nhóm khắc phục bằng cách thiết lập ngưỡng ghép nối 2 cấp nghiêm ngặt (0.1 ≤ conf < 0.25).
             </li>
-            <li><strong>UFLDv2 - Vì sao nhạy cảm khi góc cua quá gắt (&gt; 90°) và đường phân nhánh?</strong>
+            <li><strong>UFLDv2 - Vì sao nhạy cảm khi góc cua quá gắt (> 90°) và đường phân nhánh?</strong>
               <br>• <em>Bản chất</em>: UFLDv2 rời rạc hóa bài toán nhận diện làn đường thành việc dự đoán ô cột trên N_row = 72 dòng quét ngang. Tiền đề hình học cốt lõi là: vạch kẻ đường luôn cắt ngang các dòng quét từ dưới lên trên và mỗi dòng quét chỉ có tối đa 1 điểm cắt cho mỗi làn.
-              <br>• <em>Hệ quả trong ADAS</em>: Khi xe vào khúc cua tay áo (hairpin bend) hoặc góc rẽ gắt (&gt; 90°), vạch kẻ đường sẽ nằm ngang song song với dòng quét hoặc uốn cong cắt nhiều lần trên cùng 1 dòng quét, khiến giả định toán học bị vi phạm hoàn toàn. Nhóm khắc phục bằng việc tích hợp thuật toán làm mịn đường cong tham số B-Spline để ngoại suy hình học.
+              <br>• <em>Hệ quả trong ADAS</em>: Khi xe vào khúc cua tay áo (hairpin bend) hoặc góc rẽ gắt (> 90°), vạch kẻ đường sẽ nằm ngang song song với dòng quét hoặc uốn cong cắt nhiều lần trên cùng 1 dòng quét, khiến giả định toán học bị vi phạm hoàn toàn. Nhóm khắc phục bằng việc tích hợp thuật toán làm mịn đường cong tham số B-Spline để ngoại suy hình học.
             </li>
             <li><strong>CLRNet - Vì sao đạt SOTA (F1 = 79.6%) nhưng không phù hợp cho Edge ADAS?</strong>
               <br>• <em>Bản chất</em>: CLRNet sử dụng cơ chế Cross Layer Refinement, liên tục truyền ngược và tinh chỉnh đặc trưng qua cả 3 tầng Feature Pyramid Network (FPN) từ low-level đến high-level.
@@ -3224,85 +3237,106 @@
       `,
 
       6: `
-<h4>Slide 6: Lane Perception Subsystem — Baseline Benchmark Survey & UFLDv2 Rationale (Quan)</h4>
+<h4>Slide 6: Lane Track — Baseline Survey & Rationale for UFLDv2 (Quan)</h4>
         <div class="notes-section">
-          <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ PRESENTATION SCRIPT (VERBAL):</div>
-          <p>Distinguished Evaluation Council, we present the dedicated Lane Perception subsystem led by Nguyen Tran Minh Quan. In our approved proposal, we thoroughly benchmarked 5 representative architectures on the CULane dataset: classical Canny-Hough edge filtering, SCNN sequential slice segmentation, RESA recurrent feature aggregation, LaneATT anchor-based attention, and SOTA CLRNet.</p>
-          <p>However, when evaluated against hard embedded real-time constraints:</p>
+          <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ SCRIPT (PRESENTATION):</div>
+          <p>Distinguished Committee, here is the detailed presentation of the Lane Perception Track led by Quan. Across syllabus models evaluated on CULane:</p>
           <ul>
-            <li><strong>Canny-Hough</strong> catastrophically degrades under shadows and oncoming headlight glare (F1 &lt; 40%).</li>
-            <li><strong>SCNN</strong> (CVPR 2018) forms a severe latency bottleneck (~7.5 FPS / 133ms) because sequential slice-by-slice message passing breaks GPU parallelization.</li>
-            <li><strong>RESA</strong> (AAAI 2021) consumes 40ms, exhausting the entire 33.3ms total pipeline budget.</li>
-            <li><strong>CLRNet DLA-34</strong> (CVPR 2022) achieves high standalone F1 (80.56%) but demands 1.1GB VRAM and 28.5ms latency, exhausting edge memory and starving downstream detection.</li>
+            <li><strong>Selected Model</strong>: We chose <strong>UFLDv2 ResNet-18</strong> (TPAMI 2022) as the Master Pipeline backbone due to its superior speed > 150-322 FPS (~4.0ms), VRAM < 250MB, F1 = 76.50%, consuming only <strong>11% of the real-time budget (4.0ms / 33.3ms)</strong>.</li>
+            <li><strong>Two Comparative Reference Baselines</strong>:
+              <br>• <strong>CLRNet (DLA-34)</strong>: Retained as SOTA Accuracy Reference (F1 = 80.56%) to prove: UFLDv2 is only ~4% lower in F1 but 4x faster and 3x lighter in VRAM, making it the superior edge choice.
+              <br>• <strong>LaneATT (ResNet-18)</strong>: Retained as Anchor-based Attention Reference (F1 = 76.68%, 7.1ms) to benchmark 2D attention vs row-wise classification.
+            </li>
+            <li><strong>Rejected Models</strong>: Canny-Hough (F1 < 40%, fails under glare/shadows), SCNN (7.5 FPS / 133ms, sequential slicing bottlenecks GPU), RESA (40ms, exceeds 33.3ms cycle).</li>
           </ul>
-          <p>Therefore, we select <strong>UFLDv2 ResNet-18</strong> (TPAMI 2022) as the core anchor of our Master Pipeline. UFLDv2 effectively breaks the speed-accuracy dilemma: achieving F1 = 76.5%, extreme inference speed &gt; 150-322 FPS (~4.0ms), and sub-250MB VRAM footprint. The lane subsystem consumes only <strong>11% of the real-time budget (4.0ms / 33.3ms)</strong>, preserving vital resources for downstream detection and metric depth.</p>
         </div>
         <div class="notes-section">
-          <div class="notes-heading" style="color: var(--amber-warn);">🔬 IN-DEPTH TECHNICAL FOUNDATION & Q&A DEFENSE:</div>
+          <div class="notes-heading" style="color: var(--amber-warn);">🔬 IN-DEPTH TECHNICAL FOUNDATION & DEFENSE RATIONALE:</div>
           <ul>
-            <li><strong>Row-based Anchor Discretization</strong>: Formulates lane detection as column classification across $N_{\text{row}} = 72$ horizontal anchor rows ($C \times 72 \times 101$), cutting 90% computation relative to pixel segmentation.</li>
-            <li><strong>B-Spline Smoothing Extension</strong>: Overcomes UFLDv2's sharp curve sensitivity by fitting parametric B-Spline curves to eliminate frame-to-frame coordinate oscillation.</li>
-            <li><strong>Downstream Handoff Contract</strong>: Encapsulates left/right ego polylines into <code>FrameRecord v1.0</code>, instantly feeding Lane Departure Warning (LDW) and Drivable Corridor HUD overlays.</li>
+            <li><strong>Row-wise Classification Principle</strong>: Instead of heavy pixel-wise segmentation, UFLDv2 reformulates lane detection into predicting column locations across $N_{\\text{row}} = 72$ horizontal scanlines ($C \\times 72 \\times 101$). Geometric priors eliminate <strong>90% of calculations</strong> vs sequential segmentation (SCNN).</li>
+            <li><strong>SOTA CLRNet vs UFLDv2 Trade-off</strong>: CLRNet achieves F1 80.56% but demands 1.1GB VRAM and 28.5ms; RESA takes 40ms. If Lane alone takes 28–40ms, the entire multi-task pipeline collapses below 10–15 FPS. UFLDv2's 4.0ms latency is indispensable for multi-tasking.</li>
+            <li><strong>Parametric B-Spline Refinement</strong>: Addresses UFLDv2's sensitivity on sharp curves (> 90°) by integrating B-Spline curve smoothing, removing lane coordinate jitter across consecutive frames.</li>
+            <li><strong>Downstream Handoff Standardization</strong>: Emits left/right polylines packaged via <code>FrameRecord v1.0</code> to feed immediate inputs for Lane Departure Warning (LDW Alert) and Drivable Corridor.</li>
           </ul>
+        </div>
+        <div class="notes-section" style="border-top: 1px dashed rgba(56, 189, 248, 0.3); padding-top: 8px; margin-top: 10px;">
+          <div class="notes-heading" style="color: var(--blue-accent);">📚 SUB-PAGE VERIFICATION EVIDENCE:</div>
+          <p style="font-size: 13px; font-family: var(--font-mono); color: #cbd5e1;">Click badge <code>🔗 View CULane Detailed Verification ↗</code> on Slide 06 or visit <a href="adas_baseline_verification.html#quan-baseline" target="_blank" style="color: var(--cyan-neon);">adas_baseline_verification.html#quan-baseline</a> for full 9-scenario CULane metrics and TPAMI 2022 citations.</p>
         </div>
       `,
 
       7: `
-<h4>Slide 7: Object Detection & Tracking Subsystem — Baseline Survey & YOLOv10s NMS-Free Rationale (Triet)</h4>
+<h4>Slide 7: Detection & Tracking Track — Baseline Survey & YOLOv10s NMS-Free (Triet)</h4>
         <div class="notes-section">
-          <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ PRESENTATION SCRIPT (VERBAL):</div>
-          <p>Next, we examine the Object Detection & Tracking subsystem led by Nguyen Minh Triet. In our proposal, we evaluated YOLOv8s, YOLO11s, YOLOv10n, and ByteTrack.</p>
-          <p>A frequent technical question arises: <em>"Why choose YOLOv10 (May 2024) instead of the newer YOLO11 (Sep 2024)?"</em></p>
-          <p>The answer lies in strict embedded ADAS safety requirements:</p>
+          <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ SCRIPT (PRESENTATION):</div>
+          <p>Distinguished Committee, next is the Object Detection & Tracking Subsystem led by Triet:</p>
           <ul>
-            <li><strong>Ultralytics YOLO11</strong> reverted to traditional One-to-Many label assignment, requiring $O(N^2)$ Non-Maximum Suppression (NMS). In dense traffic, NMS adds 2.0 to 4.5ms and induces severe p95 tail latency jitter, violating <strong>ISO 26262 ASIL-D</strong> functional safety standards.</li>
-            <li>Conversely, <strong>Tsinghua YOLOv10</strong> introduces Dual Label Assignment: One-to-Many during training for rich feature learning, but exclusively One-to-One during inference $\implies$ <strong>eliminating 100% NMS overhead (0.0 ms)</strong> with <strong>deterministic 7.15 ms latency</strong>.</li>
+            <li><strong>Selected Model</strong>: We chose <strong>YOLOv10s</strong> coupled with 2-stage <strong>ByteTrack</strong> for the Master Pipeline, achieving 100% NMS elimination, ASIL-D deterministic latency (7.15ms), and Full Tracking at 72.2 FPS ($p95 = 15.38\\text{ ms}$).</li>
+            <li><strong>Two Comparative Reference Baselines</strong>:
+              <br>• <strong>YOLOv8s</strong>: Retained as industrial One-to-Many baseline with NMS to benchmark $p95$ tail latency jitter under dense traffic conditions ($2.5 \\sim 4.0\\text{ ms}$ NMS overhead).
+              <br>• <strong>YOLOv10n</strong>: Retained as ultra-light lower bound (Nano 2.27M params) to prove scientifically that Nano is too small and drops distant pedestrians (mAP 56.41%), proving Small (v10s, 8.03M params) is the optimal Pareto sweet spot.
+            </li>
+            <li><strong>Rejected Model</strong>: <strong>YOLO11s</strong> (Ultralytics, 09/2024) is rejected because it reverts to One-to-Many with $O(N^2)$ NMS, introducing non-deterministic latency jitter that violates ISO 26262 ASIL-D automotive safety principles.</li>
           </ul>
-          <p>We selected <strong>YOLOv10s</strong> as the optimal Pareto sweet spot (8.03M params, 24.8 GFLOPs), integrated with 2-stage <strong>ByteTrack</strong> to maintain stable tracks via Kalman filtering even under severe occlusions. Screening on BDD100K 10 classes yielded $mAP_{50} = 52.87\%$, Detector latency 7.15ms (140 FPS), and Full Tracking throughput 72.2 FPS ($p95 = 15.38\text{ ms}$).</p>
         </div>
         <div class="notes-section">
-          <div class="notes-heading" style="color: var(--amber-warn);">🔬 IN-DEPTH TECHNICAL FOUNDATION & Q&A DEFENSE:</div>
+          <div class="notes-heading" style="color: var(--amber-warn);">🔬 IN-DEPTH TECHNICAL FOUNDATION & DEFENSE RATIONALE:</div>
           <ul>
-            <li><strong>One-to-One Matching Cost</strong>: Optimizes $\mathcal{M} = s^\alpha \cdot \text{IoU}^\beta$ via Hungarian matching without static IoU thresholds, guaranteeing one box per object without post-processing.</li>
-            <li><strong>Model Scale Justification</strong>: Nano (2.27M params) lacks representational capacity (56.41% mAP misses distant VRUs); Medium (16.5M params, 68.5 GFLOPs) exceeds compute budget. YOLOv10s is the ideal Pareto compromise.</li>
-            <li><strong>2-Stage ByteTrack Association</strong>: Associates high-confidence boxes ($\ge 0.25$) in stage 1 and low-confidence boxes ($0.1 \le \text{conf} < 0.25$) in stage 2 to maintain trajectory continuity through temporary occlusions.</li>
+            <li><strong>One-to-One Matching Head</strong>: Optimizes matching cost $\\mathcal{M} = s^{\\alpha} \\cdot \\text{IoU}^{\\beta}$ directly via Hungarian matching without static IoU NMS thresholds, guaranteeing exactly 1 box per object.</li>
+            <li><strong>Why Small over Nano/Medium?</strong>: Nano (2.27M params) drops distant VRUs; Medium (16.5M params, 68.5 GFLOPs) is too heavy. YOLOv10s (8.03M params, 24.8 GFLOPs) provides the perfect Pareto balance.</li>
+            <li><strong>2-Stage ByteTrack Association</strong>: Matches high-confidence boxes ($\\ge 0.25$) first, then matches low-confidence boxes ($0.1 \\le \\text{conf} < 0.25$) to maintain identity continuity across temporary occlusions. Full Track achieves 72.2 FPS.</li>
           </ul>
+        </div>
+        <div class="notes-section" style="border-top: 1px dashed rgba(16, 185, 129, 0.3); padding-top: 8px; margin-top: 10px;">
+          <div class="notes-heading" style="color: var(--green-neon);">📚 SUB-PAGE VERIFICATION EVIDENCE:</div>
+          <p style="font-size: 13px; font-family: var(--font-mono); color: #cbd5e1;">Click badge <code>🔗 View Detection Benchmark & Citations ↗</code> on Slide 07 or visit <a href="adas_baseline_verification.html#triet-baseline" target="_blank" style="color: var(--cyan-neon);">adas_baseline_verification.html#triet-baseline</a> for BDD100K 10-class metrics and Tsinghua 2024 citations.</p>
         </div>
       `,
 
       8: `
-<h4>Slide 8: Monocular Metric Depth & TTC Subsystem — Baseline Survey & Depth Anything V2 Rationale (Khang)</h4>
+<h4>Slide 8: Depth & TTC Track — Baseline Survey & Depth Anything V2 Metric (Khang)</h4>
         <div class="notes-section">
-          <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ PRESENTATION SCRIPT (VERBAL):</div>
-          <p>Our third subsystem is Monocular Metric Depth Estimation and Collision Warning led by Do Khang.</p>
+          <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ SCRIPT (PRESENTATION):</div>
+          <p>Distinguished Committee, our third subsystem is Monocular Metric Depth & Forward Collision Warning led by Khang:</p>
           <ul>
-            <li>Classical stereo vision (<strong>StereoSGBM</strong>) yields physical metric distance but requires rigid dual-camera baselines susceptible to vibration and thermal misalignment.</li>
-            <li>Recent SOTA models like <strong>Metric3D v2</strong> and <strong>UniDepth</strong> (CVPR 2024) provide high accuracy but are prohibitively heavy (UniDepth consumes 2.8GB VRAM and 35–55ms latency, dragging total pipeline throughput below 10–12 FPS).</li>
-            <li>Conversely, <strong>Depth Anything V1</strong> produces only unitless relative depth [0, 1], lacking metric meters for approach velocity $v_z$ and TTC calculation.</li>
+            <li><strong>Selected Model</strong>: We selected <strong>Depth Anything V2 Metric Depth (ViT-Small)</strong> as the Master Pipeline foundation due to ultra-light VRAM (< 500MB), 12.0ms inference latency, physical metric depth with $\\text{AbsRel} < 0.095$, and distance error $< 4.0\\text{m}$, enabling ISO 15623 TTC computation.</li>
+            <li><strong>Two Comparative Reference Baselines</strong>:
+              <br>• <strong>Metric3D v2</strong>: Retained as SOTA Precision Reference (AbsRel = 0.071) to demonstrate that Depth Anything V2 closely approaches its accuracy while running 4x faster with vastly lower VRAM.
+              <br>• <strong>UniDepth</strong>: Retained as Zero-shot Foundation ViT Reference (AbsRel = 0.078) to benchmark and expose memory bottlenecks (2.8GB VRAM, 35% GPU) on embedded systems.
+            </li>
+            <li><strong>Two Classical Stereo Models Rejected</strong>:
+              <br>• <strong>Stereo Geometry (Epipolar Triangulation)</strong>: Rejected due to rigid dependency on baseline distance $B$; vehicular road vibrations trigger calibration drift, leading to exponential distance errors.
+              <br>• <strong>Stereo Matching (SGBM)</strong>: Rejected because disparity search completely fails on textureless surfaces (uniform asphalt roads, vehicle hoods) and incurs prohibitive compute overhead.
+            </li>
           </ul>
-          <p>We solved this by adopting <strong>Depth Anything V2 ViT-Small Metric Depth</strong>. It requires under 500MB VRAM, runs in 12.0 ms (~83 FPS standalone), achieves KITTI AbsRel &lt; 0.095, and bounds object distance error below 4.0m.</p>
-          <p><em>Regarding the initial 33.91m error</em>: Testing initially loaded relative depth weights $[0, 1]$; converting to meters without focal calibration magnified error to $33.91\text{m}$. Deploying official metric weights resolved this completely. Our <code>ttc.py</code> module extracts median object depth $Z_{\text{obj}}$, calculates approach velocity $v_z = \frac{dZ}{dt}$, and enforces 3-level FCW alerts compliant with <strong>ISO 15623</strong>.</p>
-          <p><em>Master Pipeline Latency Budget</em>: Lane (4.0ms) + YOLOv10s (7.15ms) + ByteTrack (13.85ms) + DAV2 (12.0ms) $\approx 37.0\text{ ms} \implies \sim 30\text{ FPS}$ sequential and $\ge 30-45\text{ FPS}$ threaded on &lt; $800 edge hardware.</p>
         </div>
         <div class="notes-section">
-          <div class="notes-heading" style="color: var(--amber-warn);">🔬 IN-DEPTH TECHNICAL FOUNDATION & Q&A DEFENSE:</div>
+          <div class="notes-heading" style="color: var(--amber-warn);">🔬 IN-DEPTH TECHNICAL FOUNDATION & DEFENSE RATIONALE:</div>
           <ul>
-            <li><strong>TTC Computation & Noise Filtering</strong>: $TTC = \frac{Z_{\text{obj}}}{v_z}$, where $Z_{\text{obj}} = \text{median}(Z[\text{bbox}])$ filters boundary artifacts. Approach velocity is smoothed with a moving average filter.</li>
-            <li><strong>ISO 15623 Safety Protocol</strong>: Safe ($TTC > 3.0\text{s}$), Warning ($1.5 < TTC \le 3.0\text{s}$), Critical ($TTC \le 1.5\text{s}$ — based on 0.9s human reaction + 0.5s mechanical brake latency).</li>
-            <li><strong>VRAM Constraint Management</strong>: Zero-copy pinned memory, <code>with torch.no_grad():</code> context manager, and explicit <code>torch.cuda.empty_cache()</code> maintain Peak VRAM under 2.5 GB.</li>
+            <li><strong>Scale Ambiguity Challenge</strong>: A single 2D image can geometrically correspond to infinitely many 3D scale configurations. Standard networks only learn scale-invariant relative depth $[0, 1]$, which cannot measure physical meters without camera intrinsics.</li>
+            <li><strong>Metric Scale Recovery Breakthrough</strong>: Depth Anything V2 overcomes this by leveraging the rich geometric priors of a ViT Foundation Model (trained on 62M images), applying Canonical Metric Scale Alignment to directly predict true physical metric depth $Z$ [m].</li>
+            <li><strong>TTC Computation & Noise Filtering</strong>: $TTC = \\frac{Z_{\\text{obj}}}{v_z}$, where $Z_{\\text{obj}} = \\text{median}(Z[\\text{bbox}])$ to reject boundary artifacts. Range-rate is filtered via Moving Average to eliminate jitter.</li>
+            <li><strong>ISO 15623 Safety Warning Tiers</strong>: Safe ($TTC > 3.0\\text{s}$), Warning ($1.5 < TTC \\le 3.0\\text{s}$), Critical ($TTC \\le 1.5\\text{s}$ — normalized for 0.9s driver reaction + 0.5s mechanical braking delay).</li>
+            <li><strong>Master Pipeline Budget Balance</strong>: Lane (4.0ms) + YOLOv10s (7.15ms) + ByteTrack (13.85ms) + DAV2 (12.0ms) $\\approx 37.0\\text{ ms} \\implies \\sim 30\\text{ FPS}$ sequential and $\\ge 30-45\\text{ FPS}$ multithreaded, Peak VRAM < 2.5 GB, fully feasible on NVIDIA Jetson Orin Nano (< $800).</li>
           </ul>
+        </div>
+        <div class="notes-section" style="border-top: 1px dashed rgba(245, 158, 11, 0.3); padding-top: 8px; margin-top: 10px;">
+          <div class="notes-heading" style="color: var(--amber-warn);">📚 SUB-PAGE VERIFICATION EVIDENCE:</div>
+          <p style="font-size: 13px; font-family: var(--font-mono); color: #cbd5e1;">Click badge <code>🔗 View Depth & TTC Verification ↗</code> on Slide 08 or visit <a href="adas_baseline_verification.html#khang-baseline" target="_blank" style="color: var(--cyan-neon);">adas_baseline_verification.html#khang-baseline</a> for KITTI benchmark metrics and HKU/TikTok 2024 citations.</p>
         </div>
       `,
+
+
 
       9: `
 <h4>Slide 9: Phương pháp Đề xuất & Điểm Mới Cải tiến</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN NÓI (THUYẾT TRÌNH):</div>
           <ul>
-            <li><strong>Quân</strong>: UFLDv2 phân loại neo hàng trên lưới thô + làm mịn B-Spline, đạt F1 ≥ 76.5% và tốc độ &gt; 120 FPS.</li>
+            <li><strong>Quân</strong>: UFLDv2 phân loại neo hàng trên lưới thô + làm mịn B-Spline, đạt F1 ≥ 76.5% và tốc độ > 120 FPS.</li>
             <li><strong>Triết</strong>: YOLOv10s NMS-free + ByteTrack. Trong pha Screening 50 epochs trên BDD100K đã đạt $mAP_{50} = 52.87\%$, Detector 7.15ms (140 FPS), Full Track 72.2 FPS ($p95 = 15.38\\text{ ms}$). Mục tiêu pha Confirmation 100 epochs tiếp theo hướng tới $mAP_{50} \\ge 58 \\sim 60\%$.</li>
-            <li><strong>Khang</strong>: Depth Anything V2 ViT-S Metric Depth + Module <code>ttc.py</code> phân cấp cảnh báo FCW 3 cấp độ: Safe (&gt; 3s), Warning (1.5 - 3s), Critical (≤ 1.5s).</li>
-            <li><strong>Core</strong>: Khung <code>IntegratedPipeline</code> tự giải phóng VRAM bằng Context Manager, duy trì Peak VRAM &lt; 2.5 GB.</li>
+            <li><strong>Khang</strong>: Depth Anything V2 ViT-S Metric Depth + Module <code>ttc.py</code> phân cấp cảnh báo FCW 3 cấp độ: Safe (> 3s), Warning (1.5 - 3s), Critical (≤ 1.5s).</li>
+            <li><strong>Core</strong>: Khung <code>IntegratedPipeline</code> tự giải phóng VRAM bằng Context Manager, duy trì Peak VRAM < 2.5 GB.</li>
           </ul>
         </div>
         <div class="notes-section">
@@ -3435,7 +3469,7 @@
 <h4>Slide 13: Kế hoạch Bài báo Khoa học (Paper Plan)</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN NÓI (THUYẾT TRÌNH):</div>
-          <p>Nhóm định hướng viết bài báo khoa học công bố tại Hội nghị Quốc tế / Tạp chí chuyên ngành uy tín với 3 đóng góp cốt lõi: Khung tích hợp triệt tiêu xung đột gradient, bằng chứng định lượng NMS-free giảm p95 latency, và thuật toán TTC camera đơn kết hợp Edge AI nhúng giá thành tối ưu (&lt; $800).</p>
+          <p>Nhóm định hướng viết bài báo khoa học công bố tại Hội nghị Quốc tế / Tạp chí chuyên ngành uy tín với 3 đóng góp cốt lõi: Khung tích hợp triệt tiêu xung đột gradient, bằng chứng định lượng NMS-free giảm p95 latency, và thuật toán TTC camera đơn kết hợp Edge AI nhúng giá thành tối ưu (< $800).</p>
         </div>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--amber-warn);">🔬 GIẢNG GIẢI CHI TIẾT & CƠ SỞ KỸ THUẬT:</div>
@@ -3587,16 +3621,18 @@
       overviewGrid.appendChild(card);
     }
 
-    function renderMathIfAvailable() {
-      if (window.renderMathInElement) {
-        renderMathInElement(document.body, {
+    function renderMathIfAvailable(targetEl) {
+      if (window.renderMathInElement && targetEl) {
+        renderMathInElement(targetEl, {
           delimiters: [
             { left: '$$', right: '$$', display: true },
             { left: '$', right: '$', display: false }
           ],
           throwOnError: false
         });
+        return true;
       }
+      return false;
     }
 
     function updatePresentation() {
@@ -3619,8 +3655,14 @@
       // Update speaker notes content
       notesContent.innerHTML = speakerNotes[currentSlide] || '<p>Không có notes cho slide này.</p>';
 
-      // Render math inside notes as well
-      renderMathIfAvailable();
+      // Render math only once per slide (lazy on activation) and inside current notes
+      const activeSlideEl = slides[currentSlide - 1];
+      if (activeSlideEl && !activeSlideEl.dataset.mathRendered) {
+        if (renderMathIfAvailable(activeSlideEl)) {
+          activeSlideEl.dataset.mathRendered = "true";
+        }
+      }
+      renderMathIfAvailable(notesContent);
 
       // Update overview active card
       document.querySelectorAll('.overview-card').forEach(card => {
@@ -3727,10 +3769,19 @@
       if (touchEndX > touchStartX + 60) prevSlide();
     }, false);
 
-    // Initial Math & Presentation render on load
+    // Initial Presentation render on load (lazy per-slide Math render to eliminate thermal spikes)
     window.addEventListener('DOMContentLoaded', () => {
-      renderMathIfAvailable();
       updatePresentation();
+      // Retry math render after brief moment if KaTeX script was deferred
+      setTimeout(() => {
+        const activeSlideEl = slides[currentSlide - 1];
+        if (activeSlideEl && !activeSlideEl.dataset.mathRendered) {
+          if (renderMathIfAvailable(activeSlideEl)) {
+            activeSlideEl.dataset.mathRendered = "true";
+          }
+        }
+        renderMathIfAvailable(notesContent);
+      }, 300);
     });
   </script>
 </body>

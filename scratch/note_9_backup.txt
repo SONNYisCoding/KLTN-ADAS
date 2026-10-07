@@ -1,0 +1,22 @@
+9: PROPOSED METHOD ================= -->
+    <section class="slide" id="slide-9" data-slide="9">
+      <div class="slide-header">
+        <div class="slide-title-wrap">
+          <span class="slide-num-badge">Slide 09 • Proposed Method</span>
+          <h2 class="slide-title">PHƯƠNG PHÁP ĐỀ XUẤT & ĐIỂM MỚI CẢI TIẾN</h2>
+          <span class="slide-subtitle">Chi tiết cải tiến 3 phân hệ độc lập và khung tích hợp IntegratedPipeline</span>
+        </div>
+        <span class="slide-tag">Proposed Architecture</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-3">
+          <!-- Quân -->
+          <div class="card track-quan">
+            <div class="card-title" style="color: #38bdf8;">🛣️ UFLDv2 Anchor-based (Quân)</div>
+            <div class="card-evidence-wrap">
+              <a href="adas_sources_verification.html#quan-ufldv2" target="_blank"
+                class="badge-evidence badge-evidence-paper" title="Xem chi tiết Minh chứng & Nguồn mã/weights UFLDv2">🔗
+                Link connect source ↗</a>
+            </div>
+            <ul class="bullet-list">
+              <li><strong>Cơ chế</strong>: Phân loại vị trí neo hàng trên lưới thô C × N_row × (N_col + 1),

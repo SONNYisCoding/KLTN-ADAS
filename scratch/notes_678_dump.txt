@@ -1,0 +1,89 @@
+
+==================== NOTE 6 ====================
+
+
+<h4>Slide 6: Phân hệ Làn đường — Khảo sát Baseline & Luận chứng UFLDv2 (Quân)</h4>
+        <div class="notes-section">
+          <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN NÓI (THUYẾT TRÌNH):</div>
+          <p>Kính thưa Hội đồng, nhóm xin trình bày chi tiết Phân hệ Làn đường do bạn Quân phụ trách. Trong Đề cương đăng ký ban đầu, nhóm đã khảo sát toàn diện 5 mô hình đại diện trên tập dữ liệu CULane: từ phương pháp xử lý ảnh cổ điển Canny-Hough, mạng phân vùng ngữ nghĩa không gian SCNN, mạng trích xuất đặc trưng đệ quy RESA, mạng neo chú ý LaneATT, cho đến mô hình SOTA CLRNet.</p>
+          <p>Tuy nhiên, khi đối chiếu với yêu cầu thời gian thực của hệ thống nhúng ADAS:</p>
+          <ul>
+            <li><strong>Canny-Hough</strong> thất bại hoàn toàn khi đường có bóng cây râm hoặc chói sáng (F1 &lt; 40%).</li>
+            <li><strong>SCNN</strong> (CVPR 2018) bị nghẽn cổ chai nghiêm trọng (~7.5 FPS / 133ms) do cơ chế truyền thông điệp lát cắt tuần tự phá vỡ tính toán song song GPU.</li>
+            <li><strong>RESA</strong> (AAAI 2021) ngốn tới 40ms, chiếm trọn ngân sách 33.3ms của toàn hệ thống.</li>
+            <li><strong>CLRNet DLA-34</strong> (CVPR 2022) dù đạt F1 rất cao 80.56% nhưng kiến trúc FPN đa tầng quá nặng, ngốn 1.1GB VRAM và mất 28.5ms, khiến toàn bộ pipeline đa luồng bị sập nguồn tài nguyên.</li>
+          </ul>
+          <p>Do đó, nhóm lựa chọn <strong>UFLDv2 ResNet-18</strong> (TPAMI 2022) làm mô hình hạt nhân cho Master Pipeline. UFLDv2 giải quyết xuất sắc thế lưỡng nan giữa tốc độ và độ chính xác: đạt F1 = 76.5%, tốc độ suy luận cực đại &gt; 150-322 FPS (chỉ mất ~4.0ms), VRAM dưới 250MB. Phân hệ Lane chỉ chiếm đúng <strong>11% ngân sách thời gian thực (4.0ms / 33.3ms)</strong>, giải phóng tài nguyên cho Detection và Depth phía sau.</p>
+        </div>
+        <div class="notes-section">
+          <div class="notes-heading" style="color: var(--amber-warn);">🔬 GIẢNG GIẢI CHI TIẾT & CƠ SỞ KỸ THUẬT (TRẢ LỜI PHẢN BIỆN):</div>
+          <ul>
+            <li><strong>Bản chất Row-based Anchor Classification</strong>: Rời rạc hóa bài toán phân vùng điểm ảnh thành việc chọn ô cột trên $N_{\text{row}} = 72$ dòng quét ngang ($C \times 72 \times 101$). Tiền đề hình học giúp cắt giảm <strong>90% phép tính</strong> so với segmentation pixel-wise.</li>
+            <li><strong>Kế thừa & Cải tiến Thuật toán B-Spline</strong>: Khắc phục nhược điểm nhạy cảm khi cua gấp (&gt; 90°) của UFLDv2 bằng cách tích hợp thuật toán nội suy làm mịn đường cong tham số B-Spline Smoothing, triệt tiêu rung giật vạch qua các frame.</li>
+            <li><strong>Chuẩn Hóa Handoff Downstream</strong>: Xuất tọa độ đa tuyến vạch trái/phải đóng gói qua <code>FrameRecord v1.0</code> để phục vụ tính toán cảnh báo lệch làn (LDW Alert) và xác định hành lang di chuyển an toàn (Drivable Corridor).</li>
+          </ul>
+        </div>
+        <div class="notes-section" style="border-top: 1px dashed rgba(56, 189, 248, 0.3); padding-top: 8px; margin-top: 10px;">
+          <div class="notes-heading" style="color: var(--blue-accent);">📚 TRA CỨU CHI TIẾT TẠI SUB-PAGE MINH CHỨNG:</div>
+          <p style="font-size: 13px; font-family: var(--font-mono); color: #cbd5e1;">Bấm vào badge <code>🔗 Xem bảng đối chứng CULane chi tiết ↗</code> trên Slide 06 hoặc truy cập sub-page <a href="adas_baseline_verification.html#quan-baseline" target="_blank" style="color: var(--cyan-neon);">adas_baseline_verification.html#quan-baseline</a> để đối chiếu bảng số đo 9 kịch bản CULane cùng trích dẫn paper TPAMI 2022.</p>
+        </div>
+      
+
+==================== NOTE 7 ====================
+
+
+<h4>Slide 7: Phân hệ Vật thể & Bám vết — Khảo sát Baseline & Luận chứng YOLOv10s NMS-Free (Triết)</h4>
+        <div class="notes-section">
+          <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN NÓI (THUYẾT TRÌNH):</div>
+          <p>Kính thưa Hội đồng, tiếp theo là Phân hệ Phát hiện & Bám vết vật thể do bạn Triết phụ trách. Trong đề cương, nhóm khảo sát kỹ lưỡng các kiến trúc YOLOv8s, YOLO11s, YOLOv10n và thuật toán bám vết ByteTrack.</p>
+          <p>Nhiều chuyên gia sẽ đặt câu hỏi: <em>"Vì sao mô hình YOLO11 mới ra mắt vào tháng 09/2024 nhưng nhóm lại không chọn, mà lại chọn YOLOv10 ra mắt tháng 05/2024?"</em></p>
+          <p>Câu trả lời nằm ở bản chất an toàn hệ thống nhúng ADAS:</p>
+          <ul>
+            <li><strong>YOLO11 của Ultralytics</strong> quay lại kiến trúc One-to-Many truyền thống, bắt buộc phải dùng khâu lọc Non-Maximum Suppression (NMS) với độ phức tạp $O(N^2)$. Khi xe lưu thông trong đô thị đông đúc, NMS tốn thêm 2.0 đến 4.5ms và gây hiện tượng jitter trễ đuôi phân vị p95 rất nguy hiểm, vi phạm tiêu chuẩn an toàn chức năng ô tô <strong>ISO 26262 ASIL-D</strong>.</li>
+            <li>Ngược lại, <strong>YOLOv10 của Đại học Thanh Hoa</strong> sở hữu thiết kế đột phá Dual Heads: trong lúc huấn luyện dùng One-to-Many để học đặc trưng phong phú, khi suy luận chỉ giữ lại One-to-One Head $\implies$ <strong>triệt tiêu hoàn toàn 100% khâu NMS (0.0 ms Overhead)</strong>, mang lại <strong>độ trễ xác định tuyệt đối (Deterministic Latency) 7.15 ms</strong>.</li>
+          </ul>
+          <p>Nhóm chọn cấu hình <strong>YOLOv10s</strong> làm điểm ngọt Pareto giữa tốc độ và dung lượng nhận diện (8.03M params, 24.8 GFLOPs), kết hợp bộ bám vết 2 tầng <strong>ByteTrack</strong> để duy trì quỹ đạo ổn định qua bộ lọc Kalman ngay cả khi đối tượng bị che khuất tạm thời. Kết quả pha Screening 50 epochs trên BDD100K 10 lớp đạt $mAP_{50} = 52.87\%$, tốc độ Detector 7.15ms (140 FPS) và Full Tracking 72.2 FPS ($p95 = 15.38\text{ ms}$).</p>
+        </div>
+        <div class="notes-section">
+          <div class="notes-heading" style="color: var(--amber-warn);">🔬 GIẢNG GIẢI CHI TIẾT & CƠ SỞ KỸ THUẬT (TRẢ LỜI PHẢN BIỆN):</div>
+          <ul>
+            <li><strong>Bản chất Hàm Khớp One-to-One Head</strong>: Tối ưu trực tiếp hàm matching cost $\mathcal{M} = s^\alpha \cdot \text{IoU}^\beta$ qua Hungarian algorithm mà không cần ngưỡng IoU NMS tĩnh, đảm bảo mỗi vật thể chỉ sinh ra đúng 1 bounding box duy nhất.</li>
+            <li><strong>Vì sao không chọn Nano (v10n) hoặc Medium (v10m)?</strong>: Bản Nano (2.27M params) có dung lượng quá bé, mAP 56.41% bỏ sót người đi bộ và xe máy ở xa; bản Medium (16.5M params, 68.5 GFLOPs) quá nặng. YOLOv10s là điểm ngọt cân bằng hoàn hảo.</li>
+            <li><strong>Cơ chế ByteTrack 2 tầng</strong>: Gán ghép lần 1 với box tin cậy cao ($\ge 0.25$), gán ghép lần 2 với box thấp ($0.1 \le \text{conf} < 0.25$) để giữ vững ID khi xe bị che khuất tạm thời (Occlusion). Full Track đạt 72.2 FPS.</li>
+          </ul>
+        </div>
+        <div class="notes-section" style="border-top: 1px dashed rgba(16, 185, 129, 0.3); padding-top: 8px; margin-top: 10px;">
+          <div class="notes-heading" style="color: var(--green-neon);">📚 TRA CỨU CHI TIẾT TẠI SUB-PAGE MINH CHỨNG:</div>
+          <p style="font-size: 13px; font-family: var(--font-mono); color: #cbd5e1;">Bấm vào badge <code>🔗 Xem bảng đối chứng Vật thể & Trích dẫn ↗</code> trên Slide 07 hoặc truy cập sub-page <a href="adas_baseline_verification.html#triet-baseline" target="_blank" style="color: var(--cyan-neon);">adas_baseline_verification.html#triet-baseline</a> để đối chiếu bảng số đo 10 lớp BDD100K cùng trích dẫn paper Tsinghua 2024.</p>
+        </div>
+      
+
+==================== NOTE 8 ====================
+
+
+<h4>Slide 8: Phân hệ Độ sâu & TTC — Khảo sát Baseline & Luận chứng Depth Anything V2 Metric (Khang)</h4>
+        <div class="notes-section">
+          <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN NÓI (THUYẾT TRÌNH):</div>
+          <p>Kính thưa Hội đồng, phân hệ thứ ba là Ước lượng độ sâu đơn ảnh & Cảnh báo va chạm trước do bạn Khang phụ trách.</p>
+          <ul>
+            <li>Về mặt lý thuyết, phương pháp Stereo cổ điển (<strong>StereoSGBM</strong>) đo được mét nhưng đòi hỏi hệ 2 camera cơ khí đắt tiền và rất dễ lệch trục quang học khi xe rung lắc.</li>
+            <li>Các mô hình Monocular SOTA như <strong>Metric3D v2</strong> và <strong>UniDepth</strong> (CVPR 2024) có độ chính xác cao nhưng kích thước mô hình quá nặng (UniDepth ngốn tới 2.8GB VRAM và mất 35-55ms). Nếu đưa UniDepth vào hệ thống, toàn bộ pipeline sẽ bị kéo tụt xuống dưới 10-12 FPS.</li>
+            <li>Trong khi đó, <strong>Depth Anything V1</strong> lại chỉ dự đoán thang đo tương đối [0, 1], thiếu đơn vị mét vật lý để tính vận tốc tiếp cận $v_z$ và thời gian va chạm TTC.</li>
+          </ul>
+          <p>Nhóm giải quyết bài toán này bằng cách lựa chọn <strong>Depth Anything V2 ViT-Small Metric Depth</strong>. Mô hình chỉ chiếm dưới 500MB VRAM, thời gian suy luận chỉ 12.0 ms (~83 FPS đơn nhiệm), sai số AbsRel &lt; 0.095 và sai số khoảng cách xe thật &lt; 4.0m.</p>
+          <p><em>Về sự cố số liệu 33.91m ban đầu</em>: Nhóm xin giải trình thẳng thắn là do Khang từng nạp nhầm checkpoint Relative Depth. Khi được khắc phục bằng checkpoint Metric Depth chính thức, mô hình hoạt động cực kỳ chính xác. Nhóm xây dựng module <code>ttc.py</code> trích xuất độ sâu trung vị của vật thể $Z_{\text{obj}}$, tính vận tốc tiếp cận $v_z = \frac{dZ}{dt}$ và phát tín hiệu cảnh báo FCW 3 mức theo đúng tiêu chuẩn an toàn quốc tế <strong>ISO 15623</strong>.</p>
+          <p><em>Bảng Cân đối Ngân sách Master Pipeline</em>: Lane (4.0ms) + YOLOv10s (7.15ms) + ByteTrack (13.85ms) + DAV2 (12.0ms) $\approx 37.0\text{ ms} \implies \sim 30\text{ FPS}$ tuần tự và $\ge 30-45\text{ FPS}$ đa luồng, hoàn toàn khả thi trên phần cứng nhúng giá rẻ dưới $800.</p>
+        </div>
+        <div class="notes-section">
+          <div class="notes-heading" style="color: var(--amber-warn);">🔬 GIẢNG GIẢI CHI TIẾT & CƠ SỞ KỸ THUẬT (TRẢ LỜI PHẢN BIỆN):</div>
+          <ul>
+            <li><strong>Công thức Tính TTC & Lọc Nhiễu</strong>: $TTC = \frac{Z_{\text{obj}}}{v_z}$, với $Z_{\text{obj}} = \text{median}(Z[\text{bbox}])$ để loại trừ nhiễu biên. Lọc vận tốc tiếp cận qua Moving Average Filter để triệt tiêu dao động giả.</li>
+            <li><strong>Phân cấp An toàn FCW (ISO 15623)</strong>: Safe ($TTC > 3.0\text{s}$), Warning ($1.5 < TTC \le 3.0\text{s}$), Critical ($TTC \le 1.5\text{s}$ — chuẩn hóa trên 0.9s phản xạ tài xế + 0.5s trễ cơ khí phanh).</li>
+            <li><strong>Kiểm soát Bộ nhớ GPU</strong>: Tận dụng Zero-copy Pinned Memory, bọc trong Context Manager <code>with torch.no_grad():</code> và tự động gọi <code>torch.cuda.empty_cache()</code> để giữ trần Peak VRAM &lt; 2.5 GB.</li>
+          </ul>
+        </div>
+        <div class="notes-section" style="border-top: 1px dashed rgba(245, 158, 11, 0.3); padding-top: 8px; margin-top: 10px;">
+          <div class="notes-heading" style="color: var(--amber-warn);">📚 TRA CỨU CHI TIẾT TẠI SUB-PAGE MINH CHỨNG:</div>
+          <p style="font-size: 13px; font-family: var(--font-mono); color: #cbd5e1;">Bấm vào badge <code>🔗 Xem bảng đối chứng Độ sâu & TTC ↗</code> trên Slide 08 hoặc truy cập sub-page <a href="adas_baseline_verification.html#khang-baseline" target="_blank" style="color: var(--cyan-neon);">adas_baseline_verification.html#khang-baseline</a> để đối chiếu bảng số đo KITTI cùng trích dẫn paper TikTok/HKU 2024.</p>
+        </div>
+      
