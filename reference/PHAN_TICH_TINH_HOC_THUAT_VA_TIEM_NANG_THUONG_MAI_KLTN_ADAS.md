@@ -148,15 +148,15 @@ Bảng so sánh định lượng giữa kiến trúc đề xuất của đề t�
 
 <a id="ref-1"></a>
 [1] D. Wu, M. Liao, W. Zhang, X. Wang, X. Bai, W. Cheng, and W. Liu, *"YOLOP: You Only Look Once for Panoptic Driving Perception,"* **Machine Intelligence Research (MIR)**, vol. 19, no. 6, pp. 550–562, 2022.  
-*Link bài báo chính thức:* [https://arxiv.org/abs/2108.11201](https://arxiv.org/abs/2108.11201) | *DOI:* [10.1007/s11633-022-1339-y](https://link.springer.com/article/10.1007/s11633-022-1339-y)
+*Link bài báo chính thức:* [https://arxiv.org/abs/2108.11250](https://arxiv.org/abs/2108.11250) | *DOI:* [10.1007/s11633-022-1339-y](https://link.springer.com/article/10.1007/s11633-022-1339-y)
 
 <a id="ref-2"></a>
 [2] C. Han, Q. Zhao, S. Zhang, Y. Chen, Z. Zhang, and J. Yuan, *"YOLOPv2: Better, Faster, Stronger for Panoptic Driving Perception,"* **arXiv preprint arXiv:2208.11434**, 2022.  
 *Link bài báo chính thức:* [https://arxiv.org/abs/2208.11434](https://arxiv.org/abs/2208.11434)
 
 <a id="ref-3"></a>
-[3] D. Vu, B. Nguyen, and T. Ngo, *"HybridNets: End-to-End Multi-Task Architecture for Autonomous Driving,"* **arXiv preprint arXiv:2203.18928**, 2022.  
-*Link bài báo chính thức:* [https://arxiv.org/abs/2203.18928](https://arxiv.org/abs/2203.18928)
+[3] D. Vu, B. Ngo, and H. Phan, *"HybridNets: End-to-End Perception Network,"* **arXiv preprint arXiv:2203.09035**, 2022.  
+*Link bài báo chính thức:* [https://arxiv.org/abs/2203.09035](https://arxiv.org/abs/2203.09035)
 
 <a id="ref-4"></a>
 [4] T. Zheng, H. Huang, Y. Liu, W. Tang, Z. Yang, D. Cai, and X. He, *"CLRNet: Cross Layer Refinement Network for Lane Detection,"* in **Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)**, pp. 898–907, 2022.  

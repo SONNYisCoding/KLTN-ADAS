@@ -52,7 +52,7 @@ Hệ thống ADAS thị giác máy tính hoàn chỉnh thời gian thực trên 
 * **Tác giả**: Dongwu Wu, Mengstian Liu, Chao Shen, Hengjie Lu, et al.
 * **Tạp chí**: *Machine Intelligence Research (MIR)*, Springer / arXiv 2021.
 * **Liên kết truy cập**:
-  - 📄 **arXiv Paper**: [arXiv:2108.11201](https://arxiv.org/abs/2108.11201)
+  - 📄 **arXiv Paper**: [arXiv:2108.11250](https://arxiv.org/abs/2108.11250)
   - 🌐 **Springer DOI**: [10.1007/s11633-022-1339-y](https://link.springer.com/article/10.1007/s11633-022-1339-y)
   - 💻 **Mã nguồn GitHub**: [hustvl/YOLOP](https://github.com/hustvl/YOLOP)
 * **Đặc tính kỹ thuật**:
@@ -61,11 +61,11 @@ Hệ thống ADAS thị giác máy tính hoàn chỉnh thời gian thực trên 
   - Bộ dữ liệu huấn luyện: BDD100K.
 
 #### 1.2. HybridNets: End-to-End Perception Network for Autonomous Driving (2022)
-* **Tác giả**: Dat Vu, Nhat-Tan Bui, et al.
-* **Xuất bản**: *arXiv:2203.12644 / IEEE Access*.
+* **Tác giả**: Dat Vu, Bao Ngo, Hung Phan.
+* **Xuất bản**: *arXiv:2203.09035*.
 * **Liên kết truy cập**:
-  - 📄 **arXiv Paper**: [arXiv:2203.12644](https://arxiv.org/abs/2203.12644)
-  - 💻 **Mã nguồn GitHub**: [datvutran/HybridNets](https://github.com/datvutran/HybridNets)
+  - 📄 **arXiv Paper**: [arXiv:2203.09035](https://arxiv.org/abs/2203.09035)
+  - 💻 **Mã nguồn GitHub**: [datvuthanh/HybridNets](https://github.com/datvuthanh/HybridNets)
 * **Đặc tính kỹ thuật**:
   - Tích hợp mạng đặc trưng hai chiều có trọng số (**BiFPN**), nâng cao độ chính xác mAP phát hiện vật thể và mIoU vạch làn so với YOLOP.
   - Tốc độ: **> 30 FPS** trên thiết bị nhúng.
@@ -172,8 +172,8 @@ $$d = \frac{f \cdot H}{y_{max} - y_0}$$
 
 | Tên Công Trình / Paper | Năm | Nhà Xuất Bản | Mô hình / Kỹ thuật chính | Tốc độ / FPS | Link Truy Cập |
 | :--- | :---: | :---: | :--- | :---: | :---: |
-| **YOLOP** | 2021 | Springer / MIR | CSPDarknet + FPN (3 Heads) | 41 FPS (Jetson TX2) | [arXiv:2108.11201](https://arxiv.org/abs/2108.11201) |
-| **HybridNets** | 2022 | IEEE Access / arXiv | EfficientNet + BiFPN | > 30 FPS (Jetson) | [arXiv:2203.12644](https://arxiv.org/abs/2203.12644) |
+| **YOLOP** | 2021 | Springer / MIR | CSPDarknet + FPN (3 Heads) | 41 FPS (Jetson TX2) | [arXiv:2108.11250](https://arxiv.org/abs/2108.11250) |
+| **HybridNets** | 2022 | arXiv / GitHub | EfficientNet + BiFPN | > 30 FPS (Jetson) | [arXiv:2203.09035](https://arxiv.org/abs/2203.09035) |
 | **YOLOPv2** | 2022 | arXiv | Improved Backbone & Decoders | 91 FPS (RTX 3090) | [arXiv:2208.11434](https://arxiv.org/abs/2208.11434) |
 | **Park & Hwang** | 2014 | MDPI Sensors | Virtual Horizon + Kalman Filter | Real-time | [MDPI Sensors](https://www.mdpi.com/1424-8220/14/11/21617) |
 | **Chen et al.** | 2014 | Springer ACCV | Integrated Lane & Vehicle + IPM | Real-time | [Springer Link](https://link.springer.com/chapter/10.1007/978-3-319-16628-5_43) |
@@ -231,7 +231,7 @@ Bộ dữ liệu **KITTI Vision Benchmark Suite** (Karlsruhe Institute of Techno
 #### 2.3. DeepDriving: Learning Affordance for Direct Perception in Autonomous Driving (Chen et al. - Princeton University / ICCV 2015)
 - **Tác giả & Xuất bản**: Chenyi Chen, Ari Seff, Alain Kornhauser, Jianxiong Xiao (Princeton University) – *IEEE International Conference on Computer Vision (ICCV) 2015*.
 - **Liên kết truy cập**:
-  - 📄 **arXiv Paper**: [arXiv:1505.00251](https://arxiv.org/abs/2108.11201) / [arXiv:1505.00251](https://arxiv.org/abs/1505.00251)
+  - 📄 **arXiv Paper**: [arXiv:1505.00251](https://arxiv.org/abs/1505.00251)
   - 🌐 **IEEE DOI**: [10.1109/ICCV.2015.312](https://doi.org/10.1109/ICCV.2015.312)
   - 🌐 **Trang dự án**: [Princeton DeepDriving Project](http://deepdriving.cs.princeton.edu/)
 - **Kiến trúc tích hợp 3 Module**:
@@ -274,7 +274,7 @@ Mặc dù các mạng đa nhiệm hiện đại như **YOLOP** (Wu et al., 2021)
 | **Dist-YOLO** (Vajgl et al.) | 2022 | MDPI Appl. Sci. | **KITTI Object Detection** | Hồi quy CNN đa nhiệm tích hợp | MRE = 11.0% (> 50 FPS) | [MDPI DOI](https://doi.org/10.3390/app12031354) |
 | **DeepDriving** (Chen et al.) | 2015 | IEEE ICCV | **KITTI & TORCS** | Affordance CNN (Direct Perception)| Sai số khoảng cách < 1.23 m | [arXiv:1505.00251](https://arxiv.org/abs/1505.00251) |
 | **Crespo et al.** | 2022 | MDPI Sensors | **KITTI Vision Suite** | Điểm tụ thích nghi (Dynamic VP) | Giảm 35% RMSE do triệt tiêu độ xóc pitch | [MDPI Sensors](https://doi.org/10.3390/s22030998) |
-| **YOLOP / HybridNets (Cross-Eval)** | 2021–2022 | Springer / IEEE | **KITTI Road & BDD100K** | Tích hợp Panoptic + Pinhole/IPM | Real-time (> 40 FPS trên Jetson TX2/Xavier) | [arXiv:2108.11201](https://arxiv.org/abs/2108.11201) |
+| **YOLOP / HybridNets (Cross-Eval)** | 2021–2022 | Springer / IEEE | **KITTI Road & BDD100K** | Tích hợp Panoptic + Pinhole/IPM | Real-time (> 40 FPS trên Jetson TX2/Xavier) | [arXiv:2108.11250](https://arxiv.org/abs/2108.11250) |
 
 
 ---
@@ -323,7 +323,7 @@ Dưới đây là 3 công trình nghiên cứu được chọn lọc tối ưu n
 
 ### 3. Đối Chứng Phản Biện Về Lựa Chọn Kiến Trúc (Architecture Trade-Off): YOLOP (2021/2022)
 * **Tên bài báo**: *YOLOP: You Only Look Once for Panoptic Driving Perception* (Wu et al., Springer MIR 2022).
-* **Liên kết**: [arXiv:2108.11201](https://arxiv.org/abs/2108.11201) | [GitHub: hustvl/YOLOP](https://github.com/hustvl/YOLOP)
+* **Liên kết**: [arXiv:2108.11250](https://arxiv.org/abs/2108.11250) | [GitHub: hustvl/YOLOP](https://github.com/hustvl/YOLOP)
 * **Tại sao là đối chứng hoàn hảo?**:
   - YOLOP là đại diện SOTA tiêu biểu nhất cho trường phái **"Mạng đa nhiệm tích hợp tất cả trong một (All-in-One Multi-Task Network)"** (1 Backbone chia sẻ cho 3 Heads: Detect xe, Phân đoạn làn, Phân đoạn vùng lái được).
 * **Chiến lược đối chiếu trong luận văn (Bảo vệ quyết định thiết kế hệ thống)**:

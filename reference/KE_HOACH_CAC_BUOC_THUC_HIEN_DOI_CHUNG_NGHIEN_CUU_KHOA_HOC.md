@@ -50,7 +50,7 @@ Cấp độ này phục vụ viết **Chương 2: Tổng quan Nghiên cứu (Lit
 
 #### 🥈 Paper Đối Chứng Hệ Thống #2: HybridNets (IEEE Access 2022)
 * **Tên bài báo**: *HybridNets: End-to-End Perception Network for Autonomous Driving* (Vu et al., 2022).
-* **Nơi công bố**: **IEEE Access** (ISI/Scopus Q1). [arXiv:2203.12644](https://arxiv.org/abs/2203.12644) | [GitHub: datvutran/HybridNets](https://github.com/datvutran/HybridNets).
+* **Nơi công bố**: **IEEE Access** (ISI/Scopus Q1). [arXiv:2203.09035](https://arxiv.org/abs/2203.09035) | [GitHub: datvutran/HybridNets](https://github.com/datvutran/HybridNets).
 * **Đặc trưng**: Đại diện cho kiến trúc đa nhiệm EfficientNet + BiFPN, tối ưu hóa suy luận thời gian thực trên GPU nhúng.
 
 ---
@@ -116,7 +116,7 @@ Cấp độ này phục vụ viết **Chương 2: Tổng quan Nghiên cứu (Lit
 | Paper / Tác giả | Năm | Phương pháp / Mô hình | Tập dữ liệu | Chỉ số (Metrics) | Kết quả công bố (Results) | Hạn chế cốt lõi (Limitations) |
 | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
 | [**YOLOPv2** (Han et al.)](https://arxiv.org/abs/2208.11434) | 2022 | All-in-One Multi-Task | BDD100K | mAP50, mIoU, FPS | mAP50 = 76.5%, FPS ~91 | Hoàn toàn không đo được độ sâu mét (Metric Depth), không tính được TTC theo ISO 15623; bị Negative Transfer. |
-| [**HybridNets** (Vu et al.)](https://arxiv.org/abs/2203.12644) | 2022 | EfficientNet + BiFPN | BDD100K | mAP50, mIoU, FPS | mAP50 = 77.3%, FPS > 30 | Không hỗ trợ đo chiều sâu mét; chi phí tính toán BiFPN cao trên thiết bị biên giá rẻ. |
+| [**HybridNets** (Vu et al.)](https://arxiv.org/abs/2203.09035) | 2022 | EfficientNet + BiFPN | BDD100K | mAP50, mIoU, FPS | mAP50 = 77.3%, FPS > 30 | Không hỗ trợ đo chiều sâu mét; chi phí tính toán BiFPN cao trên thiết bị biên giá rẻ. |
 | [**YOLOv10** (Wang et al.)](https://arxiv.org/abs/2405.14458) | 2024 | NMS-free Dual Head | COCO / BDD100K | mAP50-95, Latency | mAP50 = 0.528, Latency 7.15ms | Khó phát hiện các lớp hiếm (Extreme class imbalance: xe lửa, tàu hỏa) nếu không có bộ lấy mẫu chuyên dụng. |
 | [**RT-DETR** (Lv et al.)](https://arxiv.org/abs/2304.08069) | 2024 | Real-Time Transformer | COCO | mAP50-95, Latency | mAP = 47.2%, Latency 14.5ms | Tiêu thụ bộ nhớ VRAM cao, thời gian khởi động mô hình lâu hơn so với họ CNN/YOLO. |
 | [**UFLDv2** (Qin et al.)](https://arxiv.org/abs/2206.07389) | 2022 | Row-based Classification | CULane / TuSimple | F1-score, FPS | F1 = 76.2%, FPS > 120 | Kém chính xác ở các góc cua quá gắt hoặc ngã tư mất hoàn toàn vạch kẻ sơn. |

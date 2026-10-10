@@ -48,7 +48,7 @@ Tuân thủ nghiêm ngặt quy định tại [Slide Review Capstone Project.md](
 | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
 | [**YOLOv10** (Wang et al.)](https://arxiv.org/abs/2405.14458) | 2024 | NMS-free Dual Head + Holistic Efficiency-Accuracy Driven Design | BDD100K & COCO | mAP50, mAP50-95, Latency | $mAP_{50} = 0.528$, $mAP_{50-95} = 0.315$, Latency = **7.15 ms** | Mất cân bằng dữ liệu cực đoan giữa các lớp xe hơi và lớp hiếm (tàu hỏa, xe đạp) cần bộ lấy mẫu bổ trợ. |
 | [**YOLOv8s** (Jocher et al.)](https://docs.ultralytics.com/models/yolov8/) | 2023 | Anchor-free C2f + Task-Aligned Assigner | BDD100K & COCO | mAP50, mIoU, NMS Latency | $mAP_{50} = 0.512$, $mAP_{50-95} = 0.308$, Latency = 8.4 ms + **NMS** | Phụ thuộc vào NMS hậu xử lý; độ trễ bùng nổ khi số lượng vật thể trong khung hình tăng cao. |
-| [**RT-DETR-R18** (Lv et al.)](https://arxiv.org/abs/2304.08069) | 2024 | Real-Time DEtection TRansformer (ResNet18) | COCO | mAP50-95, Latency, VRAM | $mAP_{50-95} = 46.5\%$, Latency = 14.5 ms | Chi phí bộ nhớ VRAM cao (> 1.8 GB riêng detector), thời gian khởi tạo và hội tụ lâu hơn mạng CNN. |
+| [**YOLO11s** (Jocher et al.)](https://docs.ultralytics.com/models/yolo11/) | 2024 | One-to-Many C3k2 Backbone + SPPF Cải Tiến | COCO & BDD100K | mAP50, mAP50-95, Latency | $mAP_{50-95} = 47.0\%$, Latency = 6.2 ms + **NMS** | Vẫn phụ thuộc vào thuật toán NMS hậu xử lý; độ trễ suy luận bị dao động mạnh khi mật độ vật thể tăng cao. |
 | [**ByteTrack** (Zhang et al.)](https://arxiv.org/abs/2110.06864) | 2022 | Association by Bounding Box Similarity (BYTE) | MOT17 & BDD100K | MOTA, IDF1, HOTA, FPS | MOTA = 77.8%, IDF1 = 75.1%, Tốc độ = **> 60 FPS** | Dựa thuần túy vào chồng lấn không gian (IoU), có thể bị nhầm ID khi các vật thể cùng loại che khuất nhau quá lâu. |
 | [**BoT-SORT** (Aharon et al.)](https://arxiv.org/abs/2206.14651) | 2022 | Camera Motion Compensation (CMC) + ReID | MOT17 | MOTA, IDF1, HOTA | HOTA = 65.0%, IDF1 = 79.5%, Latency = 25 – 35 ms | Tích hợp trích xuất đặc trưng ReID và biến đổi affine khiến độ trễ vượt quá ngân sách 13.85 ms của ADAS. |
 | [**Dist-YOLO** (Vajgl et al.)](https://doi.org/10.3390/app12031354) | 2022 | Single-Stage YOLO Head | KITTI Object | MRE, FPS | MRE = 11.0% (`Car`), FPS > 50 | Chỉ sinh 1 giá trị khoảng cách vô hướng cho BBox, không có bản đồ độ sâu dày đặc, không đo được vật cản lạ không nhãn. |
@@ -74,7 +74,7 @@ Tuân thủ nghiêm ngặt quy định tại [Slide Review Capstone Project.md](
 ---
 
 ### 3.2. Mô hình Đối chứng #1: YOLOv8s (Ultralytics, 2023)
-* **Liên kết chính thức**: [Ultralytics Docs](https://docs.ultralytics.com/models/yolov8/) | [GitHub: ultralytics/ultralytics](https://github.com/ultralytics/ultralytics)
+* **Liên kết chính thức**: [Ultralytics Docs: YOLOv8](https://docs.ultralytics.com/models/yolov8/) | [GitHub: ultralytics/ultralytics](https://github.com/ultralytics/ultralytics)
 1. **Approach**: Mạng phát hiện vật thể Anchor-free đa tác vụ sử dụng C2f module và Task-Aligned Assigner.
 2. **Architecture**: Backbone modified CSPDarknet53, Neck PAN-FPN, Head Decoupled Anchor-free.
 3. **Dataset**: COCO, BDD100K, Roboflow 100.
@@ -86,16 +86,16 @@ Tuân thủ nghiêm ngặt quy định tại [Slide Review Capstone Project.md](
 
 ---
 
-### 3.3. Mô hình Đối chứng #2: RT-DETR-R18 (CVPR 2024 / Baidu)
-* **Liên kết chính thức**: [arXiv:2304.08069](https://arxiv.org/abs/2304.08069) | [GitHub: lyuwenyu/RT-DETR](https://github.com/lyuwenyu/RT-DETR)
-1. **Approach**: Thiết kế lại kiến trúc Vision Transformer để đạt tốc độ xử lý thời gian thực mà không cần NMS.
-2. **Architecture**: Backbone ResNet-18, Hybrid Encoder (AIFI + CCFM) để xử lý đa quy mô, Transformer Decoder với IoU-aware Query Selection.
-3. **Dataset**: COCO.
-4. **Published Results**: $mAP = 46.5\%$, suy luận 14.5 ms trên T4.
-5. **Strengths**: Cơ chế tự chú ý (Self-Attention) giúp nắm bắt ngữ cảnh toàn cục cực tốt, ít bị nhầm lẫn vật thể trong môi trường phức tạp.
-6. **Weaknesses**: Chi phí VRAM lớn (> 1.8 GB), tốc độ suy luận 14.5 ms ngốn quá nửa ngân sách của phân hệ Detection, không để lại đủ thời gian cho ByteTrack và Depth Anything V2.
-7. **Key Learnings**: Transformer loại bỏ NMS theo cách nội tại (Hungarian Matching), nhưng chi phí tính toán attention map vẫn còn quá nặng cho phần cứng biên giá rẻ.
-8. **Inheritance & Innovation**: Giữ làm mốc đối chứng trần công nghệ (Transformer Baseline) để chứng minh kiến trúc CNN cải tiến của YOLOv10s thực dụng hơn trên hệ thống nhúng.
+### 3.3. Mô hình Đối chứng #2: YOLO11s (Ultralytics, 09/2024)
+* **Liên kết chính thức**: [Ultralytics Docs: YOLO11](https://docs.ultralytics.com/models/yolo11/) | [GitHub: ultralytics/ultralytics](https://github.com/ultralytics/ultralytics)
+1. **Approach**: Mạng phát hiện vật thể One-to-Many thế hệ mới nhất của Ultralytics, tối ưu hóa trích xuất đặc trưng đa quy mô với số lượng tham số tinh gọn hơn.
+2. **Architecture**: Thay thế module C2f bằng C3k2 (Cross Stage Partial với kích thước kernel biến thiên), cải tiến khối SPPF (Spatial Pyramid Pooling Fast) và tối ưu hóa phân bổ kênh.
+3. **Dataset**: COCO, BDD100K.
+4. **Published Results**: $mAP_{50-95} = 47.0\%$ trên COCO (bản Small 9.4M params, 21.5G FLOPs), tốc độ suy luận forward mạng ~6.2 ms (chưa cộng thời gian NMS).
+5. **Strengths**: Tối ưu hóa số lượng tham số tốt hơn YOLOv8s (9.4M so với 11.2M), độ chính xác nhận diện tăng nhẹ trên các tác vụ đa quy mô.
+6. **Weaknesses**: Vẫn duy trì cơ chế huấn luyện One-to-Many truyền thống, bắt buộc phải dùng thuật toán NMS hậu xử lý. Khi số lượng bounding box dự đoán thô lớn trong cảnh tắc đường, chi phí NMS làm tăng phương sai độ trễ, phá vỡ tính tất định thời gian thực.
+7. **Key Learnings**: Cải tiến cấu trúc backbone và neck (C3k2) giúp nâng cao trích xuất đặc trưng, nhưng nút thắt cổ chai về độ trễ thời gian thực trong ADAS không nằm ở forward pass mà nằm ở bước NMS.
+8. **Inheritance & Innovation**: Đưa vào làm mốc đối chứng SOTA đương đại (State-of-the-Art Baseline 2024) cùng họ YOLO để chứng minh: dù YOLO11s là kiến trúc mới nhất của Ultralytics, giải pháp NMS-free Dual Head của YOLOv10s vẫn vượt trội về tính tất định độ trễ thời gian thực và an toàn cho ADAS.
 
 ---
 
@@ -220,4 +220,4 @@ detection_output = {
 ### 🔍 Báo cáo tính xác thực (Accuracy & Verification Report)
 - **Cơ sở đối soát**: Toàn bộ số liệu và kết quả thực nghiệm trong tài liệu này được đối soát trực tiếp từ:
   1. Nhật ký thực nghiệm thực tế: [Log/kltn-detection-v2-yolov10s-p15-s17-e100-phase3-results.csv](/KLTN-ADAS/Log/kltn-detection-v2-yolov10s-p15-s17-e100-phase3-results.csv).
-  2. Các công bố khoa học chính thức & Benchmark chuẩn: YOLOv10 (arXiv:2405.14458), RT-DETR (CVPR 2024), ByteTrack (ECCV 2022), BDD100K Benchmark (CVPR 2020).
+  2. Các công bố khoa học chính thức & Benchmark chuẩn: YOLOv10 (arXiv:2405.14458), YOLO11 (Ultralytics 2024), ByteTrack (ECCV 2022), BDD100K Benchmark (CVPR 2020).

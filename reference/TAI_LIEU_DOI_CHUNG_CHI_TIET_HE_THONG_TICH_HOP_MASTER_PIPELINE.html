@@ -152,17 +152,19 @@ Thách thức cốt lõi là làm thế nào để tích hợp đồng thời 4 
 
 | Hệ thống / Công trình | Năm | Kiến trúc Tổng thể | Tập dữ liệu | Nhiệm vụ Hỗ trợ | Kết quả Công bố (Results) | Hạn chế Cốt lõi đối với ADAS An Toàn |
 | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
-| [**YOLOP** (Wu et al.)](https://arxiv.org/abs/2108.11201) | 2021 | All-in-One Panoptic Driving (CSPDarknet + 3 Heads) | BDD100K | Detection + Drivable Area + Lane | BDD100K mAP50 = 76.5%, FPS ~41 (GPU) | **Không có Metric Depth**: Không thể đo cự ly mét, không thể tính TTC theo ISO 15623; xung đột gradient giữa phát hiện xe và vạch làn. |
-| [**HybridNets** (Vu et al.)](https://arxiv.org/abs/2203.12644) | 2022 | All-in-One Multi-Task (EfficientNet + BiFPN) | BDD100K | Detection + Drivable Area + Lane | BDD100K mAP50 = 77.3%, FPS ~30 | **Không có Metric Depth**: Không đo được khoảng cách mét; chi phí tính toán BiFPN cao trên thiết bị biên chi phí thấp. |
+| [**YOLOP** (Wu et al.)](https://arxiv.org/abs/2108.11250) | 2021 | All-in-One Panoptic Driving (CSPDarknet + 3 Heads) | BDD100K | Detection + Drivable Area + Lane | BDD100K mAP50 = 76.5%, FPS ~41 (GPU) | **Không có Metric Depth**: Không thể đo cự ly mét, không thể tính TTC theo ISO 15623; xung đột gradient giữa phát hiện xe và vạch làn. |
+| [**HybridNets** (Vu et al.)](https://arxiv.org/abs/2203.09035) | 2022 | All-in-One Multi-Task (EfficientNet + BiFPN) | BDD100K | Detection + Drivable Area + Lane | BDD100K mAP50 = 77.3%, FPS ~30 | **Không có Metric Depth**: Không đo được khoảng cách mét; chi phí tính toán BiFPN cao trên thiết bị biên chi phí thấp. |
 | [**YOLOPv2** (Han et al.)](https://arxiv.org/abs/2208.11434) | 2022 | All-in-One Improved (1 Backbone + 3 Decoders) | BDD100K | Detection + Drivable Area + Lane | BDD100K mAP50 = 76.5%, FPS ~91 | **Thiếu Metric Depth**: Dù tối ưu tốc độ rất tốt nhưng hoàn toàn không xuất được bản đồ chiều sâu mét để phán đoán nguy cơ va chạm. |
 | [**Dist-YOLO Pipeline** (Vajgl et al.)](https://doi.org/10.3390/app12031354) | 2022 | Modular Decoupled (YOLO BBox Distance + Lane) | KITTI Object | Detection + BBox Distance | MRE = 11.0% (xe hơi), FPS > 50 | **Không có Dense Depth Map**: Chỉ đo cự ly cho các xe có nhãn; bất lực trước chướng ngại vật lạ; không liên kết đồng bộ làn đường 3D. |
+| [**DECADE** (Chen et al.)](https://arxiv.org/abs/2410.19336) | 2024 | Detector-Coupled Distance Estimation (Orientation + BBox Depth) | KITTI 3D | Detection + Distance Estimation (Collision Avoidance) | KITTI Car MAE = 1.38 m, Tốc độ cao trên Mobile | **Không có Lane Detection**: Chỉ ước lượng khoảng cách vật thể, không có nhận diện vạch làn nên không thể xác định vật thể có nằm trong làn xe chủ (Ego-lane) hay không để lọc cảnh báo giả. |
 | [**Master Pipeline (Đề tài đề xuất)**](/KLTN-ADAS/reference/TAI_LIEU_DOI_CHUNG_CHI_TIET_HE_THONG_TICH_HOP_MASTER_PIPELINE.md) | 2026 | **Decoupled Modular Pipeline** (`UFLDv2 + YOLOv10s + ByteTrack + DA-V2 + Theil-Sen`) | BDD100K + KITTI | **Lane + BBox + Tracking + Dense Metric Depth + TTC (Full FCW/LDW)** | **Tốc độ ~27-30 FPS (Latency ~37.0 ms), VRAM < 2.5 GB, AbsRel < 0.095, Zero NMS Jitter** | **ĐẠT CHUẨN AN TOÀN ĐẦY ĐỦ**: Xuất trọn vẹn cả vạch làn, bám vết, cự ly mét dày đặc và cảnh báo TTC chuẩn ISO 15623 trên 1 GPU duy nhất. |
 
 ---
 
 ## 3. TRẢ LỜI CHI TIẾT BỘ 8 CÂU HỎI HỌC THUẬT CHO CÁC HỆ THỐNG ĐỐI CHỨNG
 
-### Hệ thống 1: YOLOP & YOLOPv2 (CAIC, 2021 & 2022) — Trường phái All-in-One
+### Hệ thống 1: YOLOP & YOLOPv2 (CAIC, 2021 & 2022) — Trường phái All-in-One Panoptic Driving
+* **Liên kết chính thức**: [arXiv:2108.11250 (YOLOP)](https://arxiv.org/abs/2108.11250) | [arXiv:2208.11434 (YOLOPv2)](https://arxiv.org/abs/2208.11434)
 1. **Approach**: Tiếp cận bài toán lái xe bằng một mạng nơ-ron đa nhiệm duy nhất (Panoptic Driving Perception). Sử dụng một mạng trích xuất đặc trưng chung (Shared Backbone) và phân nhánh thành 3 đầu ra: Phát hiện vật thể giao thông (Detection Head), Phân đoạn vùng có thể lái (Drivable Area Segmentation Head), và Phân đoạn vạch kẻ làn (Lane Segmentation Head).
 2. **Model/Architecture**:
    - YOLOP: Backbone CSPDarknet34 kết hợp FPN-PAN và 3 decoders.
@@ -178,7 +180,8 @@ Thách thức cốt lõi là làm thế nào để tích hợp đồng thời 4 
 
 ---
 
-### Hệ thống 2: HybridNets (IEEE Access 2022) — Trường phái BiFPN Multi-Task
+### Hệ thống 2: HybridNets (Dat Vu et al., 2022) — Trường phái BiFPN Multi-Task
+* **Liên kết chính thức**: [arXiv:2203.09035](https://arxiv.org/abs/2203.09035) | [GitHub: datvuthanh/HybridNets](https://github.com/datvuthanh/HybridNets)
 1. **Approach**: Khai thác mạng trích xuất đặc trưng hiệu năng cao EfficientNet kết hợp với mạng kim tự tháp đặc trưng hai chiều có trọng số (Bidirectional Feature Pyramid Network — BiFPN) để hợp nhất đặc trưng đa tầng cho cùng lúc 3 tác vụ lái xe trên một luồng suy luận.
 2. **Model/Architecture**: Backbone EfficientNet-B2/B3 kết hợp BiFPN 5 tầng, đầu phân loại BBox anchor-based và 2 đầu Decoder phân vùng (Drivable Area và Lane).
 3. **Dataset**: BDD100K.
@@ -192,7 +195,39 @@ Thách thức cốt lõi là làm thế nào để tích hợp đồng thời 4 
 
 ---
 
-### Hệ thống 3: Master Integrated Pipeline (Đề tài đề xuất) — Trường phái Decoupled Modular
+### Hệ thống 3: Dist-YOLO (Applied Sciences MDPI, 2022) — Trường phái BBox Distance Regression
+* **Liên kết chính thức**: [DOI: 10.3390/app12031354](https://doi.org/10.3390/app12031354)
+1. **Approach**: Mở rộng mạng YOLO một giai đoạn (Single-Stage) bằng cách gắn thêm đầu hồi quy khoảng cách khoảng cách vô hướng trực tiếp từ các đặc trưng bounding box phát hiện được.
+2. **Model/Architecture**: YOLOv3/v5 kết hợp nhánh hồi quy khoảng cách bổ trợ (Auxiliary Distance Regression Head).
+3. **Dataset**: KITTI Object Detection & Distance.
+4. **Published Results**: Sai số tương đối trung bình MRE đạt $11.0\%$ đối với lớp ô tô (`Car`), tốc độ suy luận $> 50$ FPS.
+5. **Strengths**: Rất nhẹ và nhanh; giải quyết trực tiếp nhu cầu đo cự ly phương tiện phía trước mà không cần mạng ước lượng chiều sâu dày đặc riêng biệt.
+6. **Limitations**:
+   - **Chỉ đo cự ly cho các đối tượng có nhãn**: Hoàn toàn bất lực trước chướng ngại vật lạ, mảnh vỡ trên đường hoặc động vật không nằm trong tập nhãn của detector.
+   - **Không có bản đồ độ sâu dày đặc (Dense Depth Map)**: Không cung cấp thông tin bề mặt hình học mặt đường.
+   - **Thiếu mô-đun làn đường**: Không thể xác định đối tượng nằm trong làn nào để phân loại nguy cơ va chạm.
+7. **Key Learnings**: Hồi quy khoảng cách trực tiếp từ BBox bị phụ thuộc hoàn toàn vào độ chính xác của BBox 2D; khi BBox bị cắt góc hoặc che khuất một phần, sai số khoảng cách tăng vọt.
+8. **Inheritance & Innovation**: Thay thế cơ chế hồi quy BBox đơn điểm bằng bản đồ chiều sâu điểm ảnh mét toàn diện (Dense Metric Depth Map từ Depth Anything V2), đảm bảo đo khoảng cách chính xác cho mọi vật thể kể cả khi chưa từng thấy trong tập train.
+
+---
+
+### Hệ thống 4: DECADE (Chen et al., arXiv:2410.19336, 10/2024) — Trường phái Detector-Coupled Mobile ADAS
+* **Liên kết chính thức**: [arXiv:2410.19336](https://arxiv.org/abs/2410.19336)
+1. **Approach**: Thiết kế hệ thống ADAS nhẹ cho thiết bị di động/nhúng bằng cách ghép nối mạng ước lượng hướng xoay (Allocentric Orientation DNN) và mạng ước lượng khoảng cách (Distance Estimation DNN) vào đầu ra của Object Detector phục vụ cảnh báo tránh va chạm (Collision Avoidance).
+2. **Model/Architecture**: Object Detector (YOLO) + Pose Estimation DNN + Distance Estimation DNN.
+3. **Dataset**: KITTI 3D Object Detection.
+4. **Published Results**: Đạt sai số khoảng cách MAE = 1.38 m trên lớp xe hơi KITTI, tối ưu hóa để vận hành mượt mà trên bộ xử lý di động.
+5. **Strengths**: Tiết kiệm bộ nhớ và thời gian tính toán hơn so với các mạng Dense Depth truyền thống; ước lượng cự ly có độ chính xác cao dựa trên kết hợp góc nhìn và kích thước bounding box.
+6. **Limitations**:
+   - **Hoàn toàn không có Lane Detection**: DECADE không nhận diện vạch làn đường, dẫn đến việc không thể xác định được xe phía trước đang đi trong cùng làn chủ (In-path/Ego-lane) hay đang ở làn đối diện/làn rẽ, gây ra tỷ lệ cảnh báo va chạm giả (False Alarm) rất cao trong thực tế giao thông.
+   - Phụ thuộc hoàn toàn vào các lớp đối tượng mà detector được huấn luyện nhận diện.
+7. **Key Learnings**: Để hệ thống cảnh báo va chạm sớm (FCW) thực sự hoạt động an toàn và không gây ức chế cho người lái, thông tin khoảng cách bắt buộc phải được phối hợp đồng bộ với thông tin làn đường xe chủ.
+8. **Inheritance & Innovation**: Hoàn thiện bài toán của DECADE bằng cách kết hợp song song cả 3 phân hệ: Vạch làn (UFLDv2) $\rightarrow$ Phát hiện & Bám vết (YOLOv10s + ByteTrack) $\rightarrow$ Chiều sâu mét dày đặc (Depth Anything V2), kích hoạt cảnh báo TTC chỉ khi vật thể vừa có cự ly nguy hiểm VỪA nằm trong hành lang làn xe chủ.
+
+---
+
+### Hệ thống 5: Master Integrated Pipeline (Đề tài đề xuất) — Trường phái Decoupled Modular Multimodal
+* **Liên kết chính thức**: [Tài liệu Thiết kế Kiến trúc Master Pipeline](/KLTN-ADAS/reference/TAI_LIEU_DOI_CHUNG_CHI_TIET_HE_THONG_TICH_HOP_MASTER_PIPELINE.md)
 1. **Approach**: Áp dụng định hướng thiết kế module tách rời tối ưu (Decoupled Modular Architecture): Thay vì ép buộc một mạng duy nhất làm mọi việc, hệ thống lựa chọn các mô hình tối ưu Pareto nhất ở từng nhiệm vụ chuyên biệt (`UFLDv2` cho Lane, `YOLOv10s` cho Detection, `ByteTrack` cho MOT, `Depth Anything V2 Metric Small` cho Depth, và `Theil-Sen` cho TTC Engine), sau đó tích hợp đồng bộ qua một cơ chế phối hợp không gian — thời gian chặt chẽ.
 2. **Model/Architecture**:
    - Lane: UFLDv2 (ResNet-18, Row-wise classification).
@@ -404,11 +439,12 @@ frame_record = {
 ## 10. BÁO CÁO TÍNH XÁC THỰC (ACCURACY & VERIFICATION REPORT)
 
 - **Cơ sở đối soát học thuật toàn hệ thống**: Toàn bộ dữ liệu đối chứng lý thuyết được trích xuất từ các công trình nghiên cứu chính thức:
-  1. **YOLOP**: Wu et al., *"YOLOP: You Only Look Once for Panoptic Driving Perception"*, CVPR 2021. [arXiv:2108.11201](https://arxiv.org/abs/2108.11201).
+  1. **YOLOP**: Wu et al., *"YOLOP: You Only Look Once for Panoptic Driving Perception"*, Machine Intelligence Research / Springer, 2022. [arXiv:2108.11250](https://arxiv.org/abs/2108.11250).
   2. **YOLOPv2**: Han et al., *"YOLOPv2: Better, Faster, Stronger for Panoptic Driving Perception"*, 2022. [arXiv:2208.11434](https://arxiv.org/abs/2208.11434).
-  3. **HybridNets**: Vu et al., *"HybridNets: End-to-End Perception Network for Autonomous Driving"*, IEEE Access, 2022. [arXiv:2203.12644](https://arxiv.org/abs/2203.12644).
+  3. **HybridNets**: Vu et al., *"HybridNets: End-to-End Perception Network for Autonomous Driving"*, 2022. [arXiv:2203.09035](https://arxiv.org/abs/2203.09035).
   4. **Dist-YOLO**: Vajgl et al., *"Dist-YOLO: Fast Object Distance Estimation with YOLO Neural Networks"*, MDPI Applied Sciences, 2022. [DOI: 10.3390/app12031354](https://doi.org/10.3390/app12031354).
-  5. **Tiêu chuẩn An toàn Quốc tế**: ISO 15623:2013 (Forward Collision Warning) và ISO 17361:2017 (Lane Departure Warning).
+  5. **DECADE**: Chen et al., *"Towards Designing Efficient-yet-Accurate Distance Estimation Modules for Collision Avoidance in Mobile Advanced Driver Assistance Systems"*, 2024. [arXiv:2410.19336](https://arxiv.org/abs/2410.19336).
+  6. **Tiêu chuẩn An toàn Quốc tế**: ISO 15623:2013 (Forward Collision Warning) và ISO 17361:2017 (Lane Departure Warning).
 - **Tính khả chuyển của tài liệu**: Mọi liên kết tệp tin trong hệ thống đều tuân thủ chuẩn đường dẫn khả chuyển `/KLTN-ADAS/...`.
 
     </script>
