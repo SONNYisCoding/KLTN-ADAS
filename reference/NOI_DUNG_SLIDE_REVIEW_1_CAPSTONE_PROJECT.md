@@ -190,8 +190,8 @@ flowchart LR
 | **Depth Anything V1** | 2024 | [CVPR 2024](https://arxiv.org/abs/2401.10891) | Relative Depth ViT-S | 0.080 | N/A / ~10.0 ms | < 400 MB | **LOẠI**: Thiếu mét, không tính được TTC |
 | **Depth Anything V2 Metric S** | 2024 | [arXiv 2024](https://arxiv.org/abs/2406.09414) | **Foundation Model ViT-S Metric** | **< 0.095** | **3.88m / ~12.0 ms** | **< 500 MB** | **CHỌN MASTER PIPELINE**: Nhẹ, đo mét thật |
 
-### 9.2. Giải Mã Sai Số $33.91	ext{m}$ & Cân Đối Ngân Sách Toàn Trình Master Pipeline
-1. **Bóc tách nguyên nhân sai số $33.91	ext{m}$**: Khang từng chạy thử nghiệm nhưng nạp nhầm trọng số **Relative Depth** (chỉ xuất thang đo $[0, 1]$ không thứ nguyên). Khi quy đổi sang mét mà thiếu ma trận tiêu cự camera, sai số bị phóng đại lên $33.91\text{m}$. Khi nạp đúng checkpoint **Metric Depth chính thức của tác giả** (fine-tuned trên NYUv2/KITTI Metric), sai số giảm sâu về $\text{AbsRel} < 0.095$ và $\text{Object MAE} < 4.0\text{m}$, ngang ngửa UniDepth ($3.45\text{m}$) nhưng nhẹ hơn gấp 5 lần.
+### 9.2. Giải Mã Sai Số $33.91\text{m}$ & Cân Đối Ngân Sách Toàn Trình Master Pipeline
+1. **Bóc tách nguyên nhân sai số $33.91\text{m}$**: Khang từng chạy thử nghiệm nhưng nạp nhầm trọng số **Relative Depth** (chỉ xuất thang đo $[0, 1]$ không thứ nguyên). Khi quy đổi sang mét mà thiếu ma trận tiêu cự camera, sai số bị phóng đại lên $33.91\text{m}$. Khi nạp đúng checkpoint **Metric Depth chính thức của tác giả** (fine-tuned trên NYUv2/KITTI Metric), sai số giảm sâu về $\text{AbsRel} < 0.095$ và $\text{Object MAE} < 4.0\text{m}$, ngang ngửa UniDepth ($3.45\text{m}$) nhưng nhẹ hơn gấp 5 lần.
 2. **Tính toán TTC chuẩn ISO 15623**: Trích xuất độ sâu trung vị $Z_{\text{obj}} = \text{median}(Z[\text{bbox}])$ và vận tốc tiếp cận $v_z = \frac{dZ}{dt}$, phân cấp FCW 3 mức: Safe ($> 3.0\text{s}$), Warning ($1.5 \sim 3.0\text{s}$), Critical ($\le 1.5\text{s}$).
 3. **Bảng Cân đối Ngân sách Thời gian thực Toàn hệ thống (Master Pipeline Budget)**:
    $$\text{UFLDv2 } (4.0\text{ms}) + \text{YOLOv10s } (7.15\text{ms}) + \text{ByteTrack } (13.85\text{ms}) + \text{DAV2 } (12.0\text{ms}) \approx \mathbf{37.0\text{ ms}}$$

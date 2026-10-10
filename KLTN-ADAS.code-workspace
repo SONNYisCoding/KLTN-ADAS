@@ -1,0 +1,23 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "H:/My Drive/KLTN-ADAS/Ket_Qua/TR04TR05TR06TR07TR0408"
+		},
+		{
+			"path": "../KLTN_ADAS_ARTIFACT"
+		},
+		{
+			"path": "H:/My Drive/KLTN-ADAS/Data/00_SHARED_INTEGRATION"
+		},
+		{
+			"path": "H:/My Drive/KLTN-ADAS/Data/01_TRIET_KAGGLE/01_TRIET_KAGGLE"
+		},
+		{
+			"path": "../KLTN_ADAS_LABEL_BDD100K"
+		}
+	],
+	"settings": {}
+}
