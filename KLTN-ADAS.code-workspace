@@ -17,6 +17,9 @@
 		},
 		{
 			"path": "../KLTN_ADAS_LABEL_BDD100K"
+		},
+		{
+			"path": "H:/My Drive/KLTN-ADAS/Data"
 		}
 	],
 	"settings": {}
