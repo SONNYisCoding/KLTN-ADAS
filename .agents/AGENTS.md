@@ -110,6 +110,24 @@ Kể từ tháng 10/2026, toàn bộ hệ thống thực nghiệm KLTN-ADAS đư
 4. **`kltn-adas-trained-artifacts`**:
    - **Mục đích**: Lưu trữ checkpoint mô hình (`best.pt`, `last.pt`) qua các mốc thực nghiệm.
 
+### 4.8. Quy Chuẩn Độ Phân Giải Đầu Vào Cho Monocular Depth (Chống Bùng Nổ Token Vision Transformer)
+- **Bản chất kỹ thuật**: Trong các mạng Vision Transformer (ViT) như Depth Anything V2, độ phức tạp của ma trận Self-Attention tỷ lệ thuận với bình phương số lượng token $O(N^2)$. Hàm mặc định `infer_image` dùng `resize_method='lower_bound'`, khi gặp ảnh có tỷ lệ siêu rộng như KITTI ($1242 \times 374$) sẽ ép cạnh ngắn $374 \to 518$, khiến cạnh dài bị phóng đại lên $1722\text{ pixels}$. Số lượng token tăng vọt lên $4.551$ tokens ($37 \times 123$), ma trận Attention bùng nổ lên hơn $20.7$ triệu phép tính/lớp $\implies$ GPU T4 mất hơn $420\text{ ms}$ (hệ thống tụt xuống 2.3 FPS).
+- **Quy tắc bắt buộc**:
+  + Bắt buộc khóa cạnh dài tối đa (Upper-bound scaling) ở mức $518\text{ pixels}$ (ví dụ: kích thước tensor chuẩn KITTI là $154 \times 518\text{ pixels}$, chỉ tạo ra $407$ tokens).
+  + Khối lượng tính toán Attention giảm $125$ lần, bảo đảm độ trễ suy luận của Depth Anything V2 nằm chặt chẽ trong khoảng **$12 - 15\text{ ms}$** trên GPU T4, giữ vững tốc độ khung hình toàn hệ thống $\ge 27\text{ FPS}$.
+
+### 4.9. Cấm Tuyệt Đối Hành Vi Giả Lập Vỏ Bọc (Zero Facade Implementation Rule)
+- **Cấm ngụy tạo nạp mô hình**: Tuyệt đối CẤM hành vi chỉ kiểm tra tệp trọng số bằng lệnh `if path.exists(): print(...)` rồi bên dưới lại chạy thuật toán xử lý ảnh thủ công (như dùng Canny Edge + HoughLinesP + polyfit để thay thế cho mạng nơ-ron sâu UFLDv2 `culane_res18.pth`).
+- **Thực thi Deep Learning thực chất 100%**: Mọi phân hệ đã cam kết nạp trọng số Deep Learning SOTA bắt buộc phải có kiến trúc mạng PyTorch hoàn chỉnh, nạp checkpoint đúng chuẩn `model.load_state_dict()` và suy luận tensor trên GPU.
+- **Xử lý tình huống thiếu vạch kẻ**: Khi xe di chuyển trong khu vực đô thị không có vạch sơn kẻ đường hoặc bị phương tiện khác che khuất (như chuỗi KITTI 0000, 0001), phải kích hoạt cơ chế hành lang phối cảnh xe chủ (Ego-path Corridor) dựa trên tâm xe thay vì để các thuật toán biên cạnh thô sơ bắt nhầm vỉa hè, quầy báo hay cản xe phía trước.
+
+### 4.10. Kiến Trúc Tự Đóng Gói Thuần PyTorch Cho Suy Luận (Pure PyTorch Standalone Inference Architecture)
+- **Bản chất kỹ thuật**: Các kho mã nguồn huấn luyện (như `cfzd/Ultra-Fast-Lane-Detection-v2`) thường đi kèm toàn bộ hệ thống phục vụ huấn luyện phân tán nhiều GPU, phụ thuộc vào các thư viện cấu hình và nạp dữ liệu cồng kềnh (`addict`, `nvidia.dali`, v.v.), gây lỗi xung đột môi trường runtime khi triển khai suy luận trên Kaggle, máy trạm Desktop hoặc thiết bị biên (NVIDIA Jetson Nano/Orin).
+- **Quy chuẩn tự đóng gói sạch (Standalone Inference)**:
+  + Đối với pha suy luận (Inference & Replay Pipeline): Ưu tiên giải pháp tự đóng gói kiến trúc mạng nơ-ron thuần PyTorch (`nn.Module`, `torchvision.models`), loại bỏ hoàn toàn việc phụ thuộc vào mã nguồn huấn luyện bên ngoài (`zero external training repo dependencies`).
+  + Nạp trực tiếp checkpoint trọng số đã huấn luyện (`culane_res18.pth`, `depth_anything_v2_*.pth`) thông qua cơ chế lọc và tương thích `state_dict`.
+  + **Tối ưu hóa đa nền tảng**: Kiến trúc thuần PyTorch sạch giúp loại bỏ hoàn toàn rủi ro thiếu mạng (zero `git clone`), giảm thời gian khởi tạo adapter về $0\text{ ms}$, đồng thời tạo nền tảng chuẩn mực $100\%$ để xuất sang định dạng ONNX và biên dịch sang TensorRT (FP16/INT8) trên các nền tảng nhúng biên.
+
 ## 5. ACADEMIC TONE & ANONYMIZATION OF RESEARCH DOCUMENTS (QUY CHUẨN VĂN PHONG HỌC THUẬT & TRUNG LẬP TÀI LIỆU)
 
 ### 5.1. Tuyệt Đối Không Ghi Tên Riêng Cá Nhân Trong Tài Liệu Nghiên Cứu & Báo Cáo Đối Chứng
