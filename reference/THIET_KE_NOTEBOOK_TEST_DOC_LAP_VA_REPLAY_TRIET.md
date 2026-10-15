@@ -365,6 +365,17 @@ print("🎉 [Cell 2] Đã đăng ký thành công 4 models và nạp sẵn toàn
 ### 🧩 Cell 3 (Nhiệm vụ TR-07): Benchmark Bám vết ByteTrack trên KITTI Tracking (834 Frames)
 * **Mục tiêu**: Kế thừa 100% mAP từ `CACHED_METRICS` (loại bỏ hoàn toàn việc chạy lại `model.val()` trên BDD100K); khởi chạy `UltralyticsByteTrackAdapter(..., device="cuda:0")` trên cả 3 chuỗi KITTI Tracking (834 khung hình) để đo đạc chính xác FPS, độ trễ và ID switches; xuất file quỹ đạo `trajectories_*.jsonl`, tóm tắt `tracking_summary.json` và log nguyên bản `raw_tracking_evaluation.log`.
 
+> [!NOTE]
+> **Phương pháp luận đo thời gian chuẩn xác trên GPU & Bóc tách Latency**:
+> 1. **Khắc phục sai số bất đồng bộ GPU (CUDA Asynchronous Execution)**:
+>    - Trên PyTorch GPU, các lệnh kernel forward được nạp vào GPU stream và trả quyền điều khiển về CPU ngay lập tức trước khi GPU tính toán xong.
+>    - Nếu chỉ dùng `time.perf_counter()` đơn thuần mà không có `torch.cuda.synchronize()`, đồng hồ CPU sẽ chỉ đo thời gian gửi lệnh vào hàng đợi, dẫn đến số liệu bị méo mó, trồi sụt thất thường (có frame 0.2 ms, có frame vọt lên 40 ms khi GPU flush buffer).
+>    - BẮT BUỘC phải đặt `torch.cuda.synchronize()` ở cả hai đầu để ép CPU chờ toàn bộ các phép tính toán ma trận trên GPU hoàn tất 100%, bảo đảm độ trễ đo được là thực tế.
+> 2. **Cơ chế bóc tách rạch ròi giữa Mạng Nơ-ron Detector (GPU) và Thuật toán ByteTrack (CPU)**:
+>    - **Detector Latency ($t_{\text{det}}$)**: Được trích xuất trực tiếp từ bộ đếm thời gian nội tại của Ultralytics Engine (`preprocess + inference + postprocess`). Số liệu này đo thuần túy năng lực của mạng nơ-ron YOLOv10s trên CUDA cores, làm nổi bật ưu thế triệt tiêu chi phí NMS (NMS-free Dual Head chỉ tốn ~7–9 ms).
+>    - **Tracking Latency ($t_{\text{track}}$)**: Toàn bộ chu trình End-to-End từ lúc nhận frame ảnh cho đến khi hoàn thành gán nhãn Track ID có CUDA Synchronization.
+>    - **Chi phí thuật toán ByteTrack trên CPU**: $t_{\text{byt}} = \max(0.0, t_{\text{track}} - t_{\text{det}})$ (~2.4–3.5 ms), bao gồm việc dự báo/cập nhật trạng thái bộ lọc Kalman và giải bài toán gán nhãn ma trận Hungarian IoU 2 tầng (Two-stage Data Association).
+
 ```python
 # [CELL 3 - TR-07] Bám vết ByteTrack trên Toàn Bộ 3 Video KITTI Tracking (4 Mô hình Đa Thế hệ)
 import os, sys, time, glob, json, cv2, torch
@@ -564,7 +575,7 @@ with CellLogger("cell3_tr07_tracking_benchmark.log"):
                         frame = cv2.imread(img_path)
                         if frame is None: continue
 
-                        # 1. Đo đạc thực tế 100% Tracking Latency (End-to-End) có CUDA Sync
+                        # Đo thời gian có đồng bộ CUDA sync (chi tiết phương pháp luận xem ở phần mô tả đầu Cell 3)
                         if torch.cuda.is_available(): torch.cuda.synchronize()
                         t_tr_0 = time.perf_counter()
                         rec = tracker.predict(frame, frame_id=f"{seq_name}_{idx}", timestamp_seconds=idx * 0.1)
@@ -572,7 +583,7 @@ with CellLogger("cell3_tr07_tracking_benchmark.log"):
                         t_tr_1 = time.perf_counter()
                         track_times.append((t_tr_1 - t_tr_0) * 1000.0)
 
-                        # 2. Trích xuất thời gian Detector & Postprocess thực tế từ Ultralytics Engine
+                        # Trích xuất thời gian Detector & Postprocess thực tế từ Ultralytics Engine
                         if hasattr(tracker._model, "predictor") and tracker._model.predictor and hasattr(tracker._model.predictor, "results") and tracker._model.predictor.results:
                             spd = tracker._model.predictor.results[0].speed
                             p_ms = float(spd.get('preprocess', 0.0))

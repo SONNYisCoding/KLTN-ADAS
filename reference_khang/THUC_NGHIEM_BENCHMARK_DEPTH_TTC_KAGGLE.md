@@ -61,13 +61,9 @@ from pathlib import Path
 # 1. Cài đặt các thư viện cần thiết
 !pip install -q --no-warn-conflicts timm opencv-python matplotlib
 
-# 2. Khắc phục triệt để lỗi PyTorch 2.6+ weights_only
-_orig_torch_load = torch.load
-def _patched_torch_load(*args, **kwargs):
-    if "weights_only" not in kwargs:
-        kwargs["weights_only"] = False
-    return _orig_torch_load(*args, **kwargs)
-torch.load = _patched_torch_load
+# 2. Khôi phục hàm torch.load gốc (Chống lỗi đệ quy RecursionError khi chạy lại cell)
+import torch.serialization
+torch.load = torch.serialization.load
 
 # 3. Thiết lập Thư mục Workspace
 WORKSPACE = "/kaggle/working/KLTN_Depth"
@@ -166,9 +162,14 @@ model_configs = {
     'vits': {'encoder': 'vits', 'features': 64, 'out_channels': [48, 96, 192, 384]}
 }
 
-depth_model = DepthAnythingV2(**{**model_configs['vits'], 'max_depth': 80.0})
-depth_model.load_state_dict(torch.load(CKPT_PATH, map_location='cpu'))
-depth_model = depth_model.to(device).eval()
+import torch.serialization
+torch.load = torch.serialization.load
+try:
+    state_dict = torch.load(CKPT_PATH, map_location='cpu', weights_only=False)
+except TypeError:
+    state_dict = torch.load(CKPT_PATH, map_location='cpu')
+depth_model.load_state_dict(state_dict)
+depth_model = depth_model.to(device=device, dtype=torch.float16 if torch.cuda.is_available() else torch.float32).eval()
 
 print("=" * 70)
 print(f"🚀 MÔ HÌNH METRIC DEPTH ĐÃ SẴN SÀNG:")
