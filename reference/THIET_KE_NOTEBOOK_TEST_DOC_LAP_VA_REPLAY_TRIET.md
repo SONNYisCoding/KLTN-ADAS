@@ -62,16 +62,44 @@ DRY_RUN = False
 
 # ==============================================================================
 # 🎯 CẤU HÌNH DANH SÁCH CHUỖI VIDEO KITTI TRACKING CẦN ĐÁNH GIÁ (CENTRALIZED SELECTION)
-# - Mặc định 3 chuỗi chuẩn theo Đề cương nghiên cứu: "0000", "0001", "0002" (hoặc "0005", "0014", "0019")
+# - Mặc định 3 chuỗi chuẩn theo Đề cương nghiên cứu: "0000", "0001", "0002"
+# - Khi muốn kiểm thử mở rộng trên toàn bộ dataset KITTI Tracking: SELECTED_SEQUENCES = "all" (đủ 18 sequences, 6.551 frames)
 # ==============================================================================
 SELECTED_SEQUENCES = ["0000", "0001", "0002"]
 
 def resolve_kitti_sequences(root_dir=None, selected_names=None, dry_run=False):
-    """Xác định và chuẩn hóa danh sách chuỗi video KITTI Tracking mục tiêu (nhanh 0.001s, không quét đệ quy)."""
+    """Xác định và chuẩn hóa danh sách chuỗi video KITTI Tracking mục tiêu (Ưu tiên Metadata Cache kitti_tracking_full_cache.json)."""
     if dry_run:
         dummy_dir = "/kaggle/working/KLTN_Detection/kitti_dummy/image_02/0000"
         return [dummy_dir] if os.path.exists(dummy_dir) else []
-    
+
+    # 1. Ưu tiên nạp từ kitti_tracking_full_cache.json nếu có
+    cache_candidates = [
+        os.path.join(root_dir, "kitti_tracking_full_cache.json") if root_dir else None,
+        "/kaggle/input/datasets/sonnyiscoding/kltn-adas-integration-data/kitti_tracking_full_cache.json",
+        "/kaggle/input/kltn-adas-integration-data/kitti_tracking_full_cache.json"
+    ]
+    cache_path = next((c for c in cache_candidates if c and os.path.exists(c)), None)
+    if cache_path:
+        try:
+            with open(cache_path, "r", encoding="utf-8") as fc:
+                kitti_cache = json.load(fc)
+            print(f"⚡ [METADATA CACHE] Phát hiện và nạp thành công: {cache_path}")
+            seq_dict = kitti_cache.get("sequences", {})
+            kitti_base = os.path.dirname(cache_path)
+            all_dirs = []
+            target_keys = list(seq_dict.keys()) if (selected_names == "all" or not selected_names) else selected_names
+            for s_id in target_keys:
+                if s_id in seq_dict:
+                    d_p = os.path.join(kitti_base, "canonical", "KITTI", "Tracking", "training", "image_02", s_id)
+                    all_dirs.append(d_p)
+            if all_dirs:
+                print(f"📦 Đã xác lập {len(all_dirs)} chuỗi video từ Metadata Cache (Sẵn sàng 100% frames).")
+                return sorted(all_dirs)
+        except Exception as e:
+            print(f"ℹ️ Không thể đọc cache ({e}), chuyển sang quét đĩa dự phòng...")
+
+    # 2. Fallback quét đĩa truyền thống
     kitti_candidates = [
         "/kaggle/input/datasets/sonnyiscoding/kltn-adas-integration-data/canonical/KITTI/Tracking/training/image_02",
         "/kaggle/input/kltn-adas-integration-data/canonical/KITTI/Tracking/training/image_02",
@@ -89,7 +117,7 @@ def resolve_kitti_sequences(root_dir=None, selected_names=None, dry_run=False):
         return []
         
     all_dirs = sorted([os.path.join(kitti_base, d) for d in os.listdir(kitti_base) if os.path.isdir(os.path.join(kitti_base, d))])
-    if not selected_names:
+    if not selected_names or selected_names == "all":
         return all_dirs
     
     filtered = [d for d in all_dirs if os.path.basename(d) in selected_names]

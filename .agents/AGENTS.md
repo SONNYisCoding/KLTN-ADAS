@@ -128,6 +128,23 @@ Kể từ tháng 10/2026, toàn bộ hệ thống thực nghiệm KLTN-ADAS đư
   + Nạp trực tiếp checkpoint trọng số đã huấn luyện (`culane_res18.pth`, `depth_anything_v2_*.pth`) thông qua cơ chế lọc và tương thích `state_dict`.
   + **Tối ưu hóa đa nền tảng**: Kiến trúc thuần PyTorch sạch giúp loại bỏ hoàn toàn rủi ro thiếu mạng (zero `git clone`), giảm thời gian khởi tạo adapter về $0\text{ ms}$, đồng thời tạo nền tảng chuẩn mực $100\%$ để xuất sang định dạng ONNX và biên dịch sang TensorRT (FP16/INT8) trên các nền tảng nhúng biên.
 
+### 4.11. Quy Chuẩn Đo Đạc Latency GPU Thuần & Tách Rời Pha Render Video (Decoupled Benchmarking & Live Deployment Rule)
+- **Bản chất kỹ thuật (Chống Nhiễu Đo Lường do Tụt Xung Nhịp GPU)**:
+  + Khi chạy vòng lặp suy luận tích hợp, nếu nhồi các tác vụ CPU nặng như vẽ HUD (`cv2.putText`, `cv2.rectangle`) hoặc mã hóa video MP4 (`cv2.VideoWriter.write`) vào giữa các khung hình, CPU sẽ bị chiếm dụng từ $20 - 35\text{ ms}$. Trong khoảng thời gian này, GPU rơi vào trạng thái rảnh rỗi (idle 0%), khiến trình điều khiển phần cứng tự động hạ xung nhịp để tiết kiệm năng lượng (tụt từ trạng thái hiệu năng cao P0 Boost Clock ~1.590 MHz xuống P5/P8 ~300 - 585 MHz).
+  + Khi khung hình kế tiếp được nạp vào, GPU bị "nguội" và mất thêm thời gian tăng xung (clock ramp-up), làm sai lệch kết quả đo đạc độ trễ của các mô hình Deep Learning (ví dụ: Depth Anything V2 bị kéo dài từ $14.5\text{ ms} \to 25.9\text{ ms}$).
+- **Quy tắc bắt buộc khi Lập trình Thực nghiệm Replay (Two-Phase Decoupled Pipeline)**:
+  + **Pha 1 (AI Perception Pipeline thuần GPU)**: Chạy toàn bộ luồng suy luận liên tục trên GPU, đo đạc Latency thuần của từng phân hệ (`Det`, `Track`, `Lane`, `Depth`, `TTC`) bằng cơ chế đồng bộ chính xác `torch.cuda.synchronize()`, xuất kết quả ra file dữ liệu và metadata (JSONL, CSV, summary JSON). Giữ GPU liên tục ở P-State P0 để phản ánh đúng 100% năng lực tính toán của mô hình.
+  + **Pha 2 (Render Demo Video / HUD độc lập)**: Đọc lại ảnh gốc và metadata đã trích xuất từ Pha 1 để tiến hành vẽ dải Banner HUD, Bounding Boxes, và ghi tệp video MP4. Tuyệt đối không để thời gian mã hóa video CPU làm méo mó bộ đếm thời gian thực của GPU.
+  + **Bộ nhớ an toàn (Anti-OOM)**: Ở Pha 1, chỉ lưu cấu trúc metadata nhẹ (tọa độ hộp, cự ly số, TTC, mini depth map $93 \times 310$), giới hạn dung lượng RAM $\le 80\text{ MB}$, tuyệt đối không lưu dồn mảng ảnh gốc $3.4\text{ GB}$ gây tràn bộ nhớ trên Kaggle.
+  + **Minh bạch trên giao diện HUD**: Banner video bắt buộc bóc tách rõ ràng:
+    * `AI Pipeline E2E Latency`: Tổng thời gian thực thi của chuỗi mạng Deep Learning trên GPU (ví dụ: `26.8ms (37.3 FPS)`).
+    * `Display/Render Latency`: Thời gian xử lý giao diện CPU (ví dụ: `UI/Render: 15.2ms (CPU Async)`).
+- **Quy chuẩn Kiến trúc Triển khai Thực địa (Live Stream & Long Video Deployment)**:
+  + Khi triển khai hệ thống trên luồng camera Live hoặc video hành trình dài nhiều giờ, cấm áp dụng cơ chế tích lũy dữ liệu vào RAM.
+  + Bắt buộc áp dụng **Kiến trúc Đa luồng Producer - Consumer với Hàng đợi trượt (Circular Ring Buffer / Leaky Queue)** chuẩn công nghiệp (theo chuẩn NVIDIA DeepStream / Autoware ROS 2):
+    * **Luồng 1 (AI Perception - GPU/NPU)**: Xử lý frame, xuất ngay lập tức tín hiệu an toàn (FCW/AEB) qua CAN Bus / Zero-copy IPC trong thời gian $< 1\text{ ms}$ tới hệ thống phanh, không chờ đợi luồng hiển thị.
+    * **Luồng 2 (Display/HUD - CPU/GPU)**: Lấy metadata từ Circular Buffer (kích thước cố định $2 - 3$ frames) để vẽ giao diện HUD gối đầu (Pipelining), giữ độ trễ từ camera đến màn hình cố định đúng 1 khung hình ($\le 33\text{ ms} \approx 30\text{ FPS}$). Nếu CPU bị nghẽn, tự động kích hoạt `leaky queue` bỏ khung hình giao diện cũ để không bao giờ làm trễ tín hiệu an toàn AI.
+
 ## 5. ACADEMIC TONE & ANONYMIZATION OF RESEARCH DOCUMENTS (QUY CHUẨN VĂN PHONG HỌC THUẬT & TRUNG LẬP TÀI LIỆU)
 
 ### 5.1. Tuyệt Đối Không Ghi Tên Riêng Cá Nhân Trong Tài Liệu Nghiên Cứu & Báo Cáo Đối Chứng
@@ -151,11 +168,15 @@ Kể từ tháng 10/2026, toàn bộ hệ thống thực nghiệm KLTN-ADAS đư
     * Thay *"kết nối không một vết nứt"* bằng *"bảo đảm tính tương thích định dạng dữ liệu và liên kết đồng bộ giữa các mô-đun nối tầng"*.
     * Thay *"kết quả thực nghiệm vượt trội thần kỳ"* bằng *"kết quả thực nghiệm cho thấy cải thiện có ý nghĩa thống kê (+X% mAP / -Y ms latency)"*.
 
-### 5.3. Chuẩn Hóa Cú Pháp KaTeX / Toán Học Tránh Vỡ Giao Diện Preview
+### 5.3. Chuẩn Hóa Cú Pháp KaTeX / Toán Học Tránh Vỡ Giao Diện Preview & Chat
+- **Quy chuẩn trong tin nhắn trao đổi (Chat Communication)**:
+  + **Ưu tiên dùng ký tự Unicode toán học trực quan** (như `Δt`, `Δv = ΔZ / Δt`, `TTC = D / v_closing`, `dD/dt`, `≥`, `≤`, `±`) để người dùng đọc thẳng mượt mà như văn bản thông thường.
+  + **Tuyệt đối CẤM lồng ghép ký tự `%` hoặc từ ngữ tiếng Việt vào giữa các dấu `$`**: Trong LaTeX/KaTeX, ký tự `%` là cú pháp chú thích (comment) sẽ tự động vô hiệu hóa dấu `$` đóng phía sau, gây lỗi nghiêm trọng "unclosed math block" làm vỡ toàn bộ giao diện render của khung chat.
+  + Nếu cần dùng khối công thức toán lớn (`$$...$$`), bắt buộc phải đặt trên một dòng độc lập, có dòng trống ngăn cách trước và sau, không viết chung dòng với văn bản thông thường.
 - **Không bọc đơn vị vật lý và kích thước pixel vào thẻ Math KaTeX**:
   + Kích thước pixel biểu diễn bằng ký tự Unicode chuẩn: `32 × 32 pixels` (hoặc `32 x 32`), tuyệt đối không gõ sai chính tả `\imes` hay dùng `$< 32 \times 32\text{ pixels}>$`.
   + Các đơn vị vật lý (`ms`, `FPS`, `m`, `km/h`, `GB`) viết ở dạng văn bản thông thường ngoài khối math (ví dụ: `80 km/h`, `13.85 ms`, `> 30 m`).
-  + Dấu `$` hoặc `$$` chỉ dùng cho các ký hiệu toán học thuần túy ($mAP_{50}$, $v_z = \frac{dZ}{dt}$, $TTC$, $\mathcal{L}_{\text{box}}$).
+  + Dấu `$` chỉ dùng cho các ký hiệu toán học thuần túy ($mAP_{50}$, $v_z$, $\mathcal{L}_{\text{box}}$).
 
 ### 5.4. Quy Chuẩn Về Đường Dẫn Khả Chuyển & Cơ Sở Xác Thực Khoa Học (Portable Path & Scientific Verification Standard)
 - **Không đưa tài liệu nội bộ làm căn cứ xác thực khoa học**:

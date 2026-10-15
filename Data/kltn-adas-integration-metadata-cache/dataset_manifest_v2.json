@@ -1,0 +1,13 @@
+{
+  "schema_version": "2.0.0",
+  "dataset": "kltn-adas-integration-data",
+  "purpose": "Full-Pipeline Master Replay, Monocular Depth, TTC & Integration Validation",
+  "total_sequences": 18,
+  "total_frames": 6551,
+  "hardware_benchmark_scope": "Full KITTI Benchmark (18 Sequences)",
+  "deliverables": [
+    "kitti_tracking_full_cache.json",
+    "kitti_tracking_summary_cache.json",
+    "integration_splits_cache.json"
+  ]
+}

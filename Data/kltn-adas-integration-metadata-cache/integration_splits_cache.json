@@ -1,0 +1,32 @@
+{
+  "dataset_name": "kltn-adas-integration-data",
+  "split_policy": "Integration Governance 15 Dev / 3 Val",
+  "dev": {
+    "sequences": [
+      "0000",
+      "0001",
+      "0002",
+      "0003",
+      "0006",
+      "0007",
+      "0008",
+      "0010",
+      "0011",
+      "0012",
+      "0015",
+      "0016",
+      "0017",
+      "0018",
+      "0020"
+    ],
+    "total_frames": 5089
+  },
+  "val": {
+    "sequences": [
+      "0005",
+      "0014",
+      "0019"
+    ],
+    "total_frames": 1462
+  }
+}

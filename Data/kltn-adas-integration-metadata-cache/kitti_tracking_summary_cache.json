@@ -1,0 +1,172 @@
+{
+  "dataset_name": "kltn-adas-integration-data",
+  "dataset_version": "2.0.0-full",
+  "total_sequences": 18,
+  "total_frames": 6551,
+  "dev_sequences_count": 15,
+  "val_sequences_count": 3,
+  "sequences_summary": {
+    "0000": {
+      "sequence_id": "0000",
+      "total_frames": 154,
+      "split": "dev",
+      "has_calib": true,
+      "total_gt_objects": 1089,
+      "start_frame": "000000",
+      "end_frame": "000153"
+    },
+    "0001": {
+      "sequence_id": "0001",
+      "total_frames": 447,
+      "split": "dev",
+      "has_calib": true,
+      "total_gt_objects": 4271,
+      "start_frame": "000000",
+      "end_frame": "000446"
+    },
+    "0002": {
+      "sequence_id": "0002",
+      "total_frames": 233,
+      "split": "dev",
+      "has_calib": true,
+      "total_gt_objects": 2098,
+      "start_frame": "000000",
+      "end_frame": "000232"
+    },
+    "0003": {
+      "sequence_id": "0003",
+      "total_frames": 144,
+      "split": "dev",
+      "has_calib": true,
+      "total_gt_objects": 861,
+      "start_frame": "000000",
+      "end_frame": "000143"
+    },
+    "0005": {
+      "sequence_id": "0005",
+      "total_frames": 297,
+      "split": "val",
+      "has_calib": true,
+      "total_gt_objects": 2148,
+      "start_frame": "000000",
+      "end_frame": "000296"
+    },
+    "0006": {
+      "sequence_id": "0006",
+      "total_frames": 270,
+      "split": "dev",
+      "has_calib": true,
+      "total_gt_objects": 1446,
+      "start_frame": "000000",
+      "end_frame": "000269"
+    },
+    "0007": {
+      "sequence_id": "0007",
+      "total_frames": 800,
+      "split": "dev",
+      "has_calib": true,
+      "total_gt_objects": 3722,
+      "start_frame": "000000",
+      "end_frame": "000799"
+    },
+    "0008": {
+      "sequence_id": "0008",
+      "total_frames": 390,
+      "split": "dev",
+      "has_calib": true,
+      "total_gt_objects": 2088,
+      "start_frame": "000000",
+      "end_frame": "000389"
+    },
+    "0010": {
+      "sequence_id": "0010",
+      "total_frames": 294,
+      "split": "dev",
+      "has_calib": true,
+      "total_gt_objects": 1323,
+      "start_frame": "000000",
+      "end_frame": "000293"
+    },
+    "0011": {
+      "sequence_id": "0011",
+      "total_frames": 373,
+      "split": "dev",
+      "has_calib": true,
+      "total_gt_objects": 4359,
+      "start_frame": "000000",
+      "end_frame": "000372"
+    },
+    "0012": {
+      "sequence_id": "0012",
+      "total_frames": 78,
+      "split": "dev",
+      "has_calib": true,
+      "total_gt_objects": 354,
+      "start_frame": "000000",
+      "end_frame": "000077"
+    },
+    "0014": {
+      "sequence_id": "0014",
+      "total_frames": 106,
+      "split": "val",
+      "has_calib": true,
+      "total_gt_objects": 798,
+      "start_frame": "000000",
+      "end_frame": "000105"
+    },
+    "0015": {
+      "sequence_id": "0015",
+      "total_frames": 376,
+      "split": "dev",
+      "has_calib": true,
+      "total_gt_objects": 3495,
+      "start_frame": "000000",
+      "end_frame": "000375"
+    },
+    "0016": {
+      "sequence_id": "0016",
+      "total_frames": 209,
+      "split": "dev",
+      "has_calib": true,
+      "total_gt_objects": 4145,
+      "start_frame": "000000",
+      "end_frame": "000208"
+    },
+    "0017": {
+      "sequence_id": "0017",
+      "total_frames": 145,
+      "split": "dev",
+      "has_calib": true,
+      "total_gt_objects": 1499,
+      "start_frame": "000000",
+      "end_frame": "000144"
+    },
+    "0018": {
+      "sequence_id": "0018",
+      "total_frames": 339,
+      "split": "dev",
+      "has_calib": true,
+      "total_gt_objects": 1794,
+      "start_frame": "000000",
+      "end_frame": "000338"
+    },
+    "0019": {
+      "sequence_id": "0019",
+      "total_frames": 1059,
+      "split": "val",
+      "has_calib": true,
+      "total_gt_objects": 11192,
+      "start_frame": "000000",
+      "end_frame": "001058"
+    },
+    "0020": {
+      "sequence_id": "0020",
+      "total_frames": 837,
+      "split": "dev",
+      "has_calib": true,
+      "total_gt_objects": 8896,
+      "start_frame": "000000",
+      "end_frame": "000836"
+    }
+  }
+}

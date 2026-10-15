@@ -1283,9 +1283,36 @@ print(f"  • Tổng độ trễ E2E: {sample_rec['end_to_end_latency_ms']} ms |
 #   - Sequence 0002: 233 frames
 #   -> TỔNG CỘNG: 834 frames (Không cắt bớt khi DRY_RUN = False).
 
-kitti_seq_lengths = {"0000": 154, "0001": 447, "0002": 233}
-if DRY_RUN:
-    kitti_seq_lengths = {"0000": 3, "0001": 3, "0002": 3}
+# Cấu hình danh sách chuỗi Replay:
+# - Mặc định: ["0000", "0001", "0002"] (834 frames theo chuẩn DoD hiện tại)
+# - Toàn bộ tập KITTI: ["all"] (đủ 18 sequences, 6.551 frames cho các bài kiểm thử mở rộng)
+ACTIVE_REPLAY_SEQUENCES = globals().get("ACTIVE_REPLAY_SEQUENCES", ["0000", "0001", "0002"])
+
+# Quét Metadata Cache kitti_tracking_full_cache.json
+kitti_cache_candidates = list(Path("/kaggle/input").rglob("kitti_tracking_full_cache.json")) + [
+    Path("/kaggle/input/kltn-adas-integration-data/kitti_tracking_full_cache.json"),
+    Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-integration-data/kitti_tracking_full_cache.json")
+]
+found_kitti_cache = next((p for p in kitti_cache_candidates if p.exists()), None)
+kitti_seq_lengths = {}
+seq_frame_path_map = {}
+
+if found_kitti_cache and not DRY_RUN:
+    print(f"[CELL 5] ⚡ [METADATA CACHE] Phát hiện và nạp: {found_kitti_cache}")
+    with open(found_kitti_cache, "r", encoding="utf-8") as fc:
+        kitti_cache_meta = json.load(fc)
+    all_s_dict = kitti_cache_meta.get("sequences", {})
+    target_s_keys = list(all_s_dict.keys()) if ACTIVE_REPLAY_SEQUENCES == "all" else ACTIVE_REPLAY_SEQUENCES
+    kitti_base = found_kitti_cache.parent
+    for s_id in target_s_keys:
+        if s_id in all_s_dict:
+            kitti_seq_lengths[s_id] = all_s_dict[s_id]["total_frames"]
+            seq_frame_path_map[s_id] = [str(kitti_base / f_obj["image_rel_path"]) for f_obj in all_s_dict[s_id].get("frames", [])]
+    print(f"[CELL 5] 📦 Đã nạp thành công {len(kitti_seq_lengths)} sequences ({sum(kitti_seq_lengths.values()):,} frames) từ Metadata Cache.")
+else:
+    kitti_seq_lengths = {"0000": 154, "0001": 447, "0002": 233}
+    if DRY_RUN:
+        kitti_seq_lengths = {"0000": 3, "0001": 3, "0002": 3}
 
 total_expected_frames = sum(kitti_seq_lengths.values())
 print(f"[CELL 5] Bắt đầu Replay trên {len(kitti_seq_lengths)} chuỗi KITTI (Tổng: {total_expected_frames} frames)...")
@@ -1306,11 +1333,11 @@ for p in kitti_img_candidates:
 if KITTI_IMG_ROOT is not None:
     print(f"[CELL 5] Đã tìm thấy dữ liệu ảnh KITTI Tracking thực tế tại:\n  -> {KITTI_IMG_ROOT.resolve()}")
 else:
-    if not DRY_RUN:
+    if not DRY_RUN and not seq_frame_path_map:
         print("\n[CẢNH BÁO QUAN TRỌNG]: Chưa gắn Dataset 'kltn-adas-integration-data' vào Notebook!")
         print("  -> Vui lòng bấm nút '+ Add Input' trên Kaggle và thêm 'kltn-adas-integration-data' (5.33 GB).")
         print("  -> Tạm thời kích hoạt khung hình đệm mô phỏng để tránh lỗi gián đoạn.\n")
-    else:
+    elif DRY_RUN:
         print("[CELL 5] Chế độ DRY_RUN = True: Sử dụng khung hình đệm mô phỏng theo quy định AGENTS.md Mục 4.1.")
 
 all_case_records = []

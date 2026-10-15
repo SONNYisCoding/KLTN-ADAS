@@ -1,0 +1,53 @@
+{
+  "dataset_name": "kltn-adas-culane-split",
+  "author": "KLTN-ADAS Team",
+  "total_scenarios": 9,
+  "total_test_samples": 34680,
+  "scenario_summary": {
+    "night": {
+      "filename": "test8_night.txt",
+      "description": "Ban đêm",
+      "count": 7029
+    },
+    "arrow": {
+      "filename": "test5_arrow.txt",
+      "description": "Mũi tên chỉ hướng",
+      "count": 890
+    },
+    "crowd": {
+      "filename": "test1_crowd.txt",
+      "description": "Đông đúc / Kẹt xe",
+      "count": 8113
+    },
+    "curve": {
+      "filename": "test6_curve.txt",
+      "description": "Đường cong gắt",
+      "count": 422
+    },
+    "no_line": {
+      "filename": "test4_noline.txt",
+      "description": "Mất vạch kẻ đường",
+      "count": 4067
+    },
+    "shadow": {
+      "filename": "test3_shadow.txt",
+      "description": "Bóng râm",
+      "count": 930
+    },
+    "normal": {
+      "filename": "test0_normal.txt",
+      "description": "Bình thường",
+      "count": 9621
+    },
+    "dazzle_light": {
+      "filename": "test2_hlight.txt",
+      "description": "Chói đèn / High light",
+      "count": 486
+    },
+    "crossroad": {
+      "filename": "test7_cross.txt",
+      "description": "Ngã tư / Giao lộ",
+      "count": 3122
+    }
+  }
+}
