@@ -111,9 +111,8 @@ Nhằm tối ưu hóa hiệu năng, đảm bảo hệ thống có thể vận h�
 | STT | Tên Dataset Trên Kaggle | Quyền Sở Hữu / Nguồn | Dung Lượng | Vai Trò & Tệp Cung Cấp | Mức Độ Bắt Buộc |
 | :---: | :--- | :--- | :---: | :--- | :--- |
 | **1** | **`kltn-adas-baseline-models`** | `sonnyiscoding/kltn-adas-baseline-models` | ~880 MB | Cung cấp đủ 3 tệp trọng số Baseline gốc: `yolov10s.pt`, `culane_res18.pth`, `depth_anything_v2_metric_vkitti_vits.pth`. | **Bắt buộc** (Cho CASE 1 và các thành phần Baseline của CASE 2, 3) |
-| **2** | **`kltn-adas-integration-data`** | `sonnyiscoding/kltn-adas-integration-data` | ~5.33 GB | Cung cấp **100% chuỗi ảnh KITTI Tracking thực tế (834 frames)** tại `canonical/KITTI/Tracking/training/image_02/{0000, 0001, 0002}/*.png`. | **Bắt buộc** (Khi `DRY_RUN = False` để chạy thực nghiệm chính thức) |
+| **2** | **`kltn-adas-integration-data`** | `sonnyiscoding/kltn-adas-integration-data` | ~5.33 GB | Cung cấp **100% chuỗi ảnh KITTI Tracking thực tế (834 frames / 18 sequences)** tại `canonical/KITTI/Tracking/` kèm Metadata Cache `canonical/Integration/kitti_tracking_full_cache.json`. | **Bắt buộc** (Khi `DRY_RUN = False` để chạy thực nghiệm chính thức) |
 | **3** | **`kltn-adas-trained-artifacts`** | `sonnyiscoding/kltn-adas-trained-artifacts` | ~500 MB | Cung cấp các checkpoints mô hình tự huấn luyện của nhóm (`yolov10s_confirm_seed17/weights/best.pt`, `ufldv2_custom_finetuned.pth`, `dav2_vits_metric_calibrated.pth`). | **Bắt buộc cho CASE 2, 3, 4** (Không cần cho CASE 1) |
-| **4** | **`kltn-adas-config`** | `sonnyiscoding/kltn-adas-config` | ~5 MB | Cung cấp các file cấu hình YAML mở rộng (`bdd100k.yaml`, `bytetrack.yaml`). | **Tùy chọn** (Cấu hình mặc định đã được nhúng tự túc trong Cell 1 & Cell 3) |
 
 > [!TIP]
 > **Cơ Chế Tự Động Thích Ứng Theo Chế Độ Chạy**:
@@ -1289,10 +1288,12 @@ print(f"  • Tổng độ trễ E2E: {sample_rec['end_to_end_latency_ms']} ms |
 ACTIVE_REPLAY_SEQUENCES = globals().get("ACTIVE_REPLAY_SEQUENCES", ["0000", "0001", "0002"])
 
 # Quét Metadata Cache kitti_tracking_full_cache.json
-kitti_cache_candidates = list(Path("/kaggle/input").rglob("kitti_tracking_full_cache.json")) + [
-    Path("/kaggle/input/kltn-adas-integration-data/kitti_tracking_full_cache.json"),
-    Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-integration-data/kitti_tracking_full_cache.json")
-]
+kitti_cache_candidates = [
+    Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-integration-data/canonical/Integration/kitti_tracking_full_cache.json"),
+    Path("/kaggle/input/kltn-adas-integration-data/canonical/Integration/kitti_tracking_full_cache.json"),
+    Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-integration-data/kitti_tracking_full_cache.json"),
+    Path("/kaggle/input/kltn-adas-integration-data/kitti_tracking_full_cache.json")
+] + list(Path("/kaggle/input").rglob("kitti_tracking_full_cache.json"))
 found_kitti_cache = next((p for p in kitti_cache_candidates if p.exists()), None)
 kitti_seq_lengths = {}
 seq_frame_path_map = {}
@@ -1303,7 +1304,8 @@ if found_kitti_cache and not DRY_RUN:
         kitti_cache_meta = json.load(fc)
     all_s_dict = kitti_cache_meta.get("sequences", {})
     target_s_keys = list(all_s_dict.keys()) if ACTIVE_REPLAY_SEQUENCES == "all" else ACTIVE_REPLAY_SEQUENCES
-    kitti_base = found_kitti_cache.parent
+    # Tự động trỏ đúng thư mục gốc của dataset (chứa canonical/)
+    kitti_base = Path(str(found_kitti_cache).split("canonical")[0].rstrip("/\\")) if "canonical" in str(found_kitti_cache) else found_kitti_cache.parent
     for s_id in target_s_keys:
         if s_id in all_s_dict:
             kitti_seq_lengths[s_id] = all_s_dict[s_id]["total_frames"]
