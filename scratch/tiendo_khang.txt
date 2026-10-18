@@ -1,0 +1,100 @@
+Kế hoạch tiến độ 15/09–10/10/2026 | Lane Detection • Object Detection/Tracking • Metric Depth/TTC • Collision Warning
+Khang | Metric Depth/TTC • RTX 5060 Ti | 13 | 0 | 0 | 13 | 0 | 0
+SH-05 | 18/09–19/09
+Reference smoke | Pin provenance theo owner: Triết—YOLOv10/ByteTrack; Quân—lane/reference stack; Khang—depth checkpoints. | Cả nhóm | Provenance • Official implementations | 2026-09-19 00:00:00 | Reference gate | Not yet | Deliverable: Official repo/commit, checkpoint SHA-256, license và dependency snapshot
+DoD: Không có checkpoint/model không rõ nguồn; mỗi owner ký phần của mình
+Note: Lane repositories đã pin; tiếp tục detection/depth/checkpoints.
+SH-06 | 19/09–20/09
+Reference smoke | Chạy real-checkpoint reference pipeline: UFLD-R18 + YOLOv10s + ByteTrack + DAV2 Metric Small + robust TTC. | Cả nhóm | Full pipeline • Integration dev • Frozen reference stack | 2026-09-20 00:00:00 | Reference gate | Not yet | Deliverable: JSONL, summary, video, timing/VRAM
+DoD: Restart-to-artifact; output đúng contract
+Dependency: SH-05 + environments
+Note: Fixture-only smoke không thay thế real-checkpoint smoke.
+SH-07 | 04/10–06/10
+Integration | Chạy ba full pipelines trên cùng Integration val và chỉ báo metric có ground truth/protocol hợp lệ. | Cả nhóm | Benchmark • Integration val • Ba member pipelines | 2026-10-06 00:00:00 | Integration gate | Not yet | Deliverable: Comparable JSONL/CSV/video/timing artifacts
+DoD: HOTA/IDF1/MOTA; object-distance error; TTC/risk metrics sau khi khóa timebase/oracle labels; lane và dense-depth dùng standalone benchmark; không tuyên bố joint accuracy khi thiếu unified GT
+Dependency: Specialist candidates + SH-06 + KH-07/KH-09
+TR-03 | 19/09–20/09
+Reference smoke | Chạy contract notebook, detection notebook và reference full pipeline với frozen lane/depth/TTC. | Triết | Full pipeline • Integration dev • YOLOv10s + ByteTrack | 2026-09-20 00:00:00 | Reference gate | Not yet | Deliverable: Executed notebooks + smoke artifacts
+DoD: Restart-and-run-all; FrameRecord valid
+Dependency: TR-01, TR-02, SH-05
+TR-11 | 04/10–06/10
+Integration | Chạy candidate pipeline trên shared Integration val với UFLD/depth/TTC frozen; đo lại runtime trên RTX 4060. | Triết | Full pipeline • Integration val • Triết proposed/reference | 2026-10-06 00:00:00 | Integration gate | Not yet | Deliverable: JSONL/CSV/video/timing/VRAM
+DoD: End-to-end replay; no manual edits
+Dependency: TR-09, TR-10, SH-06
+QU-03 | 19/09–20/09
+Reference smoke | Chạy contract/lane notebooks và reference full pipeline với YOLOv10s/ByteTrack/depth/TTC frozen. | Quân | Full pipeline • Integration dev • UFLD-R18 reference | 2026-09-20 00:00:00 | Reference gate | Not yet | Deliverable: Executed notebooks + reference artifact
+DoD: Restart-and-run-all; FrameRecord valid
+Dependency: QU-01, QU-02, SH-05
+QU-12 | 04/10–06/10
+Integration | Chạy lane candidate với frozen YOLOv10s/ByteTrack/depth/TTC; kiểm tra ego-path và runtime RTX 4060. | Quân | Full pipeline • Integration val • Quân proposed/reference | 2026-10-06 00:00:00 | Integration gate | Not yet | Deliverable: JSONL/CSV/video/timing/VRAM
+DoD: No manual edits; warning artifacts valid
+Dependency: QU-10, QU-11, SH-06
+QU-13 | 06/10–09/10
+Integration | Review contract/artifacts của Triết và Khang; từ chối handoff sai units, coordinates, split hoặc provenance. | Quân | Governance • All • FrameRecord v1 | 2026-10-09 00:00:00 | Integration gate | Not yet | Deliverable: Integration acceptance report
+DoD: Contract tests + artifact checklist
+Dependency: SH-07
+KH-01 | 18/09–18/09
+Reference smoke | Dựng depth/TTC environment; pin official source/revision/license/checkpoint/hash và chọn checkpoint metric outdoor/KITTI phù hợp 8 GB VRAM. | Khang | Environment • KITTI/CCD • DAV2, Metric3D, UniDepth | 2026-09-18 00:00:00 | Reference gate | Not yet | Deliverable: Environment locks + provenance/license table
+DoD: Metric outdoor support; chạy RTX 4060 8 GB; giảm resolution trước khi đổi sang relative model; không auto-download không provenance
+Hướng dẫn: E:\Đồ án\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance\Phân chia\Khang\README.md
+KH-02 | 18/09–19/09
+Reference smoke | Xác minh KITTI pairs/masks/calibration và trạng thái evaluation-only của KITTI Depth. | Khang | Dataset/Evaluator • KITTI Depth/Object/Tracking • KITTI evaluator | 2026-09-19 00:00:00 | Reference gate | Not yet | Deliverable: Dataset/evaluator report
+DoD: 1.000 labeled val; không claim fine-tune
+Dependency: KH-01
+KH-03 | 19/09–20/09
+Reference smoke | Chạy contract/depth-TTC notebooks và reference pipeline với frozen UFLD/YOLOv10s/ByteTrack. | Khang | Full pipeline • Integration dev • DAV2 Metric Small + robust TTC | 2026-09-20 00:00:00 | Reference gate | Not yet | Deliverable: Executed notebooks + reference artifact
+DoD: Metric units và null reason codes hợp lệ
+Dependency: KH-01, KH-02, SH-05
+KH-04 | 21/09–22/09
+Screening | Benchmark Depth Anything V2 Metric Small official checkpoint. | Khang | Depth • KITTI Depth val/Object • DAV2 Metric Small | 2026-09-22 00:00:00 | Screening review | Not yet | Deliverable: Depth maps/predictions/summary
+DoD: AbsRel, SqRel, RMSE, RMSE-log, delta1/2/3, object MAE, timing, VRAM
+Dependency: KH-02
+KH-05 | 22/09–24/09
+Screening | Benchmark Metric3D official checkpoint; ghi resize/crop/intrinsics protocol. | Khang | Depth • KITTI Depth val/Object • Metric3D | 2026-09-24 00:00:00 | Screening review | Not yet | Deliverable: Depth maps/predictions/summary
+DoD: Cùng evaluator và timing protocol
+Dependency: KH-02
+KH-06 | 24/09–26/09
+Screening | Benchmark UniDepth official checkpoint; không trộn relative depth với metric depth. | Khang | Depth • KITTI Depth val/Object • UniDepth | 2026-09-26 00:00:00 | Screening review | Not yet | Deliverable: Depth maps/predictions/summary
+DoD: Cùng evaluator; invalid ratio reported
+Dependency: KH-02
+KH-07 | 26/09–27/09
+Screening | Khóa TTC timebase: dùng official/raw timestamp nếu có, nếu không dùng nominal dt_s có nguồn; sau đó tạo distance history theo track_id và xử lý dropped/missing frames, ID switches, non-closing objects. | Khang | TTC • KITTI Tracking/Integration • Distance trajectories | 2026-09-27 00:00:00 | Screening review | Not yet | Deliverable: timebase protocol/config + distance trajectories + validation plots
+DoD: run manifest lưu dt_s/provenance và timestamp_status; TTC theo giây tái lập được; non-closing TTC=null + reason code
+Evidence input: E:\Đồ án\data\canonical\Integration\*\manifest.jsonl hiện có timestamp_seconds=null
+Dependency: KH-04..KH-06
+KH-08 | 28/09–01/10
+TTC Matrix | Chạy 3 depth models x 4 TTC methods trên cùng locked timebase: finite difference, linear regression, Theil-Sen và Kalman CV. | Khang | TTC • KITTI Tracking/Integration val • 12 depth-TTC combinations | 2026-10-01 00:00:00 | Research review | Not yet | Deliverable: 12 summaries hoặc explicit failure reports
+DoD: TTC MAE/RMSE và runtime; không so sánh các run khác timebase/window mà không ghi rõ
+Dependency: KH-07
+KH-09 | 01/10–02/10
+TTC Matrix | Trên dev: khóa dangerous-event definition, ego-path rule, TTC threshold có paper/authoritative source; trên val: bootstrap CI và sensitivity analysis. | Khang | Statistics • Integration val • TTC methods | 2026-10-02 00:00:00 | Research review | Not yet | Deliverable: Frozen risk-label protocol + warning P/R + CI/sensitivity tables
+DoD: Threshold không tune trên val/test; ghi bootstrap seed, sample count, CI method và source
+Dependency: KH-08
+KH-10 | 02/10–03/10
+Ablation | Chạy oracle distance/TTC upper-bound, predicted mode và baseline-vs-proposed TTC ablation. | Khang | Oracle/Ablation • Integration val/CARLA smoke • Oracle vs predicted | 2026-10-03 00:00:00 | Ablation review | Not yet | Deliverable: Separated oracle/predicted artifacts
+DoD: Không dùng GT trong predicted mode
+Dependency: KH-08
+KH-11 | 04/10–05/10
+Integration | Chạy CCD qualitative risk stress-test và CARLA oracle/predicted smoke protocol. | Khang | Stress test • CCD/CARLA • Risk/TTC | 2026-10-05 00:00:00 | Integration gate | Not yet | Deliverable: Risk events + failure gallery
+DoD: CCD không được báo metric-depth GT
+Dependency: KH-10
+KH-12 | 05/10–06/10
+Integration | Chạy best supported depth/TTC candidate với frozen UFLD/YOLOv10s/ByteTrack; runtime RTX 4060. | Khang | Full pipeline • Integration val • Khang proposed/reference | 2026-10-06 00:00:00 | Integration gate | Not yet | Deliverable: JSONL/CSV/video/depth/TTC traces
+DoD: End-to-end replay; no manual edits
+Dependency: KH-09..KH-11, SH-06
+KH-13 | 07/10–10/10
+Report & Freeze | Viết error propagation, results, CI, failure cases, limitations; clean rerun và handoff. | Khang | Report • All Khang datasets • Depth/TTC | 2026-10-10 00:00:00 | Milestone 10/10 | Not yet | Deliverable: Report section + reproducibility package
+DoD: Definition of Done chung đầy đủ; không claim fine-tune
+Dependency: KH-12
+POST-01 | 11/10–20/10
+Post-10/10 Shortlist | Tổng hợp Pareto candidates của lane, detection/tracking và depth/TTC; kiểm tra đầy đủ provenance/handoff. | Cả nhóm | Selection • All specialist results • Pareto shortlist | 2026-10-20 00:00:00 | Post-10/10 review | Not yet | Deliverable: Candidate registry
+DoD: Accuracy/robustness/latency/VRAM được xét đồng thời; model thiếu contract/provenance bị loại
+Dependency: SH-08
+POST-03 | 06/11–14/11
+End-to-end Evaluation | Chạy component-swap và oracle ablation để đo error propagation, bottleneck và interaction giữa các module. | Cả nhóm | Research • Integration val/CARLA • Component-swap | 2026-11-14 00:00:00 | Research contribution review | Not yet | Deliverable: Dangerous-event recall, missed-danger rate, false alarms, TTC error, lead time, latency + ablation
+DoD: Kết luận giới hạn trong configurations/protocol đã đánh giá
+Dependency: POST-02
+POST-05 | 16/11–29/11
+Final Benchmark | Sau khi khóa stack, chạy một lần trên held-out Integration test/CULane test; chạy CARLA oracle/predicted và final runtime trên RTX 4060. | Cả nhóm | Evaluation • Held-out test/CARLA • Final stacks | 2026-11-29 00:00:00 | Final benchmark review | Not yet | Deliverable: Final test + CARLA + RTX 4060 results
+DoD: BDD100K/KITTI Depth unlabeled test không tạo local metric; dashcam chỉ qualitative/runtime; không retune sau khi xem test
+Dependency: POST-04

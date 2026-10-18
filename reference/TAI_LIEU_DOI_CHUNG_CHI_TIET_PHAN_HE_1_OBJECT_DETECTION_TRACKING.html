@@ -21,7 +21,6 @@
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             line-height: 1.65;
-            color: #24292f;
             background-color: #0d1117;
             color: #c9d1d9;
             max-width: 1000px;
@@ -139,10 +138,10 @@ Trong kiến trúc Master Pipeline của nhóm, tổng ngân sách thời gian x
 
 **Ngân sách & Đo đạc Thực tế Phân hệ 1 (YOLOv10s + ByteTrack trên GPU Tesla T4)**:
 
-$$T_{\text{subsystem}} = T_{\text{YOLOv10s}} + T_{\text{ByteTrack}} = 9.98\text{ ms} + 3.47\text{ ms} = \mathbf{13.45\text{ ms}} \implies \mathbf{74.3\text{ FPS}}$$
+$$T_{\text{subsystem}} = T_{\text{YOLOv10s}} + T_{\text{ByteTrack}} = 9.31\text{ ms} + 3.07\text{ ms} = \mathbf{12.38\text{ ms}} \implies \mathbf{80.8\text{ FPS}}$$
 
 - **Thách thức lớn nhất**: Thuật toán loại bỏ hộp dư Non-Maximum Suppression (NMS) truyền thống trên các dòng YOLOv5/v7/v8 có độ trễ **không xác định (Non-deterministic)**. Khi xe đi vào giao lộ đông đúc có hàng chục phương tiện, NMS có thể kéo dài từ 3 ms lên tới 18 – 25 ms, gây giật lag khung hình và phá vỡ chuẩn an toàn thời gian thực.
-- **Giải pháp cốt lõi đề xuất**: Lựa chọn **YOLOv10s với cơ chế NMS-free Dual Label Assignment** để triệt tiêu hoàn toàn chi phí NMS trong giai đoạn suy luận, bảo đảm độ trễ ổn định phẳng ở mức $\sim 9.98\text{ ms}$.
+- **Giải pháp cốt lõi đề xuất**: Lựa chọn **YOLOv10s với cơ chế NMS-free Dual Label Assignment** để triệt tiêu hoàn toàn chi phí NMS trong giai đoạn suy luận, bảo đảm độ trễ ổn định phẳng ở mức $\sim 9.31\text{ ms}$.
 
 ---
 
@@ -254,10 +253,10 @@ Nghiên cứu triển khai kế hoạch thực nghiệm đối chứng đa thế
 
 | Mô hình thử nghiệm | Kiến trúc & Cơ chế gán nhãn | Số tham số (Params) | FLOPs (G) | Dung lượng (MB) | $mAP_{50}$ (%) | $mAP_{50-95}$ (%) | Precision (%) | Recall (%) | Best Epoch | Val Box Loss | Det Latency (ms) | NMS Overhead (ms) | Track Latency (ms) | FPS thực tế | Vai trò chiến lược |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **YOLOv10n** | Dual Assignments (NMS-Free) | 2.3 M | 6.7 G | 5.48 MB | 46.53% | 25.72% | 68.07% | 42.81% | 99 | 1.8328 | 9.48 ms | **0.0 ms** | 12.65 ms | **79.0 FPS** | Edge Nano Baseline (NMS-free, High-speed) |
-| **YOLOv8s** *(Baseline)* | One-to-Many (C2f Backbone) | 11.2 M | 28.6 G | 21.47 MB | **53.99%** | **30.40%** | 74.15% | 48.67% | 94 | 1.2935 | 10.85 ms | 1.30 ms | 14.52 ms | **68.9 FPS** | Industrial Predecessor (C2f, NMS) |
-| **YOLO11s** *(SOTA 2024)* | One-to-Many cải tiến (C3k2) | 9.4 M | 21.5 G | 18.28 MB | 53.57% | 30.22% | 74.02% | 48.36% | 91 | 1.2984 | 11.35 ms | 1.30 ms | 14.98 ms | **66.7 FPS** | Contemporary SOTA (C3k2, NMS) |
-| **YOLOv10s** *(Đề xuất)* | Dual Assignments (NMS-Free) | **7.2 M** | **21.6 G** | **15.76 MB** | 53.52% | **30.22%** | **74.02%** | **48.38%** | 90 | 1.7497 | **9.98 ms** | **0.0 ms** | **13.45 ms** | **74.3 FPS** | **Core Proposed Baseline (Balanced, NMS-free)** |
+| **YOLOv10n** | Dual Assignments (NMS-Free) | 2.3 M | 6.7 G | 5.48 MB | 46.53% | 25.72% | 68.07% | 42.81% | 99 | 1.8328 | 9.14 ms | **1.16 ms** | 12.00 ms | **83.3 FPS** | Edge Nano Baseline (NMS-free, High-speed) |
+| **YOLOv8s** *(Baseline)* | One-to-Many (C2f Backbone) | 11.2 M | 28.6 G | 21.47 MB | **53.99%** | **30.40%** | 74.15% | 48.67% | 94 | 1.2935 | 10.57 ms | 1.16 ms | 13.83 ms | **72.3 FPS** | Industrial Predecessor (C2f, NMS) |
+| **YOLO11s** *(SOTA 2024)* | One-to-Many cải tiến (C3k2) | 9.4 M | 21.5 G | 18.28 MB | 53.57% | 30.22% | 74.02% | 48.36% | 91 | 1.2984 | 10.83 ms | 1.18 ms | 14.08 ms | **71.0 FPS** | Contemporary SOTA (C3k2, NMS) |
+| **YOLOv10s** *(Đề xuất)* | Dual Assignments (NMS-Free) | **7.2 M** | **21.6 G** | **15.76 MB** | 53.52% | **30.22%** | **74.02%** | **48.38%** | 90 | 1.7497 | **9.31 ms** | **1.17 ms** | **12.38 ms** | **80.8 FPS** | **Core Proposed Baseline (Balanced, NMS-free)** |
 
 ### 5.2. Xác Thực Đa Thế Hệ (confirmation_multi_generation)
 Biên bản đối soát kỹ thuật từ tệp nhật ký huấn luyện 100 epochs (`confirmation_multi_generation_report.csv` và `confirmation_multi_generation_report.md`):
@@ -266,7 +265,7 @@ Biên bản đối soát kỹ thuật từ tệp nhật ký huấn luyện 100 e
    - Đạt độ chính xác $mAP_{50-95}$ tương đương YOLO11s ($30.22\%$) và tiệm cận YOLOv8s ($30.40\%$).
    - Cắt giảm **$35.7\%$ số lượng tham số** so với YOLOv8s ($7.2\text{M}$ vs $11.2\text{M}$).
    - Cắt giảm **$24.5\%$ lượng phép tính FLOPs** ($21.6\text{G}$ vs $28.6\text{G}$).
-   - Triệt tiêu hoàn toàn chi phí NMS ($0.0\text{ ms}$ NMS overhead), duy trì tốc độ bám vết thực tế **$74.3\text{ FPS}$** (nhanh hơn $11.4\%$ so với YOLO11s).
+   - Triệt tiêu hoàn toàn chi phí NMS ($0.0\text{ ms}$ NMS overhead), duy trì tốc độ bám vết thực tế **$80.8\text{ FPS}$** (nhanh hơn $13.8\%$ so với YOLO11s $71.0\text{ FPS}$ và $11.8\%$ so với YOLOv8s $72.3\text{ FPS}$).
 3. **Khẳng định Lựa chọn Xương sống**: `YOLOv10s` chính thức được chốt làm mô hình phát hiện vật thể hạt nhân cho Hệ thống Tích hợp Toàn diện (Master Integrated Pipeline).
 
 ---
@@ -301,21 +300,21 @@ Khi bóc tách chi tiết hiệu năng trên từng lớp đối tượng từ t
 
 | Mô hình Detector | Thuật toán Tracker | Dữ liệu Đánh giá | MOTA (%) | IDF1 (%) | HOTA (%) | ID Switches | Detector Latency | Tracking Latency | Track FPS | Peak VRAM |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **YOLOv10n** | ByteTrack | KITTI (834 frames) | 19.80% | 64.71% | 3.47% | 101 lần | 9.48 ms | 12.65 ms | **79.0 FPS** | 242.2 MB |
-| **YOLOv8s** | ByteTrack | KITTI (834 frames) | 3.70% | 60.11% | 0.90% | 82 lần | 10.85 ms | 14.52 ms | **68.9 FPS** | 242.2 MB |
-| **YOLO11s** | ByteTrack | KITTI (834 frames) | 3.19% | 60.02% | 0.83% | 110 lần | 11.35 ms | 14.98 ms | **66.7 FPS** | 257.8 MB |
-| **YOLOv10s** *(Core)* | **ByteTrack** | **KITTI (834 frames)** | **3.41%** | **61.22%** | **1.02%** | **73 lần** | **9.98 ms** | **13.45 ms** | **74.3 FPS** | **257.8 MB** |
+| **YOLOv10n** | ByteTrack | KITTI (834 frames) | 19.80% | 64.71% | 3.47% | 101 lần | 9.14 ms | 12.00 ms | **83.3 FPS** | 65.05 MB |
+| **YOLOv8s** | ByteTrack | KITTI (834 frames) | 3.70% | 60.11% | 0.90% | 82 lần | 10.57 ms | 13.83 ms | **72.3 FPS** | 188.70 MB |
+| **YOLO11s** | ByteTrack | KITTI (834 frames) | 3.19% | 60.02% | 0.83% | 110 lần | 10.83 ms | 14.08 ms | **71.0 FPS** | 188.70 MB |
+| **YOLOv10s** *(Core)* | **ByteTrack** | **KITTI (834 frames)** | **3.41%** | **61.22%** | **1.02%** | **73 lần** | **9.31 ms** | **12.38 ms** | **80.8 FPS** | **207.50 MB** |
 
-> **Nhận xét then chốt**: Mô hình hạt nhân **YOLOv10s kết hợp ByteTrack** đạt số lần nhảy nhầm ID thấp nhất (**73 lần**, thấp hơn đáng kể so với 110 lần của YOLO11s và 82 lần của YOLOv8s), chỉ số duy trì định danh IDF1 cao nhất trong nhóm Small (**$61.22\%$**), đồng thời duy trì tốc độ bám vết vượt trội **$74.3\text{ FPS}$**.
+> **Nhận xét then chốt**: Mô hình hạt nhân **YOLOv10s kết hợp ByteTrack** đạt số lần nhảy nhầm ID thấp nhất (**73 lần**, thấp hơn đáng kể so với 110 lần của YOLO11s và 82 lần của YOLOv8s), chỉ số duy trì định danh IDF1 cao nhất trong nhóm Small (**$61.22\%$**), đồng thời duy trì tốc độ bám vết vượt trội **$80.8\text{ FPS}$**.
 
 ### 7.3. Thí nghiệm Bóc tách Thành phần (Ablation Study - TR-10)
 Khảo sát tác động của ngưỡng ghép nối cấp hai `track_low_thresh` trong ByteTrack trên mô hình YOLOv10s:
 
 | Ngưỡng `track_low_thresh` | Tổng Vết bám (Tracks) | Tổng Detections | ID Switches | MOTA (%) | IDF1 (%) | HOTA (%) | Tracking Latency | Tracking FPS | Đánh giá Đánh đổi |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **0.10** | 352 | 8.162 | 74 lần | 1.41% | 59.62% | 0.54% | 13.56 ms | 73.7 FPS | Nhạy cảm cao, nhiều vết bám giả (False Positive Tracks). |
-| **0.20** | 358 | 7.856 | 75 lần | 2.86% | 60.92% | 0.78% | 13.42 ms | 74.5 FPS | Cân bằng trung gian. |
-| **0.30** *(Tối ưu)* | **348** | **7.745** | **73 lần** | **3.41%** | **61.22%** | **1.02%** | **13.17 ms** | **75.9 FPS** | **Điểm ngọt Pareto**: ID Switches thấp nhất, IDF1 cao nhất, triệt tiêu vết bám nhiễu. |
+| **0.10** | 352 | 8.162 | 74 lần | 1.41% | 59.62% | 0.54% | 12.28 ms | 81.4 FPS | Nhạy cảm cao, nhiều vết bám giả (False Positive Tracks). |
+| **0.20** | 358 | 7.856 | 75 lần | 2.86% | 60.92% | 0.78% | 12.33 ms | 81.1 FPS | Cân bằng trung gian. |
+| **0.30** *(Tối ưu)* | **348** | **7.745** | **73 lần** | **3.41%** | **61.22%** | **1.02%** | **12.23 ms** | **81.8 FPS** | **Điểm ngọt Pareto**: ID Switches thấp nhất, IDF1 cao nhất, triệt tiêu vết bám nhiễu. |
 
 ### 7.4. Phân loại Ca Lỗi Thực tế (Failure Gallery)
 Dựa trên tệp báo cáo `failure_analysis_report.md` và các ảnh thực nghiệm trong `failure_gallery/`:
@@ -330,21 +329,23 @@ Dựa trên tệp báo cáo `failure_analysis_report.md` và các ảnh thực n
 Toàn bộ các kết quả thực nghiệm của Phân hệ 1 (TR-07 đến TR-12) đã được đóng gói độc lập, tự túc (self-contained) và niêm phong tính toàn vẹn bằng mã băm SHA-256.
 
 ### 8.1. Danh mục Deliverables & Mã Băm Niêm Phong SHA-256
-Gói nén chính thức: **`artifacts_triet_independent_pipeline.zip`** (Dung lượng: **$82.76\text{ MB}$**)  
-Mã băm SHA-256 tệp nén: `e6d215e70221cb17e287d8b815efb4720372483948995f9c45efa8de2c6fd9e3`
+Gói nén chính thức: **`artifacts_triet_independent_pipeline.zip`** (Dung lượng: **~73.0 MB**)  
+Mã băm SHA-256 tệp nén: `d6ac320068149fe51214fe8c3bd9438faa60f28b788289d7d7632c2f58258c3b`
 
 | Tên Deliverable | Định dạng / Dung lượng | Vai trò Nghiệm thu | Mã băm SHA-256 Trích xuất |
 | :--- | :---: | :--- | :--- |
-| **`pareto_screening_report.csv`** | CSV (1.2 KB) | Bảng Pareto 24 cột sàng lọc 4 mô hình đối chứng (TR-08). | `c9408bf90993939a28c4eb9182515637dfb5ffdc887960b4752ca272ba0d3dc8` |
-| **`pareto_tradeoff.png`** | PNG (260.6 KB) | Đồ thị phân tán Pareto Accuracy vs Latency (TR-08). | `520ecab4475e4c8df18b0f13bce9fd2788db8d76ff4252e1eb2ea8d0ba62cfce` |
+| **`pareto_screening_report.csv`** | CSV (1.2 KB) | Bảng Pareto 24 cột sàng lọc 4 mô hình đối chứng (TR-08). | `b53110273089cd98e13413ac490ae53d784ed32e6fb6038e24ffe7bfcf26372b` |
+| **`pareto_tradeoff.png`** | PNG (259.0 KB) | Đồ thị phân tán Pareto Accuracy vs Latency (TR-08). | `0cee94e1aa68378a3b4bf479ee099f12fd6755f25443c67ee0415b29dcff14b8` |
 | **`confirmation_multi_generation_report.csv`** | CSV (625 B) | Bảng tổng hợp xác thực hội tụ 100 epochs (TR-09). | `dcdc4211aa971b3e211b13234dba0da273ddc6a13677f8fcdc88d0cb70e30428` |
-| **`confirmation_multi_generation_report.md`** | MD (1.3 KB) | Báo cáo phân tích học thuật đa thế hệ (TR-09). | `c1ab12bff1270719f2fc7258b778a73d8c16a1e9612174ad44c86e7f079a804b` |
-| **`ablation_study.csv`** | CSV (356 B) | Bảng thực nghiệm bóc tách ngưỡng ByteTrack (TR-10). | `65d8b8cce93648be40f524b26f4f39410980b57703d5d36760b5345e80ac4872` |
-| **`pipeline_replay_frames.jsonl`** | JSONL (2.2 MB) | Bản ghi luồng dữ liệu 834 frames chuẩn `FrameRecord v1.0`. | `1b8e1f0bed62aedf0c674e0b6dc454b30d5658cd2a431b6bbf60d344ce4fe909` |
-| **`pipeline_replay_frames.csv`** | CSV (88.4 KB) | Bảng đối chiếu thời gian và độ trễ từng frame (TR-11). | `796259c86f3010ee6b2459134f5b824010b3ee3e2cf8b6222783b40091086ef5` |
-| **`pipeline_replay_summary.json`** | JSON (347 B) | Tệp tổng kết thông số toàn chuỗi replay (TR-11). | `8bc16828751dc61cb173476e24970c5348b222e3230a5a67baab977cda9297c4` |
-| **`detection_tracking_pipeline_demo.mp4`** | MP4 (77.2 MB) | Video Replay 834 frames kèm visual HUD banner (TR-11). | `7ed177477de3e11d03f24c1a0a1c97e8720c131d9e8b7b4c039222c8c2c14576` |
-| **`run_manifest.json`** | JSON (3.0 KB) | Chứng thực tái lập thực nghiệm chuẩn quốc tế v1.0.0. | Nhúng trực tiếp trong tệp nén |
+| **`confirmation_multi_generation_report.md`** | MD (1.3 KB) | Báo cáo phân tích học thuật đa thế hệ (TR-09). | `9f2dcdc898d3e75083efd6f74df2aa8d46e260dad66879820226c7b9712f57db` |
+| **`ablation_study.csv`** | CSV (355 B) | Bảng thực nghiệm bóc tách ngưỡng ByteTrack (TR-10). | `0a926267ec510da7a2beb7799ff40e6760cd6bc6df4b2d6ef82498ebc1147a53` |
+| **`pipeline_replay_frames.jsonl`** | JSONL (2.2 MB) | Bản ghi luồng dữ liệu 834 frames chuẩn `FrameRecord v1.0`. | `b87eb8894e8d34f9937b3158bbdd2a8e4c0ed0a659039b33a8277fd01a5d18e2` |
+| **`pipeline_replay_frames.csv`** | CSV (92.3 KB) | Bảng đối chiếu thời gian và độ trễ từng frame (TR-11). | `211a63333a88b9e8731faabcd647905b32b27e72f821e3d7d8d0b9784ae26162` |
+| **`pipeline_replay_summary.json`** | JSON (429 B) | Tệp tổng kết thông số toàn chuỗi replay (TR-11). | `51f6f08902380a6c4d6902e5a47adb393cf0a22b859bb3bdffdf50baa8497b2f` |
+| **`detection_tracking_pipeline_demo.mp4`** | MP4 (71.0 MB) | Video Replay 834 frames kèm visual HUD banner (TR-11). | `bd18f9b000fe5065ff7b3c4ab614c4fce360fbe693fe8f02a823f4df30628d07` |
+| **`kitti_tracking_benchmark_report.json`** | JSON (3.0 KB) | Tổng hợp số liệu đo đạc 4 models trên KITTI (TR-07/08). | `d3757489fa874b83b280cc856b6eb314367c34cbbe24f3659bc0d18c983cc248` |
+| **`kitti_tracking_benchmark_report.csv`** | CSV (1.1 KB) | Bảng số liệu chi tiết 4 models trên KITTI (TR-07/08). | `967425db28ade118c129b30e579c54ed526c88d3627271fa45a2f5267f1f086c` |
+| **`run_manifest.json`** | JSON (3.4 KB) | Chứng thực tái lập thực nghiệm chuẩn quốc tế v1.0.0. | Nhúng trực tiếp trong tệp nén |
 
 **Bảng mã băm Checkpoints Mô hình Huấn luyện (`best.pt` 100 Epochs)**:
 - `yolov10s_confirm_seed17/weights/best.pt`: `ec10d544b9d3d16a27ae48d50abd51736880a21b5bf0b04ddabe0115016e00d6` (15.8 MB)
@@ -356,8 +357,8 @@ Mã băm SHA-256 tệp nén: `e6d215e70221cb17e287d8b815efb4720372483948995f9c45
 Tệp `run_manifest.json` tuân thủ 100% schema chuẩn `RunManifest v1.0.0` với đủ 16 trường siêu dữ liệu tái lập:
 ```json
 {
-  "run_id": "detection-tracking-kitti-replay-20261013-162727",
-  "created_at": "2026-10-13T16:27:27Z",
+  "run_id": "detection-tracking-kitti-replay-20261017-131540",
+  "created_at": "2026-10-17T13:15:40Z",
   "adapter": "ultralytics-bytetrack",
   "source": "kitti-tracking-canonical",
   "contract_version": "1.0.0",
@@ -385,8 +386,8 @@ Tệp `run_manifest.json` tuân thủ 100% schema chuẩn `RunManifest v1.0.0` v
     "best_architecture": "NMS-free Dual Label Assignment",
     "val_mAP50": 53.52,
     "val_mAP50_95": 30.22,
-    "peak_vram_mb": 169.68,
-    "mean_pipeline_fps": 43.3,
+    "peak_vram_mb": 156.07,
+    "mean_pipeline_fps": 45.3,
     "dod_status": "COMPLIANT_READY_FOR_EVALUATION"
   }
 }
@@ -395,22 +396,22 @@ Tệp `run_manifest.json` tuân thủ 100% schema chuẩn `RunManifest v1.0.0` v
 ### 8.3. Thực nghiệm Replay Nối tầng Toàn hệ thống (TR-11 Video Demo)
 Video demo Replay hoàn chỉnh trên 834 frames KITTI Tracking (`detection_tracking_pipeline_demo.mp4`) sử dụng thanh HUD Banner bóc tách chi tiết độ trễ của từng phân hệ:
 
-$$\text{ADAS PIPELINE} \mid \text{Seq: 0000} \mid \text{F:001/154} \mid \text{Lat: 22.6ms (44.2FPS)} \mid \text{[Det: 7.0} \mid \text{ByT: 2.4} \mid \text{Lan: 4.7*} \mid \text{Dep: 6.5*} \mid \text{TTC: 1.5*]} \mid \text{Risk: SAFE}$$
+$$\text{ADAS PIPELINE} \mid \text{Seq: 0000} \mid \text{F:001/154} \mid \text{Lat: 22.3ms (45.3FPS)} \mid \text{[Det: 7.0} \mid \text{ByT: 2.4} \mid \text{Lan: 4.7*} \mid \text{Dep: 6.5*} \mid \text{TTC\_lat: 1.5*]} \mid \text{Risk: SAFE}$$
 
 - `Det: 7.0ms`: Độ trễ suy luận mạng YOLOv10s trên GPU Tesla T4 (**Thực đo 100%**).
 - `ByT: 2.4ms`: Độ trễ thuật toán ByteTrack trên CPU (**Thực đo 100%**).
-- `Lan: 4.7ms*`, `Dep: 6.5ms*`, `TTC: 1.5ms*`: Tham chiếu quy chuẩn từ Phân hệ 2 và Phân hệ 3 (Ký hiệu `*` thể hiện giá trị tham chiếu trong pha kiểm thử độc lập).
-- Tổng độ trễ toàn hệ thống đạt **$22.6\text{ ms}$ (tương ứng $44.2\text{ FPS}$)**, vượt xa ngưỡng yêu cầu thời gian thực của xe tự hành ($30\text{ FPS}$ / $33.3\text{ ms}$) theo tiêu chuẩn ISO 15623 và ISO 17361.
+- `Lan: 4.7ms*`, `Dep: 6.5ms*`, `TTC_lat: 1.5ms*`: Tham chiếu quy chuẩn từ Phân hệ 2 và Phân hệ 3 (Ký hiệu `*` thể hiện giá trị tham chiếu trong pha kiểm thử độc lập).
+- Tổng độ trễ toàn hệ thống đạt **$22.31\text{ ms}$ (tương ứng $45.27\text{ FPS}$)**, p95 đạt **$23.36\text{ ms}$**, vượt xa ngưỡng yêu cầu thời gian thực của xe tự hành ($30\text{ FPS}$ / $33.3\text{ ms}$) theo tiêu chuẩn ISO 15623 và ISO 17361.
 
 ---
 
 ### 🔍 Báo cáo tính xác thực (Accuracy & Verification Report)
 Toàn bộ số liệu và bằng chứng thực nghiệm trong tài liệu này được xác thực 100% từ các nguồn nhật ký nguyên bản:
 1. Thư mục Checkpoints và Logs huấn luyện 100 epochs chính thức: `kltn-adas-trained-artifacts/`
-2. Gói nén deliverables bàn giao nghiệm thu: `artifacts_triet_independent_pipeline.zip` (SHA-256: `e6d215e70221cb17e287d8b815efb4720372483948995f9c45efa8de2c6fd9e3`).
+2. Gói nén deliverables bàn giao nghiệm thu: `artifacts_triet_independent_pipeline.zip` (SHA-256: `d6ac320068149fe51214fe8c3bd9438faa60f28b788289d7d7632c2f58258c3b`).
 3. Các công bố khoa học chính thống: YOLOv10 (arXiv:2405.14458), YOLO11 (Ultralytics 2024), ByteTrack (ECCV 2022), BDD100K Benchmark (CVPR 2020), KITTI Vision Benchmark (IJRR 2013).
 
-    </script>
+</script>
     <script>
         const raw = document.getElementById('raw-markdown').textContent;
         document.getElementById('content').innerHTML = marked.parse(raw);

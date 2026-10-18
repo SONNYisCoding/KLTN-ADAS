@@ -1,0 +1,30 @@
+{
+  "package_name": "kltn-adas-depth-metadata-cache",
+  "subsystem": "Subsystem 3: Monocular Metric Depth & TTC Engine",
+  "supported_dataset": "kltn-adas-merged-data-depth (~13.5 GB, 31,002 files)",
+  "components": {
+    "kitti_depth": {
+      "cache_file": "kitti_depth_val_selection_cache.json",
+      "total_pairs": 1000,
+      "tasks": [
+        "KH-07",
+        "KH-08"
+      ]
+    },
+    "kitti_object": {
+      "cache_file": "kitti_object_val_cache.json",
+      "total_samples": 1496,
+      "tasks": [
+        "KH-10"
+      ]
+    },
+    "ccd": {
+      "cache_file": "ccd_val_cache.json",
+      "total_videos": 720,
+      "tasks": [
+        "KH-11"
+      ]
+    }
+  },
+  "status": "READY_FOR_OFFLINE_INFERENCE"
+}

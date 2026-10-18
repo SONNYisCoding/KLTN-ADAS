@@ -168,15 +168,45 @@ Kể từ tháng 10/2026, toàn bộ hệ thống thực nghiệm KLTN-ADAS đư
     * Thay *"kết nối không một vết nứt"* bằng *"bảo đảm tính tương thích định dạng dữ liệu và liên kết đồng bộ giữa các mô-đun nối tầng"*.
     * Thay *"kết quả thực nghiệm vượt trội thần kỳ"* bằng *"kết quả thực nghiệm cho thấy cải thiện có ý nghĩa thống kê (+X% mAP / -Y ms latency)"*.
 
-### 5.3. Chuẩn Hóa Cú Pháp KaTeX / Toán Học Tránh Vỡ Giao Diện Preview & Chat
-- **Quy chuẩn trong tin nhắn trao đổi (Chat Communication)**:
-  + **Ưu tiên dùng ký tự Unicode toán học trực quan** (như `Δt`, `Δv = ΔZ / Δt`, `TTC = D / v_closing`, `dD/dt`, `≥`, `≤`, `±`) để người dùng đọc thẳng mượt mà như văn bản thông thường.
-  + **Tuyệt đối CẤM lồng ghép ký tự `%` hoặc từ ngữ tiếng Việt vào giữa các dấu `$`**: Trong LaTeX/KaTeX, ký tự `%` là cú pháp chú thích (comment) sẽ tự động vô hiệu hóa dấu `$` đóng phía sau, gây lỗi nghiêm trọng "unclosed math block" làm vỡ toàn bộ giao diện render của khung chat.
-  + Nếu cần dùng khối công thức toán lớn (`$$...$$`), bắt buộc phải đặt trên một dòng độc lập, có dòng trống ngăn cách trước và sau, không viết chung dòng với văn bản thông thường.
-- **Không bọc đơn vị vật lý và kích thước pixel vào thẻ Math KaTeX**:
-  + Kích thước pixel biểu diễn bằng ký tự Unicode chuẩn: `32 × 32 pixels` (hoặc `32 x 32`), tuyệt đối không gõ sai chính tả `\imes` hay dùng `$< 32 \times 32\text{ pixels}>$`.
-  + Các đơn vị vật lý (`ms`, `FPS`, `m`, `km/h`, `GB`) viết ở dạng văn bản thông thường ngoài khối math (ví dụ: `80 km/h`, `13.85 ms`, `> 30 m`).
-  + Dấu `$` chỉ dùng cho các ký hiệu toán học thuần túy ($mAP_{50}$, $v_z$, $\mathcal{L}_{\text{box}}$).
+### 4.12. Quy Chuẩn Đối Chuẩn Thực Nghiệm Với LiDAR 64 Tia Cho Phân Hệ Depth & TTC (LiDAR 64-Beam Ground-Truth Alignment)
+- **Bản chất kỹ thuật**: Trong hệ thống ADAS thị giác đơn mục (Monocular Vision), cự ly ước lượng từ mô hình học sâu (Depth Anything V2) khi kết hợp với hộp bao 2D từ bộ phát hiện (YOLOv10s BDD100K) bắt buộc phải được đối chứng định lượng trực tiếp với dữ liệu quét thực địa từ cảm biến LiDAR 64 tia (Velodyne HDL-64E) trên tập dữ liệu KITTI.
+- **Quy tắc bắt buộc đối với Phân hệ Depth & TTC**:
+  1. **Co ngót ROI Bounding Box (Adaptive ROI Inset)**: Tuyệt đối không lấy toàn bộ diện tích BBox 2D (dễ bị nhiễm bẩn bóng đổ gầm xe hoặc phông nền). Bắt buộc co ngót 20% mỗi cạnh ngang và lấy phần thân trên vỏ kim loại xe để tính trung vị tensor GPU thuần (`torch.median`).
+  2. **Hiệu chuẩn Tuyến tính dựa trên LiDAR thực tế**: Sai số cự ly phải được hiệu chuẩn bằng hàm hồi quy thực nghiệm đối chuẩn với LiDAR (`Z_calib = alpha * Z_pred + beta`), nghiêm cấm nhân hệ số góc hoặc gán tĩnh cảm tính.
+  3. **Bộ lọc Kalman CV 1D Thích Nghi (Adaptive Kalman CV Filter)**:
+     - Bắt buộc tích hợp ma trận hiệp phương sai đo lường $R(z)$ thích nghi theo phương sai thực đo với LiDAR: Khi $z < 15\text{m}$ ($R \approx 0.05$, tin camera); khi $z > 40\text{m}$ ($R \approx 3.39$, tin quán tính động học).
+     - Bắt buộc có cơ chế bảo toàn quán tính (Inertial State Latching / Coasting) trong 1–3 khung hình để loại bỏ triệt để hiện tượng gián đoạn `TTC = N/A` khi xe chạy đều ($v_{rel} \approx 0$).
+     - Ràng buộc gia tốc vật lý ô tô ($|a| \le 6.0\text{ m/s}^2$) để triệt tiêu các cú nhảy vọt số đo bất thường.
+
+## 5. ACADEMIC TONE & ANONYMIZATION OF RESEARCH DOCUMENTS (QUY CHUẨN VĂN PHONG HỌC THUẬT & TRUNG LẬP TÀI LIỆU)
+
+### 5.1. Tuyệt Đối Không Ghi Tên Riêng Cá Nhân Trong Tài Liệu Nghiên Cứu & Báo Cáo Đối Chứng
+- **Cấm đưa tên riêng vào tài liệu**: Tuyệt đối KHÔNG đưa tên riêng của các thành viên (ví dụ: `Triết`, `Khang`, `Quân`), mã số sinh viên (MSSV) hay đại từ nhân xưng vào tiêu đề, đề mục, phần nội dung hoặc bảng biểu của các tài liệu nghiên cứu học thuật (`reference/*.md`, `reference/*.html`, báo cáo so sánh, tài liệu đối chứng).
+- **Chuẩn hóa danh xưng học thuật**:
+  + Thay thế tên riêng bằng định danh phân hệ hoặc vai trò học thuật chuẩn:
+    * `Phân hệ 1: Phát hiện & Bám vết Vật thể Thời gian thực (Object Detection & Tracking)`
+    * `Phân hệ 2: Phát hiện Làn đường & Cảnh báo Chệch làn (Lane Detection & LDW)`
+    * `Phân hệ 3: Ước lượng Độ sâu Đơn mục & Tính toán Thời gian Va chạm (Monocular Depth & TTC)`
+    * `Hệ thống Tích hợp Toàn diện (Master Integrated Pipeline)`
+  + Trong văn bản diễn giải phương pháp, sử dụng cụm từ khoa học trung tính: *"Nghiên cứu đề xuất"*, *"Phương pháp đề xuất"*, *"Nhóm tác giả"*, thay vì *"Triết đề xuất"*, *"Giải pháp của Khang"*.
+
+### 5.2. Loại Bỏ Hoàn Toàn Văn Phong Cường Điệu, Ảo Giác Mang Tính Agent (Strict Neutral Scientific Language)
+- **Cấm các cụm từ phô trương, tuyệt đối hóa phi học thuật**:
+  + CẤM sử dụng các từ ngữ phóng đại như: *"tính tin cậy tuyệt đối"*, *"không một vết nứt"*, *"loại trừ ngẫu nhiên may rủi"*, *"điểm ngọt Pareto hoàn hảo"*, *"bức tranh toàn cảnh đỉnh cao"*, *"đột phá vô song"*, *"thần kỳ"*, v.v.
+  + CẤM sử dụng các tiền tố khẩu hiệu/PR của Agent như: `[XÁC THỰC THỰC TẾ 100%]`, `[HOÀN HẢO]`, `[ĐỈNH CAO SOTA]`.
+- **Chuẩn hóa văn phong thuần khoa học (Pure Academic & Objective Tone)**:
+  + Mọi nhận định kỹ thuật phải dựa trên con số đo đạc cụ thể, khoảng tin cậy (Confidence Interval), và đối chuẩn từ paper gốc có nguồn trích dẫn rõ ràng.
+  + Diễn đạt khách quan, khiêm tốn học thuật:
+    * Thay *"bảo đảm tin cậy tuyệt đối loại trừ ngẫu nhiên"* bằng *"đánh giá tính ổn định hội tụ và độ nhạy của mô hình đối với việc khởi tạo trọng số ngẫu nhiên qua đa hạt giống (Multi-seed validation)"*.
+    * Thay *"kết nối không một vết nứt"* bằng *"bảo đảm tính tương thích định dạng dữ liệu và liên kết đồng bộ giữa các mô-đun nối tầng"*.
+    * Thay *"kết quả thực nghiệm vượt trội thần kỳ"* bằng *"kết quả thực nghiệm cho thấy cải thiện có ý nghĩa thống kê (+X% mAP / -Y ms latency)"*.
+
+### 5.3. Cấm Tuyệt Đối Sử Dụng Dấu Đô-la Math Block Trong Tin Nhắn Trao Đổi (Zero-Dollar Chat Communication Rule)
+- **Bản chất kỹ thuật**: Trình hiển thị chat IDE khi gặp các thẻ đô-la (`$`, `$$`) kết hợp với ký tự `%`, đơn vị vật lý hoặc ký tự tiếng Việt sẽ tự động kích hoạt parser KaTeX bị lỗi cú pháp ("unclosed math block"), dẫn đến việc toàn bộ giao diện tin nhắn bị vỡ định dạng và hiển thị thô ráp.
+- **Quy tắc bắt buộc 100% trong toàn bộ tin nhắn chat với Người dùng**:
+  + **CẤM TUYỆT ĐỐI việc sử dụng dấu đô-la (`$`) dưới mọi hình thức trong tin nhắn chat**.
+  + Mọi công thức toán học, biến số, tỷ lệ phần trăm và đơn vị vật lý bắt buộc phải được biểu diễn bằng **văn bản thông thường và ký tự Unicode trực quan** (ví dụ: `Delta t = 0.1s`, `Z_calib = alpha * Z_pred + beta`, `v_rel = -d(dist)/dt`, `TTC <= 2.0s`, `15m`, `23 cm`, `20%`, `60%`, `100%`).
+  + Chỉ được phép sử dụng công thức KaTeX chuẩn mực bên trong các tệp tài liệu báo cáo `.md` chính thức, tuyệt đối không mang vào khung chat.
 
 ### 5.4. Quy Chuẩn Về Đường Dẫn Khả Chuyển & Cơ Sở Xác Thực Khoa Học (Portable Path & Scientific Verification Standard)
 - **Không đưa tài liệu nội bộ làm căn cứ xác thực khoa học**:

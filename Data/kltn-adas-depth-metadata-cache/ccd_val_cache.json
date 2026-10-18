@@ -1,0 +1,5768 @@
+{
+  "dataset_name": "Car Crash Dataset (CCD)",
+  "split": "val",
+  "total_videos": 720,
+  "purpose": "KH-11 Dynamic Collision Risk Stress-testing under Extreme Conditions",
+  "videos": [
+    {
+      "sample_index": 0,
+      "video_id": "000015",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000015.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 1,
+      "video_id": "000016",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000016.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 2,
+      "video_id": "000024",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000024.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 3,
+      "video_id": "000027",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000027.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 4,
+      "video_id": "000028",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000028.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 5,
+      "video_id": "000029",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000029.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 6,
+      "video_id": "000030",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000030.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 7,
+      "video_id": "000040",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000040.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 8,
+      "video_id": "000045",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000045.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 9,
+      "video_id": "000054",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000054.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 10,
+      "video_id": "000059",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000059.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 11,
+      "video_id": "000062",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000062.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 12,
+      "video_id": "000067",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000067.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 13,
+      "video_id": "000074",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000074.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 14,
+      "video_id": "000078",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000078.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 15,
+      "video_id": "000079",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000079.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 16,
+      "video_id": "000080",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000080.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 17,
+      "video_id": "000095",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000095.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 18,
+      "video_id": "000105",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000105.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 19,
+      "video_id": "000121",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000121.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 20,
+      "video_id": "000125",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000125.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 21,
+      "video_id": "000127",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000127.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 22,
+      "video_id": "000142",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000142.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 23,
+      "video_id": "000145",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000145.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 24,
+      "video_id": "000150",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000150.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 25,
+      "video_id": "000162",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000162.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 26,
+      "video_id": "000180",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000180.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 27,
+      "video_id": "000181",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000181.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 28,
+      "video_id": "000189",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000189.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 29,
+      "video_id": "000193",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000193.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 30,
+      "video_id": "000204",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000204.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 31,
+      "video_id": "000205",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000205.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 32,
+      "video_id": "000212",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000212.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 33,
+      "video_id": "000215",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000215.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 34,
+      "video_id": "000216",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000216.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 35,
+      "video_id": "000220",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000220.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 36,
+      "video_id": "000223",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000223.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 37,
+      "video_id": "000235",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000235.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 38,
+      "video_id": "000240",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000240.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 39,
+      "video_id": "000244",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000244.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 40,
+      "video_id": "000245",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000245.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 41,
+      "video_id": "000249",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000249.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 42,
+      "video_id": "000254",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000254.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 43,
+      "video_id": "000259",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000259.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 44,
+      "video_id": "000260",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000260.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 45,
+      "video_id": "000262",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000262.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 46,
+      "video_id": "000267",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000267.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 47,
+      "video_id": "000269",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000269.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 48,
+      "video_id": "000271",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000271.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 49,
+      "video_id": "000273",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000273.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 50,
+      "video_id": "000279",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000279.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 51,
+      "video_id": "000288",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000288.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 52,
+      "video_id": "000309",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000309.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 53,
+      "video_id": "000314",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000314.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 54,
+      "video_id": "000320",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000320.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 55,
+      "video_id": "000332",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000332.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 56,
+      "video_id": "000337",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000337.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 57,
+      "video_id": "000338",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000338.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 58,
+      "video_id": "000347",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000347.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 59,
+      "video_id": "000352",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000352.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 60,
+      "video_id": "000355",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000355.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 61,
+      "video_id": "000360",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000360.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 62,
+      "video_id": "000362",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000362.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 63,
+      "video_id": "000368",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000368.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 64,
+      "video_id": "000375",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000375.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 65,
+      "video_id": "000376",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000376.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 66,
+      "video_id": "000380",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000380.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 67,
+      "video_id": "000383",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000383.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 68,
+      "video_id": "000392",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000392.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 69,
+      "video_id": "000398",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000398.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 70,
+      "video_id": "000412",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000412.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 71,
+      "video_id": "000438",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000438.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 72,
+      "video_id": "000439",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000439.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 73,
+      "video_id": "000446",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000446.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 74,
+      "video_id": "000462",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000462.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 75,
+      "video_id": "000464",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000464.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 76,
+      "video_id": "000470",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000470.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 77,
+      "video_id": "000482",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000482.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 78,
+      "video_id": "000498",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000498.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 79,
+      "video_id": "000504",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000504.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 80,
+      "video_id": "000516",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000516.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 81,
+      "video_id": "000520",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000520.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 82,
+      "video_id": "000524",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000524.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 83,
+      "video_id": "000526",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000526.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 84,
+      "video_id": "000528",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000528.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 85,
+      "video_id": "000546",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000546.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 86,
+      "video_id": "000553",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000553.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 87,
+      "video_id": "000554",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000554.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 88,
+      "video_id": "000555",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000555.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 89,
+      "video_id": "000557",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000557.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 90,
+      "video_id": "000568",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000568.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 91,
+      "video_id": "000581",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000581.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 92,
+      "video_id": "000582",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000582.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 93,
+      "video_id": "000583",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000583.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 94,
+      "video_id": "000590",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000590.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 95,
+      "video_id": "000591",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000591.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 96,
+      "video_id": "000592",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000592.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 97,
+      "video_id": "000602",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000602.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 98,
+      "video_id": "000604",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000604.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 99,
+      "video_id": "000620",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000620.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 100,
+      "video_id": "000624",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000624.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 101,
+      "video_id": "000628",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000628.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 102,
+      "video_id": "000640",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000640.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 103,
+      "video_id": "000646",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000646.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 104,
+      "video_id": "000651",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000651.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 105,
+      "video_id": "000665",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000665.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 106,
+      "video_id": "000680",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000680.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 107,
+      "video_id": "000684",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000684.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 108,
+      "video_id": "000685",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000685.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 109,
+      "video_id": "000688",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000688.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 110,
+      "video_id": "000697",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000697.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 111,
+      "video_id": "000703",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000703.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 112,
+      "video_id": "000708",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000708.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 113,
+      "video_id": "000711",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000711.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 114,
+      "video_id": "000736",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000736.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 115,
+      "video_id": "000737",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000737.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 116,
+      "video_id": "000748",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000748.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 117,
+      "video_id": "000750",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000750.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 118,
+      "video_id": "000759",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000759.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 119,
+      "video_id": "000772",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000772.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 120,
+      "video_id": "000790",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000790.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 121,
+      "video_id": "000797",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000797.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 122,
+      "video_id": "000805",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000805.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 123,
+      "video_id": "000815",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000815.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 124,
+      "video_id": "000835",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000835.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 125,
+      "video_id": "000843",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000843.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 126,
+      "video_id": "000845",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000845.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 127,
+      "video_id": "000846",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000846.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 128,
+      "video_id": "000847",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000847.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 129,
+      "video_id": "000853",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000853.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 130,
+      "video_id": "000854",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000854.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 131,
+      "video_id": "000859",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000859.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 132,
+      "video_id": "000861",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000861.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 133,
+      "video_id": "000873",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000873.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 134,
+      "video_id": "000876",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000876.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 135,
+      "video_id": "000877",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000877.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 136,
+      "video_id": "000880",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000880.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 137,
+      "video_id": "000884",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000884.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 138,
+      "video_id": "000890",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000890.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 139,
+      "video_id": "000916",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000916.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 140,
+      "video_id": "000921",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000921.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 141,
+      "video_id": "000933",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000933.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 142,
+      "video_id": "000941",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000941.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 143,
+      "video_id": "000954",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000954.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 144,
+      "video_id": "000955",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000955.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 145,
+      "video_id": "000958",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000958.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 146,
+      "video_id": "000962",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000962.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 147,
+      "video_id": "000963",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000963.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 148,
+      "video_id": "000965",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000965.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 149,
+      "video_id": "000974",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000974.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 150,
+      "video_id": "000981",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000981.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 151,
+      "video_id": "000983",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000983.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 152,
+      "video_id": "000985",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000985.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 153,
+      "video_id": "000988",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000988.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 154,
+      "video_id": "000994",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/000994.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 155,
+      "video_id": "001015",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001015.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 156,
+      "video_id": "001020",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001020.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 157,
+      "video_id": "001022",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001022.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 158,
+      "video_id": "001033",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001033.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 159,
+      "video_id": "001042",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001042.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 160,
+      "video_id": "001048",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001048.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 161,
+      "video_id": "001050",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001050.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 162,
+      "video_id": "001056",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001056.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 163,
+      "video_id": "001066",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001066.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 164,
+      "video_id": "001084",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001084.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 165,
+      "video_id": "001085",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001085.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 166,
+      "video_id": "001097",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001097.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 167,
+      "video_id": "001103",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001103.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 168,
+      "video_id": "001104",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001104.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 169,
+      "video_id": "001113",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001113.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 170,
+      "video_id": "001126",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001126.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 171,
+      "video_id": "001134",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001134.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 172,
+      "video_id": "001141",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001141.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 173,
+      "video_id": "001145",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001145.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 174,
+      "video_id": "001155",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001155.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 175,
+      "video_id": "001158",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001158.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 176,
+      "video_id": "001160",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001160.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 177,
+      "video_id": "001165",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001165.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 178,
+      "video_id": "001167",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001167.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 179,
+      "video_id": "001168",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001168.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 180,
+      "video_id": "001183",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001183.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 181,
+      "video_id": "001186",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001186.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 182,
+      "video_id": "001207",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001207.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 183,
+      "video_id": "001210",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001210.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 184,
+      "video_id": "001222",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001222.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 185,
+      "video_id": "001226",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001226.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 186,
+      "video_id": "001247",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001247.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 187,
+      "video_id": "001252",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001252.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 188,
+      "video_id": "001256",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001256.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 189,
+      "video_id": "001265",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001265.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 190,
+      "video_id": "001269",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001269.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 191,
+      "video_id": "001272",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001272.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 192,
+      "video_id": "001275",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001275.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 193,
+      "video_id": "001281",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001281.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 194,
+      "video_id": "001289",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001289.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 195,
+      "video_id": "001293",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001293.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 196,
+      "video_id": "001298",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001298.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 197,
+      "video_id": "001304",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001304.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 198,
+      "video_id": "001305",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001305.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 199,
+      "video_id": "001307",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001307.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 200,
+      "video_id": "001310",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001310.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 201,
+      "video_id": "001312",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001312.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 202,
+      "video_id": "001314",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001314.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 203,
+      "video_id": "001316",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001316.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 204,
+      "video_id": "001334",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001334.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 205,
+      "video_id": "001336",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001336.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 206,
+      "video_id": "001339",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001339.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 207,
+      "video_id": "001340",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001340.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 208,
+      "video_id": "001344",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001344.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 209,
+      "video_id": "001362",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001362.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 210,
+      "video_id": "001371",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001371.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 211,
+      "video_id": "001375",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001375.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 212,
+      "video_id": "001376",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001376.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 213,
+      "video_id": "001389",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001389.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 214,
+      "video_id": "001410",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001410.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 215,
+      "video_id": "001419",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001419.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 216,
+      "video_id": "001427",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001427.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 217,
+      "video_id": "001428",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001428.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 218,
+      "video_id": "001429",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001429.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 219,
+      "video_id": "001432",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001432.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 220,
+      "video_id": "001435",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001435.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 221,
+      "video_id": "001437",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001437.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 222,
+      "video_id": "001443",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001443.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 223,
+      "video_id": "001446",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001446.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 224,
+      "video_id": "001447",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001447.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 225,
+      "video_id": "001449",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001449.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 226,
+      "video_id": "001464",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001464.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 227,
+      "video_id": "001466",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001466.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 228,
+      "video_id": "001474",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001474.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 229,
+      "video_id": "001476",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001476.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 230,
+      "video_id": "001477",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001477.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 231,
+      "video_id": "001479",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001479.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 232,
+      "video_id": "001482",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001482.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 233,
+      "video_id": "001484",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001484.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 234,
+      "video_id": "001486",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001486.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 235,
+      "video_id": "001488",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001488.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 236,
+      "video_id": "001500",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001500.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 237,
+      "video_id": "001504",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001504.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 238,
+      "video_id": "001507",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001507.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 239,
+      "video_id": "001529",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001529.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 240,
+      "video_id": "001531",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001531.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 241,
+      "video_id": "001535",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001535.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 242,
+      "video_id": "001539",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001539.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 243,
+      "video_id": "001541",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001541.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 244,
+      "video_id": "001552",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001552.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 245,
+      "video_id": "001562",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001562.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 246,
+      "video_id": "001563",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001563.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 247,
+      "video_id": "001566",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001566.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 248,
+      "video_id": "001581",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001581.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 249,
+      "video_id": "001584",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001584.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 250,
+      "video_id": "001586",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001586.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 251,
+      "video_id": "001594",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001594.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 252,
+      "video_id": "001608",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001608.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 253,
+      "video_id": "001610",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001610.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 254,
+      "video_id": "001614",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001614.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 255,
+      "video_id": "001617",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001617.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 256,
+      "video_id": "001618",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001618.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 257,
+      "video_id": "001633",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001633.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 258,
+      "video_id": "001640",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001640.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 259,
+      "video_id": "001641",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001641.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 260,
+      "video_id": "001642",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001642.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 261,
+      "video_id": "001648",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001648.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 262,
+      "video_id": "001650",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001650.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 263,
+      "video_id": "001660",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001660.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 264,
+      "video_id": "001664",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001664.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 265,
+      "video_id": "001674",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001674.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 266,
+      "video_id": "001675",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001675.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 267,
+      "video_id": "001695",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001695.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 268,
+      "video_id": "001707",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001707.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 269,
+      "video_id": "001712",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001712.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 270,
+      "video_id": "001716",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001716.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 271,
+      "video_id": "001717",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001717.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 272,
+      "video_id": "001722",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001722.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 273,
+      "video_id": "001731",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001731.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 274,
+      "video_id": "001738",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001738.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 275,
+      "video_id": "001744",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001744.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 276,
+      "video_id": "001745",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001745.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 277,
+      "video_id": "001753",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001753.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 278,
+      "video_id": "001764",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001764.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 279,
+      "video_id": "001772",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001772.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 280,
+      "video_id": "001787",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001787.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 281,
+      "video_id": "001800",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001800.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 282,
+      "video_id": "001807",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001807.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 283,
+      "video_id": "001809",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001809.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 284,
+      "video_id": "001816",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001816.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 285,
+      "video_id": "001824",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001824.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 286,
+      "video_id": "001832",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001832.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 287,
+      "video_id": "001833",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001833.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 288,
+      "video_id": "001837",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001837.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 289,
+      "video_id": "001842",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001842.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 290,
+      "video_id": "001843",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001843.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 291,
+      "video_id": "001848",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001848.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 292,
+      "video_id": "001856",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001856.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 293,
+      "video_id": "001878",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001878.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 294,
+      "video_id": "001881",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001881.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 295,
+      "video_id": "001882",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001882.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 296,
+      "video_id": "001886",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001886.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 297,
+      "video_id": "001887",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001887.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 298,
+      "video_id": "001892",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001892.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 299,
+      "video_id": "001893",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001893.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 300,
+      "video_id": "001897",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001897.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 301,
+      "video_id": "001898",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001898.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 302,
+      "video_id": "001903",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001903.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 303,
+      "video_id": "001909",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001909.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 304,
+      "video_id": "001912",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001912.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 305,
+      "video_id": "001921",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001921.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 306,
+      "video_id": "001923",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001923.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 307,
+      "video_id": "001938",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001938.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 308,
+      "video_id": "001939",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001939.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 309,
+      "video_id": "001940",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001940.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 310,
+      "video_id": "001949",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001949.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 311,
+      "video_id": "001951",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001951.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 312,
+      "video_id": "001953",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001953.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 313,
+      "video_id": "001971",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001971.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 314,
+      "video_id": "001974",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001974.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 315,
+      "video_id": "001985",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001985.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 316,
+      "video_id": "001986",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001986.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 317,
+      "video_id": "001991",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001991.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 318,
+      "video_id": "001996",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001996.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 319,
+      "video_id": "001997",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001997.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 320,
+      "video_id": "001998",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/001998.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 321,
+      "video_id": "002009",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002009.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 322,
+      "video_id": "002020",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002020.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 323,
+      "video_id": "002023",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002023.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 324,
+      "video_id": "002024",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002024.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 325,
+      "video_id": "002025",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002025.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 326,
+      "video_id": "002031",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002031.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 327,
+      "video_id": "002032",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002032.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 328,
+      "video_id": "002040",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002040.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 329,
+      "video_id": "002047",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002047.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 330,
+      "video_id": "002062",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002062.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 331,
+      "video_id": "002072",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002072.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 332,
+      "video_id": "002077",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002077.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 333,
+      "video_id": "002083",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002083.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 334,
+      "video_id": "002088",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002088.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 335,
+      "video_id": "002090",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002090.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 336,
+      "video_id": "002101",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002101.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 337,
+      "video_id": "002105",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002105.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 338,
+      "video_id": "002114",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002114.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 339,
+      "video_id": "002117",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002117.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 340,
+      "video_id": "002121",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002121.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 341,
+      "video_id": "002122",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002122.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 342,
+      "video_id": "002134",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002134.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 343,
+      "video_id": "002137",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002137.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 344,
+      "video_id": "002138",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002138.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 345,
+      "video_id": "002167",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002167.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 346,
+      "video_id": "002169",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002169.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 347,
+      "video_id": "002192",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002192.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 348,
+      "video_id": "002202",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002202.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 349,
+      "video_id": "002205",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002205.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 350,
+      "video_id": "002217",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002217.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 351,
+      "video_id": "002218",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002218.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 352,
+      "video_id": "002235",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002235.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 353,
+      "video_id": "002245",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002245.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 354,
+      "video_id": "002264",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002264.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 355,
+      "video_id": "002268",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002268.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 356,
+      "video_id": "002275",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002275.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 357,
+      "video_id": "002280",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002280.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 358,
+      "video_id": "002286",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002286.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 359,
+      "video_id": "002289",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002289.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 360,
+      "video_id": "002291",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002291.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 361,
+      "video_id": "002302",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002302.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 362,
+      "video_id": "002308",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002308.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 363,
+      "video_id": "002309",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002309.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 364,
+      "video_id": "002324",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002324.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 365,
+      "video_id": "002336",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002336.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 366,
+      "video_id": "002345",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002345.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 367,
+      "video_id": "002346",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002346.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 368,
+      "video_id": "002350",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002350.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 369,
+      "video_id": "002352",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002352.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 370,
+      "video_id": "002365",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002365.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 371,
+      "video_id": "002367",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002367.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 372,
+      "video_id": "002368",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002368.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 373,
+      "video_id": "002372",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002372.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 374,
+      "video_id": "002377",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002377.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 375,
+      "video_id": "002379",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002379.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 376,
+      "video_id": "002383",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002383.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 377,
+      "video_id": "002393",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002393.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 378,
+      "video_id": "002395",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002395.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 379,
+      "video_id": "002400",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002400.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 380,
+      "video_id": "002403",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002403.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 381,
+      "video_id": "002406",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002406.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 382,
+      "video_id": "002415",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002415.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 383,
+      "video_id": "002418",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002418.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 384,
+      "video_id": "002437",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002437.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 385,
+      "video_id": "002438",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002438.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 386,
+      "video_id": "002441",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002441.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 387,
+      "video_id": "002446",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002446.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 388,
+      "video_id": "002454",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002454.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 389,
+      "video_id": "002461",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002461.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 390,
+      "video_id": "002462",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002462.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 391,
+      "video_id": "002465",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002465.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 392,
+      "video_id": "002469",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002469.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 393,
+      "video_id": "002475",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002475.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 394,
+      "video_id": "002494",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002494.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 395,
+      "video_id": "002515",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002515.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 396,
+      "video_id": "002520",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002520.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 397,
+      "video_id": "002526",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002526.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 398,
+      "video_id": "002529",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002529.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 399,
+      "video_id": "002536",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002536.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 400,
+      "video_id": "002542",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002542.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 401,
+      "video_id": "002547",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002547.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 402,
+      "video_id": "002548",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002548.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 403,
+      "video_id": "002553",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002553.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 404,
+      "video_id": "002559",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002559.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 405,
+      "video_id": "002565",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002565.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 406,
+      "video_id": "002567",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002567.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 407,
+      "video_id": "002580",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002580.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 408,
+      "video_id": "002593",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002593.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 409,
+      "video_id": "002601",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002601.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 410,
+      "video_id": "002607",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002607.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 411,
+      "video_id": "002611",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002611.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 412,
+      "video_id": "002613",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002613.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 413,
+      "video_id": "002622",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002622.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 414,
+      "video_id": "002630",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002630.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 415,
+      "video_id": "002641",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002641.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 416,
+      "video_id": "002642",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002642.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 417,
+      "video_id": "002644",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002644.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 418,
+      "video_id": "002657",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002657.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 419,
+      "video_id": "002659",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002659.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 420,
+      "video_id": "002669",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002669.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 421,
+      "video_id": "002677",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002677.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 422,
+      "video_id": "002681",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002681.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 423,
+      "video_id": "002683",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002683.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 424,
+      "video_id": "002684",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002684.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 425,
+      "video_id": "002686",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002686.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 426,
+      "video_id": "002701",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002701.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 427,
+      "video_id": "002702",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002702.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 428,
+      "video_id": "002706",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002706.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 429,
+      "video_id": "002712",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002712.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 430,
+      "video_id": "002723",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002723.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 431,
+      "video_id": "002739",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002739.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 432,
+      "video_id": "002749",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002749.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 433,
+      "video_id": "002753",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002753.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 434,
+      "video_id": "002754",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002754.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 435,
+      "video_id": "002757",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002757.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 436,
+      "video_id": "002759",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002759.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 437,
+      "video_id": "002761",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002761.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 438,
+      "video_id": "002764",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002764.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 439,
+      "video_id": "002765",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002765.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 440,
+      "video_id": "002771",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002771.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 441,
+      "video_id": "002773",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002773.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 442,
+      "video_id": "002779",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002779.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 443,
+      "video_id": "002785",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002785.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 444,
+      "video_id": "002792",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002792.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 445,
+      "video_id": "002797",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002797.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 446,
+      "video_id": "002810",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002810.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 447,
+      "video_id": "002818",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002818.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 448,
+      "video_id": "002822",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002822.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 449,
+      "video_id": "002825",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002825.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 450,
+      "video_id": "002836",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002836.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 451,
+      "video_id": "002843",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002843.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 452,
+      "video_id": "002861",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002861.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 453,
+      "video_id": "002870",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002870.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 454,
+      "video_id": "002878",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002878.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 455,
+      "video_id": "002880",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002880.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 456,
+      "video_id": "002883",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002883.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 457,
+      "video_id": "002886",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002886.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 458,
+      "video_id": "002892",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002892.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 459,
+      "video_id": "002894",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002894.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 460,
+      "video_id": "002900",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002900.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 461,
+      "video_id": "002902",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002902.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 462,
+      "video_id": "002905",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002905.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 463,
+      "video_id": "002908",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002908.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 464,
+      "video_id": "002917",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002917.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 465,
+      "video_id": "002918",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002918.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 466,
+      "video_id": "002922",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002922.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 467,
+      "video_id": "002926",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002926.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 468,
+      "video_id": "002932",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002932.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 469,
+      "video_id": "002937",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002937.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 470,
+      "video_id": "002955",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002955.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 471,
+      "video_id": "002960",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002960.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 472,
+      "video_id": "002964",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002964.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 473,
+      "video_id": "002966",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002966.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 474,
+      "video_id": "002967",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002967.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 475,
+      "video_id": "002970",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002970.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 476,
+      "video_id": "002973",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002973.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 477,
+      "video_id": "002976",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002976.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 478,
+      "video_id": "002994",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/002994.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 479,
+      "video_id": "003000",
+      "class_name": "normal",
+      "is_crash": false,
+      "video_rel_path": "canonical/CCD/videos/normal/003000.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 480,
+      "video_id": "000004",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000004.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 481,
+      "video_id": "000014",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000014.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 482,
+      "video_id": "000024",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000024.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 483,
+      "video_id": "000026",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000026.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 484,
+      "video_id": "000031",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000031.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 485,
+      "video_id": "000036",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000036.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 486,
+      "video_id": "000038",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000038.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 487,
+      "video_id": "000041",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000041.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 488,
+      "video_id": "000045",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000045.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 489,
+      "video_id": "000051",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000051.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 490,
+      "video_id": "000054",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000054.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 491,
+      "video_id": "000055",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000055.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 492,
+      "video_id": "000063",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000063.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 493,
+      "video_id": "000064",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000064.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 494,
+      "video_id": "000069",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000069.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 495,
+      "video_id": "000072",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000072.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 496,
+      "video_id": "000080",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000080.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 497,
+      "video_id": "000081",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000081.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 498,
+      "video_id": "000083",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000083.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 499,
+      "video_id": "000088",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000088.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 500,
+      "video_id": "000089",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000089.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 501,
+      "video_id": "000096",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000096.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 502,
+      "video_id": "000098",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000098.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 503,
+      "video_id": "000123",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000123.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 504,
+      "video_id": "000126",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000126.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 505,
+      "video_id": "000135",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000135.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 506,
+      "video_id": "000146",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000146.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 507,
+      "video_id": "000160",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000160.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 508,
+      "video_id": "000166",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000166.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 509,
+      "video_id": "000167",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000167.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 510,
+      "video_id": "000175",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000175.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 511,
+      "video_id": "000194",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000194.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 512,
+      "video_id": "000195",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000195.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 513,
+      "video_id": "000197",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000197.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 514,
+      "video_id": "000199",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000199.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 515,
+      "video_id": "000202",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000202.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 516,
+      "video_id": "000207",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000207.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 517,
+      "video_id": "000230",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000230.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 518,
+      "video_id": "000236",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000236.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 519,
+      "video_id": "000238",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000238.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 520,
+      "video_id": "000240",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000240.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 521,
+      "video_id": "000243",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000243.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 522,
+      "video_id": "000244",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000244.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 523,
+      "video_id": "000255",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000255.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 524,
+      "video_id": "000262",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000262.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 525,
+      "video_id": "000265",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000265.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 526,
+      "video_id": "000266",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000266.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 527,
+      "video_id": "000279",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000279.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 528,
+      "video_id": "000289",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000289.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 529,
+      "video_id": "000292",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000292.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 530,
+      "video_id": "000296",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000296.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 531,
+      "video_id": "000302",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000302.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 532,
+      "video_id": "000307",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000307.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 533,
+      "video_id": "000314",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000314.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 534,
+      "video_id": "000332",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000332.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 535,
+      "video_id": "000334",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000334.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 536,
+      "video_id": "000337",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000337.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 537,
+      "video_id": "000346",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000346.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 538,
+      "video_id": "000351",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000351.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 539,
+      "video_id": "000362",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000362.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 540,
+      "video_id": "000366",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000366.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 541,
+      "video_id": "000370",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000370.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 542,
+      "video_id": "000374",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000374.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 543,
+      "video_id": "000399",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000399.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 544,
+      "video_id": "000405",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000405.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 545,
+      "video_id": "000417",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000417.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 546,
+      "video_id": "000420",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000420.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 547,
+      "video_id": "000422",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000422.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 548,
+      "video_id": "000431",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000431.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 549,
+      "video_id": "000436",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000436.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 550,
+      "video_id": "000444",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000444.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 551,
+      "video_id": "000446",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000446.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 552,
+      "video_id": "000447",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000447.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 553,
+      "video_id": "000448",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000448.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 554,
+      "video_id": "000450",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000450.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 555,
+      "video_id": "000453",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000453.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 556,
+      "video_id": "000454",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000454.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 557,
+      "video_id": "000455",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000455.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 558,
+      "video_id": "000458",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000458.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 559,
+      "video_id": "000460",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000460.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 560,
+      "video_id": "000467",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000467.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 561,
+      "video_id": "000472",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000472.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 562,
+      "video_id": "000484",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000484.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 563,
+      "video_id": "000485",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000485.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 564,
+      "video_id": "000486",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000486.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 565,
+      "video_id": "000493",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000493.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 566,
+      "video_id": "000495",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000495.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 567,
+      "video_id": "000502",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000502.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 568,
+      "video_id": "000519",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000519.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 569,
+      "video_id": "000520",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000520.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 570,
+      "video_id": "000522",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000522.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 571,
+      "video_id": "000524",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000524.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 572,
+      "video_id": "000525",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000525.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 573,
+      "video_id": "000526",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000526.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 574,
+      "video_id": "000527",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000527.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 575,
+      "video_id": "000530",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000530.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 576,
+      "video_id": "000543",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000543.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 577,
+      "video_id": "000548",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000548.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 578,
+      "video_id": "000552",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000552.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 579,
+      "video_id": "000562",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000562.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 580,
+      "video_id": "000565",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000565.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 581,
+      "video_id": "000583",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000583.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 582,
+      "video_id": "000588",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000588.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 583,
+      "video_id": "000589",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000589.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 584,
+      "video_id": "000594",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000594.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 585,
+      "video_id": "000601",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000601.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 586,
+      "video_id": "000606",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000606.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 587,
+      "video_id": "000619",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000619.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 588,
+      "video_id": "000622",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000622.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 589,
+      "video_id": "000625",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000625.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 590,
+      "video_id": "000629",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000629.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 591,
+      "video_id": "000636",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000636.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 592,
+      "video_id": "000643",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000643.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 593,
+      "video_id": "000645",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000645.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 594,
+      "video_id": "000662",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000662.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 595,
+      "video_id": "000666",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000666.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 596,
+      "video_id": "000700",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000700.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 597,
+      "video_id": "000701",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000701.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 598,
+      "video_id": "000702",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000702.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 599,
+      "video_id": "000720",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000720.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 600,
+      "video_id": "000751",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000751.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 601,
+      "video_id": "000753",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000753.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 602,
+      "video_id": "000754",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000754.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 603,
+      "video_id": "000773",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000773.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 604,
+      "video_id": "000780",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000780.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 605,
+      "video_id": "000783",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000783.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 606,
+      "video_id": "000792",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000792.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 607,
+      "video_id": "000793",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000793.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 608,
+      "video_id": "000800",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000800.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 609,
+      "video_id": "000814",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000814.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 610,
+      "video_id": "000819",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000819.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 611,
+      "video_id": "000825",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000825.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 612,
+      "video_id": "000828",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000828.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 613,
+      "video_id": "000831",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000831.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 614,
+      "video_id": "000833",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000833.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 615,
+      "video_id": "000840",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000840.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 616,
+      "video_id": "000861",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000861.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 617,
+      "video_id": "000864",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000864.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 618,
+      "video_id": "000867",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000867.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 619,
+      "video_id": "000875",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000875.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 620,
+      "video_id": "000880",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000880.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 621,
+      "video_id": "000888",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000888.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 622,
+      "video_id": "000902",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000902.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 623,
+      "video_id": "000908",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000908.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 624,
+      "video_id": "000910",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000910.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 625,
+      "video_id": "000918",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000918.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 626,
+      "video_id": "000920",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000920.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 627,
+      "video_id": "000931",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000931.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 628,
+      "video_id": "000938",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000938.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 629,
+      "video_id": "000940",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000940.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 630,
+      "video_id": "000942",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000942.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 631,
+      "video_id": "000949",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000949.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 632,
+      "video_id": "000952",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000952.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 633,
+      "video_id": "000953",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000953.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 634,
+      "video_id": "000956",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000956.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 635,
+      "video_id": "000968",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000968.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 636,
+      "video_id": "000971",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000971.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 637,
+      "video_id": "000972",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000972.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 638,
+      "video_id": "000975",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000975.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 639,
+      "video_id": "000978",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000978.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 640,
+      "video_id": "000988",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000988.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 641,
+      "video_id": "000993",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/000993.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 642,
+      "video_id": "001004",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001004.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 643,
+      "video_id": "001007",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001007.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 644,
+      "video_id": "001013",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001013.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 645,
+      "video_id": "001019",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001019.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 646,
+      "video_id": "001020",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001020.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 647,
+      "video_id": "001029",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001029.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 648,
+      "video_id": "001030",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001030.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 649,
+      "video_id": "001038",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001038.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 650,
+      "video_id": "001044",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001044.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 651,
+      "video_id": "001054",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001054.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 652,
+      "video_id": "001060",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001060.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 653,
+      "video_id": "001068",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001068.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 654,
+      "video_id": "001073",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001073.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 655,
+      "video_id": "001075",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001075.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 656,
+      "video_id": "001087",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001087.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 657,
+      "video_id": "001089",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001089.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 658,
+      "video_id": "001092",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001092.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 659,
+      "video_id": "001114",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001114.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 660,
+      "video_id": "001126",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001126.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 661,
+      "video_id": "001139",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001139.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 662,
+      "video_id": "001146",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001146.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 663,
+      "video_id": "001155",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001155.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 664,
+      "video_id": "001164",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001164.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 665,
+      "video_id": "001165",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001165.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 666,
+      "video_id": "001168",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001168.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 667,
+      "video_id": "001169",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001169.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 668,
+      "video_id": "001174",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001174.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 669,
+      "video_id": "001182",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001182.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 670,
+      "video_id": "001183",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001183.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 671,
+      "video_id": "001186",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001186.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 672,
+      "video_id": "001207",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001207.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 673,
+      "video_id": "001208",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001208.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 674,
+      "video_id": "001209",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001209.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 675,
+      "video_id": "001212",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001212.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 676,
+      "video_id": "001221",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001221.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 677,
+      "video_id": "001222",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001222.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 678,
+      "video_id": "001233",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001233.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 679,
+      "video_id": "001235",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001235.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 680,
+      "video_id": "001237",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001237.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 681,
+      "video_id": "001240",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001240.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 682,
+      "video_id": "001241",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001241.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 683,
+      "video_id": "001246",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001246.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 684,
+      "video_id": "001251",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001251.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 685,
+      "video_id": "001253",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001253.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 686,
+      "video_id": "001256",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001256.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 687,
+      "video_id": "001263",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001263.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 688,
+      "video_id": "001272",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001272.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 689,
+      "video_id": "001285",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001285.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 690,
+      "video_id": "001294",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001294.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 691,
+      "video_id": "001305",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001305.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 692,
+      "video_id": "001312",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001312.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 693,
+      "video_id": "001321",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001321.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 694,
+      "video_id": "001323",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001323.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 695,
+      "video_id": "001336",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001336.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 696,
+      "video_id": "001364",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001364.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 697,
+      "video_id": "001367",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001367.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 698,
+      "video_id": "001374",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001374.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 699,
+      "video_id": "001380",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001380.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 700,
+      "video_id": "001384",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001384.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 701,
+      "video_id": "001385",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001385.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 702,
+      "video_id": "001386",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001386.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 703,
+      "video_id": "001387",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001387.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 704,
+      "video_id": "001392",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001392.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 705,
+      "video_id": "001399",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001399.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 706,
+      "video_id": "001401",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001401.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 707,
+      "video_id": "001417",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001417.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 708,
+      "video_id": "001424",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001424.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 709,
+      "video_id": "001429",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001429.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 710,
+      "video_id": "001430",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001430.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 711,
+      "video_id": "001435",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001435.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 712,
+      "video_id": "001438",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001438.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 713,
+      "video_id": "001444",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001444.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 714,
+      "video_id": "001450",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001450.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 715,
+      "video_id": "001453",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001453.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 716,
+      "video_id": "001468",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001468.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 717,
+      "video_id": "001470",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001470.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 718,
+      "video_id": "001489",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001489.mp4",
+      "split": "val"
+    },
+    {
+      "sample_index": 719,
+      "video_id": "001500",
+      "class_name": "crash",
+      "is_crash": true,
+      "video_rel_path": "canonical/CCD/videos/crash/001500.mp4",
+      "split": "val"
+    }
+  ]
+}

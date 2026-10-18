@@ -1450,7 +1450,7 @@ for seq_id, num_frames in kitti_seq_lengths.items():
         #    + TTC: Hồi quy Theil-Sen Median Slope CPU
         txt_line2 = (
             f"SUBSYSTEM: Det: {t_det:.1f}ms | ByT: {t_byt:.1f}ms | "
-            f"Lan: {t_lane:.1f}ms | Dep: {t_depth:.1f}ms | TTC: {t_ttc:.1f}ms"
+            f"Lan: {t_lane:.1f}ms | Dep: {t_depth:.1f}ms | TTC_lat: {t_ttc:.2f}ms"
         )
         # Tọa độ x=15, y=42, font HERSHEY_SIMPLEX, scale 0.44, màu xanh lam nhạt (220, 220, 140)
         cv2.putText(vis_frame, txt_line2, (15, 42), cv2.FONT_HERSHEY_SIMPLEX, 0.44, (220, 220, 140), 1, cv2.LINE_AA)

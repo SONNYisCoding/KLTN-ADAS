@@ -1579,7 +1579,7 @@ with CellLogger("cell7_tr11_pipeline_replay.log"):
             # Dòng 2: Bóc tách chi tiết từng phân hệ nối tầng
             tier2_text = (
                 f"[Det: {item['det_ms']:.1f}ms | ByT: {item['byt_ms']:.1f}ms | Lan: {item['lan_ms']:.1f}ms* | "
-                f"Dep: {item['dep_ms']:.1f}ms* | TTC: {item['ttc_ms']:.1f}ms*] | "
+                f"Dep: {item['dep_ms']:.1f}ms* | TTC_lat: {item['ttc_ms']:.2f}ms*] | "
                 f"Tracks: {len(item['detections'])} | VRUs: {active_vrus}"
             )
             cv2.putText(annotated, tier2_text, (12, 46), cv2.FONT_HERSHEY_SIMPLEX, 0.40, (200, 200, 200), 1, cv2.LINE_AA)
