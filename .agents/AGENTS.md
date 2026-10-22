@@ -10,6 +10,10 @@
     * Đo thời gian suy luận GPU thuần bằng `torch.cuda.Event` hoặc `torch.cuda.synchronize()` qua từng frame thực tế.
     * Đo bộ nhớ GPU thực tế bằng `torch.cuda.max_memory_allocated() / (1024**2)`.
     * Đo độ chính xác (F1, IoU, Precision, Recall) bằng cách chạy forward pass tensor ảnh thật qua checkpoint mô hình thật và so sánh trực tiếp với nhãn Ground Truth (`.lines.txt`, BBox labels).
+- **Quy Chuẩn Xuất Log Trong Các Cell Code (Strict Dynamic Console Logging & Zero Fake Success)**:
+  + Trong các cell code, CHỈ ĐƯỢC PHÉP in ra các kết quả đo đếm và trích xuất trực tiếp bằng thực nghiệm từ các đối tượng / tensor đang chạy thực tế trên máy.
+  + Tuyệt đối CẤM in các giá trị hardcoded: Không được in các chuỗi văn bản gán tĩnh mô tả kích thước tensor, số lượng điểm hoặc số đo hiệu năng mà không truy vấn trực tiếp từ thuộc tính của biến thực tế (ví dụ: cấm in chuỗi cố định `[200, 72, 4] = 57,600` mà phải đọc từ `loc_row.shape` và `loc_row.numel()`).
+  + Tuyệt đối CẤM ngụy tạo thông báo thành công: Nghiêm cấm việc in thông báo "thành công" hoặc lưu tệp kiểm chứng khi kết quả giải mã là rỗng, danh sách tọa độ có 0 điểm hoặc thuật toán không phát hiện được đối tượng. Mọi trường hợp không sinh ra kết quả thực tế hợp lệ BẮT BỘC phải kích hoạt cơ chế báo lỗi Fail Fast (`RuntimeError`, `ValueError`) để dừng chương trình minh bạch.
 - **Phân Định Minh Bạch: "Số Liệu Thực Nghiệm Chạy Máy" vs "Số Liệu Tham Chiếu Bài Báo Gốc"**:
   + Đối với các mô hình baseline mà nhóm KHÔNG có checkpoint hoặc không đủ điều kiện chạy lại (ví dụ CLRNet, RESA, SCNN, LaneATT...):
     * BẮT BỘC phải ghi rõ nguồn gốc là: `Tham chiếu từ bài báo gốc (Official Paper Reference - [Tác giả et al., Năm])`.
@@ -146,6 +150,13 @@ Kể từ tháng 10/2026, toàn bộ hệ thống thực nghiệm KLTN-ADAS đư
   * Bắt buộc có cơ chế bảo toàn quán tính (Inertial State Latching / Coasting) trong 1–3 khung hình để loại bỏ triệt để hiện tượng gián đoạn `TTC = N/A` khi xe chạy đều.
   * Ràng buộc gia tốc vật lý ô tô (|a| <= 6.0 m/s^2) để triệt tiêu các cú nhảy vọt số đo bất thường.
 
+### 5.13. Quy Chuẩn Đồng Nhất Kiến Trúc Mạng Làn Đường: Cố Định Tuyệt Đối UFLDv2 ResNet-18 (Zero Architecture Ambiguity Rule)
+- **Bản chất kỹ thuật**: Tệp trọng số chính thức trên Kaggle (`culane_res18.pth` trong `kltn-adas-baseline-models`) được huấn luyện từ repo **Ultra-Fast-Lane-Detection-v2 (UFLDv2 - IEEE TPAMI 2022)** của tác giả Qin et al., với khối phân loại gồm `nn.LayerNorm(4000)` đứng đầu (`cls.0.weight` kích thước `[4000]`), theo sau là `nn.Linear(4000, 2048)` và 72 hàng neo quét ngang.
+- **Quy tắc bắt buộc**:
+  + **Chốt sử dụng duy nhất kiến trúc UFLDv2 ResNet-18**: Toàn bộ mã nguồn suy luận của Phân hệ 2 và Master Pipeline bắt buộc phải được đóng gói chuẩn 100% theo kiến trúc UFLDv2 thuần PyTorch (`StandaloneUFLDv2R18`), khớp hoàn toàn từng tensor với checkpoint `culane_res18.pth`.
+  + **CẤM TUYỆT ĐỐI lẫn lộn giữa UFLDv1 và UFLDv2**: Nghiêm cấm việc viết mã nguồn UFLDv1 (ECCV 2020 - Linear 1800->2048) rồi viết các hàm "auto-adapt" hoặc ép kiểu chắp vá để nạp checkpoint UFLDv2.
+  + **Đồng nhất tài liệu học thuật**: Mọi tài liệu đối chứng, slide và báo cáo kỹ thuật phải trình bày minh bạch: Nhóm lựa chọn UFLDv2 ResNet-18 (TPAMI 2022) làm mô hình hạt nhân cho hệ thống tích hợp thời gian thực do tối ưu được ngân sách trễ (< 5.0 ms, ~12% budget), đồng thời đối chuẩn với các baseline khác trên CULane validation set.
+
 ## 6. ACADEMIC TONE & ANONYMIZATION OF RESEARCH DOCUMENTS (QUY CHUẨN VĂN PHONG HỌC THUẬT & TRUNG LẬP TÀI LIỆU)
 
 ### 6.1. Tuyệt Đối Không Ghi Tên Riêng Cá Nhân Trong Tài Liệu Nghiên Cứu & Báo Cáo Đối Chứng
@@ -179,3 +190,17 @@ Kể từ tháng 10/2026, toàn bộ hệ thống thực nghiệm KLTN-ADAS đư
 - **Quy chuẩn đường dẫn khả chuyển (Portable Paths)**:
   + Tuyệt đối KHÔNG gắn cứng đường dẫn tuyệt đối chứa tên ổ đĩa máy cá nhân (như `e:/...`, `file:///e:/...`, `c:/...`, `d:/...`).
   + Mọi đường dẫn liên kết tệp tin trong repo phải sử dụng đường dẫn gốc dự án `/KLTN-ADAS/...` hoặc đường dẫn tương đối để đảm bảo tài liệu không bị hỏng liên kết (broken links) khi chuyển đổi giữa các môi trường lưu trữ (máy cá nhân khác, Kaggle `/kaggle/working/`, Google Colab, Linux server).
+
+## 7. QUY TẮC GIỚI HẠN PHẠM VI CỐT LÕI & KHÔNG SỬA ĐỔI LAN MAN (STRICT LOCALITY & MINIMAL INVASIVE EDITING RULE)
+- **Bản chất nguyên tắc**: Khi được giao nhiệm vụ khắc phục một vấn đề hoặc sửa lỗi tại một vị trí, cell hoặc tệp tin cụ thể, Agent phải tập trung tối đa nguồn lực để giải quyết đúng và trúng vị trí đó. Tuyệt đối không được mở rộng phạm vi tùy tiện làm xáo trộn hệ thống.
+- **Cấm Tự Ý Sửa Lan Man Sang Các Cell Khác**:
+  + Tuyệt đối CẤM tự ý sửa đổi, viết lại hoặc can thiệp vào các cell khác trong Notebook khi các cell đó đang hoạt động ổn định và không thuộc phạm vi yêu cầu của người dùng.
+  + Mọi thay đổi mã nguồn trong notebook phải mang tính định vị cục bộ chính xác (local targeted fix), bảo toàn nguyên vẹn ngữ cảnh và logic của toàn bộ các cell xung quanh.
+- **Cấm Tự Ý Sửa Nội Dung Ở Các Tài Liệu Khác**:
+  + Tuyệt đối CẤM tự ý chỉnh sửa nội dung ở các tệp tài liệu đối chứng, tài liệu tham khảo, báo cáo hoặc module khác nếu người dùng không trực tiếp yêu cầu hoặc chưa có sự đồng ý rõ ràng.
+  + Nghiêm cấm thói quen "tiện tay" mở rộng phạm vi công việc ra ngoài yêu cầu cụ thể của phiên làm việc hiện tại.
+- **Tập Trung 100% Vào Vị Trí Đang Bị Lỗi (Laser-Focused Resolution)**:
+  + Phân tích cặn kẽ và giải quyết triệt để nguyên nhân gốc rễ (Root Cause) tại đúng vị trí phát sinh lỗi.
+  + Áp dụng nguyên tắc can thiệp tối thiểu (minimal invasion): chỉ thay đổi những dòng code thực sự cần thiết để giải quyết lỗi, đảm bảo tính ổn định cao nhất cho dự án.
+  + Báo cáo trung thực, minh bạch, chỉ rõ vị trí và nội dung đã can thiệp, tuyệt đối không ngụy biện hay báo cáo sai lệch.
+

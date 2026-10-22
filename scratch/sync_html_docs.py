@@ -127,6 +127,16 @@ DOCS = [
         "md": r"e:\KLTN-ADAS\reference\TAI_LIEU_DOI_CHUNG_CHI_TIET_HE_THONG_TICH_HOP_MASTER_PIPELINE.md",
         "html": r"e:\KLTN-ADAS\reference\TAI_LIEU_DOI_CHUNG_CHI_TIET_HE_THONG_TICH_HOP_MASTER_PIPELINE.html",
         "title": "Tài liệu Đối chứng Học thuật Chi tiết — Hệ thống Tích hợp Toàn diện (Master Pipeline)"
+    },
+    {
+        "md": r"e:\KLTN-ADAS\reference_quan\PHAN_TICH_CHUYEN_SAU_KIEN_TRUC_UFLDV2_VA_TRONG_SO_CULANE_RES18.md",
+        "html": r"e:\KLTN-ADAS\reference_quan\PHAN_TICH_CHUYEN_SAU_KIEN_TRUC_UFLDV2_VA_TRONG_SO_CULANE_RES18.html",
+        "title": "Phân Tích Chuyên Sâu Kiến Trúc Mạng UFLDv2 và Giải Phẫu Trọng Số culane_res18.pth"
+    },
+    {
+        "md": r"e:\KLTN-ADAS\reference_quan\THIET_KE_THUAT_TOAN_BAM_LAN_ROBUST_VA_DAP_UNG_ISO17361.md",
+        "html": r"e:\KLTN-ADAS\reference_quan\THIET_KE_THUAT_TOAN_BAM_LAN_ROBUST_VA_DAP_UNG_ISO17361.html",
+        "title": "Thiết Kế Thuật Toán Bám Làn Robust & Chuẩn Hóa Cảnh Báo An Toàn ISO 17361"
     }
 ]
 

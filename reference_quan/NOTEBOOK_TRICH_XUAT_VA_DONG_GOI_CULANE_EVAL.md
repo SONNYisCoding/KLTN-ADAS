@@ -1,10 +1,11 @@
 # NOTEBOOK TIỆN ÍCH: TRÍCH XUẤT & ĐÓNG GÓI CULANE EVALUATION SUBSET (CHẠY NGẦM CPU)
-## Tạo Kaggle Dataset Gọn Nhẹ: `kltn-adas-culane-eval` (~2 GB thay vì 46 GB)
+## Tạo Kaggle Dataset Chuẩn Học Thuật: `kltn-adas-culane-eval` (~10.5 GB thay vì 46 GB)
 
 > **Mục Tiêu & Lợi Ích Cốt Lõi**:
-> 1. **Giải quyết triệt để lỗi `status code 70`**: Dataset CULane gốc (46 GB) chứa hơn **507.000 tệp tin** làm quá tải tầng mount FUSE của Kaggle. Notebook này sẽ trích xuất riêng tập **Validation (9.675 ảnh)** và các kịch bản test kèm nhãn vạch kẻ `.lines.txt`.
-> 2. **Chạy ngầm 100% bằng CPU (Không tốn GPU Quota)**: Sử dụng cấu hình `Accelerator: None (CPU)`, kích hoạt chế độ **Save & Run All (Commit)**. Bạn có thể tắt máy tính/trình duyệt, máy chủ Google Cloud sẽ tự động chạy ngầm.
-> 3. **Tạo Kaggle Dataset mới trong 1 Click**: Sau khi chạy xong, bấm nút **"New Dataset"** ở mục Output trên Kaggle để tạo dataset `kltn-adas-culane-eval` (~2 GB, ~9.675 files), nạp vào notebook chỉ mất 1 giây!
+> 1. **Đáp ứng trọn vẹn 100% Đề cương Khóa luận Tốt nghiệp & Slide Review 1**: Trích xuất đầy đủ cả tập **Validation (9.675 ảnh)** VÀ toàn bộ **9 kịch bản Test (34.680 ảnh)** của CULane Benchmark (Pan et al., CVPR 2018), gồm: Normal, Crowded, Night, No line, Shadow, Arrow, Dazzle light, Curve, Crossroad. Tổng cộng **44.355 ảnh duy nhất** kèm **44.355 tệp nhãn vạch kẻ `.lines.txt`**.
+> 2. **Giải quyết triệt để lỗi `status code 70`**: Dataset CULane gốc (46 GB) chứa hơn **507.000 tệp tin** làm quá tải tầng mount FUSE của Kaggle. Việc rút gọn xuống 44.355 ảnh (~88.710 tệp tin gồm cả nhãn) giúp giảm hơn 82% số lượng file, nạp tức thì trong 1 giây, triệt tiêu hoàn toàn lỗi treo I/O timeout.
+> 3. **Chạy ngầm 100% bằng CPU (Không tốn GPU Quota)**: Sử dụng cấu hình `Accelerator: None (CPU)`, kích hoạt chế độ **Save & Run All (Commit)**. Máy chủ Google Cloud sẽ tự động chạy trích xuất và nén ZIP trong ~15 - 18 phút mà không tiêu tốn 1 giây GPU nào.
+> 4. **Tạo/Cập nhật Kaggle Dataset trong 1 Click**: Sau khi chạy xong, bấm **"New Dataset"** (hoặc tạo Version mới) ở mục Output trên Kaggle để cập nhật `kltn-adas-culane-eval`.
 
 ---
 
@@ -14,19 +15,19 @@
 kltn-adas-culane-eval/
 ├── list/
 │   ├── val.txt                              # Danh sách 9.675 ảnh validation chuẩn
-│   ├── test.txt                             # Danh sách ảnh kiểm thử
-│   ├── test0_normal.txt                     # Kịch bản 0: Đường bình thường
-│   ├── test1_crowd.txt                      # Kịch bản 1: Đường đông xe
-│   ├── test2_hlight.txt                     # Kịch bản 2: Chói đèn xe ngược chiều
-│   ├── test3_shadow.txt                     # Kịch bản 3: Bóng cây che khuất
-│   ├── test4_noline.txt                     # Kịch bản 4: Mất vạch kẻ đường
-│   ├── test5_arrow.txt                      # Kịch bản 5: Mũi tên chỉ hướng
-│   ├── test6_curve.txt                      # Kịch bản 6: Khúc cua gắt
-│   ├── test7_cross.txt                      # Kịch bản 7: Ngã tư giao lộ
-│   ├── test8_night.txt                      # Kịch bản 8: Ban đêm
+│   ├── test.txt                             # Danh sách 34.680 ảnh kiểm thử chuẩn
+│   ├── test0_normal.txt                     # Kịch bản 0: Đường bình thường (9.621 ảnh)
+│   ├── test1_crowd.txt                      # Kịch bản 1: Đường đông xe (8.113 ảnh)
+│   ├── test2_hlight.txt                     # Kịch bản 2: Chói đèn xe ngược chiều (486 ảnh)
+│   ├── test3_shadow.txt                     # Kịch bản 3: Bóng cây che khuất (930 ảnh)
+│   ├── test4_noline.txt                     # Kịch bản 4: Mất vạch kẻ đường (4.067 ảnh)
+│   ├── test5_arrow.txt                      # Kịch bản 5: Mũi tên chỉ hướng (890 ảnh)
+│   ├── test6_curve.txt                      # Kịch bản 6: Khúc cua gắt (422 ảnh)
+│   ├── test7_cross.txt                      # Kịch bản 7: Ngã tư giao lộ (3.122 ảnh)
+│   ├── test8_night.txt                      # Kịch bản 8: Ban đêm (7.029 ảnh)
 │   └── culane_split_cache.json              # Metadata cache truy xuất O(1)
-├── driver_xxx/.../*.jpg                     # 9.675 tệp ảnh thực tế
-├── driver_xxx/.../*.lines.txt               # 9.675 tệp nhãn tọa độ vạch kẻ chuẩn
+├── driver_xxx/.../*.jpg                     # 44.355 tệp ảnh thực tế (Val + 9 Scenarios Test)
+├── driver_xxx/.../*.lines.txt               # 44.355 tệp nhãn tọa độ vạch kẻ Ground Truth chuẩn
 ├── dataset-metadata.json                    # Metadata định danh Kaggle Dataset
 └── SHA256SUMS.txt                           # Bảng băm niêm phong toàn vẹn
 ```
@@ -147,36 +148,81 @@ if cache_p.exists():
 
 print(f"✅ Đã sao chép {list_files_copied} tệp danh sách kịch bản vào: {STAGING_LIST_DIR}")
 
-# 2. Đọc danh sách ảnh cần trích xuất từ val.txt (và các kịch bản test nếu có)
-val_list_file = STAGING_LIST_DIR / "val.txt"
-if not val_list_file.exists():
-    raise FileNotFoundError(f"❌ Không tìm thấy val.txt trong {STAGING_LIST_DIR}!")
+# 2. Đọc và hợp nhất danh sách ảnh cần trích xuất (Val 9.675 + 9 Kịch Bản Test 34.680)
+target_paths_set = set()
+val_count = 0
+test_count = 0
+scenario_counts = {}
 
-with open(val_list_file, "r", encoding="utf-8") as f:
-    target_rel_paths = [line.strip().lstrip("/") for line in f if line.strip()]
+# A. Nạp tập Validation
+val_file = STAGING_LIST_DIR / "val.txt"
+if val_file.exists():
+    with open(val_file, "r", encoding="utf-8") as f:
+        v_lines = [line.strip().lstrip("/") for line in f if line.strip()]
+        val_count = len(v_lines)
+        target_paths_set.update(v_lines)
 
-print(f"📋 Tổng số ảnh Validation chuẩn cần trích xuất: {len(target_rel_paths):,} ảnh")
+# B. Nạp tập Test tổng
+test_file = STAGING_LIST_DIR / "test.txt"
+if test_file.exists():
+    with open(test_file, "r", encoding="utf-8") as f:
+        t_lines = [line.strip().lstrip("/") for line in f if line.strip()]
+        test_count = len(t_lines)
+        target_paths_set.update(t_lines)
+
+# C. Nạp 9 tệp kịch bản kiểm thử để bảo đảm bao phủ 100%
+alias_map = {
+    "normal": "test0_normal.txt", "crowded": "test1_crowd.txt",
+    "dazzle_light": "test2_hlight.txt", "shadow": "test3_shadow.txt",
+    "no_line": "test4_noline.txt", "arrow": "test5_arrow.txt",
+    "curve": "test6_curve.txt", "crossroad": "test7_cross.txt",
+    "night": "test8_night.txt"
+}
+for sc_name, f_name in alias_map.items():
+    sc_path = STAGING_LIST_DIR / f_name
+    if sc_path.exists():
+        with open(sc_path, "r", encoding="utf-8") as f:
+            sc_lines = [line.strip().lstrip("/") for line in f if line.strip()]
+            scenario_counts[sc_name] = len(sc_lines)
+            target_paths_set.update(sc_lines)
+
+target_rel_paths = sorted(list(target_paths_set))
+
+print(f"📋 THỐNG KÊ DANH MỤC TRÍCH XUẤT:")
+print(f"  • Tập Validation (`val.txt`)               : {val_count:,} ảnh")
+print(f"  • Tập Test Tổng thể (`test.txt`)           : {test_count:,} ảnh")
+print(f"  • Chi tiết 9 Kịch bản Test CULane:")
+for sc_name, count in scenario_counts.items():
+    print(f"     - Kịch bản {sc_name:<13} ({alias_map[sc_name]}): {count:>5,} ảnh")
+print(f"  🌟 TỔNG SỐ ẢNH DUY NHẤT CẦN TRÍCH XUẤT     : {len(target_rel_paths):,} ảnh")
+
+if len(target_rel_paths) < 40000:
+    print(f"⚠️ CẢNH BÁO: Số lượng ảnh trích xuất ({len(target_rel_paths)}) nhỏ hơn 44.355! Vui lòng kiểm tra lại các tệp trong {STAGING_LIST_DIR}.")
 
 # 3. Thuật toán Dò tìm Mẫu Đường Dẫn Thực Tế trên CULane (Fast Pattern Probing - O(1))
-sample_rel = target_rel_paths[0]
-d_name = sample_rel.split("/")[0]
-
-probe_candidates = [
-    ("direct_upper", CULANE_SRC_ROOT / sample_rel),
-    ("direct_lower", CULANE_SRC_ROOT / sample_rel.replace(".MP4", ".mp4")),
-    ("nested_upper", CULANE_SRC_ROOT / d_name / sample_rel),
-    ("nested_lower", CULANE_SRC_ROOT / d_name / sample_rel.replace(".MP4", ".mp4")),
-    ("parent_nested", CULANE_SRC_ROOT.parent / d_name / sample_rel),
-    ("parent_lower", CULANE_SRC_ROOT.parent / d_name / sample_rel.replace(".MP4", ".mp4"))
-]
+# Dò trên cả mẫu Val và mẫu Test để bảo đảm tính tương thích 100%
+probe_samples = [target_rel_paths[0]]
+if len(target_rel_paths) > val_count:
+    probe_samples.append(target_rel_paths[val_count])  # Lấy 1 mẫu từ tập test
 
 resolved_mode = None
-resolved_base_prefix = None
-for mode, p in probe_candidates:
-    if p.exists():
-        resolved_mode = mode
-        print(f"🎯 [XÁC ĐỊNH THÀNH CÔNG CẤU TRÚC ĐƯỜNG DẪN]: {mode}")
-        print(f"   Ví dụ tệp thực tế: {p}")
+for s_rel in probe_samples:
+    d_name = s_rel.split("/")[0]
+    probe_candidates = [
+        ("direct_upper", CULANE_SRC_ROOT / s_rel),
+        ("direct_lower", CULANE_SRC_ROOT / s_rel.replace(".MP4", ".mp4")),
+        ("nested_upper", CULANE_SRC_ROOT / d_name / s_rel),
+        ("nested_lower", CULANE_SRC_ROOT / d_name / s_rel.replace(".MP4", ".mp4")),
+        ("parent_nested", CULANE_SRC_ROOT.parent / d_name / s_rel),
+        ("parent_lower", CULANE_SRC_ROOT.parent / d_name / s_rel.replace(".MP4", ".mp4"))
+    ]
+    for mode, p in probe_candidates:
+        if p.exists():
+            resolved_mode = mode
+            print(f"🎯 [XÁC ĐỊNH THÀNH CÔNG CẤU TRÚC ĐƯỜNG DẪN]: {mode}")
+            print(f"   Ví dụ tệp thực tế: {p}")
+            break
+    if resolved_mode:
         break
 
 if resolved_mode is None:
@@ -205,7 +251,7 @@ def get_real_culane_paths(rel_p):
     return img_p, lbl_p
 
 print("=" * 85)
-print("✅ CELL 2 HOÀN TẤT: Đã ánh xạ thành công toàn bộ danh mục tập Validation!")
+print("✅ CELL 2 HOÀN TẤT: Đã ánh xạ thành công toàn bộ danh mục Val & 9 Kịch Bản Test!")
 print("=" * 85)
 ```
 
@@ -259,7 +305,7 @@ with zipfile.ZipFile(ZIP_OUTPUT_PATH, "w", zipfile.ZIP_DEFLATED, compresslevel=1
         else:
             missing_labels += 1
             
-        if (i + 1) % 1000 == 0 or (i + 1) == total_samples:
+        if (i + 1) % 2000 == 0 or (i + 1) == total_samples:
             elapsed = time.perf_counter() - t_start
             speed = (i + 1) / max(0.1, elapsed)
             print(f"  ⚡ Tiến độ: {i+1:,}/{total_samples:,} ảnh ({(i+1)/total_samples*100:.1f}%) | Tốc độ: {speed:.1f} ảnh/giây...")
@@ -271,7 +317,7 @@ print("\n" + "=" * 85)
 print("🎉 KẾT QUẢ TRÍCH XUẤT THÀNH PHẨM:")
 print(f"  • Tổng số ảnh đã đóng gói   : {total_images_copied:,} ảnh (Thiếu: {missing_images})")
 print(f"  • Tổng số nhãn vạch kẻ đã gói: {total_labels_copied:,} nhãn (Thiếu: {missing_labels})")
-print(f"  • Dung lượng tệp nén ZIP    : {zip_size_gb:.2f} GB (Giảm từ 46.06 GB ban đầu)")
+print(f"  • Dung lượng tệp nén ZIP    : {zip_size_gb:.2f} GB (Chuẩn học thuật cho 44.355 ảnh)")
 print(f"  • Thời gian thực thi CPU    : {t_extract / 60.0:.1f} phút")
 print("=" * 85)
 
@@ -280,7 +326,7 @@ metadata = {
     "title": "KLTN ADAS CULane Evaluation Set",
     "id": "sonnyiscoding/kltn-adas-culane-eval",
     "licenses": [{"name": "CC0-1.0"}],
-    "description": "CULane Validation & Test Subset (9,675 images + labels) for KLTN-ADAS Lane Detection Benchmarking."
+    "description": "CULane Full Evaluation Set (44,355 images + labels: Val 9,675 + 9 Test Scenarios 34,680) for KLTN-ADAS Lane Detection Benchmarking."
 }
 with open(WORKSPACE / "dataset-metadata.json", "w", encoding="utf-8") as f:
     json.dump(metadata, f, indent=2)
@@ -300,9 +346,9 @@ print(f"✅ Mã băm SHA-256 niêm phong: {zip_hash}")
 print("\n" + "=" * 85)
 print("🚀 HƯỚNG DẪN BƯỚC TIẾP THEO:")
 print("  1. Ở cột Output bên phải màn hình Kaggle, bạn sẽ thấy tệp: culane_eval_subset.zip")
-print("  2. Bấm vào nút 'New Dataset' ngay phía trên tệp zip.")
+print("  2. Bấm vào nút 'New Dataset' (hoặc 'New Version' nếu đã có) ngay phía trên tệp zip.")
 print("  3. Đặt tên Dataset là: kltn-adas-culane-eval và bấm 'Create'.")
-print("  4. XONG! Bạn đã có một Dataset sạch, nhỏ gọn (~2 GB), không bao giờ bị lỗi status code 70!")
+print("  4. XONG! Dataset mới sẽ chứa đủ 44.355 ảnh và nhãn, sẵn sàng cho Cell 2 và Cell 3 chạy trơn tru 100%!")
 print("=" * 85)
 ```
 

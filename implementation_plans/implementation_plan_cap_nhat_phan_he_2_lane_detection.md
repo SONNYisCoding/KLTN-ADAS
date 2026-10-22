@@ -32,3 +32,16 @@ Dựa trên những bài học xương máu và cam kết kỷ luật rút ra t�
 - [x] **Task 4: Viết báo cáo nghiệm thu tổng thể (`implementation_plans/walkthrough_cap_nhat_phan_he_2_lane_detection.md`)**:
   - [x] 4.1. Đối chiếu chi tiết từng dòng code đã sửa trong Cell 2, Cell 6, Cell 7 để chứng minh đã khắc phục triệt để 2 căn bệnh người dùng chỉ ra.
   - [x] 4.2. Báo cáo tổng kết sẵn sàng cho pha thực nghiệm trên Kaggle.
+
+- [x] **Task 5: Nâng cấp tiện ích trích xuất CULane trọn vẹn 44.355 ảnh & Cơ chế Fail-Fast (Rule 1 & Rule 5.1)**:
+  - [x] 5.1. Sửa `NOTEBOOK_TRICH_XUAT_VA_DONG_GOI_CULANE_EVAL.md`: Gom trọn vẹn 44.355 ảnh duy nhất (Val 9.675 + 9 kịch bản Test 34.680) kèm 44.355 nhãn `.lines.txt`, dung lượng ~10.5 GB, loại bỏ tình trạng thiếu 9 kịch bản test.
+  - [x] 5.2. Sửa `THIET_KE_NOTEBOOK_TEST_DOC_LAP_VA_REPLAY_QUAN.md`: Cập nhật Bảng 3; loại bỏ hoàn toàn việc gán đường dẫn ảo trong Cell 2; kích hoạt Fail-Fast (`raise FileNotFoundError`) khi thiếu ảnh thực tế.
+  - [x] 5.3. Cập nhật `TAI_LIEU_DOI_CHUNG_CHI_TIET_PHAN_HE_2_LANE_DETECTION.md` và đồng bộ lại HTML bằng `scratch/sync_html_docs.py`.
+
+- [x] **Task 6: Chuyển dịch toàn diện sang UFLDv2 Chuẩn (Rule 5.13 - Phương án A, IEEE TPAMI 2022)**:
+  - [x] 6.1. Thay thế hoàn toàn mã lai tạp UFLDv1/v2 cũ bằng cấu trúc `StandaloneUFLDv2R18` chuẩn mực, nạp trực tiếp checkpoint `culane_res18.pth` (LayerNorm + Linear Head) trên GPU FP16.
+  - [x] 6.2. Cập nhật giải mã Row-Anchor Sub-pixel Expectation Decoding theo đúng phân phối xác suất tensor đầu ra của UFLDv2, fallback linh hoạt Ego-path Corridor khi vạch bị gián đoạn.
+  - [x] 6.3. Cập nhật RunManifest v1.0.0, bảng tài liệu đối chứng, và đồng bộ HTML tự động.
+- [x] **Task 7: Biên soạn tài liệu kỹ thuật chuyên sâu về UFLDv2 & Tệp trọng số `culane_res18.pth` (Rule 5.13)**:
+  - [x] 7.1. Tạo tài liệu `reference_quan/PHAN_TICH_CHUYEN_SAU_KIEN_TRUC_UFLDV2_VA_TRONG_SO_CULANE_RES18.md` phân tích toàn diện 8 mục kỹ thuật: bóc tách 91,224 logits (Hệ neo lai Hybrid Anchor), kiến trúc `StandaloneUFLDv2R18` thuần PyTorch, giải mã kỳ vọng sub-pixel, giao thức Line Dilation IoU và cơ chế Ego-path Corridor.
+  - [x] 7.2. Cập nhật `scratch/sync_html_docs.py` và đồng bộ xuất tệp HTML `reference_quan/PHAN_TICH_CHUYEN_SAU_KIEN_TRUC_UFLDV2_VA_TRONG_SO_CULANE_RES18.html` phục vụ trình chiếu trực quan.

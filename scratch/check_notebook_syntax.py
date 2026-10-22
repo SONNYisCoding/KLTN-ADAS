@@ -1,7 +1,11 @@
 # Script kiểm tra cú pháp Python trong toàn bộ các Cell của THIET_KE_NOTEBOOK_TEST_DOC_LAP_VA_REPLAY_QUAN.md
 import ast
 import re
+import sys
 from pathlib import Path
+
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
 
 target_file = Path(r"e:\KLTN-ADAS\reference_quan\THIET_KE_NOTEBOOK_TEST_DOC_LAP_VA_REPLAY_QUAN.md")
 content = target_file.read_text(encoding="utf-8")
