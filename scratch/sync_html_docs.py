@@ -137,6 +137,16 @@ DOCS = [
         "md": r"e:\KLTN-ADAS\reference_quan\THIET_KE_THUAT_TOAN_BAM_LAN_ROBUST_VA_DAP_UNG_ISO17361.md",
         "html": r"e:\KLTN-ADAS\reference_quan\THIET_KE_THUAT_TOAN_BAM_LAN_ROBUST_VA_DAP_UNG_ISO17361.html",
         "title": "Thiết Kế Thuật Toán Bám Làn Robust & Chuẩn Hóa Cảnh Báo An Toàn ISO 17361"
+    },
+    {
+        "md": r"e:\KLTN-ADAS\reference_quan\THIET_KE_NOTEBOOK_TEST_DOC_LAP_VA_REPLAY_QUAN.md",
+        "html": r"e:\KLTN-ADAS\reference_quan\THIET_KE_NOTEBOOK_TEST_DOC_LAP_VA_REPLAY_QUAN.html",
+        "title": "Thiết Kế Master Notebook Thực Nghiệm Độc Lập & Replay Toàn Diện: Phân Hệ 2"
+    },
+    {
+        "md": r"e:\KLTN-ADAS\reference_quan\TRICH_XUAT_MA_TRAN_NEO_THUC_NGHIEM_KITTI_UFLDV2.md",
+        "html": r"e:\KLTN-ADAS\reference_quan\TRICH_XUAT_MA_TRAN_NEO_THUC_NGHIEM_KITTI_UFLDV2.html",
+        "title": "Thiết Kế Mã Nguồn: Trích Xuất Ma Trận Dải Neo Thực Nghiệm UFLDv2 Trên KITTI"
     }
 ]
 

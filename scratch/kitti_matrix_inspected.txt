@@ -1,0 +1,82 @@
+Total rows in matrix: 72
+Sample image: /kaggle/input/datasets/sonnyiscoding/kltn-adas-integration-data/canonical/KITTI/Tracking/training/image_02/0001/000027.png
+Checkpoint: /kaggle/input/datasets/sonnyiscoding/kltn-adas-baseline-models/kltn-adas-baseline-models/culane_res18.pth
+Rows with any prob > 0.05: 63
+Row  0 (y_norm=0.4200, y_px=158): x0=None, x1=None, xc=None, x2=None, x3=None | W_ego=None | p=[0.0, 0.0, 0.0, 0.0] | VÙNG TRỜI (Bỏ qua)
+Row  1 (y_norm=0.4282, y_px=161): x0=None, x1=None, xc=None, x2=None, x3=None | W_ego=None | p=[0.0, 0.0, 0.0, 0.0] | VÙNG TRỜI (Bỏ qua)
+Row  2 (y_norm=0.4363, y_px=164): x0=None, x1=None, xc=None, x2=None, x3=None | W_ego=None | p=[0.0, 0.0, 0.0, 0.0] | VÙNG TRỜI (Bỏ qua)
+Row  3 (y_norm=0.4445, y_px=167): x0=None, x1=None, xc=None, x2=None, x3=None | W_ego=None | p=[0.0, 0.0, 0.0, 0.0] | VÙNG TRỜI (Bỏ qua)
+Row  4 (y_norm=0.4527, y_px=170): x0=None, x1=None, xc=None, x2=None, x3=None | W_ego=None | p=[0.0, 0.0, 0.0, 0.0] | VÙNG TRỜI (Bỏ qua)
+Row  5 (y_norm=0.4608, y_px=173): x0=None, x1=None, xc=None, x2=None, x3=None | W_ego=None | p=[0.0, 0.001, 0.001, 0.0] | KHÔNG CÓ VẠCH
+Row  6 (y_norm=0.4690, y_px=176): x0=None, x1=None, xc=None, x2=None, x3=None | W_ego=None | p=[0.0, 0.002, 0.002, 0.0] | KHÔNG CÓ VẠCH
+Row  7 (y_norm=0.4772, y_px=179): x0=None, x1=None, xc=None, x2=None, x3=None | W_ego=None | p=[0.0, 0.006, 0.008, 0.0] | KHÔNG CÓ VẠCH
+Row  8 (y_norm=0.4854, y_px=182): x0=None, x1=None, xc=None, x2=None, x3=None | W_ego=None | p=[0.0, 0.016, 0.021, 0.0] | KHÔNG CÓ VẠCH
+Row  9 (y_norm=0.4935, y_px=185): x0=None, x1=None, xc=None, x2=None, x3=None | W_ego=None | p=[0.001, 0.044, 0.055, 0.0] | KHÔNG CÓ VẠCH
+Row 10 (y_norm=0.5017, y_px=188): x0=None, x1=None, xc=None, x2=None, x3=None | W_ego=None | p=[0.001, 0.128, 0.148, 0.0] | KHÔNG CÓ VẠCH
+Row 11 (y_norm=0.5099, y_px=191): x0=None, x1=None, xc=None, x2=None, x3=None | W_ego=None | p=[0.002, 0.288, 0.378, 0.001] | KHÔNG CÓ VẠCH
+Row 12 (y_norm=0.5180, y_px=194): x0=None, x1=559, xc=593, x2=627, x3=None | W_ego=68 | p=[0.005, 0.605, 0.66, 0.002] | ĐỦ 2 VẠCH CHỦ
+Row 13 (y_norm=0.5262, y_px=197): x0=None, x1=552, xc=592, x2=633, x3=None | W_ego=81 | p=[0.012, 0.798, 0.801, 0.002] | ĐỦ 2 VẠCH CHỦ
+Row 14 (y_norm=0.5344, y_px=200): x0=None, x1=542, xc=587, x2=633, x3=None | W_ego=91 | p=[0.018, 0.88, 0.882, 0.002] | ĐỦ 2 VẠCH CHỦ
+Row 15 (y_norm=0.5425, y_px=203): x0=None, x1=535, xc=584, x2=634, x3=None | W_ego=99 | p=[0.022, 0.913, 0.942, 0.003] | ĐỦ 2 VẠCH CHỦ
+Row 16 (y_norm=0.5507, y_px=207): x0=None, x1=528, xc=584, x2=640, x3=None | W_ego=112 | p=[0.02, 0.935, 0.951, 0.003] | ĐỦ 2 VẠCH CHỦ
+Row 17 (y_norm=0.5589, y_px=210): x0=None, x1=521, xc=583, x2=645, x3=None | W_ego=124 | p=[0.019, 0.942, 0.955, 0.002] | ĐỦ 2 VẠCH CHỦ
+Row 18 (y_norm=0.5670, y_px=213): x0=None, x1=515, xc=580, x2=646, x3=None | W_ego=131 | p=[0.027, 0.955, 0.951, 0.002] | ĐỦ 2 VẠCH CHỦ
+Row 19 (y_norm=0.5752, y_px=216): x0=None, x1=508, xc=579, x2=651, x3=None | W_ego=143 | p=[0.023, 0.959, 0.952, 0.001] | ĐỦ 2 VẠCH CHỦ
+Row 20 (y_norm=0.5834, y_px=219): x0=None, x1=498, xc=575, x2=652, x3=None | W_ego=154 | p=[0.019, 0.955, 0.95, 0.001] | ĐỦ 2 VẠCH CHỦ
+Row 21 (y_norm=0.5915, y_px=222): x0=None, x1=492, xc=575, x2=658, x3=None | W_ego=166 | p=[0.015, 0.959, 0.932, 0.001] | ĐỦ 2 VẠCH CHỦ
+Row 22 (y_norm=0.5997, y_px=225): x0=None, x1=485, xc=572, x2=659, x3=None | W_ego=174 | p=[0.014, 0.954, 0.939, 0.0] | ĐỦ 2 VẠCH CHỦ
+Row 23 (y_norm=0.6079, y_px=228): x0=None, x1=478, xc=571, x2=665, x3=None | W_ego=187 | p=[0.012, 0.948, 0.94, 0.0] | ĐỦ 2 VẠCH CHỦ
+Row 24 (y_norm=0.6161, y_px=231): x0=None, x1=471, xc=568, x2=666, x3=None | W_ego=195 | p=[0.009, 0.939, 0.933, 0.0] | ĐỦ 2 VẠCH CHỦ
+Row 25 (y_norm=0.6242, y_px=234): x0=None, x1=464, xc=567, x2=671, x3=None | W_ego=207 | p=[0.008, 0.914, 0.926, 0.0] | ĐỦ 2 VẠCH CHỦ
+Row 26 (y_norm=0.6324, y_px=237): x0=None, x1=454, xc=565, x2=676, x3=None | W_ego=222 | p=[0.008, 0.926, 0.926, 0.0] | ĐỦ 2 VẠCH CHỦ
+Row 27 (y_norm=0.6406, y_px=240): x0=None, x1=447, xc=562, x2=677, x3=None | W_ego=230 | p=[0.007, 0.927, 0.932, 0.0] | ĐỦ 2 VẠCH CHỦ
+Row 28 (y_norm=0.6487, y_px=243): x0=None, x1=440, xc=561, x2=683, x3=None | W_ego=243 | p=[0.007, 0.921, 0.935, 0.0] | ĐỦ 2 VẠCH CHỦ
+Row 29 (y_norm=0.6569, y_px=246): x0=None, x1=433, xc=559, x2=685, x3=None | W_ego=252 | p=[0.007, 0.925, 0.927, 0.0] | ĐỦ 2 VẠCH CHỦ
+Row 30 (y_norm=0.6651, y_px=249): x0=None, x1=423, xc=556, x2=690, x3=None | W_ego=267 | p=[0.008, 0.921, 0.939, 0.0] | ĐỦ 2 VẠCH CHỦ
+Row 31 (y_norm=0.6732, y_px=252): x0=None, x1=416, xc=555, x2=695, x3=None | W_ego=279 | p=[0.009, 0.932, 0.937, 0.001] | ĐỦ 2 VẠCH CHỦ
+Row 32 (y_norm=0.6814, y_px=256): x0=None, x1=408, xc=552, x2=697, x3=None | W_ego=289 | p=[0.01, 0.932, 0.933, 0.001] | ĐỦ 2 VẠCH CHỦ
+Row 33 (y_norm=0.6896, y_px=259): x0=None, x1=401, xc=551, x2=702, x3=None | W_ego=301 | p=[0.012, 0.932, 0.946, 0.001] | ĐỦ 2 VẠCH CHỦ
+Row 34 (y_norm=0.6977, y_px=262): x0=None, x1=391, xc=549, x2=708, x3=None | W_ego=317 | p=[0.015, 0.951, 0.955, 0.001] | ĐỦ 2 VẠCH CHỦ
+Row 35 (y_norm=0.7059, y_px=265): x0=None, x1=384, xc=546, x2=709, x3=None | W_ego=325 | p=[0.018, 0.956, 0.966, 0.001] | ĐỦ 2 VẠCH CHỦ
+Row 36 (y_norm=0.7141, y_px=268): x0=None, x1=377, xc=543, x2=709, x3=None | W_ego=332 | p=[0.024, 0.969, 0.97, 0.001] | ĐỦ 2 VẠCH CHỦ
+Row 37 (y_norm=0.7223, y_px=271): x0=None, x1=366, xc=540, x2=714, x3=None | W_ego=348 | p=[0.028, 0.975, 0.969, 0.001] | ĐỦ 2 VẠCH CHỦ
+Row 38 (y_norm=0.7304, y_px=274): x0=None, x1=363, xc=539, x2=715, x3=None | W_ego=352 | p=[0.028, 0.976, 0.966, 0.001] | ĐỦ 2 VẠCH CHỦ
+Row 39 (y_norm=0.7386, y_px=277): x0=None, x1=353, xc=537, x2=721, x3=None | W_ego=368 | p=[0.031, 0.98, 0.976, 0.001] | ĐỦ 2 VẠCH CHỦ
+Row 40 (y_norm=0.7468, y_px=280): x0=None, x1=346, xc=536, x2=726, x3=None | W_ego=380 | p=[0.033, 0.98, 0.976, 0.001] | ĐỦ 2 VẠCH CHỦ
+Row 41 (y_norm=0.7549, y_px=283): x0=None, x1=335, xc=531, x2=728, x3=None | W_ego=393 | p=[0.032, 0.984, 0.978, 0.001] | ĐỦ 2 VẠCH CHỦ
+Row 42 (y_norm=0.7631, y_px=286): x0=None, x1=328, xc=530, x2=732, x3=None | W_ego=404 | p=[0.039, 0.984, 0.98, 0.001] | ĐỦ 2 VẠCH CHỦ
+Row 43 (y_norm=0.7713, y_px=289): x0=None, x1=320, xc=527, x2=734, x3=None | W_ego=414 | p=[0.042, 0.986, 0.983, 0.002] | ĐỦ 2 VẠCH CHỦ
+Row 44 (y_norm=0.7794, y_px=292): x0=None, x1=313, xc=525, x2=738, x3=None | W_ego=425 | p=[0.054, 0.989, 0.983, 0.002] | ĐỦ 2 VẠCH CHỦ
+Row 45 (y_norm=0.7876, y_px=295): x0=None, x1=304, xc=522, x2=740, x3=None | W_ego=436 | p=[0.066, 0.991, 0.985, 0.003] | ĐỦ 2 VẠCH CHỦ
+Row 46 (y_norm=0.7958, y_px=298): x0=None, x1=296, xc=520, x2=745, x3=None | W_ego=449 | p=[0.068, 0.992, 0.987, 0.003] | ĐỦ 2 VẠCH CHỦ
+Row 47 (y_norm=0.8039, y_px=301): x0=None, x1=290, xc=520, x2=750, x3=None | W_ego=460 | p=[0.057, 0.992, 0.986, 0.003] | ĐỦ 2 VẠCH CHỦ
+Row 48 (y_norm=0.8121, y_px=305): x0=None, x1=282, xc=517, x2=752, x3=None | W_ego=470 | p=[0.059, 0.994, 0.987, 0.003] | ĐỦ 2 VẠCH CHỦ
+Row 49 (y_norm=0.8203, y_px=308): x0=None, x1=272, xc=514, x2=757, x3=None | W_ego=485 | p=[0.061, 0.994, 0.987, 0.003] | ĐỦ 2 VẠCH CHỦ
+Row 50 (y_norm=0.8285, y_px=311): x0=None, x1=265, xc=512, x2=759, x3=None | W_ego=494 | p=[0.075, 0.994, 0.984, 0.003] | ĐỦ 2 VẠCH CHỦ
+Row 51 (y_norm=0.8366, y_px=314): x0=None, x1=258, xc=511, x2=764, x3=None | W_ego=506 | p=[0.064, 0.995, 0.982, 0.003] | ĐỦ 2 VẠCH CHỦ
+Row 52 (y_norm=0.8448, y_px=317): x0=None, x1=248, xc=506, x2=765, x3=None | W_ego=517 | p=[0.07, 0.995, 0.982, 0.003] | ĐỦ 2 VẠCH CHỦ
+Row 53 (y_norm=0.8530, y_px=320): x0=None, x1=240, xc=505, x2=770, x3=None | W_ego=530 | p=[0.073, 0.996, 0.977, 0.003] | ĐỦ 2 VẠCH CHỦ
+Row 54 (y_norm=0.8611, y_px=323): x0=None, x1=233, xc=502, x2=772, x3=None | W_ego=539 | p=[0.099, 0.996, 0.979, 0.003] | ĐỦ 2 VẠCH CHỦ
+Row 55 (y_norm=0.8693, y_px=326): x0=None, x1=223, xc=500, x2=777, x3=None | W_ego=554 | p=[0.147, 0.996, 0.977, 0.002] | ĐỦ 2 VẠCH CHỦ
+Row 56 (y_norm=0.8775, y_px=329): x0=None, x1=216, xc=499, x2=782, x3=None | W_ego=566 | p=[0.182, 0.997, 0.976, 0.001] | ĐỦ 2 VẠCH CHỦ
+Row 57 (y_norm=0.8856, y_px=332): x0=None, x1=209, xc=496, x2=784, x3=None | W_ego=575 | p=[0.219, 0.997, 0.973, 0.001] | ĐỦ 2 VẠCH CHỦ
+Row 58 (y_norm=0.8938, y_px=335): x0=None, x1=202, xc=495, x2=789, x3=None | W_ego=587 | p=[0.247, 0.997, 0.971, 0.001] | ĐỦ 2 VẠCH CHỦ
+Row 59 (y_norm=0.9020, y_px=338): x0=None, x1=196, xc=493, x2=791, x3=None | W_ego=595 | p=[0.243, 0.998, 0.974, 0.001] | ĐỦ 2 VẠCH CHỦ
+Row 60 (y_norm=0.9101, y_px=341): x0=None, x1=189, xc=493, x2=797, x3=None | W_ego=608 | p=[0.316, 0.998, 0.978, 0.001] | ĐỦ 2 VẠCH CHỦ
+Row 61 (y_norm=0.9183, y_px=344): x0=None, x1=182, xc=492, x2=802, x3=None | W_ego=620 | p=[0.337, 0.998, 0.975, 0.001] | ĐỦ 2 VẠCH CHỦ
+Row 62 (y_norm=0.9265, y_px=347): x0=None, x1=172, xc=489, x2=807, x3=None | W_ego=635 | p=[0.305, 0.998, 0.973, 0.001] | ĐỦ 2 VẠCH CHỦ
+Row 63 (y_norm=0.9346, y_px=350): x0=None, x1=166, xc=487, x2=809, x3=None | W_ego=643 | p=[0.296, 0.998, 0.975, 0.001] | ĐỦ 2 VẠCH CHỦ
+Row 64 (y_norm=0.9428, y_px=354): x0=None, x1=159, xc=486, x2=814, x3=None | W_ego=655 | p=[0.284, 0.998, 0.977, 0.001] | ĐỦ 2 VẠCH CHỦ
+Row 65 (y_norm=0.9510, y_px=357): x0=None, x1=152, xc=483, x2=815, x3=None | W_ego=663 | p=[0.344, 0.998, 0.978, 0.001] | ĐỦ 2 VẠCH CHỦ
+Row 66 (y_norm=0.9592, y_px=360): x0=None, x1=142, xc=481, x2=820, x3=None | W_ego=678 | p=[0.338, 0.998, 0.979, 0.001] | ĐỦ 2 VẠCH CHỦ
+Row 67 (y_norm=0.9673, y_px=363): x0=None, x1=136, xc=479, x2=822, x3=None | W_ego=686 | p=[0.386, 0.998, 0.976, 0.001] | ĐỦ 2 VẠCH CHỦ
+Row 68 (y_norm=0.9755, y_px=366): x0=None, x1=133, xc=480, x2=828, x3=None | W_ego=695 | p=[0.394, 0.999, 0.975, 0.001] | ĐỦ 2 VẠCH CHỦ
+Row 69 (y_norm=0.9837, y_px=369): x0=115, x1=122, xc=477, x2=833, x3=None | W_ego=711 | p=[0.484, 0.999, 0.971, 0.001] | ĐỦ 2 VẠCH CHỦ
+Row 70 (y_norm=0.9918, y_px=372): x0=108, x1=116, xc=475, x2=834, x3=None | W_ego=718 | p=[0.489, 0.999, 0.972, 0.001] | ĐỦ 2 VẠCH CHỦ
+Row 71 (y_norm=1.0000, y_px=375): x0=97, x1=109, xc=474, x2=840, x3=None | W_ego=731 | p=[0.549, 0.999, 0.974, 0.001] | ĐỦ 2 VẠCH CHỦ
+
+Max probabilities across all rows:
+Lane 0: max_p = 0.5490, mean_p = 0.0957, rows > 0.5 = 1
+Lane 1: max_p = 0.9990, mean_p = 0.8082, rows > 0.5 = 60
+Lane 2: max_p = 0.9870, mean_p = 0.8044, rows > 0.5 = 60
+Lane 3: max_p = 0.0030, mean_p = 0.0012, rows > 0.5 = 0

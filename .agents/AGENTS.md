@@ -150,12 +150,25 @@ Kể từ tháng 10/2026, toàn bộ hệ thống thực nghiệm KLTN-ADAS đư
   * Bắt buộc có cơ chế bảo toàn quán tính (Inertial State Latching / Coasting) trong 1–3 khung hình để loại bỏ triệt để hiện tượng gián đoạn `TTC = N/A` khi xe chạy đều.
   * Ràng buộc gia tốc vật lý ô tô (|a| <= 6.0 m/s^2) để triệt tiêu các cú nhảy vọt số đo bất thường.
 
-### 5.13. Quy Chuẩn Đồng Nhất Kiến Trúc Mạng Làn Đường: Cố Định Tuyệt Đối UFLDv2 ResNet-18 (Zero Architecture Ambiguity Rule)
-- **Bản chất kỹ thuật**: Tệp trọng số chính thức trên Kaggle (`culane_res18.pth` trong `kltn-adas-baseline-models`) được huấn luyện từ repo **Ultra-Fast-Lane-Detection-v2 (UFLDv2 - IEEE TPAMI 2022)** của tác giả Qin et al., với khối phân loại gồm `nn.LayerNorm(4000)` đứng đầu (`cls.0.weight` kích thước `[4000]`), theo sau là `nn.Linear(4000, 2048)` và 72 hàng neo quét ngang.
-- **Quy tắc bắt buộc**:
-  + **Chốt sử dụng duy nhất kiến trúc UFLDv2 ResNet-18**: Toàn bộ mã nguồn suy luận của Phân hệ 2 và Master Pipeline bắt buộc phải được đóng gói chuẩn 100% theo kiến trúc UFLDv2 thuần PyTorch (`StandaloneUFLDv2R18`), khớp hoàn toàn từng tensor với checkpoint `culane_res18.pth`.
-  + **CẤM TUYỆT ĐỐI lẫn lộn giữa UFLDv1 và UFLDv2**: Nghiêm cấm việc viết mã nguồn UFLDv1 (ECCV 2020 - Linear 1800->2048) rồi viết các hàm "auto-adapt" hoặc ép kiểu chắp vá để nạp checkpoint UFLDv2.
-  + **Đồng nhất tài liệu học thuật**: Mọi tài liệu đối chứng, slide và báo cáo kỹ thuật phải trình bày minh bạch: Nhóm lựa chọn UFLDv2 ResNet-18 (TPAMI 2022) làm mô hình hạt nhân cho hệ thống tích hợp thời gian thực do tối ưu được ngân sách trễ (< 5.0 ms, ~12% budget), đồng thời đối chuẩn với các baseline khác trên CULane validation set.
+### 5.14. Quy Chuẩn Đồng Nhất Thứ Tự Điểm Neo & Khóa Chặt Danh Tính 4 Làn Hybrid Anchor Cho Phân Hệ Làn Đường (Zero Lane Identity Ambiguity & Canonical Anchor Order Rule)
+- **Bản chất kỹ thuật**:
+  + Mô hình UFLDv2 Hybrid Anchor (IEEE TPAMI 2022) quản lý 4 làn với 2 cơ chế neo độc lập: 2 làn chủ ở giữa (Làn 1 và 2) giải mã qua 72 Hàng neo ngang (`loc_row`), 2 làn biên ngoài (Làn 0 và 3) giải mã qua 81 Cột neo dọc (`loc_col`).
+  + Thứ tự điểm neo dọc theo trục y đóng vai trò sống còn trong việc tính toán làm mượt thời gian EMA, hồi quy Parabol và phán quyết lệch làn LDW.
+- **Các quy tắc bắt buộc tuyệt đối**:
+  1. **Quy chuẩn Thứ tự Điểm neo Thống nhất Duy nhất (Canonical Anchor Order Rule - Chuẩn CULane/UFLDv2)**:
+     - Mọi vạch làn đường (`lane_pts`) và dải ma trận neo trên toàn bộ hệ thống BẮT BUỘC phải sắp xếp theo đúng quy ước chuẩn của CULane / UFLDv2: **TỪ ĐƯỜNG CHÂN TRỜI XUỐNG NẮP CAPO** (`y` tăng dần từ `y_norm = 0.42` lên `1.0`, tương ứng `Idx = 0` tại đường chân trời và `Idx = 71` tại nắp ca-pô).
+     - Khi sắp xếp danh sách điểm tọa độ vạch: Bắt buộc sắp xếp theo chiều tung độ tăng dần `lane_pts.sort(key=lambda p: p[1], reverse=False)`.
+     - Tuyệt đối CẤM để lẫn lộn chiều giữa các module, đảm bảo tính đồng nhất 100% giữa trọng số mô hình CULane và thuật toán hậu xử lý ADAS.
+  2. **Quy chuẩn Khóa Chặt Danh Tính Làn bằng Từ Điển (Strict Dictionary Return Rule)**:
+     - Hàm giải mã `decode_ufld_predictions` BẮT BUỘC phải trả về cấu trúc Từ điển Python (`dict`) với khóa là chính xác ID làn gốc của mạng: `{lane_idx: pts}` với `lane_idx in {0, 1, 2, 3}`:
+       * `Làn 0`: Làn biên ngoài bên trái (Left-outer) -> Cột neo dọc `loc_col[:, :, 0]`.
+       * `Làn 1`: Làn chủ bên trái xe (Left-ego) -> Hàng neo ngang `loc_row[:, :, 1]`.
+       * `Làn 2`: Làn chủ bên phải xe (Right-ego) -> Hàng neo ngang `loc_row[:, :, 2]`.
+       * `Làn 3`: Làn biên ngoài bên phải (Right-outer) -> Cột neo dọc `loc_col[:, :, 3]`.
+     - Tuyệt đối CẤM hành vi gom các làn vào một danh sách `list` rồi dùng hàm `enumerate()` ở bên ngoài để gán lại chỉ số. Hành vi này làm tráo đổi danh tính làn (biến Làn 1 chủ thành Làn 0 biên, biến Làn 0 biên thành Làn 2 chủ), phá hủy hoàn toàn logic phân loại vạch và gating không gian.
+  3. **Quy tắc Kiểm Chứng Mẫu Ảnh 4 Làn Chuẩn CULane (Zero Mock Ground Truth Rule)**:
+     - Trong cell thăm dò checkpoint (Cell 2.5), khi nạp ảnh mẫu kiểm chứng 4 làn: BẮT BUỘC phải kiểm tra tệp nhãn `.lines.txt` có **đúng 4 dòng nhãn thật (`len(gt_lines) == 4`)** trước khi chấp nhận nạp.
+     - Tuyệt đối CẤM việc nạp các ảnh có file nhãn `.lines.txt` rỗng (0 dòng) rồi in thông báo kiểm chứng 4 làn, gây mâu thuẫn trực tiếp giữa nhãn Ground Truth và kết quả dự đoán của GPU.
 
 ## 6. ACADEMIC TONE & ANONYMIZATION OF RESEARCH DOCUMENTS (QUY CHUẨN VĂN PHONG HỌC THUẬT & TRUNG LẬP TÀI LIỆU)
 
