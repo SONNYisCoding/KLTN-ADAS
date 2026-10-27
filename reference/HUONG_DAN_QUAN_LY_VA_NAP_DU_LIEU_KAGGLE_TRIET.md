@@ -254,16 +254,19 @@ RUN_NAME = "yolov10s_screening"
 SRC_RUN_DIR = f"/kaggle/input/datasets/sonnyiscoding/kltn-detection-v2-yolov10s-to-phase-2/KLTN_Detection/runs/detect/{RUN_NAME}"
 DST_RUN_DIR = f"runs/detect/{RUN_NAME}"
 
-# 📦 3. Khôi phục toàn bộ thư mục runs cũ (weights, results.csv, args.yaml) vào Workspace
-if not os.path.exists(DST_RUN_DIR):
-    if os.path.exists(SRC_RUN_DIR):
-        print(f"📦 Đang nạp thư mục runs cũ từ Dataset vào {DST_RUN_DIR}...")
-        shutil.copytree(SRC_RUN_DIR, DST_RUN_DIR, dirs_exist_ok=True)
-        print("✅ Đã khôi phục dữ liệu runs thành công! results.csv sẽ được ghi nối tiếp.")
-    else:
-        raise FileNotFoundError(f"❌ Không tìm thấy thư mục nguồn tại: {SRC_RUN_DIR}. Vui lòng kiểm tra lại tên Dataset Input!")
+# 📦 3. Kiểm tra nguồn và Khôi phục thư mục runs vào Workspace
+SRC_LAST_CKPT = Path(SRC_RUN_DIR) / "weights" / "last.pt"
+if not SRC_LAST_CKPT.exists():
+    raise FileNotFoundError(
+        f"❌ Không tìm thấy checkpoint gốc tại:\n   {SRC_LAST_CKPT}\n"
+        f"Vui lòng kiểm tra lại cấu hình RUN_NAME hoặc Dataset Input đã đính kèm!"
+    )
 
-# 🚀 4. Kích hoạt Resume Training trực tiếp từ file last.pt trong không gian làm việc
+print(f"📦 Đang đồng bộ thư mục runs từ Dataset vào {DST_RUN_DIR}...")
+shutil.copytree(SRC_RUN_DIR, DST_RUN_DIR, dirs_exist_ok=True)
+print("✅ Khôi phục dữ liệu runs thành công! results.csv sẽ được ghi nối tiếp.")
+
+# 🚀 4. Kích hoạt Resume Training trực tiếp từ file last.pt trong Workspace
 LOCAL_LAST_CKPT = f"{DST_RUN_DIR}/weights/last.pt"
 print(f"🔄 Bắt đầu HUẤN LUYỆN NỐI TIẾP từ: {LOCAL_LAST_CKPT}...")
 

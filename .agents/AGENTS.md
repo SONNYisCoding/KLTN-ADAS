@@ -169,6 +169,11 @@ Kể từ tháng 10/2026, toàn bộ hệ thống thực nghiệm KLTN-ADAS đư
   3. **Quy tắc Kiểm Chứng Mẫu Ảnh 4 Làn Chuẩn CULane (Zero Mock Ground Truth Rule)**:
      - Trong cell thăm dò checkpoint (Cell 2.5), khi nạp ảnh mẫu kiểm chứng 4 làn: BẮT BUỘC phải kiểm tra tệp nhãn `.lines.txt` có **đúng 4 dòng nhãn thật (`len(gt_lines) == 4`)** trước khi chấp nhận nạp.
      - Tuyệt đối CẤM việc nạp các ảnh có file nhãn `.lines.txt` rỗng (0 dòng) rồi in thông báo kiểm chứng 4 làn, gây mâu thuẫn trực tiếp giữa nhãn Ground Truth và kết quả dự đoán của GPU.
+  4. **Quy Chuẩn Chuỗi Thứ Tự Xử Lý Bắt Buộc Cho Phân Hệ 2 (Canonical Lane Pipeline Execution Order)**:
+     - Mọi module bám làn, tạo hành lang xe chủ và cảnh báo lệch làn (Cell 6, Replay Pipeline) BẮT BỘC phải tuân thủ nghiêm ngặt chuỗi thứ tự 5 bước độc lập:
+       `[Bước 1: FIFO Tâm Xe Nắp Ca-pô] -> [Bước 2: Đối chuẩn Nhận diện UFLD-R18] -> [Bước 3: Thích nghi Bề rộng Làn Thực tế] -> [Bước 4: Xác định Điểm Neo Vạch Ảo] -> [Bước 5: Làm mịn Đường cong Sau cùng]`.
+     - Phải giữ các hàm xử lý thành các hàm chức năng độc lập (Hàm 1: Ổn định tâm xe FIFO; Hàm 2: Tổng hợp điểm neo vạch thật/ảo; Hàm 3: Làm mịn hình học sau cùng).
+     - Tuyệt đối CẤM hành vi gọi hàm làm mịn đường cong trước khi neo giữ tâm xe và bề rộng làn, ngăn chặn hoàn toàn hiện tượng uốn cong sai lệch và dị tật bẻ gập góc tại nắp ca-pô.
 
 ## 6. ACADEMIC TONE & ANONYMIZATION OF RESEARCH DOCUMENTS (QUY CHUẨN VĂN PHONG HỌC THUẬT & TRUNG LẬP TÀI LIỆU)
 

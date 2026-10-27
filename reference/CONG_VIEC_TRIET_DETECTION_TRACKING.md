@@ -796,6 +796,7 @@ from ultralytics import YOLO
 _orig_torch_load = torch.load
 def _patched_torch_load(*args, **kwargs):
     if "weights_only" not in kwargs: kwargs["weights_only"] = False
+    return _orig_torch_load(*args, **kwargs)
 torch.load = _patched_torch_load
 
 # 🛡️ Khóa chặt chốt chặn Fail-Fast chống nghẽn đĩa trong luồng train nối tiếp của Ultralytics
@@ -813,37 +814,29 @@ RUN_NAME = "yolov10s_confirm_seed17"
 WORKSPACE = Path("/kaggle/working/KLTN_Detection")
 YOLO_DATA_DIR = WORKSPACE / "data" / "bdd100k_yolo"
 
-# Đường dẫn nguồn từ Dataset Input (Hỗ trợ linh hoạt các biến thể đường dẫn Kaggle)
-SRC_RUN_CANDIDATES = [
-    Path(f"/kaggle/input/datasets/sonnyiscodingv3/kltn-detection-v2-yolov10s-to-phase-2/KLTN_Detection/runs/detect/{RUN_NAME}"),
-    Path(f"/kaggle/input/datasets/sonnyiscoding/kltn-detection-v2-yolov10s-to-phase-2/KLTN_Detection/runs/detect/{RUN_NAME}"),
-    Path(f"/kaggle/input/kltn-detection-v2-yolov10s-to-phase-2/KLTN_Detection/runs/detect/{RUN_NAME}"),
-]
-SRC_RUN_DIR = next((p for p in SRC_RUN_CANDIDATES if p.exists()), None)
+# Đường dẫn nguồn trực tiếp từ Dataset Input Kaggle chính thức
+SRC_RUN_DIR = Path(f"/kaggle/input/datasets/sonnyiscodingv3/kltn-detection-v2-yolov10s-to-phase-2/KLTN_Detection/runs/detect/{RUN_NAME}")
 
 DST_RUN_DIR = WORKSPACE / "runs" / "detect" / RUN_NAME
 
-# 📦 3. Khôi phục toàn bộ thư mục runs cũ (weights, results.csv, args.yaml) vào Workspace
-if not DST_RUN_DIR.exists():
-    if SRC_RUN_DIR and SRC_RUN_DIR.exists():
-        print(f"📦 Đang nạp thư mục runs cũ từ Dataset vào {DST_RUN_DIR}...")
-        shutil.copytree(SRC_RUN_DIR, DST_RUN_DIR, dirs_exist_ok=True)
-        print("✅ Đã khôi phục dữ liệu runs thành công! results.csv sẽ được ghi nối tiếp.")
-    else:
-        # Fallback linh hoạt tìm thư mục RUN_NAME trong mọi input dataset
-        found = list(Path("/kaggle/input").glob(f"**/{RUN_NAME}"))
-        if found:
-            print(f"📦 Tìm thấy thư mục runs tại {found[0]}, đang nạp vào {DST_RUN_DIR}...")
-            shutil.copytree(found[0], DST_RUN_DIR, dirs_exist_ok=True)
-            print("✅ Đã khôi phục dữ liệu runs thành công!")
-        else:
-            raise FileNotFoundError(f"❌ Không tìm thấy thư mục nguồn cho {RUN_NAME}! Vui lòng kiểm tra lại tên Dataset Input!")
+# 📦 3. Kiểm tra nguồn và Khôi phục thư mục runs vào Workspace
+SRC_LAST_CKPT = SRC_RUN_DIR / "weights" / "last.pt"
+if not SRC_LAST_CKPT.exists():
+    raise FileNotFoundError(
+        f"❌ Không tìm thấy checkpoint gốc tại:\n   {SRC_LAST_CKPT}\n"
+        f"Vui lòng kiểm tra lại cấu hình RUN_NAME hoặc Dataset Input đã đính kèm!"
+    )
 
-# 🚀 4. Kích hoạt Resume Training trực tiếp từ file last.pt (Dữ liệu cache đã sẵn sàng 100% từ Cell 3)
-LOCAL_LAST_CKPT = f"{DST_RUN_DIR}/weights/last.pt"
+print(f"📦 Đang đồng bộ thư mục runs từ Dataset vào {DST_RUN_DIR}...")
+shutil.copytree(SRC_RUN_DIR, DST_RUN_DIR, dirs_exist_ok=True)
+print("✅ Khôi phục dữ liệu runs thành công! results.csv sẽ được ghi nối tiếp.")
+
+# 🚀 4. Kích hoạt Resume Training trực tiếp từ file last.pt trong Workspace
+LOCAL_LAST_CKPT = DST_RUN_DIR / "weights" / "last.pt"
+
 print(f"🔄 Bắt đầu HUẤN LUYỆN NỐI TIẾP từ: {LOCAL_LAST_CKPT}...")
 
-model = YOLO(LOCAL_LAST_CKPT)
+model = YOLO(str(LOCAL_LAST_CKPT))
 results = model.train(resume=True)
 
 print(f"🎉 Huấn luyện nối tiếp hoàn tất! results.csv và best.pt đã được cập nhật trọn vẹn tại {DST_RUN_DIR}!")
