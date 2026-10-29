@@ -1,7 +1,7 @@
 # BÁO CÁO KIỂM TRA KHỐI LƯỢNG TASK 2 TRƯỚC REVIEW LẦN 2
-## HỆ THỐNG TRỢ LÁI NÂNG CAO (ADAS) CAMERA ĐƠN TÍCH HỢP ĐA PHÂN HỆ THỜI GIAN THỰC
+## HỆ THỐNG HỖ TRỢ LÁI XE THỜI GIAN THỰC DỰA TRÊN THỊ GIÁC MÁY TÍNH: NHẬN DIỆN LÀN ĐƯỜNG, VẬT CẢN VÀ CẢNH BÁO VA CHẠM
 
-> **Đơn vị thực hiện**: FPT University - Khóa luận Tốt nghiệp Kỹ sư Trí tuệ Nhân tạo (FA26)  
+> **Đơn vị thực hiện**: FPT University - Khóa luận Tốt nghiệp - Trí tuệ Nhân tạo
 > **Mã đề tài**: FA26AI50 • **Mã nhóm**: GFA26AI09  
 > **Tên đề tài**: *Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance*  
 > **Giảng viên hướng dẫn**: Thầy Nguyễn Xuân Huy, Thầy Nguyễn Quốc Trung  
