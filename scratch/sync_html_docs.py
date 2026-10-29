@@ -147,6 +147,21 @@ DOCS = [
         "md": r"e:\KLTN-ADAS\reference_quan\TRICH_XUAT_MA_TRAN_NEO_THUC_NGHIEM_KITTI_UFLDV2.md",
         "html": r"e:\KLTN-ADAS\reference_quan\TRICH_XUAT_MA_TRAN_NEO_THUC_NGHIEM_KITTI_UFLDV2.html",
         "title": "Thiết Kế Mã Nguồn: Trích Xuất Ma Trận Dải Neo Thực Nghiệm UFLDv2 Trên KITTI"
+    },
+    {
+        "md": r"e:\KLTN-ADAS\reference_quan\PHAN_TICH_HINH_HOC_PHOI_CANH_VA_DO_DO_LECH_LAN_ISO17361.md",
+        "html": r"e:\KLTN-ADAS\reference_quan\PHAN_TICH_HINH_HOC_PHOI_CANH_VA_DO_DO_LECH_LAN_ISO17361.html",
+        "title": "Phân Tích Hình Học Phối Cảnh, Tiền Xử Lý Ảnh và Đối Chuẩn Đo Đạc Chệch Làn ISO 17361"
+    },
+    {
+        "md": r"e:\KLTN-ADAS\ANSWER_QUESTIONS_REVIEW_2.md",
+        "html": r"e:\KLTN-ADAS\ANSWER_QUESTIONS_REVIEW_2.html",
+        "title": "Tài Liệu Trả Lời Các Câu Hỏi Hội Đồng Review 2 (Kèm Kế Hoạch Dự Án Mới)"
+    },
+    {
+        "md": r"e:\KLTN-ADAS\BAO_CAO_KIEM_TRA_KHOI_LUONG_TASK2_TRUOC_REVIEW_2.md",
+        "html": r"e:\KLTN-ADAS\BAO_CAO_KIEM_TRA_KHOI_LUONG_TASK2_TRUOC_REVIEW_2.html",
+        "title": "Báo Cáo Kiểm Tra Khối Lượng Task 2 Trước Review Lần 2"
     }
 ]
 
