@@ -936,7 +936,7 @@ SLIDE_15_VN = """
             <div style="width: 100%; height: 310px; display: flex; align-items: center; justify-content: center;">
               <svg viewBox="0 0 520 280" style="width: 100%; height: 100%; font-family: var(--font-mono);">
                 <!-- Camera Ingestion -->
-                <rect x="180" y="10" width="160" height="35" rx="5" fill="rgba(0, 229, 255, 0.15)" stroke="var(--cyan-neon)" stroke-width="1.5"/>
+                <rect x="145" y="10" width="230" height="35" rx="5" fill="rgba(0, 229, 255, 0.15)" stroke="var(--cyan-neon)" stroke-width="1.5"/>
                 <text x="260" y="32" fill="#ffffff" font-size="11" font-weight="700" text-anchor="middle">RGB Camera (720p @ 30 FPS)</text>
 
                 <!-- Fan-out Bus -->
@@ -1013,14 +1013,14 @@ SLIDE_16_VN = """
       <div class="slide-header">
         <div class="slide-title-wrap">
           <span class="slide-num-badge">Slide 16 • Đối Chuẩn Toàn Hệ</span>
-          <h2 class="slide-title">BẢNG ĐỐI ĐẦU TOÀN HỆ THỐNG (BENCHMARK MATRIX)</h2>
+          <h2 class="slide-title">BẢNG SO SÁNH ĐỐI CHỨNG TOÀN HỆ THỐNG (BENCHMARK MATRIX)</h2>
           <span class="slide-subtitle">So sánh Master Integrated Pipeline với các mạng đa nhiệm All-in-One và chuỗi ViT nặng</span>
         </div>
-        <span class="slide-tag">Đối đầu Hệ thống</span>
+        <span class="slide-tag">Đối chứng Hệ thống</span>
       </div>
       <div class="slide-body">
         <div class="grid-2">
-          <!-- Bảng Đối Đầu -->
+          <!-- Bảng So Sánh Đối Chứng -->
           <div class="card" style="justify-content: space-around;">
             <div class="card-title" style="color: var(--cyan-neon);">📊 Ma Trận So Sánh Năng Lực Hệ Thống</div>
             <table class="hud-table" style="width: 100%; font-size: 11.5px;">

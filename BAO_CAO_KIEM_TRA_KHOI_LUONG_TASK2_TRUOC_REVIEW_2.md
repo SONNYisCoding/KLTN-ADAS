@@ -33,7 +33,7 @@
    - [2.7 Trả lời trực diện các câu hỏi phản biện Giai đoạn 2](#27-trả-lời-trực-diện-các-câu-hỏi-phản-biện-giai-đoạn-2)
 3. [Giai đoạn 3: Phương pháp Đề xuất V1 -> V2, Phân tích Thất bại & Ablation](#giai-đoạn-3-phương-pháp-đề-xuất-v1---v2-phân-tích-thất-bại--ablation)
    - [3.1 Kiến trúc Master Integrated Pipeline Đề xuất V1](#31-kiến-trúc-master-integrated-pipeline-đề-xuất-v1)
-   - [3.2 Bảng so sánh đối đầu toàn hệ thống: Master Pipeline vs. All-in-One vs. Heavy ViT](#32-bảng-so-sánh-đối-đầu-toàn-hệ-thống-master-pipeline-vs-all-in-one-vs-heavy-vit)
+   - [3.2 Bảng so sánh đối chứng toàn hệ thống: Master Pipeline vs. Các hệ thống ADAS công bố quốc tế](#32-bảng-so-sánh-đối-chứng-toàn-hệ-thống-master-pipeline-vs-các-hệ-thống-adas-công-bố-quốc-tế)
    - [3.3 Báo cáo phân tích ca thất bại thực tế (Failure Cases)](#33-báo-cáo-phân-tích-ca-thất-bại-thực-tế-failure-cases)
    - [3.4 Đề xuất giải pháp kỹ thuật V2 theo công thức chuẩn khoa học](#34-đề-xuất-giải-pháp-kỹ-thuật-v2-theo-công-thức-chuẩn-khoa-học)
    - [3.5 Nghiên cứu bóc tách thành phần (Ablation Studies Thực Tế)](#35-nghiên-cứu-bóc-tách-thành-phần-ablation-studies-thực-tế)
@@ -96,7 +96,7 @@ Toàn bộ dữ liệu nghiên cứu của đề tài được tổ chức thàn
 
 Trong tập dữ liệu lái xe thực tế BDD100K, hiện tượng mất cân bằng số lượng mẫu giữa các lớp là đặc thù tự nhiên của giao thông:
 
-| Lớp đối tượng (Class) | Số lượng BBox tập Huấn luyện (Train) | Số lượng BBox tập Thẩm định (Val) | Tỷ lệ phần trăm tổng thể (%) | Tỷ lệ Mất cân bằng đối kháng (Imbalance Ratio vs Car) |
+| Lớp đối tượng (Class) | Số lượng BBox tập Huấn luyện (Train) | Số lượng BBox tập Thẩm định (Val) | Tỷ lệ phần trăm tổng thể (%) | Tỷ lệ Mất cân bằng Mẫu (Imbalance Ratio vs Car) |
 | :--- | :--- | :--- | :--- | :--- |
 | **Car (Ô tô con)** | **713.206** | **102.544** | **65.12%** | **1.00 : 1** (Lớp cơ sở đa số) |
 | **Traffic Sign (Biển báo)** | 239.511 | 34.981 | 21.91% | 2.98 : 1 |
@@ -143,7 +143,7 @@ Cần làm rõ bản chất quy mô và tiến trình thực nghiệm trên bộ
 * **Dữ liệu offline của nhóm có bao nhiêu mẫu?**
   - *Trả lời*: Nhóm khẳng định trung thực **100% dữ liệu nghiên cứu sử dụng các bộ dữ liệu chuẩn quốc tế công khai (BDD100K 100k ảnh, CULane 44k ảnh eval, KITTI Tracking 8.008 frames, CCD 4.500 clip)**. Nhóm tuyệt đối không tự tạo số liệu offline giả lập trong nội bộ để đảm bảo tính khách quan và khả năng thẩm định độc lập của hội đồng.
 * **Nhận xét mất cân bằng của các em là định lượng hay định tính?**
-  - *Trả lời*: Hoàn toàn là **định lượng bằng con số thực tế 100%**: Lớp `car` chiếm 65.12% với 713.206 mẫu; lớp `train` chiếm 0.014% với 156 mẫu; tỷ lệ mất cân bằng đối kháng cực đoan là **4.571,83 : 1**.
+  - *Trả lời*: Hoàn toàn là **định lượng bằng con số thực tế 100%**: Lớp `car` chiếm 65.12% với 713.206 mẫu; lớp `train` chiếm 0.014% với 156 mẫu; tỷ lệ mất cân bằng giữa hai lớp cực đoan nhất là **4.571,83 : 1**.
 * **Các em chia Train/Val/Test trước hay sau khi augmentation?**
   - *Trả lời*: Nhóm **chia Train/Val/Test trước 100%** dựa trên danh sách phân chia chuẩn mực (Canonical Split) của các tác giả gốc (Berkeley DeepDrive và CULane). Các phép biến đổi dữ liệu (Augmentation/Sampling) chỉ thực thi động bên trong DataLoader của tập Train. Tập Val và Test được giữ nguyên vẹn 100% phân bố gốc, **tuyệt đối không xảy ra hiện tượng rò rỉ dữ liệu (Data Leakage)**.
 * **Có kiểm tra trùng lặp giữa các tập không?**
@@ -347,21 +347,21 @@ Bảng phân tích nguyên nhân chênh lệch giữa Báo cáo Paper gốc và 
 
 ---
 
-### 3.2 Bảng so sánh đối đầu toàn hệ thống: Master Pipeline vs. All-in-One vs. Heavy ViT
+### 3.2 Bảng so sánh đối chứng toàn hệ thống: Master Pipeline vs. Các hệ thống ADAS công bố quốc tế
 
-Dưới đây là bảng đối chứng khoa học chuẩn mực giữa Master Pipeline của nhóm và các trường phái tích hợp trên thế giới:
+Dưới đây là bảng đối chứng khoa học chuẩn mực giữa Master Pipeline của nhóm và các hệ thống ADAS đa nhiệm đã công bố quốc tế (được trích xuất trực tiếp từ các công trình nghiên cứu chính thức):
 
-| Cấu hình Pipeline | Kiến trúc Tích hợp | Tổng Trễ GPU (ms) | Tốc độ Toàn hệ thống (FPS) | Peak VRAM Thực tế (MB) | Khả năng đo Metric Depth | Tính Tất Định Độ Trễ (Determinism) | Trạng thái Thực nghiệm |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **All-in-One YOLOPv2** | 1 Backbone + 3 Decoders | ~24.0 ms | ~41.0 FPS | ~1.600 MB | ❌ Không có | ⚠️ Phụ thuộc NMS | Tham chiếu bài báo |
-| **All-in-One HybridNets** | EfficientNet + BiFPN | ~33.0 ms | ~30.0 FPS | ~1.850 MB | ❌ Không có | ⚠️ Phụ thuộc NMS | Tham chiếu bài báo |
-| **Pipeline UniDepth** | UFLDv2 + YOLOv10s + UniDepth | ~69.0 ms | ~14.5 FPS | ~4.700 MB | ✓ Có Metric Depth | ❌ Vỡ chuẩn thời gian thực | Tham chiếu bài báo |
-| **Pipeline Metric3D** | UFLDv2 + YOLOv10s + Metric3D | ~76.0 ms | ~13.1 FPS | > 5.200 MB | ✓ Có Metric Depth | ❌ Vỡ chuẩn thời gian thực | Tham chiếu bài báo |
-| **Master Pipeline (Đề xuất)** | **Decoupled Modular Core** | **30.27 ms** | **33.00 FPS** | **~1.950 MB** | **✓ Có Metric Depth** | **✓ Tất định (NMS-free)** | **✓ ĐÃ NGHIỆM THU (834f)** |
+| Hệ thống / Công trình | Năm | Kiến trúc Tích hợp | Tác vụ Hỗ trợ (Perception Tasks) | Khả năng đo Metric Depth | Tính Tất Định Độ Trễ | Tốc độ / Độ trễ Công bố | Nguồn gốc / Trạng thái |
+| :--- | :---: | :--- | :--- | :---: | :---: | :---: | :--- |
+| **YOLOPv2** (Han et al.) | 2022 | All-in-One (E-ELAN + 3 Decoders) | Detection + Drivable Area + Lane | ❌ Không có | ⚠️ Phụ thuộc NMS | ~91.0 FPS (~11.0 ms) | Tham chiếu bài báo (arXiv:2208.11434) |
+| **Dist-YOLO** (Vajgl et al.) | 2022 | Modular Decoupled (YOLO BBox Distance) | Detection + BBox Distance | ⚠️ BBox vô hướng | ⚠️ Phụ thuộc NMS | > 50.0 FPS (< 20.0 ms) | Tham chiếu bài báo (MDPI Appl. Sci. 2022) |
+| **DECADE** (Chen et al.) | 2024 | Detector-Coupled (Orientation + BBox Depth) | Detection + Distance Estimation | ⚠️ BBox Depth | ⚠️ Phụ thuộc NMS | Thiết bị di động (MAE 1.38m) | Tham chiếu bài báo (arXiv:2410.19336) |
+| **Master Pipeline (Đề xuất)** | **2026** | **Decoupled Modular Core (UFLDv2 + YOLOv10s + ByteTrack + DA-V2 + Theil-Sen)** | **Lane + Detection + Tracking + Dense Metric Depth + TTC (Full FCW/LDW)** | **✓ Có Metric Depth dày đặc** | **✓ Tất định (NMS-free)** | **33.00 FPS (30.27 ms)** | **✓ ĐÃ NGHIỆM THU (834f KITTI, GPU T4)** |
 
 *Lợi thế cốt lõi của Đề xuất*:
-1. Vượt trội hoàn toàn so với YOLOPv2 và HybridNets vì **sở hữu khả năng đo khoảng cách mét vật lý và thời gian va chạm TTC chuẩn ISO 15623**.
-2. Vượt trội so với UniDepth và Metric3D vì **giữ vững tốc độ 33.0 FPS thời gian thực trên 1 GPU Tesla T4 duy nhất** với mức tiêu thụ VRAM chỉ ~1.95 GB.
+1. Vượt trội hoàn toàn so với trường phái All-in-One (tiêu biểu là YOLOPv2) vì **sở hữu khả năng đo khoảng cách mét vật lý và thời gian va chạm TTC chuẩn ISO 15623** (các mạng All-in-One chỉ phân đoạn vùng lái 2D, hoàn toàn không đo được khoảng cách mét).
+2. Vượt trội so với Dist-YOLO và DECADE vì **tích hợp trọn vẹn phân hệ nhận diện vạch làn đường (UFLDv2)**, cho phép xác định chính xác chướng ngại vật có nằm trong hành lang làn xe chủ hay không (`in_ego_lane`), loại bỏ triệt để các cảnh báo va chạm giả từ xe ở làn đối diện hoặc lề đường.
+3. Vận hành ổn định thời gian thực ở **33.00 FPS (30.27 ms) với mức chiếm dụng bộ nhớ chỉ ~1.95 GB VRAM trên 1 GPU Tesla T4**, loại bỏ trồi sụt độ trễ nhờ cơ chế NMS-free của YOLOv10s.
 
 ---
 
@@ -371,7 +371,7 @@ Nhóm thực hiện rà soát nghiêm túc, bóc tách các trường hợp dự
 
 1. **Thất bại của Phân hệ 2 (Nhận diện Làn đường) trên KITTI 0000 & 0001**:
    - *Hiện tượng quan sát*: Trong chuỗi KITTI 0000 và 0001, xe di chuyển trong khu đô thị có mặt đường cũ, **hoàn toàn không có vạch sơn kẻ đường màu trắng/vàng**.
-   - *Hậu quả*: Mô hình UFLDv2 (huấn luyện trên tập CULane) vẫn bị ép buộc phải kích hoạt các điểm neo dự đoán. Do đó, mạng bắt nhầm vào mép vỉa hè lát đá, bóng râm hàng cây, quầy bán báo ven đường và thân xe Peugeot đậu sát lề đường. Khi hệ thống chọn các điểm này làm `best_ref_lane`, dải làn đường dẫn hướng Lane C bị bẻ ngoặt 45 độ đâm thẳng vào lề đường.
+   - *Hậu quả*: Mô hình UFLDv2 (huấn luyện trên tập CULane) vẫn bị kích hoạt các điểm neo dự đoán trên các gờ biên có độ tương phản cao. Do đó, mạng nhận diện sai lệch (False Positive) vào mép vỉa hè lát đá, bóng râm hàng cây, quầy bán báo ven đường và thân xe Peugeot đậu sát lề đường. Khi hệ thống chọn các điểm này làm `best_ref_lane`, dải làn đường dẫn hướng Lane C bị lệch hướng góc lớn về phía lề đường.
 2. **Thất bại của Phân hệ 1 (Object Detection & Tracking)**:
    - *Hiện tượng quan sát*: Khi xe đi qua đoạn đường có đèn đường chiếu chói (Night glare) hoặc vật thể bị che khuất một phần (Occlusion) bởi xe tải phía trước, thuật toán ByteTrack bị nhảy ID (ID Switches).
 3. **Thất bại của Phân hệ 3 (Depth & TTC)**:
@@ -410,7 +410,7 @@ Nhóm xây dựng giải pháp V2 giải quyết triệt để các hạn chế 
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
 | **0.10** | 352 | 8.162 | 74 lần | 1.41% | 59.62% | 0.54% | 12.28 ms | 81.4 FPS | Nhạy cảm cao, nhiều vết bám giả (False Positive Tracks). |
 | **0.20** | 358 | 7.856 | 75 lần | 2.86% | 60.92% | 0.78% | 12.33 ms | 81.1 FPS | Cân bằng trung gian. |
-| **0.30** *(Tối ưu)* | **348** | **7.745** | **73 lần** | **3.41%** | **61.22%** | **1.02%** | **12.23 ms** | **81.8 FPS** | **Điểm ngọt Pareto**: ID Switches thấp nhất, IDF1 cao nhất, triệt tiêu vết bám nhiễu. |
+| **0.30** *(Tối ưu)* | **348** | **7.745** | **73 lần** | **3.41%** | **61.22%** | **1.02%** | **12.23 ms** | **81.8 FPS** | **Điểm cân bằng Pareto tối ưu**: ID Switches thấp nhất, IDF1 cao nhất, triệt tiêu vết bám nhiễu. |
 
 2. **Ablation Study Phân hệ 2: Khử rung vạch B-Spline + EMA và Ngưỡng cảnh báo ISO 17361**:
 - Thuật toán B-Spline + EMA giúp cắt giảm hơn **70% độ rung giật ngang** với thời gian phụ trội chỉ **0.15 - 0.22 ms** trên CPU.
@@ -470,7 +470,7 @@ Nhóm cam kết xây dựng bài báo nghiên cứu khoa học hoàn chỉnh bá
 1. **Title, Authors & Abstract**: Tóm tắt cô đọng bài toán ADAS camera đơn giá rẻ, giải quyết đồng thời 3 bài toán (Detection 10 lớp, Làn đường và Metric Depth), đạt tốc độ 33.0 FPS trên GPU Tesla T4 với sai số TTC dưới 0.05 giây.
 2. **Section 1: Introduction**: Đặt vấn đề an toàn giao thông đường bộ (11.000 ca tử vong/năm theo WHO 2023), rào cản chi phí 500 - 10.000 USD của cảm biến LiDAR/Radar, đề xuất giải pháp camera RGB đơn phổ thông trên dashcam.
 3. **Section 2: Related Work**: Khảo sát có hệ thống các công trình tiêu biểu: YOLO series, SCNN, RESA, CLRNet, UFLD, Depth Anything V2, UniDepth. Chỉ rõ khoảng trống: Thiếu vắng một hệ thống tích hợp đa nhiệm camera đơn có khả năng ước lượng cự ly mét cấp vật thể và phân tích sai số lan truyền nối tầng.
-4. **Section 3: Benchmark Datasets & Preprocessing**: Quy chuẩn BDD100K 10 lớp (giải quyết triệt để lỗi rớt nhãn bí danh), CULane 9 kịch bản môi trường, chuỗi bám vết KITTI Tracking và bộ dữ liệu va chạm CCD. Khẳng định quy trình chống rò rỉ dữ liệu (Anti-Leakage Protocol).
+4. **Section 3: Benchmark Datasets & Preprocessing**: Quy chuẩn BDD100K 10 lớp (khắc phục triệt để lỗi bỏ sót chú thích do bí danh - Category Aliases Fix), CULane 9 kịch bản môi trường, chuỗi bám vết KITTI Tracking và bộ dữ liệu va chạm CCD. Khẳng định quy trình chống rò rỉ dữ liệu (Anti-Leakage Protocol).
 5. **Section 4: Proposed Methodology**: Kiến trúc tích hợp Decoupled: YOLOv10s (NMS-free) + ByteTrack, UFLDv2 ResNet-18 Hybrid Anchors, Depth Anything V2 vi mô 518px; động học va chạm Theil-Sen / Adaptive Kalman CV TTC và cảnh báo lệch làn ISO 17361.
 6. **Section 5: Experimental Results & Comparative Analysis**: Trình bày Bảng kết quả 100 epochs BDD100K đối chứng đa thế hệ, kết quả đo đạc 9 kịch bản CULane, ma trận 12 tổ hợp TTC, và đối chuẩn 4.294 cặp điểm đo LiDAR 64 tia.
 7. **Section 6: Failure Analysis & Discussion**: Thảo luận trung thực ca thất bại trên đường đô thị không vạch sơn, phân tích cơ chế chuyển đổi sang Hành lang Xe Chủ Đô thị (Unmarked Urban Corridor Mode) và giới hạn vật lý của camera đơn.
@@ -488,25 +488,25 @@ Nhóm cam kết xây dựng bài báo nghiên cứu khoa học hoàn chỉnh bá
 | **Section 2: Related Work** | Đã hoàn thành bản nháp | Bảng tổng hợp các papers trong Review 1 | Bổ sung phân tích bài toán TTC thời gian thực |
 | **Section 3: Datasets** | Đã hoàn thành 100% | Bảng số liệu BDD100K 10 lớp, CULane, KITTI | Nhúng bảng thống kê số mẫu vào bảng LaTeX |
 | **Section 4: Methodology** | Đã hoàn thành 100% | Sơ đồ luồng Master Pipeline & Hợp đồng v1.0 | Chuyển sơ đồ luồng sang định dạng vector EPS/PDF |
-| **Section 5: Experiments** | Đã hoàn thành 100% | Bảng số liệu đo đạc GPU thực tế, bảng đối đầu | Điền trực tiếp số liệu GPU vào bảng Springer |
+| **Section 5: Experiments** | Đã hoàn thành 100% | Bảng số liệu đo đạc GPU thực tế, bảng so sánh đối chứng | Điền trực tiếp số liệu GPU vào bảng Springer |
 | **Section 6: Failure Analysis** | Đã hoàn thành 100% | Failure Gallery hình ảnh trích xuất KITTI | Chọn 2 ảnh trực quan tiêu biểu chèn vào LaTeX |
 | **Section 7: Conclusion** | Đã hoàn thành bản nháp | Định hướng Task 3 máy tính nhúng ô tô | Hoàn thiện đoạn văn kết luận |
 
 ---
 
-## Giai đoạn Trình chiếu Slide Review 2 (Khung 28 Slide Trực quan)
+## Giai đoạn Trình chiếu Slide Review 2 (Khung 25 Slide Chuẩn Mực)
 
 ### 5.1 Chiến lược thiết kế: Tối đa hóa biểu đồ và kế thừa Review 1
 
-- **Kế thừa bản sắc Review 1**: Giữ nguyên vẹn thiết kế cấu trúc và phong cách học thuật của **4 slide đầu** (Tiêu đề, Bối cảnh vấn nạn, Câu hỏi nghiên cứu & Gap "Pixel != System Metric", Tổng quan các bài báo) và **Slide cuối cùng** (Kết luận, Lộ trình máy tính nhúng Task 3, Lời cảm ơn).
+- **Kế thừa bản sắc Review 1**: Giữ nguyên vẹn thiết kế cấu trúc và phong cách học thuật của **4 slide đầu** (Tiêu đề, Bối cảnh vấn nạn, Câu hỏi nghiên cứu & Gap "Pixel != System Metric", Tổng quan các bài báo) và **Slide cuối cùng** (Kết luận, Lộ trình máy tính nhúng Task 3, Lời cảm ơn & Q&A).
 - **Nguyên tắc trực quan hóa tối đa (Zero Text-Heavy Slides)**:
   - 100% slide kỹ thuật đều có biểu đồ (biểu đồ tròn mất cân bằng lớp, đồ thị Pareto mAP vs FPS, ma trận nhiệt 12 TTC, sơ đồ khối kiến trúc pipeline, ảnh trích xuất ca thất bại thực tế kèm chú thích kỹ thuật).
   - Cỡ chữ tiêu chuẩn tối thiểu 18pt, bảo đảm quan sát rõ ràng từ cuối phòng hội đồng.
-  - Phân bổ 28 slide thành 4 chương cân đối, mạch lạc.
+  - Phân bổ 25 slide thành 4 chương cân đối, mạch lạc, tuân thủ chính xác giới hạn 25 slide của Đề cương/Hướng dẫn đánh giá Review 2.
 
 ---
 
-### 5.2 Bảng chi tiết 28 slide báo cáo học thuật
+### 5.2 Bảng chi tiết 25 slide báo cáo học thuật
 
 | Số Slide | Phân đoạn Chương | Tiêu đề Slide | Nội dung Trọng tâm & Hình thức Thể hiện Trực quan |
 | :---: | :--- | :--- | :--- |
@@ -516,28 +516,25 @@ Nhóm cam kết xây dựng bài báo nghiên cứu khoa học hoàn chỉnh bá
 | **04** | **Mở đầu** | **Tổng quan Công trình Liên quan** | Sơ đồ phân nhánh các bài báo theo 3 tracks. Điểm nhấn: Thiếu vắng một hệ thống tích hợp 3 tasks có đánh giá sai số cự ly vật thể. *(Kế thừa Slide 4 Review 1)* |
 | **05** | **Chương I: Dữ liệu** | **Bản đồ Phân bố 5 Bộ Dữ liệu Chuẩn** | Sơ đồ kiến trúc dữ liệu: BDD100K (OD), CULane (Lane), KITTI Tracking (21 sequences / 8.008 frames), CCD (Stress-test), CARLA (Oracle). |
 | **06** | **Chương I: Dữ liệu** | **Phục hồi Nhãn 10 Lớp & Quy trình Làm sạch** | Flowchart làm sạch dữ liệu: Sửa lỗi thiếu bí danh (Aliases Fix), phục hồi 755.927 nhãn BDD100K cho người đi bộ, xe máy, xe đạp. |
-| **07** | **Chương I: Dữ liệu** | **Phân tích Định lượng Mất cân bằng Mẫu** | Biểu đồ thanh ngang: Tỷ lệ mất cân bằng đối kháng cực đoan **4.571 : 1** giữa lớp `car` (713k) và `train` (156 mẫu). |
-| **08** | **Chương I: Dữ liệu** | **Giải pháp Xử lý Mất cân bằng: CSAS & Focal Loss** | Biểu đồ phân bố lấy mẫu trước vs sau khi áp dụng Class x Scale Sampler (CSAS); cải thiện Recall lớp hiếm từ 0.32 lên 0.47. |
-| **09** | **Chương I: Dữ liệu** | **Giao thức Chống Rò rỉ Dữ liệu & Quy mô KITTI** | Sơ đồ quy trình chống rò rỉ dữ liệu; giải thích trung thực 834 frames hiện tại phục vụ ổn định hóa pipeline trước khi quét đủ 8.008 frames. |
-| **10** | **Chương II: Baselines** | **Khóa Môi trường Cloud & Phần cứng Thực nghiệm** | Bảng thông số kỹ thuật: Kaggle GPU 2 x NVIDIA Tesla T4 16GB, PyTorch 2.4, quy chuẩn đo đồng bộ `torch.cuda.synchronize()`. |
-| **11** | **Chương II: Baselines** | **Sàng lọc Phân hệ 1: 100 Epochs Đa Thế Hệ** | Đồ thị so sánh hiệu năng 100 epochs trên BDD100K: YOLOv10n, YOLOv8s, YOLO11s, YOLOv10s (mAP50-95 vs FLOPs vs Latency). |
-| **12** | **Chương II: Baselines** | **Sàng lọc Phân hệ 2: Đo Đạc 9 Kịch Bản CULane** | Biểu đồ cột F1-Score trên 9 kịch bản của UFLDv2-ResNet18 đo thực tế trên GPU T4 (Normal 90.14% vs No line 58.91% vs Curve 64.12%). |
-| **13** | **Chương II: Baselines** | **Sàng lọc Phân hệ 3: Monocular Metric Depth** | Đồ thị phân tán so sánh sai số cự ly vật thể thực tế vs Dung lượng VRAM (DAv2 Metric Small 86.9 MB vs UniDepth 2.8 GB vs Metric3D 3.5 GB). |
-| **14** | **Chương II: Baselines** | **Bảng Gap Analysis: Paper vs GPU Nhóm Tự Đo** | Bảng đối chiếu chênh lệch định lượng; phân loại rõ 4 nguyên nhân khoa học (Domain gap, Resolution scaling, Hardware, Split protocol). |
-| **15** | **Chương III: Proposed** | **Kiến trúc Master Integrated Pipeline Đề xuất** | Sơ đồ luồng Master Integrated Pipeline tích hợp 3 phân hệ qua hợp đồng bất biến v1.0 (FrameRecord contract). |
-| **16** | **Chương III: Proposed** | **Bảng Đối đầu Toàn Hệ Thống** | Bảng so sánh Master Pipeline vs All-in-One YOLOPv2/HybridNets vs Heavy ViT Pipelines về tính năng Metric Depth, độ trễ và VRAM. |
-| **17** | **Chương III: Proposed** | **Báo cáo Thất bại Thực tế (Failure Case Phân hệ 2)**| Ảnh trích xuất frame KITTI 0000/0001: Lỗi đường không vạch sơn bắt nhầm quầy báo, vỉa hè và thân xe Peugeot ven đường. |
-| **18** | **Chương III: Proposed** | **Báo cáo Thất bại Phân hệ 1 & 3** | Hình ảnh minh họa: Nhảy ID do chói đèn ban đêm/che khuất và xử lý trạng thái xe xa dần (`TTC = null`). |
-| **19** | **Chương III: Proposed** | **Giải pháp Kỹ thuật V2 cho Phân hệ Làn đường** | Sơ đồ giải pháp V2: Chế độ Chờ Standby Mode (ISO 17361) và Hành lang Xe Chủ Đô thị (Unmarked Urban Corridor Mode) thẳng tâm camera. |
-| **20** | **Chương III: Proposed** | **Giải pháp Kỹ thuật V2 cho Chiều sâu & TTC** | Sơ đồ kỹ thuật: Co ngót thích nghi ROI 20% thân vỏ kim loại + Bộ lọc Kalman CV 1D ràng buộc gia tốc vật lý ô tô (|a| <= 6m/s^2). |
-| **21** | **Chương III: Proposed** | **Ablation Study Phân hệ 1: Ngưỡng ByteTrack (TR-10)**| Biểu đồ đánh đổi giữa số lần nhảy ID (ID Switches) và vết bám giả (FP Tracks) qua các ngưỡng `track_low_thresh` (0.1, 0.2, 0.3). |
-| **22** | **Chương III: Proposed** | **Ablation Study Phân hệ 3: Ma trận 12 Tổ hợp TTC** | Ma trận nhiệt (Heatmap): So sánh sai số vận tốc giữa Theil-Sen Robust (0.21 m/s), Kalman CV (0.33 m/s), OLS và Finite Difference. |
-| **23** | **Chương IV: Tích hợp** | **Kiến trúc Replay Tích hợp 2 Pha Độc lập** | Sơ đồ 2 Pha: Pha 1 AI GPU thuần (đo trễ khách quan) song song độc lập với Pha 2 CPU Async Render HUD (không làm méo mó FPS). |
-| **24** | **Chương IV: Tích hợp** | **Minh chứng Tái hiện Visual Replay KITTI (834f)**| Hình ảnh giao diện HUD buồng lái trên 3 chuỗi KITTI (0000, 0001, 0002) với dải banner bóc tách minh bạch GPU vs CPU. |
-| **25** | **Chương IV: Tích hợp** | **Lan truyền Sai số Toàn hệ thống (Error Propagation)**| Biểu đồ chuỗi lan truyền sai số: BBox Jitter (pixel) -> Depth Median drift (mét) -> Theil-Sen/Kalman TTC (giây). |
-| **26** | **Chương IV: Tích hợp** | **Đánh giá Khả thi: Latency Thuần GPU & VRAM** | Biểu đồ thanh xếp chồng: Latency từng module (Tổng 30.27 ms ~ 33.0 FPS) và VRAM ~1.95 GB trên GPU Tesla T4 Cloud. |
-| **27** | **Chương IV: Tích hợp** | **Bài báo Khoa học Springer Nature & Lộ trình Task 3**| Khung bài báo `sn-article.tex` và Kế hoạch Task 3: Thử nghiệm thực tế trên phần cứng máy tính nhúng trên ô tô. |
-| **28** | **Kết luận** | **Tổng kết Đóng góp Khoa học & Q&A** | Tóm tắt 3 đóng góp kỹ thuật cốt lõi, khẳng định tính khả thi thời gian thực, lời cảm ơn Hội đồng và sẵn sàng trả lời phản biện. |
+| **07** | **Chương I: Dữ liệu** | **Thách thức Mất cân bằng Mẫu & Giải pháp CSAS** | Biểu đồ thanh ngang mất cân bằng cực đoan 4.571:1 kết hợp giải pháp Class x Scale Sampler (CSAS) & Focal Loss, tăng Recall lớp hiếm từ 0.32 lên 0.47. |
+| **08** | **Chương I: Dữ liệu** | **Giao thức Chống Rò rỉ Dữ liệu & Quy mô KITTI** | Sơ đồ quy trình chống rò rỉ dữ liệu; giải thích trung thực 834 frames hiện tại phục vụ ổn định hóa pipeline trước khi quét đủ 8.008 frames. |
+| **09** | **Chương II: Baselines** | **Khóa Môi trường Cloud & Phần cứng Thực nghiệm** | Bảng thông số kỹ thuật: Kaggle GPU 2 x NVIDIA Tesla T4 16GB, PyTorch 2.4, quy chuẩn đo đồng bộ `torch.cuda.synchronize()`. |
+| **10** | **Chương II: Baselines** | **Sàng lọc Phân hệ 1: 100 Epochs Đa Thế Hệ** | Đồ thị so sánh hiệu năng 100 epochs trên BDD100K: YOLOv10n, YOLOv8s, YOLO11s, YOLOv10s (mAP50-95 vs FLOPs vs Latency). |
+| **11** | **Chương II: Baselines** | **Sàng lọc Phân hệ 2: Đo Đạc 9 Kịch Bản CULane** | Biểu đồ cột F1-Score trên 9 kịch bản của UFLDv2-ResNet18 đo thực tế trên GPU T4 (Normal 90.14% vs No line 58.91% vs Curve 64.12%). |
+| **12** | **Chương II: Baselines** | **Sàng lọc Phân hệ 3: Monocular Metric Depth** | Đồ thị phân tán so sánh sai số cự ly vật thể thực tế vs Dung lượng VRAM (DAv2 Metric Small 86.9 MB vs UniDepth 2.8 GB vs Metric3D 3.5 GB). |
+| **13** | **Chương II: Baselines** | **Bảng Gap Analysis: Paper vs GPU Nhóm Tự Đo** | Bảng đối chiếu chênh lệch định lượng; phân loại rõ 4 nguyên nhân khoa học (Domain gap, Resolution scaling, Hardware, Split protocol). |
+| **14** | **Chương III: Proposed** | **Kiến trúc Master Integrated Pipeline Đề xuất** | Sơ đồ luồng Master Integrated Pipeline tích hợp 3 phân hệ qua hợp đồng bất biến v1.0 (FrameRecord contract). |
+| **15** | **Chương III: Proposed** | **Bảng So Sánh Đối Chứng Toàn Hệ Thống** | Bảng so sánh đối chứng Master Pipeline vs các công trình tích hợp quốc tế (YOLOPv2, Dist-YOLO, DECADE) về Metric Depth, làn đường, độ trễ và VRAM. |
+| **16** | **Chương III: Proposed** | **Báo cáo Toàn diện Các Ca Thất bại Thực tế** | Tổng hợp trực quan ca thất bại cả 3 phân hệ: Đường không vạch sơn (Làn), Nhảy ID do đèn chói/che khuất (OD), và Xe xa dần TTC = null (Depth). |
+| **17** | **Chương III: Proposed** | **Giải pháp Kỹ thuật V2 cho Phân hệ Làn đường** | Sơ đồ giải pháp V2: Chế độ Chờ Standby Mode (ISO 17361) và Hành lang Xe Chủ Đô thị (Unmarked Urban Corridor Mode) thẳng tâm camera. |
+| **18** | **Chương III: Proposed** | **Giải pháp Kỹ thuật V2 cho Chiều sâu & TTC** | Sơ đồ kỹ thuật: Co ngót thích nghi ROI 20% thân vỏ kim loại + Bộ lọc Kalman CV 1D ràng buộc gia tốc vật lý ô tô (|a| <= 6m/s^2). |
+| **19** | **Chương III: Proposed** | **Ablation Study Phân hệ 1: Ngưỡng ByteTrack (TR-10)**| Biểu đồ đánh đổi giữa số lần nhảy ID (ID Switches) và vết bám giả (FP Tracks) qua các ngưỡng `track_low_thresh` (0.1, 0.2, 0.3). |
+| **20** | **Chương III: Proposed** | **Ablation Study Phân hệ 3: Ma trận 12 Tổ hợp TTC** | Ma trận nhiệt (Heatmap): So sánh sai số vận tốc giữa Theil-Sen Robust (0.21 m/s), Kalman CV (0.33 m/s), OLS và Finite Difference. |
+| **21** | **Chương IV: Tích hợp** | **Kiến trúc Replay 2 Pha & Minh chứng Visual HUD** | Sơ đồ luồng Replay tách rời 2 pha (GPU AI vs CPU Async Render) kèm ảnh minh chứng trực quan HUD buồng lái trên 834 khung hình KITTI. |
+| **22** | **Chương IV: Tích hợp** | **Lan truyền Sai số Toàn hệ thống (Error Propagation)**| Biểu đồ chuỗi lan truyền sai số: BBox Jitter (pixel) -> Depth Median drift (mét) -> Theil-Sen/Kalman TTC (giây). |
+| **23** | **Chương IV: Tích hợp** | **Đánh giá Khả thi: Latency Thuần GPU & VRAM** | Biểu đồ thanh xếp chồng: Latency từng module (Tổng 30.27 ms ~ 33.0 FPS) và VRAM ~1.95 GB trên GPU Tesla T4 Cloud. |
+| **24** | **Chương IV: Tích hợp** | **Bài báo Khoa học Springer Nature & Lộ trình Task 3**| Khung bài báo `sn-article.tex` và Kế hoạch Task 3: Thử nghiệm thực tế trên phần cứng máy tính nhúng trên ô tô. |
+| **25** | **Kết luận** | **Tổng kết Đóng góp Khoa học & Q&A** | Tóm tắt 3 đóng góp kỹ thuật cốt lõi, khẳng định tính khả thi thời gian thực, lời cảm ơn Hội đồng và sẵn sàng trả lời phản biện. *(Kế thừa Slide 17 Review 1)* |
 
 ---
 
@@ -549,14 +546,14 @@ Hội đồng và Giảng viên hướng dẫn có thể thẩm định trực t
 | :---: | :--- | :---: | :---: | :---: | :--- | :--- |
 | **01** | Bảng thống kê nguồn dữ liệu | | | **XONG** | [Mục 1.1](#11-bảng-thống-kê-nguồn-dữ-liệu-chuẩn-mực) trong báo cáo này. | Đầy đủ 5 bộ dataset: BDD100K, CULane, KITTI, CCD, CARLA. |
 | **02** | Quy trình làm sạch và gán nhãn | | | **XONG** | Script phục hồi nhãn 10 lớp và bộ dữ liệu `kltn-adas-merged-data` (160k files). | Phục hồi trọn vẹn 755.927 nhãn bị rớt; chuẩn hóa tọa độ YOLO. |
-| **03** | Phân tích mất cân bằng (định lượng) | | | **XONG** | [Mục 1.3](#13-thống-kê-định-lượng-và-tỷ-lệ-mất-cân-bằng-mẫu-bdd100k) trong báo cáo này. | Xác định tỷ lệ đối kháng cực đoan 4.571,83 : 1 giữa car và train. |
+| **03** | Phân tích mất cân bằng (định lượng) | | | **XONG** | [Mục 1.3](#13-thống-kê-định-lượng-và-tỷ-lệ-mất-cân-bằng-mẫu-bdd100k) trong báo cáo này. | Xác định tỷ lệ chênh lệch mẫu cực đoan 4.571,83 : 1 giữa car và train. |
 | **04** | Xử lý mất cân bằng, biểu đồ trước/sau | | | **XONG** | Bộ lấy mẫu Class x Scale Sampler (CSAS) và Focal Loss điều biến gamma=2.0. | Nâng Recall nhóm người đi bộ/xe máy từ 0.321 lên 0.474. |
 | **05** | Baseline 1 chạy xong | | | **XONG** | Checkpoint YOLOv8s 100 epochs, Canny-Hough và StereoSGBM/Dist-YOLO. | Đo đạc trọn vẹn trên các tập dữ liệu chuẩn. |
 | **06** | Baseline 2 chạy xong | | | **XONG** | Checkpoint YOLO11s 100 epochs, CLRNet/RESA (literature) và UniDepth/Metric3D. | Hoàn thành đo đạc độ trễ và độ chính xác đối chiếu. |
 | **07** | Bảng Paper vs Thực nghiệm | | | **XONG** | [Bảng 2.2, 2.4, 2.5](#giai-đoạn-2-tái-dựng--sàng-lọc-toàn-diện-baselines-số-liệu-thực-nghiệm-máy-thật-100) trong báo cáo này. | Bóc tách minh bạch số liệu công bố gốc vs số liệu nhóm tự đo GPU. |
 | **08** | Gap Analysis (Phân tích chênh lệch) | | | **XONG** | [Mục 2.6](#26-phân-tích-khoảng-cách-chênh-lệch-chuyên-sâu-gap-analysis) trong báo cáo này. | Phân loại rõ 4 nguyên nhân khoa học: Domain gap, Resolution, Hardware, Split. |
 | **09** | Proposed V1 chạy xong | | | **XONG** | Master Pipeline tích hợp YOLOv10s + UFLDv2 + Depth Anything V2 + Theil-Sen TTC. | Đạt tốc độ 33.0 FPS thuần GPU (30.27 ms) trên Kaggle GPU 2xT4. |
-| **10** | Failure case analysis | | | **XONG** | [Mục 3.3](#33-báo-cáo-phân-tích-ca-thất-bại-thực-tế-failure-cases) và các frame trích xuất từ KITTI 0000/0001. | Phân tích trung thực ca bắt nhầm vỉa hè trên đường không vạch kẻ. |
+| **10** | Failure case analysis | | | **XONG** | [Mục 3.3](#33-báo-cáo-phân-tích-ca-thất-bại-thực-tế-failure-cases) và các frame trích xuất từ KITTI 0000/0001. | Phân tích trung thực ca nhận diện sai lệch vỉa hè trên đường không vạch kẻ. |
 | **11** | Đề xuất V2 (dựa trên lỗi V1) | | | **XONG** | [Mục 3.4](#34-đề-xuất-giải-pháp-kỹ-thuật-v2-theo-công-thức-chuẩn-khoa-học) trong báo cáo này. | Hành lang xe chủ đô thị (ISO 17361) và Co ngót ROI 20% + Kalman CV TTC. |
 | **12** | Bảng ablation tổng hợp | | | **XONG** | [Mục 3.5](#35-nghiên-cứu-bóc-tách-thành-phần-ablation-studies-thực-tế) trong báo cáo này. | Bóc tách độc lập ByteTrack threshold và ma trận 12 tổ hợp TTC. |
 | **13** | Đánh giá latency / model size | | | **XONG** | [Mục 3.6](#36-đánh-giá-tính-khả-thi-thời-gian-thực-trên-cloud-gpu-tesla-t4) trong báo cáo này. | Đo trễ thuần GPU 30.27 ms, VRAM ~1.95 GB, đo bằng `torch.cuda.synchronize()`. |

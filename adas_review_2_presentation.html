@@ -1292,7 +1292,7 @@
 
     <div class="hud-controls">
       <button class="btn-hud" id="btnPrev" title="Previous Slide (← / Backspace)">◀ Prev</button>
-      <div class="slide-counter"><span id="currSlideNum">01</span> / <span id="totalSlideNum">28</span></div>
+      <div class="slide-counter"><span id="currSlideNum">01</span> / <span id="totalSlideNum">25</span></div>
       <button class="btn-hud" id="btnNext" title="Next Slide (→ / Space)">Next ▶</button>
       <button class="btn-hud" id="btnOverview" title="Slide Overview Grid (O)">⊞ Grid</button>
       <button class="btn-hud" id="btnNotes" title="Toggle Speaker Notes (N)">📝 Notes (N)</button>
@@ -1351,9 +1351,7 @@
         </div>
       </div>
     </section>
-
-    <!-- ================= SLIDE 2: TEAM INFO ================= -->
-    <section class="slide" id="slide-2" data-slide="2">
+<section class="slide" id="slide-2" data-slide="2">
       <div class="slide-header">
         <div class="slide-title-wrap">
           <span class="slide-num-badge">Slide 02 • Team & Roles</span>
@@ -1461,9 +1459,7 @@
         </div>
       </div>
     </section>
-
-    <!-- ================= SLIDE 3: PROBLEM STATEMENT ================= -->
-    <section class="slide" id="slide-3" data-slide="3">
+<section class="slide" id="slide-3" data-slide="3">
       <div class="slide-header">
         <div class="slide-title-wrap">
           <span class="slide-num-badge">Slide 03 • Problem Statement</span>
@@ -1603,9 +1599,7 @@
         </div>
       </div>
     </section>
-
-    <!-- ================= SLIDE 4: RQ & GAP ================= -->
-    <section class="slide" id="slide-4" data-slide="4">
+<section class="slide" id="slide-4" data-slide="4">
       <div class="slide-header">
         <div class="slide-title-wrap">
           <span class="slide-num-badge">Slide 04 • Research Questions & Gap</span>
@@ -1648,10 +1642,7 @@
         </div>
       </div>
     </section>
-
-
-    <!-- ================= SLIDE 5: KIẾN TRÚC DỮ LIỆU ================= -->
-    <section class="slide" id="slide-5" data-slide="5">
+<section class="slide" id="slide-5" data-slide="5">
       <div class="slide-header">
         <div class="slide-title-wrap">
           <span class="slide-num-badge">Slide 05 • Kiến trúc Dữ liệu</span>
@@ -1712,7 +1703,7 @@
             <ul class="bullet-list" style="font-size: 13.5px; gap: 10px;">
               <li><strong>BDD100K 10 Lớp</strong>: Quy mô 100k ảnh đa dạng thời tiết, ban đêm chói đèn và đô thị. Phục hồi đầy đủ 3 lớp đối tượng yếu thế (VRU).</li>
               <li><strong>CULane Benchmark</strong>: 133k khung hình bao quát 9 điều kiện khắc nghiệt (bóng râm, chói đèn, ban đêm, đường cong, mất vạch kẻ).</li>
-              <li><strong>KITTI Temporal Tracking</strong>: Chuỗi thời gian liên tục 834 khung hình đối chuẩn trực tiếp với LiDAR 64 tia Velodyne ($Z \le 80	ext{m}$).</li>
+              <li><strong>KITTI Temporal Tracking</strong>: Chuỗi thời gian liên tục 834 khung hình đối chuẩn trực tiếp với LiDAR 64 tia Velodyne ($Z \le 80\text{ m}$).</li>
               <li><strong>Car Crash Dataset (CCD)</strong>: Bộ video va chạm thực tế kiểm thử ngưỡng kích hoạt cảnh báo va chạm trước (TTC).</li>
               <li><strong>CARLA Simulator</strong>: Dữ liệu mô phỏng cung cấp Ground Truth 3D tuyệt đối để xác lập giới hạn sai số trên lý thuyết.</li>
             </ul>
@@ -1734,9 +1725,7 @@
         </div>
       </div>
     </section>
-
-    <!-- ================= SLIDE 6: PHỤC HỒI NHÃN BDD100K ================= -->
-    <section class="slide" id="slide-6" data-slide="6">
+<section class="slide" id="slide-6" data-slide="6">
       <div class="slide-header">
         <div class="slide-title-wrap">
           <span class="slide-num-badge">Slide 06 • Tiền Xử Lý Dữ Liệu</span>
@@ -1821,205 +1810,128 @@
       </div>
     </section>
 
-    <!-- ================= SLIDE 7: MẤT CÂN BẰNG LỚP ================= -->
+    <!-- ================= SLIDE 7: CLASS IMBALANCE & CSAS MITIGATION ================= -->
     <section class="slide" id="slide-7" data-slide="7">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="slide-num-badge">Slide 07 • Phân Bố Mẫu</span>
-          <h2 class="slide-title">PHÂN TÍCH ĐỊNH LƯỢNG MẤT CÂN BẰNG MẪU BDD100K</h2>
-          <span class="slide-subtitle">Tỷ lệ mất cân bằng đối kháng cực đoan 4.571,8 : 1 giữa ô tô con và các phương tiện hiếm</span>
+          <span class="slide-num-badge">Slide 07 • Mất Cân Bằng & Tối Ưu</span>
+          <h2 class="slide-title">ĐỊNH LƯỢNG MẤT CÂN BẰNG MẪU & GIẢI PHÁP CSAS / FOCAL LOSS</h2>
+          <span class="slide-subtitle">Giải quyết chênh lệch mẫu cực đoan 4.571:1 bằng cơ chế Class x Scale Sampler và hàm tổn thất Focal Loss</span>
         </div>
-        <span class="slide-tag">Mất cân bằng Mẫu</span>
+        <span class="slide-tag">Tối Ưu Dữ Liệu</span>
       </div>
       <div class="slide-body">
         <div class="grid-2">
-          <!-- Biểu đồ Thanh Ngang SVG -->
+          <!-- Left: Imbalance Breakdown -->
           <div class="card" style="justify-content: space-between;">
-            <div class="card-title" style="color: var(--amber-warn);">📊 Phân Bố Mẫu 10 Lớp Đối Tượng BDD100K</div>
-            <div style="width: 100%; height: 310px; display: flex; align-items: center; justify-content: center;">
-              <svg viewBox="0 0 540 280" style="width: 100%; height: 100%; font-family: var(--font-mono);">
-                <!-- Ô tô con -->
+            <div class="card-title" style="color: var(--amber-warn);">📊 Chênh Lệch Tần Suất BDD100K (4.571 : 1)</div>
+            <div style="width: 100%; height: 260px; display: flex; align-items: center; justify-content: center;">
+              <svg viewBox="0 0 540 240" style="width: 100%; height: 100%; font-family: var(--font-mono);">
+                <!-- Car -->
                 <text x="100" y="24" fill="#ffffff" font-size="11" text-anchor="end">car</text>
                 <rect x="110" y="12" width="400" height="15" rx="3" fill="#38bdf8"/>
-                <text x="515" y="24" fill="#38bdf8" font-size="10" font-weight="700">713.206</text>
+                <text x="515" y="24" fill="#38bdf8" font-size="10" font-weight="700">713,206</text>
 
-                <!-- Biển báo -->
+                <!-- Traffic Sign -->
                 <text x="100" y="49" fill="#ffffff" font-size="11" text-anchor="end">traffic sign</text>
-                <rect x="110" y="37" width="230" height="15" rx="3" fill="#38bdf8" opacity="0.85"/>
-                <text x="345" y="49" fill="#94a3b8" font-size="10">239.944</text>
+                <rect x="110" y="37" width="220" height="15" rx="3" fill="#38bdf8" opacity="0.85"/>
+                <text x="335" y="49" fill="#94a3b8" font-size="10">239,944</text>
 
-                <!-- Đèn tín hiệu -->
-                <text x="100" y="74" fill="#ffffff" font-size="11" text-anchor="end">traffic light</text>
-                <rect x="110" y="62" width="200" height="15" rx="3" fill="#38bdf8" opacity="0.8"/>
-                <text x="315" y="74" fill="#94a3b8" font-size="10">189.450</text>
+                <!-- Pedestrian -->
+                <text x="100" y="74" fill="var(--emerald-safe)" font-size="11" font-weight="700" text-anchor="end">pedestrian</text>
+                <rect x="110" y="62" width="130" height="15" rx="3" fill="var(--emerald-safe)"/>
+                <text x="245" y="74" fill="var(--emerald-safe)" font-size="10" font-weight="700">91,405</text>
 
-                <!-- Người đi bộ -->
-                <text x="100" y="99" fill="var(--emerald-safe)" font-size="11" font-weight="700" text-anchor="end">pedestrian</text>
-                <rect x="110" y="87" width="140" height="15" rx="3" fill="var(--emerald-safe)"/>
-                <text x="255" y="99" fill="var(--emerald-safe)" font-size="10" font-weight="700">91.405</text>
+                <!-- Truck / Bus -->
+                <text x="100" y="99" fill="#ffffff" font-size="11" text-anchor="end">truck/bus</text>
+                <rect x="110" y="87" width="80" height="15" rx="3" fill="#a78bfa"/>
+                <text x="195" y="99" fill="#94a3b8" font-size="10">41,749</text>
 
-                <!-- Xe tải -->
-                <text x="100" y="124" fill="#ffffff" font-size="11" text-anchor="end">truck</text>
-                <rect x="110" y="112" width="90" height="15" rx="3" fill="#a78bfa"/>
-                <text x="205" y="124" fill="#94a3b8" font-size="10">29.871</text>
+                <!-- Bicycle -->
+                <text x="100" y="124" fill="var(--cyan-neon)" font-size="11" text-anchor="end">bicycle</text>
+                <rect x="110" y="112" width="50" height="15" rx="3" fill="var(--cyan-neon)"/>
+                <text x="165" y="124" fill="var(--cyan-neon)" font-size="10">7,225</text>
 
-                <!-- Xe buýt -->
-                <text x="100" y="149" fill="#ffffff" font-size="11" text-anchor="end">bus</text>
-                <rect x="110" y="137" width="60" height="15" rx="3" fill="#a78bfa" opacity="0.8"/>
-                <text x="175" y="149" fill="#94a3b8" font-size="10">11.878</text>
+                <!-- Motorcycle -->
+                <text x="100" y="149" fill="var(--cyan-neon)" font-size="11" text-anchor="end">motorcycle</text>
+                <rect x="110" y="137" width="30" height="15" rx="3" fill="var(--cyan-neon)"/>
+                <text x="145" y="149" fill="var(--cyan-neon)" font-size="10">3,002</text>
 
-                <!-- Xe đạp -->
-                <text x="100" y="174" fill="var(--cyan-neon)" font-size="11" text-anchor="end">bicycle</text>
-                <rect x="110" y="162" width="50" height="15" rx="3" fill="var(--cyan-neon)"/>
-                <text x="165" y="174" fill="var(--cyan-neon)" font-size="10">7.225</text>
+                <!-- Train -->
+                <text x="100" y="174" fill="var(--rose-alert)" font-size="11" font-weight="700" text-anchor="end">train</text>
+                <rect x="110" y="162" width="10" height="15" rx="3" fill="var(--rose-alert)"/>
+                <text x="125" y="174" fill="var(--rose-alert)" font-size="10" font-weight="700">156</text>
 
-                <!-- Người lái xe -->
-                <text x="100" y="199" fill="#ffffff" font-size="11" text-anchor="end">rider</text>
-                <rect x="110" y="187" width="40" height="15" rx="3" fill="#f59e0b"/>
-                <text x="155" y="199" fill="#94a3b8" font-size="10">4.517</text>
-
-                <!-- Xe máy -->
-                <text x="100" y="224" fill="var(--cyan-neon)" font-size="11" text-anchor="end">motorcycle</text>
-                <rect x="110" y="212" width="30" height="15" rx="3" fill="var(--cyan-neon)"/>
-                <text x="145" y="224" fill="var(--cyan-neon)" font-size="10">3.002</text>
-
-                <!-- Tàu hỏa -->
-                <text x="100" y="249" fill="var(--rose-alert)" font-size="11" font-weight="700" text-anchor="end">train</text>
-                <rect x="110" y="237" width="10" height="15" rx="3" fill="var(--rose-alert)"/>
-                <text x="125" y="249" fill="var(--rose-alert)" font-size="10" font-weight="700">156</text>
-
-                <line x1="110" y1="5" x2="110" y2="260" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+                <!-- Baseline -->
+                <line x1="110" y1="5" x2="110" y2="185" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
               </svg>
             </div>
-          </div>
-
-          <!-- Nhận định Học thuật -->
-          <div class="card" style="justify-content: space-around;">
-            <div class="card-title" style="color: var(--cyan-neon);">⚠️ Rủi Ro Kỹ Thuật & An Toàn Thực Tế</div>
-            <ul class="bullet-list" style="font-size: 14px;">
-              <li><strong>Tỷ lệ Chênh lệch Cực đoan</strong>: Tỷ lệ giữa lớp áp đảo (`car`: 713k) và lớp hiếm nhất (`train`: 156) đạt <strong>4.571,8 : 1</strong>.</li>
-              <li><strong>Hiện tượng Đói Gradient (Gradient Starvation)</strong>: Hàm mất mát Cross-Entropy truyền thống sẽ bị áp đảo hoàn toàn bởi gradient của lớp ô tô, làm tiêu biến tín hiệu học của người đi bộ và xe máy.</li>
-              <li><strong>Hệ quả ADAS</strong>: Dẫn đến rủi ro bỏ sót người đi bộ từ xa, gây nguy cơ va chạm nghiêm trọng trong giao thông đô thị.</li>
-            </ul>
-            <div class="metric-box">
-              <div class="metric-item">
-                <div class="metric-val">4.571 : 1</div>
-                <div class="metric-lbl">Chênh Lệch Tối Đa</div>
-              </div>
-              <div class="metric-item">
-                <div class="metric-val">713.206</div>
-                <div class="metric-lbl">Ô Tô (Đa Số)</div>
-              </div>
-              <div class="metric-item">
-                <div class="metric-val">156</div>
-                <div class="metric-lbl">Tàu Hỏa (Thiểu Số)</div>
-              </div>
+            <div style="font-size: 11.5px; color: var(--amber-warn); line-height: 1.4;">
+              <strong>Nguy cơ Đói Gradient</strong>: Tỷ lệ chênh lệch 4.571:1 giữa ô tô con và các lớp yếu thế (VRU) khiến hàm cross-entropy tiêu chuẩn triệt tiêu tín hiệu học của người đi bộ và xe máy.
             </div>
           </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- ================= SLIDE 8: XỬ LÝ MẤT CÂN BẰNG ================= -->
-    <section class="slide" id="slide-8" data-slide="8">
-      <div class="slide-header">
-        <div class="slide-title-wrap">
-          <span class="slide-num-badge">Slide 08 • Tối Ưu Hóa Hàm Loss</span>
-          <h2 class="slide-title">GIẢI PHÁP XỬ LÝ MẤT CÂN BẰNG: CSAS & FOCAL LOSS</h2>
-          <span class="slide-subtitle">Bộ lấy mẫu Class x Scale Sampler kết hợp Focal Loss nâng Recall lớp hiếm từ 0.321 lên 0.474</span>
-        </div>
-        <span class="slide-tag">Tối ưu Loss</span>
-      </div>
-      <div class="slide-body">
-        <div class="grid-2">
-          <!-- Trái: Biểu đồ Recall Trước vs Sau -->
+          <!-- Right: CSAS & Focal Loss Solution -->
           <div class="card" style="justify-content: space-between;">
-            <div class="card-title" style="color: var(--cyan-neon);">📊 Cải Thiện Recall Nhóm Đối Tượng Yếu Thế (VRU)</div>
-            <div style="width: 100%; height: 300px; display: flex; align-items: center; justify-content: center;">
-              <svg viewBox="0 0 520 270" style="width: 100%; height: 100%; font-family: var(--font-mono);">
-                <!-- Đường lưới -->
-                <line x1="60" y1="220" x2="480" y2="220" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
-                <line x1="60" y1="160" x2="480" y2="160" stroke="rgba(255,255,255,0.08)" stroke-width="1" stroke-dasharray="3,3"/>
-                <line x1="60" y1="100" x2="480" y2="100" stroke="rgba(255,255,255,0.08)" stroke-width="1" stroke-dasharray="3,3"/>
+            <div class="card-title" style="color: var(--cyan-neon);">📈 Tăng Trưởng Recall Lớp Hiếm Sau Khi Dùng CSAS</div>
+            <div style="width: 100%; height: 260px; display: flex; align-items: center; justify-content: center;">
+              <svg viewBox="0 0 520 240" style="width: 100%; height: 100%; font-family: var(--font-mono);">
+                <!-- Grid Lines -->
+                <line x1="60" y1="190" x2="480" y2="190" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+                <line x1="60" y1="140" x2="480" y2="140" stroke="rgba(255,255,255,0.08)" stroke-width="1" stroke-dasharray="3,3"/>
+                <line x1="60" y1="90" x2="480" y2="90" stroke="rgba(255,255,255,0.08)" stroke-width="1" stroke-dasharray="3,3"/>
                 <line x1="60" y1="40" x2="480" y2="40" stroke="rgba(255,255,255,0.08)" stroke-width="1" stroke-dasharray="3,3"/>
 
-                <text x="50" y="224" fill="var(--text-sub)" font-size="10" text-anchor="end">0.0</text>
-                <text x="50" y="164" fill="var(--text-sub)" font-size="10" text-anchor="end">0.2</text>
-                <text x="50" y="104" fill="var(--text-sub)" font-size="10" text-anchor="end">0.4</text>
+                <text x="50" y="194" fill="var(--text-sub)" font-size="10" text-anchor="end">0.0</text>
+                <text x="50" y="144" fill="var(--text-sub)" font-size="10" text-anchor="end">0.2</text>
+                <text x="50" y="94" fill="var(--text-sub)" font-size="10" text-anchor="end">0.4</text>
                 <text x="50" y="44" fill="var(--text-sub)" font-size="10" text-anchor="end">0.6</text>
 
-                <!-- Nhóm 1: Người đi bộ -->
-                <rect x="90" y="124" width="30" height="96" rx="2" fill="rgba(255,255,255,0.2)"/>
-                <text x="105" y="118" fill="var(--text-muted)" font-size="10" text-anchor="middle">0.32</text>
-                <rect x="125" y="78" width="30" height="142" rx="2" fill="var(--emerald-safe)"/>
-                <text x="140" y="72" fill="var(--emerald-safe)" font-size="10" font-weight="700" text-anchor="middle">0.47</text>
-                <text x="122" y="240" fill="#ffffff" font-size="11" text-anchor="middle">Pedestrian</text>
+                <!-- Pedestrian -->
+                <rect x="95" y="110" width="28" height="80" rx="2" fill="rgba(255,255,255,0.2)"/>
+                <text x="109" y="104" fill="var(--text-muted)" font-size="10" text-anchor="middle">0.32</text>
+                <rect x="127" y="72" width="28" height="118" rx="2" fill="var(--emerald-safe)"/>
+                <text x="141" y="66" fill="var(--emerald-safe)" font-size="10" font-weight="700" text-anchor="middle">0.47</text>
+                <text x="125" y="210" fill="#ffffff" font-size="11" text-anchor="middle">Người đi bộ</text>
 
-                <!-- Nhóm 2: Xe đạp -->
-                <rect x="190" y="134" width="30" height="86" rx="2" fill="rgba(255,255,255,0.2)"/>
-                <text x="205" y="128" fill="var(--text-muted)" font-size="10" text-anchor="middle">0.28</text>
-                <rect x="225" y="96" width="30" height="124" rx="2" fill="var(--cyan-neon)"/>
-                <text x="240" y="90" fill="var(--cyan-neon)" font-size="10" font-weight="700" text-anchor="middle">0.41</text>
-                <text x="222" y="240" fill="#ffffff" font-size="11" text-anchor="middle">Bicycle</text>
+                <!-- Bicycle -->
+                <rect x="225" y="120" width="28" height="70" rx="2" fill="rgba(255,255,255,0.2)"/>
+                <text x="239" y="114" fill="var(--text-muted)" font-size="10" text-anchor="middle">0.28</text>
+                <rect x="257" y="88" width="28" height="102" rx="2" fill="var(--cyan-neon)"/>
+                <text x="271" y="82" fill="var(--cyan-neon)" font-size="10" font-weight="700" text-anchor="middle">0.41</text>
+                <text x="255" y="210" fill="#ffffff" font-size="11" text-anchor="middle">Xe đạp</text>
 
-                <!-- Nhóm 3: Xe máy -->
-                <rect x="290" y="141" width="30" height="79" rx="2" fill="rgba(255,255,255,0.2)"/>
-                <text x="305" y="135" fill="var(--text-muted)" font-size="10" text-anchor="middle">0.26</text>
-                <rect x="325" y="101" width="30" height="119" rx="2" fill="var(--blue-accent)"/>
-                <text x="340" y="95" fill="var(--blue-accent)" font-size="10" font-weight="700" text-anchor="middle">0.40</text>
-                <text x="322" y="240" fill="#ffffff" font-size="11" text-anchor="middle">Motorcycle</text>
-
-                <!-- Nhóm 4: Người điều khiển -->
-                <rect x="390" y="157" width="30" height="63" rx="2" fill="rgba(255,255,255,0.2)"/>
-                <text x="405" y="151" fill="var(--text-muted)" font-size="10" text-anchor="middle">0.21</text>
-                <rect x="425" y="118" width="30" height="102" rx="2" fill="var(--amber-warn)"/>
-                <text x="440" y="112" fill="var(--amber-warn)" font-size="10" font-weight="700" text-anchor="middle">0.34</text>
-                <text x="422" y="240" fill="#ffffff" font-size="11" text-anchor="middle">Rider</text>
-
-                <!-- Chú thích -->
-                <rect x="330" y="15" width="12" height="10" fill="rgba(255,255,255,0.2)"/>
-                <text x="348" y="24" fill="var(--text-muted)" font-size="10">Baseline Đồng đều</text>
-                <rect x="425" y="15" width="12" height="10" fill="var(--emerald-safe)"/>
-                <text x="443" y="24" fill="var(--emerald-safe)" font-size="10">CSAS + Focal</text>
+                <!-- Motorcycle -->
+                <rect x="355" y="125" width="28" height="65" rx="2" fill="rgba(255,255,255,0.2)"/>
+                <text x="369" y="119" fill="var(--text-muted)" font-size="10" text-anchor="middle">0.26</text>
+                <rect x="387" y="90" width="28" height="100" rx="2" fill="var(--purple-accent)"/>
+                <text x="401" y="84" fill="var(--purple-accent)" font-size="10" font-weight="700" text-anchor="middle">0.40</text>
+                <text x="385" y="210" fill="#ffffff" font-size="11" text-anchor="middle">Xe máy</text>
               </svg>
             </div>
-          </div>
-
-          <!-- Phải: Chi tiết Phương pháp -->
-          <div class="card" style="justify-content: space-around;">
-            <div class="card-title" style="color: var(--blue-accent);">🛠️ Chiến Lược Tối Ưu Hóa Kép</div>
-            <ul class="bullet-list" style="font-size: 13.5px;">
-              <li><strong>Class x Scale Sampler (CSAS)</strong>: Lấy mẫu bù tần suất nghịch đảo ($w_c \propto rac{1}{\sqrt{N_c}}$) kết hợp tăng trọng số $2.4	imes$ cho các mẫu hộp nhỏ ở xa ($< 32 	imes 32	ext{ px}$).</li>
-              <li><strong>Task-Aligned Focal Loss</strong>: Điều biến hàm mất mát với $\gamma = 2.0, lpha = 0.25$:
-                $$\mathcal{L}_{	ext{focal}} = -lpha_t (1 - p_t)^\gamma \log(p_t)$$
-                Triệt tiêu gradient từ các mẫu nền đường dễ, tập trung sức mạnh tính toán vào các đối tượng dễ nhầm lẫn.
-              </li>
-              <li><strong>Bảo toàn Độ chính xác Ô tô</strong>: Duy trì mAP50 lớp `car` ở mức 74.2% trong khi tăng vọt khả năng phát hiện người đi bộ.</li>
-            </ul>
-            <div class="metric-box">
+            <div class="metric-box" style="margin-top: 5px;">
+              <div class="metric-item">
+                <div class="metric-val">4.571 : 1</div>
+                <div class="metric-lbl">Chênh Lệch Lớn Nhất</div>
+              </div>
               <div class="metric-item">
                 <div class="metric-val">+47.7%</div>
-                <div class="metric-lbl">Tăng Recall Người Đi Bộ</div>
+                <div class="metric-lbl">Recall Người Đi Bộ</div>
               </div>
               <div class="metric-item">
-                <div class="metric-val">&gamma; = 2.0</div>
-                <div class="metric-lbl">Hệ số Điều biến</div>
-              </div>
-              <div class="metric-item">
-                <div class="metric-val">0.474</div>
-                <div class="metric-lbl">Recall Nhóm VRU</div>
+                <div class="metric-val">&gamma;=2.0, &alpha;=0.25</div>
+                <div class="metric-lbl">Trọng Số Focal Loss</div>
               </div>
             </div>
           </div>
         </div>
       </div>
     </section>
-
-    <!-- ================= SLIDE 9: CHỐNG RÒ RỈ DỮ LIỆU ================= -->
-    <section class="slide" id="slide-9" data-slide="9">
+    
+<section class="slide" id="slide-8" data-slide="8">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="slide-num-badge">Slide 09 • Liêm Chính Khoa Học</span>
+          <span class="slide-num-badge">Slide 08 • Liêm Chính Khoa Học</span>
           <h2 class="slide-title">GIAO THỨC CHỐNG RÒ RỈ DỮ LIỆU & QUY MÔ KITTI</h2>
           <span class="slide-subtitle">Cách ly tuyệt đối theo chuỗi video và đánh giá trọn vẹn 834 khung hình liên tục</span>
         </div>
@@ -2031,7 +1943,7 @@
           <div class="card" style="justify-content: space-around;">
             <div class="card-title" style="color: var(--emerald-safe);">🔒 Cách Ly Tuyệt Đối Theo Chuỗi (Sequence-Level)</div>
             <ul class="bullet-list" style="font-size: 13.5px;">
-              <li><strong>Hiểm họa Rò rỉ Thời gian (Temporal Leakage)</strong>: Trong dữ liệu video ADAS, nếu xáo trộn khung hình ngẫu nhiên (random shuffle), các frame sát nhau ($t$ và $t + 33	ext{ms}$) sẽ lọt vào cả tập train và val, dẫn đến việc mô hình chỉ học vẹt hậu cảnh.</li>
+              <li><strong>Hiểm họa Rò rỉ Thời gian (Temporal Leakage)</strong>: Trong dữ liệu video ADAS, nếu xáo trộn khung hình ngẫu nhiên (random shuffle), các frame sát nhau ($t$ và $t + 33\text{ ms}$) sẽ lọt vào cả tập train và val, dẫn đến việc mô hình chỉ học vẹt hậu cảnh.</li>
               <li><strong>Phân chia Độc lập theo Chuỗi</strong>: Tập train và val được cắt theo mã định danh video độc lập. 100% video kiểm thử chưa từng xuất hiện trong quá trình huấn luyện.</li>
               <li><strong>Kiểm Định Toàn Vẹn SHA-256</strong>: Mọi tệp ảnh, nhãn và checkpoint mô hình đều được niêm phong bằng bảng mã băm `SHA256SUMS.txt`.</li>
             </ul>
@@ -2077,12 +1989,10 @@
         </div>
       </div>
     </section>
-
-    <!-- ================= SLIDE 10: MÔI TRƯỜNG THỰC NGHIỆM ================= -->
-    <section class="slide" id="slide-10" data-slide="10">
+<section class="slide" id="slide-9" data-slide="9">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="slide-num-badge">Slide 10 • Cơ Sở Thực Nghiệm</span>
+          <span class="slide-num-badge">Slide 09 • Cơ Sở Thực Nghiệm</span>
           <h2 class="slide-title">KHÓA MÔI TRƯỜNG CLOUD & QUY CHUẨN ĐO GPU</h2>
           <span class="slide-subtitle">Đo đạc độ trễ thuần trên Tesla T4 bằng cơ chế khóa xung P0 và đồng bộ CUDA Stream</span>
         </div>
@@ -2152,12 +2062,10 @@ t_latency = (time.perf_counter() - t_start) * 1000.0</pre>
         </div>
       </div>
     </section>
-
-    <!-- ================= SLIDE 11: PARETO DETECTION ================= -->
-    <section class="slide" id="slide-11" data-slide="11">
+<section class="slide" id="slide-10" data-slide="10">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="slide-num-badge">Slide 11 • Phân hệ 1 (Triết)</span>
+          <span class="slide-num-badge">Slide 10 • Phân hệ 1 (Triết)</span>
           <h2 class="slide-title">SÀNG LỌC PHÂN HỆ 1: 100 EPOCHS ĐA THẾ HỆ YOLO</h2>
           <span class="slide-subtitle">Thực nghiệm đối chứng xác nhận YOLOv10s là điểm ngọt Pareto tối ưu chuẩn an toàn ASIL-D</span>
         </div>
@@ -2260,12 +2168,10 @@ t_latency = (time.perf_counter() - t_start) * 1000.0</pre>
         </div>
       </div>
     </section>
-
-    <!-- ================= SLIDE 12: ĐỐI CHUẨN CULANE ================= -->
-    <section class="slide" id="slide-12" data-slide="12">
+<section class="slide" id="slide-11" data-slide="11">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="slide-num-badge">Slide 12 • Phân hệ 2 (Quân)</span>
+          <span class="slide-num-badge">Slide 11 • Phân hệ 2 (Quân)</span>
           <h2 class="slide-title">SÀNG LỌC PHÂN HỆ 2: ĐO ĐẠC 9 KỊCH BẢN CULANE</h2>
           <span class="slide-subtitle">UFLDv2 ResNet-18 đạt F1 tổng thể 74.50% với tốc độ 212.8 FPS trên GPU Tesla T4</span>
         </div>
@@ -2385,12 +2291,10 @@ t_latency = (time.perf_counter() - t_start) * 1000.0</pre>
         </div>
       </div>
     </section>
-
-    <!-- ================= SLIDE 13: ĐỐI CHUẨN ĐỘ SÂU ================= -->
-    <section class="slide" id="slide-13" data-slide="13">
+<section class="slide" id="slide-12" data-slide="12">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="slide-num-badge">Slide 13 • Phân hệ 3 (Khang)</span>
+          <span class="slide-num-badge">Slide 12 • Phân hệ 3 (Khang)</span>
           <h2 class="slide-title">SÀNG LỌC PHÂN HỆ 3: MONOCULAR METRIC DEPTH</h2>
           <span class="slide-subtitle">Depth Anything V2 Metric ViT-S đạt sai số AbsRel 0.089 với bộ nhớ siêu nhẹ 86.9 MB VRAM</span>
         </div>
@@ -2443,7 +2347,7 @@ t_latency = (time.perf_counter() - t_start) * 1000.0</pre>
             <div class="card-title" style="color: var(--cyan-neon);">⚡ Quy Chuẩn Khóa Token 518px Cho Vision Transformer</div>
             <ul class="bullet-list" style="font-size: 13.5px;">
               <li><strong>Rủi ro Bùng nổ Tự chú ý</strong>: Ma trận Self-Attention trong ViT có độ phức tạp tỷ lệ với bình phương số lượng token $\mathcal{O}(N^2)$. Nếu để độ phân giải Full-HD sẽ làm nghẽn toàn bộ GPU.</li>
-              <li><strong>Quy Chuẩn Giới Hạn Cạnh 518px</strong>: Khóa kích thước tensor chuẩn $154 	imes 518$ pixels (tỷ lệ chuẩn KITTI), chỉ sinh ra đúng <strong>407 tokens</strong> ($11 	imes 37$ patches kích thước $14 	imes 14$).</li>
+              <li><strong>Quy Chuẩn Giới Hạn Cạnh 518px</strong>: Khóa kích thước tensor chuẩn $154     imes 518$ pixels (tỷ lệ chuẩn KITTI), chỉ sinh ra đúng <strong>407 tokens</strong> ($11     imes 37$ patches kích thước $14     imes 14$).</li>
               <li><strong>Điểm Ngọt Khả Thi Biên</strong>: Depth Anything V2 ViT-S đạt tốc độ <strong>15.04 ms (66.5 FPS)</strong> và chỉ tiêu thụ <strong>86.9 MB VRAM</strong> (đỉnh 99.58 MB), hoàn toàn tương thích với phần cứng nhúng.</li>
             </ul>
             <div class="metric-box">
@@ -2464,12 +2368,10 @@ t_latency = (time.perf_counter() - t_start) * 1000.0</pre>
         </div>
       </div>
     </section>
-
-    <!-- ================= SLIDE 14: PHÂN TÍCH CHÊNH LỆCH ================= -->
-    <section class="slide" id="slide-14" data-slide="14">
+<section class="slide" id="slide-13" data-slide="13">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="slide-num-badge">Slide 14 • Phân Tích Chênh Lệch</span>
+          <span class="slide-num-badge">Slide 13 • Phân Tích Chênh Lệch</span>
           <h2 class="slide-title">BẢNG GAP ANALYSIS: SỐ LIỆU BÀI BÁO VS THỰC NGHIỆM</h2>
           <span class="slide-subtitle">Bóc tách minh bạch độ chênh lệch hiệu năng và giải trình 4 nguyên nhân khoa học cốt lõi</span>
         </div>
@@ -2545,12 +2447,10 @@ t_latency = (time.perf_counter() - t_start) * 1000.0</pre>
         </div>
       </div>
     </section>
-
-    <!-- ================= SLIDE 15: KIẾN TRÚC ĐỀ XUẤT ================= -->
-    <section class="slide" id="slide-15" data-slide="15">
+<section class="slide" id="slide-14" data-slide="14">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="slide-num-badge">Slide 15 • Đề Xuất Kỹ Thuật</span>
+          <span class="slide-num-badge">Slide 14 • Đề Xuất Kỹ Thuật</span>
           <h2 class="slide-title">KIẾN TRÚC MASTER INTEGRATED PIPELINE ĐỀ XUẤT</h2>
           <span class="slide-subtitle">Kiến trúc module hóa hướng hợp đồng điều phối 3 phân hệ qua FrameRecord v1.0</span>
         </div>
@@ -2564,7 +2464,7 @@ t_latency = (time.perf_counter() - t_start) * 1000.0</pre>
             <div style="width: 100%; height: 310px; display: flex; align-items: center; justify-content: center;">
               <svg viewBox="0 0 520 280" style="width: 100%; height: 100%; font-family: var(--font-mono);">
                 <!-- Camera Ingestion -->
-                <rect x="180" y="10" width="160" height="35" rx="5" fill="rgba(0, 229, 255, 0.15)" stroke="var(--cyan-neon)" stroke-width="1.5"/>
+                <rect x="145" y="10" width="230" height="35" rx="5" fill="rgba(0, 229, 255, 0.15)" stroke="var(--cyan-neon)" stroke-width="1.5"/>
                 <text x="260" y="32" fill="#ffffff" font-size="11" font-weight="700" text-anchor="middle">RGB Camera (720p @ 30 FPS)</text>
 
                 <!-- Fan-out Bus -->
@@ -2633,20 +2533,18 @@ t_latency = (time.perf_counter() - t_start) * 1000.0</pre>
         </div>
       </div>
     </section>
-
-    <!-- ================= SLIDE 16: SO SÁNH ĐỐI ĐẦU ================= -->
-    <section class="slide" id="slide-16" data-slide="16">
+<section class="slide" id="slide-15" data-slide="15">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="slide-num-badge">Slide 16 • Đối Chuẩn Toàn Hệ</span>
-          <h2 class="slide-title">BẢNG ĐỐI ĐẦU TOÀN HỆ THỐNG (BENCHMARK MATRIX)</h2>
+          <span class="slide-num-badge">Slide 15 • Đối Chuẩn Toàn Hệ</span>
+          <h2 class="slide-title">BẢNG SO SÁNH ĐỐI CHỨNG TOÀN HỆ THỐNG (BENCHMARK MATRIX)</h2>
           <span class="slide-subtitle">So sánh Master Integrated Pipeline với các mạng đa nhiệm All-in-One và chuỗi ViT nặng</span>
         </div>
-        <span class="slide-tag">Đối đầu Hệ thống</span>
+        <span class="slide-tag">Đối chứng Hệ thống</span>
       </div>
       <div class="slide-body">
         <div class="grid-2">
-          <!-- Bảng Đối Đầu -->
+          <!-- Bảng So Sánh Đối Chứng -->
           <div class="card" style="justify-content: space-around;">
             <div class="card-title" style="color: var(--cyan-neon);">📊 Ma Trận So Sánh Năng Lực Hệ Thống</div>
             <table class="hud-table" style="width: 100%; font-size: 11.5px;">
@@ -2726,132 +2624,77 @@ t_latency = (time.perf_counter() - t_start) * 1000.0</pre>
       </div>
     </section>
 
-    <!-- ================= SLIDE 17: THẤT BẠI LÀN ĐƯỜNG ================= -->
-    <section class="slide" id="slide-17" data-slide="17">
+    <!-- ================= SLIDE 16: COMPREHENSIVE FAILURE ANALYSIS ================= -->
+    <section class="slide" id="slide-16" data-slide="16">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="slide-num-badge">Slide 17 • Chẩn Đoán Lỗi Thực Tế</span>
-          <h2 class="slide-title">BÁO CÁO THẤT BẠI THỰC TẾ: PHÂN HỆ LÀN ĐƯỜNG</h2>
-          <span class="slide-subtitle">Thẩm định lỗi thực tế trên đường đô thị không vạch sơn thuộc chuỗi KITTI 0000 & 0001</span>
+          <span class="slide-num-badge">Slide 16 • Phân Tích Thất Bại</span>
+          <h2 class="slide-title">BÁO CÁO TOÀN DIỆN CÁC CA THẤT BẠI THỰC TẾ TRÊN 3 PHÂN HỆ</h2>
+          <span class="slide-subtitle">Rà soát trung thực các ca dự đoán sai lệch trên 834 khung hình KITTI Tracking</span>
         </div>
-        <span class="slide-tag">Chẩn đoán Lỗi Làn</span>
+        <span class="slide-tag">Thẩm Định 3 Phân Hệ</span>
       </div>
       <div class="slide-body">
         <div class="grid-2">
-          <!-- Trái: Sơ đồ Mô phỏng Lỗi -->
+          <!-- Left: Subsystem 2 Lane False Anchor Hooking -->
           <div class="card" style="justify-content: space-between;">
-            <div class="card-title" style="color: var(--rose-alert);">⚠️ Lỗi Bắt Nhầm Vỉa Hè Khi Thiếu Vạch Kẻ Đường</div>
-            <div style="width: 100%; height: 300px; display: flex; align-items: center; justify-content: center;">
-              <svg viewBox="0 0 520 270" style="width: 100%; height: 100%; font-family: var(--font-mono);">
-                <polygon points="60,260 200,80 320,80 460,260" fill="rgba(30, 41, 59, 0.5)"/>
-                <line x1="40" y1="80" x2="480" y2="80" stroke="rgba(255,255,255,0.2)" stroke-width="1" stroke-dasharray="4,4"/>
+            <div class="card-title" style="color: var(--rose-alert);">⚠️ Phân Hệ 2: Bắt Nhầm Vỉa Hè Khi Không Có Vạch Sơn</div>
+            <div style="width: 100%; height: 250px; display: flex; align-items: center; justify-content: center;">
+              <svg viewBox="0 0 520 230" style="width: 100%; height: 100%; font-family: var(--font-mono);">
+                <!-- Simulated Roadway -->
+                <polygon points="60,220 200,60 320,60 460,220" fill="rgba(30, 41, 59, 0.5)"/>
+                <line x1="40" y1="60" x2="480" y2="60" stroke="rgba(255,255,255,0.2)" stroke-width="1" stroke-dasharray="4,4"/>
 
-                <!-- Đường làn sai bị bẻ cong vào vỉa hè -->
-                <path d="M 120 260 Q 160 160 80 110" fill="none" stroke="var(--rose-alert)" stroke-width="4"/>
-                <circle cx="80" cy="110" r="6" fill="var(--rose-alert)"/>
-                <text x="70" y="95" fill="var(--rose-alert)" font-size="11" font-weight="700">Làn Bẻ Cong Vào Vỉa Hè / Quầy Báo</text>
+                <!-- Erroneous Curved Lane Line Hooking into Sidewalk -->
+                <path d="M 120 220 Q 160 130 80 85" fill="none" stroke="var(--rose-alert)" stroke-width="4"/>
+                <circle cx="80" cy="85" r="6" fill="var(--rose-alert)"/>
+                <text x="70" y="70" fill="var(--rose-alert)" font-size="11" font-weight="700">Lệch góc vào Vỉa Hè / Quầy Báo</text>
 
-                <!-- Quỹ đạo xe chủ thẳng thực tế -->
-                <path d="M 230 260 L 255 120" fill="none" stroke="var(--cyan-neon)" stroke-width="2" stroke-dasharray="4,4"/>
-                <text x="255" y="110" fill="var(--cyan-neon)" font-size="10" text-anchor="middle">Quỹ Đạo Xe Chủ Thực Tế</text>
+                <!-- True Ego Corridor Path -->
+                <path d="M 230 220 L 255 90" fill="none" stroke="var(--cyan-neon)" stroke-width="2" stroke-dasharray="4,4"/>
+                <text x="255" y="80" fill="var(--cyan-neon)" font-size="10" text-anchor="middle">Hành lang chuẩn của xe chủ</text>
 
-                <!-- Xe đỗ ven đường / quầy báo -->
-                <rect x="50" y="115" width="55" height="40" rx="3" fill="rgba(244, 63, 94, 0.2)" stroke="var(--rose-alert)" stroke-width="1"/>
-                <text x="77" y="138" fill="var(--rose-alert)" font-size="9" text-anchor="middle">Xe Ven Đường</text>
+                <!-- Obstacle: Parked Vehicle -->
+                <rect x="50" y="90" width="55" height="35" rx="3" fill="rgba(244, 63, 94, 0.2)" stroke="var(--rose-alert)" stroke-width="1"/>
+                <text x="77" y="110" fill="var(--rose-alert)" font-size="9" text-anchor="middle">Xe đậu ven đường</text>
               </svg>
             </div>
-            <div style="font-size: 11.5px; color: var(--rose-alert); text-align: center;">
-              Hạn chế V1: Độ tương phản của mép vỉa hè kích hoạt các điểm neo giả khi mặt đường không có sơn kẻ.
+            <div style="font-size: 11.5px; color: var(--rose-alert); line-height: 1.4;">
+              <strong>Thất bại KITTI 0000/0001</strong>: Khi mặt đường không có vạch sơn trắng/vàng, các điểm neo UFLDv2 bắt nhầm mép vỉa hè lát đá và quầy báo ven đường, gây báo lệch làn giả.
             </div>
           </div>
 
-          <!-- Phải: Phân tích Nguyên nhân & Rủi ro -->
+          <!-- Right: Subsystems 1 & 3 Failures -->
           <div class="card" style="justify-content: space-around;">
-            <div class="card-title" style="color: var(--amber-warn);">🔬 Nguyên Nhân Kỹ Thuật & Tác Động An Toàn</div>
-            <ul class="bullet-list" style="font-size: 13.5px;">
-              <li><strong>Triệu Chứng Quan Sát</strong>: Trên mặt đường lát đá đô thị (KITTI 0000/0001), vạch làn dự đoán bị bẻ ngoặt góc 60° đâm thẳng vào vỉa hè, quầy báo và xe đỗ ven đường.</li>
-              <li><strong>Bản Chất Giải Thuật</strong>: Mạng phân loại neo hàng UFLDv2 thiếu cơ chế xác thực hình học song song. Khi thiếu vạch sơn, mạng tự động bắt vào các gờ biên có độ tương phản cao như mép vỉa hè hoặc bóng đổ nhà cửa.</li>
-              <li><strong>Hệ Quả Hệ Thống</strong>: Làm méo mó hành lang di chuyển, kích hoạt cảnh báo lệch làn giả (False LDW) liên tục và làm sai lệch bài toán lọc xe cùng làn.</li>
+            <div class="card-title" style="color: var(--amber-warn);">🚗 Phân Hệ 1 & 3: Nhảy ID Do Chói Đèn & Xe Xa Dần</div>
+            <ul class="bullet-list" style="font-size: 13px;">
+              <li><strong>Phân hệ 1 (Nhảy ID khi đèn pha chói)</strong>: Quầng sáng ban đêm làm méo mó bounding box trong 1-2 khung hình, giảm IoU xuống dưới <code>match_thresh=0.8</code> (<strong>73 lần nhảy ID trên 834 frames KITTI</strong>).</li>
+              <li><strong>Phân hệ 3 (Xe phía trước xa dần)</strong>: Khi xe trước chạy nhanh hơn xe chủ ($v_z \le 0$), công thức đạo hàm hữu hạn bị chia cho số âm hoặc gần bằng 0, làm nổ số đo thời gian TTC.</li>
+              <li><strong>Giải pháp chuẩn hóa ISO 15623</strong>: Khóa trạng thái an toàn: tự động gán <code>TTC = null</code> kèm mã định danh <code>NON_CLOSING_OBJECT</code> khi $v_z \le 0.1\text{ m/s}$.</li>
             </ul>
             <div class="metric-box">
               <div class="metric-item">
-                <div class="metric-val">100%</div>
-                <div class="metric-lbl">Đo Trên Video Thật</div>
+                <div class="metric-val">Mép vỉa hè</div>
+                <div class="metric-lbl">Phân hệ 2 Bắt nhầm</div>
               </div>
               <div class="metric-item">
-                <div class="metric-val">Mép Vỉa Hè</div>
-                <div class="metric-lbl">Nguồn Nhiễu Điểm Neo</div>
+                <div class="metric-val">73 lần</div>
+                <div class="metric-lbl">Phân hệ 1 Nhảy ID</div>
               </div>
-              <div class="metric-item">
-                <div class="metric-val">Không Che Giấu</div>
-                <div class="metric-lbl">Liêm Chính Học Thuật</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= SLIDE 18: THẤT BẠI TRACK & DEPTH ================= -->
-    <section class="slide" id="slide-18" data-slide="18">
-      <div class="slide-header">
-        <div class="slide-title-wrap">
-          <span class="slide-num-badge">Slide 18 • Chẩn Đoán Lỗi Thực Tế</span>
-          <h2 class="slide-title">BÁO CÁO THẤT BẠI PHÂN HỆ 1 & PHÂN HỆ 3</h2>
-          <span class="slide-subtitle">Chẩn đoán hiện tượng nhảy ID do chói đèn ban đêm và xử lý xe xa dần trong tính toán TTC</span>
-        </div>
-        <span class="slide-tag">Lỗi Bám Vết & TTC</span>
-      </div>
-      <div class="slide-body">
-        <div class="grid-2">
-          <!-- Trái: Lỗi Nhảy ID do Chói đèn -->
-          <div class="card" style="justify-content: space-around;">
-            <div class="card-title" style="color: var(--emerald-safe);">🚗 Phân hệ 1: Nhảy ID Do Chói Đèn Pha Ban Đêm</div>
-            <ul class="bullet-list" style="font-size: 13.5px;">
-              <li><strong>Chói Đèn Ngược Chiều</strong>: Vùng lóa quang học từ đèn pha xe đối diện làm co hẹp hộp bounding box theo phương ngang từ 15-30% trong 1 đến 2 frames.</li>
-              <li><strong>Mất Liên Kết Gán Ghép</strong>: Độ trùng khớp IoU không gian giữa box bị co và dự đoán Kalman rơi xuống dưới ngưỡng `match_thresh = 0.8`, kích hoạt <strong>73 lần nhảy ID trên 834 frames KITTI</strong>.</li>
-              <li><strong>Tác Động Động Học</strong>: Khi bị nhảy ID, quỹ đạo thời gian bị đặt lại từ đầu, làm gián đoạn bộ đệm vận tốc.</li>
-            </ul>
-            <div class="metric-box">
-              <div class="metric-item">
-                <div class="metric-val">73 Lần</div>
-                <div class="metric-lbl">Tổng Nhảy ID / 834 Frames</div>
-              </div>
-              <div class="metric-item">
-                <div class="metric-val">0.30</div>
-                <div class="metric-lbl">Ngưỡng ByteTrack Tối Ưu</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Phải: Lỗi TTC Xe Xa Dần -->
-          <div class="card" style="justify-content: space-around;">
-            <div class="card-title" style="color: var(--amber-warn);">📏 Phân hệ 3: Xử Lý Trạng Thái Xe Không Tiếp Cận (TTC)</div>
-            <ul class="bullet-list" style="font-size: 13.5px;">
-              <li><strong>Hiện Tượng Xe Xa Dần</strong>: Khi xe phía trước tăng tốc chạy xa dần ($v_z \le 0$) hoặc chạy đều cùng vận tốc, công thức vật lý $TTC = Z / v_z$ sẽ mang giá trị âm hoặc phân kỳ tiến tới vô cùng.</li>
-              <li><strong>Nguy Cơ Chia Cho Số Gần 0</strong>: Đạo hàm sai phân thô sơ sẽ sinh ra các bước nhảy cực đại bất thường, kích hoạt phanh gấp ảo.</li>
-              <li><strong>Chuẩn Hóa Theo ISO 15623</strong>: Khóa trạng thái an toàn: gán `TTC = null` kèm mã lý do chuẩn hóa `NON_CLOSING_OBJECT` khi $v_z \le 0.1	ext{ m/s}$.</li>
-            </ul>
-            <div class="metric-box">
               <div class="metric-item">
                 <div class="metric-val">TTC = null</div>
-                <div class="metric-lbl">Trạng Thái Xe Xa Dần</div>
-              </div>
-              <div class="metric-item">
-                <div class="metric-val">ISO 15623</div>
-                <div class="metric-lbl">Chuẩn Hóa An Toàn</div>
+                <div class="metric-lbl">Phân hệ 3 ISO 15623</div>
               </div>
             </div>
           </div>
         </div>
       </div>
     </section>
-
-    <!-- ================= SLIDE 19: GIẢI PHÁP V2 LÀN ĐƯỜNG ================= -->
-    <section class="slide" id="slide-19" data-slide="19">
+    
+<section class="slide" id="slide-17" data-slide="17">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="slide-num-badge">Slide 19 • Đề Xuất Kỹ Thuật V2</span>
+          <span class="slide-num-badge">Slide 17 • Đề Xuất Kỹ Thuật V2</span>
           <h2 class="slide-title">GIẢI PHÁP KỸ THUẬT V2 CHO PHÂN HỆ LÀN ĐƯỜNG</h2>
           <span class="slide-subtitle">Chế độ Chờ Standby Mode (ISO 17361) và Hành lang Xe Chủ Đô thị thẳng tâm camera</span>
         </div>
@@ -2889,9 +2732,9 @@ t_latency = (time.perf_counter() - t_start) * 1000.0</pre>
             <ul class="bullet-list" style="font-size: 13.5px;">
               <li><strong>Máy Trạng Thái Chế Độ Chờ Tự Động</strong>: Khi vạch sơn mờ hoặc biến mất, bộ ước lượng làn đường chuyển mượt sang chế độ Chờ (Standby) thay vì cưỡng ép vẽ đường sai lệch.</li>
               <li><strong>Hành Lang Xe Chủ Đô Thị (Unmarked Urban Corridor)</strong>: Khóa dải dẫn hướng an toàn rộng 2.20m (chiều rộng thân xe 1.85m + 0.35m khoảng đệm) thẳng theo điểm chính quang học ($c_u$) của camera:
-                $$x_{	ext{left}} = c_u - rac{W_{	ext{corridor}} \cdot f_x}{2 \cdot Z}, \quad x_{	ext{right}} = c_u + rac{W_{	ext{corridor}} \cdot f_x}{2 \cdot Z}$$
+                $$x_{\text{left}} = c_u - \frac{W_{\text{corridor}} \cdot f_x}{2 \cdot Z}, \quad x_{\text{right}} = c_u + \frac{W_{\text{corridor}} \cdot f_x}{2 \cdot Z}$$
               </li>
-              <li><strong>Làm Mịn B-Spline + EMA</strong>: Thuật toán B-Spline triệt tiêu hơn 70% độ rung giật ngang giữa các khung hình liên tiếp với thời gian phụ trội chỉ $0.15 - 0.22	ext{ ms}$.</li>
+              <li><strong>Làm Mịn B-Spline + EMA</strong>: Thuật toán B-Spline triệt tiêu hơn 70% độ rung giật ngang giữa các khung hình liên tiếp với thời gian phụ trội chỉ $0.15 - 0.22\text{ ms}$.</li>
             </ul>
             <div class="metric-box">
               <div class="metric-item">
@@ -2911,12 +2754,10 @@ t_latency = (time.perf_counter() - t_start) * 1000.0</pre>
         </div>
       </div>
     </section>
-
-    <!-- ================= SLIDE 20: GIẢI PHÁP V2 ĐỘ SÂU & TTC ================= -->
-    <section class="slide" id="slide-20" data-slide="20">
+<section class="slide" id="slide-18" data-slide="18">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="slide-num-badge">Slide 20 • Đề Xuất Kỹ Thuật V2</span>
+          <span class="slide-num-badge">Slide 18 • Đề Xuất Kỹ Thuật V2</span>
           <h2 class="slide-title">GIẢI PHÁP KỸ THUẬT V2 CHO ĐỘ SÂU & TTC</h2>
           <span class="slide-subtitle">Co ngót thích nghi ROI 20%, đối chuẩn LiDAR 64 tia và Bộ lọc Kalman CV 1D ràng buộc vật lý</span>
         </div>
@@ -2957,10 +2798,10 @@ t_latency = (time.perf_counter() - t_start) * 1000.0</pre>
             <div class="card-title" style="color: var(--emerald-safe);">🔬 Các Trụ Cột Đột Phá Động Học</div>
             <ul class="bullet-list" style="font-size: 13.5px;">
               <li><strong>Hiệu Chuẩn Tuyến Tính Đối Chuẩn LiDAR 64 Tia</strong>: Hàm hồi quy thực nghiệm đối soát trên 4.294 cặp điểm đo Velodyne:
-                $$Z_{	ext{calib}} = 0.982 \cdot Z_{	ext{pred}} + 0.147 \quad (	ext{MAE} = 0.671	ext{m}, 2.35\%)$$
+                $$Z_{\text{calib}} = 0.982 \cdot Z_{\text{pred}} + 0.147 \quad (\text{MAE} = 0.671\text{ m}, 2.35\%)$$
               </li>
-              <li><strong>Bộ Lọc Kalman CV 1D Thích Nghi</strong>: Ma trận hiệp phương sai đo lường $R(z)$ thích nghi theo cự ly: khi $z < 15	ext{m}$ ($R pprox 0.05$, tin camera); khi $z > 40	ext{m}$ ($R pprox 3.39$, tin quán tính động học).</li>
-              <li><strong>Ràng Buộc Gia Tốc Vật Lý & Bảo Toàn Quán Tính</strong>: Giới hạn gia tốc ô tô ($|a| \le 6.0	ext{ m/s}^2$) cùng cơ chế giữ trạng thái 1-3 khung hình (Inertial Coasting) khi xe chạy đều.</li>
+              <li><strong>Bộ Lọc Kalman CV 1D Thích Nghi</strong>: Ma trận hiệp phương sai đo lường $R(z)$ thích nghi theo cự ly: khi $z < 15\text{ m}$ ($R \approx 0.05$, tin camera); khi $z > 40\text{ m}$ ($R \approx 3.39$, tin quán tính động học).</li>
+              <li><strong>Ràng Buộc Gia Tốc Vật Lý & Bảo Toàn Quán Tính</strong>: Giới hạn gia tốc ô tô ($|a| \le 6.0\text{ m/s}^2$) cùng cơ chế giữ trạng thái 1-3 khung hình (Inertial Coasting) khi xe chạy đều.</li>
             </ul>
             <div class="metric-box">
               <div class="metric-item">
@@ -2980,12 +2821,10 @@ t_latency = (time.perf_counter() - t_start) * 1000.0</pre>
         </div>
       </div>
     </section>
-
-    <!-- ================= SLIDE 21: ABLATION BYTETRACK ================= -->
-    <section class="slide" id="slide-21" data-slide="21">
+<section class="slide" id="slide-19" data-slide="19">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="slide-num-badge">Slide 21 • Nghiên Cứu Bóc Tách (TR-10)</span>
+          <span class="slide-num-badge">Slide 19 • Nghiên Cứu Bóc Tách (TR-10)</span>
           <h2 class="slide-title">ABLATION STUDY 1: NGƯỠNG GHÉP NỐI BYTETRACK</h2>
           <span class="slide-subtitle">Khảo sát sự đánh đổi định lượng giữa số lần nhảy ID và vết bám giả trên 834 khung hình KITTI</span>
         </div>
@@ -3075,12 +2914,10 @@ t_latency = (time.perf_counter() - t_start) * 1000.0</pre>
         </div>
       </div>
     </section>
-
-    <!-- ================= SLIDE 22: ABLATION TTC ================= -->
-    <section class="slide" id="slide-22" data-slide="22">
+<section class="slide" id="slide-20" data-slide="20">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="slide-num-badge">Slide 22 • Nghiên Cứu Bóc Tách (KH-08)</span>
+          <span class="slide-num-badge">Slide 20 • Nghiên Cứu Bóc Tách (KH-08)</span>
           <h2 class="slide-title">ABLATION STUDY 3: MA TRẬN 12 TỔ HỢP ĐẠO HÀM TTC</h2>
           <span class="slide-subtitle">So sánh 3 mô hình độ sâu x 4 thuật toán vận tốc khẳng định ưu thế vượt trội của Theil-Sen</span>
         </div>
@@ -3171,167 +3008,81 @@ t_latency = (time.perf_counter() - t_start) * 1000.0</pre>
       </div>
     </section>
 
-    <!-- ================= SLIDE 23: KIẾN TRÚC 2 PHA ================= -->
-    <section class="slide" id="slide-23" data-slide="23">
+    <!-- ================= SLIDE 21: DECOUPLED REPLAY & HUD VERIFICATION ================= -->
+    <section class="slide" id="slide-21" data-slide="21">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="slide-num-badge">Slide 23 • Kiến Trúc Thực Nghiệm</span>
-          <h2 class="slide-title">KIẾN TRÚC REPLAY TÍCH HỢP 2 PHA ĐỘC LẬP</h2>
-          <span class="slide-subtitle">Tách rời pha suy luận Deep Learning thuần GPU khỏi luồng vẽ giao diện CPU bất đồng bộ</span>
+          <span class="slide-num-badge">Slide 21 • Kiến Trúc & Replay</span>
+          <h2 class="slide-title">KIẾN TRÚC REPLAY 2 PHA ĐỘC LẬP & MINH CHỨNG TRỰC QUAN HUD BUỒNG LÁI (834F)</h2>
+          <span class="slide-subtitle">Bóc tách độ trễ AI GPU thuần (30.27 ms) và xác thực toàn vẹn 834 khung hình KITTI 0000, 0001, 0002</span>
         </div>
-        <span class="slide-tag">Thiết kế 2 Pha</span>
+        <span class="slide-tag">Replay 2 Pha Tách Rời</span>
       </div>
       <div class="slide-body">
         <div class="grid-2">
-          <!-- Sơ đồ 2 Pha SVG -->
+          <!-- Left: Decoupled 2-Stage Architecture -->
           <div class="card" style="justify-content: space-between;">
-            <div class="card-title" style="color: var(--cyan-neon);">⚡ Sơ Đồ Quy Trình Tách Rời 2 Pha Hoàn Chỉnh</div>
-            <div style="width: 100%; height: 300px; display: flex; align-items: center; justify-content: center;">
-              <svg viewBox="0 0 520 270" style="width: 100%; height: 100%; font-family: var(--font-mono);">
-                <!-- Khung Pha 1 -->
-                <rect x="20" y="20" width="480" height="105" rx="8" fill="rgba(16, 185, 129, 0.08)" stroke="var(--emerald-safe)" stroke-width="1.5"/>
-                <text x="35" y="42" fill="var(--emerald-safe)" font-size="12" font-weight="700">PHA 1: AI PERCEPTION THUẦN GPU (GPU-BOUND)</text>
-                <text x="35" y="62" fill="#ffffff" font-size="10.5">• YOLOv10s + ByteTrack + UFLDv2-R18 + DAv2 Metric + Risk Engine</text>
-                <text x="35" y="80" fill="var(--cyan-neon)" font-size="10.5">• Đồng bộ CUDA Stream • Khóa xung P0 • Xuất FrameRecord JSONL</text>
-                <text x="35" y="102" fill="var(--emerald-safe)" font-size="12" font-weight="700">Độ Trễ AI GPU Thuần: 30.27 ms (33.0 FPS)</text>
+            <div class="card-title" style="color: var(--cyan-neon);">⚡ Quy Trình Xử Lý 2 Pha Tách Rời Độc Lập</div>
+            <div style="width: 100%; height: 260px; display: flex; align-items: center; justify-content: center;">
+              <svg viewBox="0 0 520 230" style="width: 100%; height: 100%; font-family: var(--font-mono);">
+                <!-- Phase 1 Container -->
+                <rect x="20" y="15" width="480" height="95" rx="8" fill="rgba(16, 185, 129, 0.08)" stroke="var(--emerald-safe)" stroke-width="1.5"/>
+                <text x="35" y="38" fill="var(--emerald-safe)" font-size="12" font-weight="700">PHA 1: SUY LUẬN AI GPU THUẦN (GPU BOUND)</text>
+                <text x="35" y="58" fill="#ffffff" font-size="10.5">• YOLOv10s + ByteTrack + UFLDv2-R18 + DAv2 Metric + Risk Engine</text>
+                <text x="35" y="76" fill="var(--cyan-neon)" font-size="10.5">• Đồng bộ CUDA Stream • Khóa P-State P0 • Xuất FrameRecord JSONL</text>
+                <text x="35" y="96" fill="var(--emerald-safe)" font-size="12" font-weight="700">Độ trễ AI E2E thực tế: 30.27 ms (33.0 FPS)</text>
 
-                <!-- Mũi tên kết nối -->
-                <line x1="260" y1="125" x2="260" y2="155" stroke="var(--cyan-neon)" stroke-width="2"/>
-                <polygon points="255,155 260,165 265,155" fill="var(--cyan-neon)"/>
-                <text x="270" y="145" fill="var(--text-sub)" font-size="9">Dữ liệu JSONL Cấu trúc</text>
+                <!-- Connector Arrow -->
+                <line x1="260" y1="110" x2="260" y2="135" stroke="var(--cyan-neon)" stroke-width="2"/>
+                <polygon points="255,135 260,145 265,135" fill="var(--cyan-neon)"/>
+                <text x="270" y="128" fill="var(--text-sub)" font-size="9">Tệp Dữ Liệu Cấu Trúc JSONL</text>
 
-                <!-- Khung Pha 2 -->
-                <rect x="20" y="165" width="480" height="85" rx="8" fill="rgba(56, 189, 248, 0.08)" stroke="var(--blue-accent)" stroke-width="1.5"/>
-                <text x="35" y="187" fill="#38bdf8" font-size="12" font-weight="700">PHA 2: RENDER GIAO DIỆN HUD BẤT ĐỒNG BỘ (CPU-BOUND)</text>
-                <text x="35" y="207" fill="#ffffff" font-size="10.5">• Đọc lại metadata JSONL • Vẽ BBox 3D, Hành lang Neon & Telemetry</text>
-                <text x="35" y="227" fill="var(--text-muted)" font-size="10.5">• Mã hóa tệp video MP4 độc lập (Độ trễ CPU 15.2 ms phụ trội)</text>
+                <!-- Phase 2 Container -->
+                <rect x="20" y="145" width="480" height="75" rx="8" fill="rgba(56, 189, 248, 0.08)" stroke="var(--blue-accent)" stroke-width="1.5"/>
+                <text x="35" y="167" fill="#38bdf8" font-size="12" font-weight="700">PHA 2: RENDER HUD GIAO DIỆN BẤT ĐỒNG BỘ (CPU BOUND)</text>
+                <text x="35" y="187" fill="#ffffff" font-size="10.5">• Vẽ hộp 3D, hành lang xe chủ neon và thông số đo lường</text>
+                <text x="35" y="205" fill="var(--text-muted)" font-size="10.5">• Render video MP4 demo không làm méo mó bộ đếm giờ GPU (15.2 ms CPU)</text>
               </svg>
+            </div>
+            <div style="font-size: 11.5px; color: var(--emerald-safe); line-height: 1.4;">
+              <strong>Tính Chuẩn Mực</strong>: Loại bỏ hoàn toàn thời gian ghi video CPU ra khỏi phép đo tốc độ mạng nơ-ron sâu.
             </div>
           </div>
 
-          <!-- Nhận định Học thuật -->
+          <!-- Right: Visual HUD Cockpit Replay -->
           <div class="card" style="justify-content: space-around;">
-            <div class="card-title" style="color: var(--purple-accent);">🔬 Ý Nghĩa Khoa Học Của Cơ Chế Tách Rời</div>
-            <ul class="bullet-list" style="font-size: 13.5px;">
-              <li><strong>Triệt Tiêu Xuyên Nhiễu Đo Đạc</strong>: Các script demo thông thường thường lồng ghép lệnh `cv2.imshow()` và mã hóa video vào luồng suy luận, làm méo mó độ trễ thêm 10-25 ms.</li>
-              <li><strong>Minh Bạch Trên Dải Banner HUD</strong>:
-                <br>• `AI Pipeline E2E Latency: 30.27 ms (33.0 FPS)`
-                <br>• `Display / Render: 15.2 ms (CPU Async)`
+            <div class="card-title" style="color: var(--purple-accent);">🚗 Giao Diện HUD Buồng Lái Thực Tế (834 Khung Hình)</div>
+            <ul class="bullet-list" style="font-size: 13px;">
+              <li><strong>Toàn Vẹn Dữ Liệu Thời Gian</strong>: Kiểm thử trên 100% khung hình thật: Chuỗi 0000 (154f), Chuỗi 0001 (447f), Chuỗi 0002 (233f).</li>
+              <li><strong>Minh Bạch Trên Banner HUD</strong>:
+                <br>• <code>AI Pipeline E2E Latency: 30.27 ms (33.0 FPS)</code>
+                <br>• <code>Display / Render: 15.2 ms (CPU Async)</code>
               </li>
-              <li><strong>Đảm Bảo Khả Năng Kích Hoạt An Toàn</strong>: Bộ điều khiển phanh ô tô nhận gói tin cảnh báo trong đúng 30.27 ms, hoàn toàn đáp ứng trần thời gian thực 33.3 ms theo chuẩn ISO 15623.</li>
+              <li><strong>Tuân Thủ Chuẩn An Toàn Xe Hơi</strong>: Xuất trọn bộ hợp đồng bất biến <code>FrameRecord</code> v1.0, đáp ứng trọn vẹn ngân sách độ trễ ISO 15623 (&le; 33.3 ms).</li>
             </ul>
             <div class="metric-box">
               <div class="metric-item">
+                <div class="metric-val">834 / 834</div>
+                <div class="metric-lbl">Khung hình Replay</div>
+              </div>
+              <div class="metric-item">
                 <div class="metric-val">30.27 ms</div>
-                <div class="metric-lbl">Trễ Thuần GPU AI</div>
+                <div class="metric-lbl">Độ trễ AI GPU</div>
               </div>
               <div class="metric-item">
-                <div class="metric-val">15.2 ms</div>
-                <div class="metric-lbl">Trễ Vẽ HUD CPU</div>
-              </div>
-              <div class="metric-item">
-                <div class="metric-val">Zero Méo Mó</div>
-                <div class="metric-lbl">Chuẩn Đo Khoa Học</div>
+                <div class="metric-val">33.0 FPS</div>
+                <div class="metric-lbl">Tốc độ (&ge;30 FPS)</div>
               </div>
             </div>
           </div>
         </div>
       </div>
     </section>
-
-    <!-- ================= SLIDE 24: MINH CHỨNG VISUAL REPLAY ================= -->
-    <section class="slide" id="slide-24" data-slide="24">
+    
+<section class="slide" id="slide-22" data-slide="22">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="slide-num-badge">Slide 24 • Thực Nghiệm Replay</span>
-          <h2 class="slide-title">MINH CHỨNG TÁI HIỆN VISUAL REPLAY KITTI (834F)</h2>
-          <span class="slide-subtitle">Đánh giá chuỗi thời gian liên tục 834 khung hình trên các Sequence 0000, 0001 và 0002</span>
-        </div>
-        <span class="slide-tag">Kiểm chứng Replay</span>
-      </div>
-      <div class="slide-body">
-        <div class="grid-2">
-          <!-- Mô Phỏng Giao Diện Buồng Lái HUD -->
-          <div class="card" style="justify-content: space-between;">
-            <div class="card-title" style="color: var(--cyan-neon);">🎬 Dải Banner Buồng Lái & Bảng Đo Đạc Telemetry</div>
-            <div style="width: 100%; height: 300px; display: flex; flex-direction: column; justify-content: space-between; background: rgba(5, 8, 17, 0.95); border: 1.5px solid var(--cyan-neon); border-radius: 8px; padding: 12px; font-family: var(--font-mono);">
-              <!-- Banner Trên -->
-              <div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(0, 229, 255, 0.3); padding-bottom: 6px;">
-                <span style="color: var(--cyan-neon); font-weight: 700;">KITTI SEQ: 0001 [FRAME 0244 / 0447]</span>
-                <span style="color: var(--emerald-safe); font-weight: 700;">AI LATENCY: 30.27 ms (33.0 FPS)</span>
-              </div>
-
-              <!-- Trung Tâm Mô Phỏng -->
-              <div style="text-align: center; margin: auto;">
-                <div style="font-size: 14px; color: #ffffff; font-weight: 700; margin-bottom: 4px;">HÀNH LANG XE CHỦ AN TOÀN ĐANG KÍCH HOẠT</div>
-                <div style="display: flex; gap: 8px; justify-content: center;">
-                  <span class="badge-code">XE DẪN ĐẦU #12: Z = 14.8m</span>
-                  <span class="badge-code">V_Z = 1.82 m/s</span>
-                  <span class="badge-code" style="color: var(--rose-alert); border-color: var(--rose-alert);">TTC = 8.13s [AN TOÀN]</span>
-                </div>
-              </div>
-
-              <!-- Dải Trạng Thái Dưới -->
-              <div style="display: flex; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 6px; font-size: 11px;">
-                <span style="color: var(--text-sub);">UI ASYNC RENDER: 15.2 ms</span>
-                <span style="color: var(--purple-accent);">HỢP ĐỒNG: FrameRecord v1.0</span>
-                <span style="color: var(--emerald-safe);">TRẠNG THÁI FCW: AN TOÀN</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Bảng Chi Tiết Chuỗi Replay -->
-          <div class="card" style="justify-content: space-around;">
-            <div class="card-title" style="color: var(--blue-accent);">📊 Ma Trận Đánh Giá Replay Trên 3 Chuỗi KITTI</div>
-            <table class="hud-table" style="width: 100%; font-size: 11.5px;">
-              <thead>
-                <tr>
-                  <th>Chuỗi Video</th>
-                  <th>Số Khung Hình</th>
-                  <th>Bối Cảnh Di Chuyển</th>
-                  <th>Trạng Thái Xe Phía Trước</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Sequence 0000</td>
-                  <td>154 frames</td>
-                  <td>Đường phố hẹp, cua rẽ chướng ngại</td>
-                  <td>Cự ly biến động (8m - 32m)</td>
-                </tr>
-                <tr>
-                  <td>Sequence 0001</td>
-                  <td>447 frames</td>
-                  <td>Ngã tư đô thị đông phương tiện</td>
-                  <td>Che khuất liên tục (4m - 48m)</td>
-                </tr>
-                <tr>
-                  <td>Sequence 0002</td>
-                  <td>233 frames</td>
-                  <td>Đường cao tốc ngoại ô tốc độ cao</td>
-                  <td>Bám đuôi ổn định (22m - 65m)</td>
-                </tr>
-                <tr style="background: rgba(0, 229, 255, 0.12); font-weight: 700;">
-                  <td style="color: var(--cyan-neon);">TỔNG CỘNG</td>
-                  <td style="color: var(--emerald-safe);">834 frames</td>
-                  <td style="color: var(--cyan-neon);">Toàn vẹn 100% thời lượng</td>
-                  <td style="color: var(--emerald-safe);">Không rớt khung hình</td>
-                </tr>
-              </tbody>
-            </table>
-            <div style="font-size: 12.5px; color: var(--text-muted); line-height: 1.45;">
-              Chứng minh tính ổn định bám vết và khả năng ước lượng cự ly liên tục không ngắt quãng trong mọi điều kiện ánh sáng và mật độ giao thông.
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= SLIDE 25: LAN TRUYỀN SAI SỐ ================= -->
-    <section class="slide" id="slide-25" data-slide="25">
-      <div class="slide-header">
-        <div class="slide-title-wrap">
-          <span class="slide-num-badge">Slide 25 • Mô Hình Hóa Toán Học</span>
+          <span class="slide-num-badge">Slide 22 • Mô Hình Hóa Toán Học</span>
           <h2 class="slide-title">LAN TRUYỀN SAI SỐ TOÀN HỆ THỐNG (ERROR PROPAGATION)</h2>
           <span class="slide-subtitle">Mô hình hóa định lượng cơ chế dập tắt sai số từ dao động hộp qua trung vị độ sâu đến TTC</span>
         </div>
@@ -3339,40 +3090,57 @@ t_latency = (time.perf_counter() - t_start) * 1000.0</pre>
       </div>
       <div class="slide-body">
         <div class="grid-2">
-          <!-- Sơ đồ Chuỗi Lan Truyền SVG -->
+          <!-- Sơ đồ Chuỗi Lan Truyền -->
           <div class="card" style="justify-content: space-between;">
             <div class="card-title" style="color: var(--purple-accent);">⛓️ Chuỗi Bất Định Nối Tầng & Cơ Chế Giảm Chấn</div>
-            <div style="width: 100%; height: 300px; display: flex; align-items: center; justify-content: center;">
-              <svg viewBox="0 0 520 270" style="width: 100%; height: 100%; font-family: var(--font-mono);">
-                <!-- Tầng 1 -->
-                <rect x="20" y="20" width="480" height="45" rx="6" fill="rgba(56, 189, 248, 0.1)" stroke="#38bdf8" stroke-width="1.5"/>
-                <text x="35" y="40" fill="#38bdf8" font-size="11" font-weight="700">TẦNG 1: DAO ĐỘNG RUNG LẮC HỘP DETECTOR 2D</text>
-                <text x="35" y="55" fill="#ffffff" font-size="10">Nhiễu Biên Hộp: &sigma;_bbox &plusmn; 2.1 px &bull; Được làm mượt qua Kalman ByteTrack</text>
+            <div style="display: flex; flex-direction: column; justify-content: space-between; flex: 1; padding: 6px 0; gap: 4px;">
+              <!-- Tầng 1 -->
+              <div style="background: rgba(56, 189, 248, 0.08); border: 1.5px solid #38bdf8; border-radius: 6px; padding: 8px 14px;">
+                <div style="color: #38bdf8; font-size: 13.5px; font-weight: 700;">TẦNG 1: DAO ĐỘNG RUNG LẮC HỘP DETECTOR 2D</div>
+                <div style="color: #e2e8f0; font-size: 12.5px; margin-top: 3px;">Nhiễu Biên Hộp: &sigma;_bbox &plusmn; 2.1 px &bull; Được làm mượt qua Kalman ByteTrack</div>
+              </div>
 
-                <!-- Mũi tên 1 -->
-                <line x1="260" y1="65" x2="260" y2="85" stroke="var(--cyan-neon)" stroke-width="2"/>
+              <!-- Mũi tên 1 -->
+              <div style="display: flex; justify-content: center; align-items: center; height: 16px;">
+                <svg width="24" height="16" viewBox="0 0 24 16">
+                  <line x1="12" y1="0" x2="12" y2="9" stroke="var(--cyan-neon)" stroke-width="2.5"/>
+                  <polygon points="7,9 17,9 12,16" fill="var(--cyan-neon)"/>
+                </svg>
+              </div>
 
-                <!-- Tầng 2 -->
-                <rect x="20" y="85" width="480" height="45" rx="6" fill="rgba(245, 158, 11, 0.1)" stroke="var(--amber-warn)" stroke-width="1.5"/>
-                <text x="35" y="105" fill="var(--amber-warn)" font-size="11" font-weight="700">TẦNG 2: TRÍCH XUẤT ĐỘ SÂU ĐƠN ẢNH METRIC</text>
-                <text x="35" y="120" fill="#ffffff" font-size="10">Độ Lệch Cự Ly: &sigma;_Z &plusmn; 0.35m (ở 30m) &bull; Dập tắt nhờ Co ngót thích nghi ROI 20%</text>
+              <!-- Tầng 2 -->
+              <div style="background: rgba(245, 158, 11, 0.08); border: 1.5px solid var(--amber-warn); border-radius: 6px; padding: 8px 14px;">
+                <div style="color: var(--amber-warn); font-size: 13.5px; font-weight: 700;">TẦNG 2: TRÍCH XUẤT ĐỘ SÂU ĐƠN ẢNH METRIC</div>
+                <div style="color: #e2e8f0; font-size: 12.5px; margin-top: 3px;">Độ Lệch Cự Ly: &sigma;_Z &plusmn; 0.35m (ở 30m) &bull; Dập tắt nhờ Co ngót thích nghi ROI 20%</div>
+              </div>
 
-                <!-- Mũi tên 2 -->
-                <line x1="260" y1="130" x2="260" y2="150" stroke="var(--cyan-neon)" stroke-width="2"/>
+              <!-- Mũi tên 2 -->
+              <div style="display: flex; justify-content: center; align-items: center; height: 16px;">
+                <svg width="24" height="16" viewBox="0 0 24 16">
+                  <line x1="12" y1="0" x2="12" y2="9" stroke="var(--cyan-neon)" stroke-width="2.5"/>
+                  <polygon points="7,9 17,9 12,16" fill="var(--cyan-neon)"/>
+                </svg>
+              </div>
 
-                <!-- Tầng 3 -->
-                <rect x="20" y="150" width="480" height="45" rx="6" fill="rgba(168, 85, 247, 0.1)" stroke="var(--purple-accent)" stroke-width="1.5"/>
-                <text x="35" y="170" fill="var(--purple-accent)" font-size="11" font-weight="700">TẦNG 3: ƯỚC LƯỢNG VẬN TỐC TIẾP CẬN V_Z</text>
-                <text x="35" y="185" fill="#ffffff" font-size="10">Sai Số Vận Tốc: &sigma;_v &plusmn; 0.21 m/s &bull; Dập tắt bằng Hồi quy trung vị Theil-Sen Robust</text>
+              <!-- Tầng 3 -->
+              <div style="background: rgba(168, 85, 247, 0.08); border: 1.5px solid var(--purple-accent); border-radius: 6px; padding: 8px 14px;">
+                <div style="color: var(--purple-accent); font-size: 13.5px; font-weight: 700;">TẦNG 3: ƯỚC LƯỢNG VẬN TỐC TIẾP CẬN V_Z</div>
+                <div style="color: #e2e8f0; font-size: 12.5px; margin-top: 3px;">Sai Số Vận Tốc: &sigma;_v &plusmn; 0.21 m/s &bull; Dập tắt bằng Hồi quy trung vị Theil-Sen Robust</div>
+              </div>
 
-                <!-- Mũi tên 3 -->
-                <line x1="260" y1="195" x2="260" y2="215" stroke="var(--cyan-neon)" stroke-width="2"/>
+              <!-- Mũi tên 3 -->
+              <div style="display: flex; justify-content: center; align-items: center; height: 16px;">
+                <svg width="24" height="16" viewBox="0 0 24 16">
+                  <line x1="12" y1="0" x2="12" y2="9" stroke="var(--cyan-neon)" stroke-width="2.5"/>
+                  <polygon points="7,9 17,9 12,16" fill="var(--cyan-neon)"/>
+                </svg>
+              </div>
 
-                <!-- Tầng 4 -->
-                <rect x="20" y="215" width="480" height="45" rx="6" fill="rgba(16, 185, 129, 0.12)" stroke="var(--emerald-safe)" stroke-width="1.5"/>
-                <text x="35" y="235" fill="var(--emerald-safe)" font-size="11" font-weight="700">TẦNG 4: PHÁN QUYẾT AN TOÀN THỜI GIAN VA CHẠM (TTC)</text>
-                <text x="35" y="250" fill="var(--cyan-neon)" font-size="10.5" font-weight="700">Biên Bất Định Cuối: &Delta;TTC &le; 0.05 s &bull; Ổn định cảnh báo, không kích hoạt phanh ảo</text>
-              </svg>
+              <!-- Tầng 4 -->
+              <div style="background: rgba(16, 185, 129, 0.1); border: 1.5px solid var(--emerald-safe); border-radius: 6px; padding: 8px 14px;">
+                <div style="color: var(--emerald-safe); font-size: 13.5px; font-weight: 700;">TẦNG 4: PHÁN QUYẾT AN TOÀN THỜI GIAN VA CHẠM (TTC)</div>
+                <div style="color: var(--cyan-neon); font-size: 12.5px; font-weight: 600; margin-top: 3px;">Biên Bất Định Cuối: &Delta;TTC &le; 0.05 s &bull; Ổn định cảnh báo, không kích hoạt phanh ảo</div>
+              </div>
             </div>
           </div>
 
@@ -3380,12 +3148,12 @@ t_latency = (time.perf_counter() - t_start) * 1000.0</pre>
           <div class="card" style="justify-content: space-around;">
             <div class="card-title" style="color: var(--cyan-neon);">🔬 Chứng Minh Cơ Chế Giảm Chấn Sai Số</div>
             <ul class="bullet-list" style="font-size: 13.5px;">
-              <li><strong>Mối Đe Dọa Khuếch Đại</strong>: Trong giải thuật thô sơ, phép tính đạo hàm số $rac{\Delta Z}{\Delta t}$ sẽ phóng đại nhiễu pixel biên thành sai số vận tốc khổng lồ $\pm 4.0	ext{ m/s}$.</li>
+              <li><strong>Mối Đe Dọa Khuếch Đại</strong>: Trong giải thuật thô sơ, phép tính đạo hàm số $\frac{\Delta Z}{\Delta t}$ sẽ phóng đại nhiễu pixel biên thành sai số vận tốc khổng lồ $\pm 4.0\text{ m/s}$.</li>
               <li><strong>Cơ Chế Giảm Chấn Phi Tuyến Hai Cấp</strong>:
                 <br>• <em>Giảm chấn Không gian</em>: Co ngót 20% ROI loại bỏ điểm ảnh bóng đường, giữ sai số độ sâu ở mức $\pm 2.35\%$.
                 <br>• <em>Giảm chấn Động học</em>: Theil-Sen tính toán trung vị tất cả các cặp độ dốc, loại bỏ triệt để các cú nhảy vọt ngoại lai.
               </li>
-              <li><strong>Kết Quả</strong>: Sai số phán quyết an toàn TTC được khống chế chặt chẽ <strong>$\le 0.05	ext{ giây}$</strong>.</li>
+              <li><strong>Kết Quả</strong>: Sai số phán quyết an toàn TTC được khống chế chặt chẽ <strong>$\le 0.05\text{ giây}$</strong>.</li>
             </ul>
             <div class="metric-box">
               <div class="metric-item">
@@ -3405,12 +3173,10 @@ t_latency = (time.perf_counter() - t_start) * 1000.0</pre>
         </div>
       </div>
     </section>
-
-    <!-- ================= SLIDE 26: KHẢ THI LATENCY & VRAM ================= -->
-    <section class="slide" id="slide-26" data-slide="26">
+<section class="slide" id="slide-23" data-slide="23">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="slide-num-badge">Slide 26 • Đánh Giá Khả Thi</span>
+          <span class="slide-num-badge">Slide 23 • Đánh Giá Khả Thi</span>
           <h2 class="slide-title">ĐÁNH GIÁ KHẢ THI: LATENCY THUẦN GPU & VRAM</h2>
           <span class="slide-subtitle">Suy luận GPU thuần đạt 33.0 FPS (30.27 ms) với tổng bộ nhớ 1.95 GB trên GPU Tesla T4</span>
         </div>
@@ -3516,12 +3282,10 @@ t_latency = (time.perf_counter() - t_start) * 1000.0</pre>
         </div>
       </div>
     </section>
-
-    <!-- ================= SLIDE 27: PAPER & TASK 3 ROADMAP ================= -->
-    <section class="slide" id="slide-27" data-slide="27">
+<section class="slide" id="slide-24" data-slide="24">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="slide-num-badge">Slide 27 • Sản Phẩm Bàn Giao</span>
+          <span class="slide-num-badge">Slide 24 • Sản Phẩm Bàn Giao</span>
           <h2 class="slide-title">BÀI BÁO SPRINGER NATURE & LỘ TRÌNH TASK 3</h2>
           <span class="slide-subtitle">Bản thảo bài báo khoa học sn-article.tex và kế hoạch chuyển giao máy tính nhúng ô tô</span>
         </div>
@@ -3558,7 +3322,7 @@ t_latency = (time.perf_counter() - t_start) * 1000.0</pre>
           <div class="card" style="justify-content: space-around;">
             <div class="card-title" style="color: var(--emerald-safe);">🚗 Lộ Trình Triển Khai Thực Nghiệm Task 3</div>
             <ul class="bullet-list" style="font-size: 13.5px;">
-              <li><strong>Giai đoạn 1: Lượng Tử Hóa TensorRT FP16</strong>: Biên dịch mạng PyTorch sang TensorRT Engine, hướng tới tăng tốc $1.8	imes$ trên Jetson Orin Nano.</li>
+              <li><strong>Giai đoạn 1: Lượng Tử Hóa TensorRT FP16</strong>: Biên dịch mạng PyTorch sang TensorRT Engine, hướng tới tăng tốc $1.8    imes$ trên Jetson Orin Nano.</li>
               <li><strong>Giai đoạn 2: Đo Đạc Phần Cứng Nhúng Thực Tế</strong>: Triển khai Master Pipeline lên Kit máy tính nhúng ô tô NVIDIA Jetson Orin Nano 8GB (BOM &lt; $800).</li>
               <li><strong>Giai đoạn 3: Thực Nghiệm Trên Xe Ô Tô Thật</strong>: Gắn Dashcam 1080p sau kính lái xe ô tô, chạy thử nghiệm trên sa hình kín để kiểm chứng FCW và LDW.</li>
               <li><strong>Giai đoạn 4: Hoàn Thiện Khóa Luận Tốt Nghiệp</strong>: Hoàn thành toàn diện báo cáo KLTN xuất sắc và bảo vệ đồ án chính thức.</li>
@@ -3581,11 +3345,10 @@ t_latency = (time.perf_counter() - t_start) * 1000.0</pre>
         </div>
       </div>
     </section>
-    <!-- ================= SLIDE 28: THANK YOU & Q&A ================= -->
-    <section class="slide" id="slide-28" data-slide="28">
+<section class="slide" id="slide-25" data-slide="25">
       <div class="slide-header">
         <div class="slide-title-wrap">
-          <span class="slide-num-badge" style="color: var(--purple-accent);">Slide 28 • Thank You & Q&A</span>
+          <span class="slide-num-badge" style="color: var(--purple-accent);">Slide 25 • Thank You & Q&A</span>
           <h2 class="slide-title">CHÂN THÀNH CẢM ƠN & LẮNG NGHE Ý KIẾN ĐÓNG GÓP</h2>
           <span class="slide-subtitle">Phiên giải trình và trả lời câu hỏi chất vấn từ Hội đồng Review 1</span>
         </div>
@@ -3646,6 +3409,7 @@ t_latency = (time.perf_counter() - t_start) * 1000.0</pre>
       </div>
     </section>
 
+
   </main>
 
   <!-- Bottom HUD Status Bar -->
@@ -3697,8 +3461,8 @@ t_latency = (time.perf_counter() - t_start) * 1000.0</pre>
   <!-- JavaScript for Presentation Engine -->
   <script>
 
-    // Speaker Notes Data Dictionary for all 28 slides (Vietnamese)
-    const speakerNotes = {
+    // Speaker Notes Data Dictionary for all 25 slides (Vietnamese)
+        const speakerNotes = {
       1: `
         <h4>Slide 01: Báo Cáo Tiến Độ Review 2 — Trang Bìa</h4>
         <div class="notes-section">
@@ -3707,7 +3471,6 @@ t_latency = (time.perf_counter() - t_start) * 1000.0</pre>
           <p>Tại mốc Review 2, nhóm đã hoàn thiện trọn vẹn chu trình tích hợp đa nhiệm trên 01 camera RGB đơn, đo đạc độ trễ thuần GPU 30.27 ms và cảnh báo va chạm thực tế trên 834 khung hình xe chạy liên tục.</p>
         </div>
       `,
-
       2: `
         <h4>Slide 02: Cơ Cấu & Phân Công Kỹ Thuật 3 Thành Viên</h4>
         <div class="notes-section">
@@ -3720,7 +3483,6 @@ t_latency = (time.perf_counter() - t_start) * 1000.0</pre>
           </ul>
         </div>
       `,
-
       3: `
         <h4>Slide 03: Bài Toán & Sơ Đồ Luồng AI Pipeline</h4>
         <div class="notes-section">
@@ -3728,7 +3490,6 @@ t_latency = (time.perf_counter() - t_start) * 1000.0</pre>
           <p>Hệ thống Radar ô tô truyền thống dễ bị phanh gấp ảo (Phantom Braking) do nhầm nắp cống kim loại hoặc khe co giãn mố cầu. Nhóm sử dụng 01 camera RGB đơn tận dụng ngữ nghĩa hình ảnh để loại bỏ phanh ảo, đồng thời bảo đảm trần độ trễ p95 < 33.3 ms trên phần cứng biên chi phí thấp (< $800).</p>
         </div>
       `,
-
       4: `
         <h4>Slide 04: Câu Hỏi Nghiên Cứu & Khoảng Trống Học Thuật</h4>
         <div class="notes-section">
@@ -3737,7 +3498,6 @@ t_latency = (time.perf_counter() - t_start) * 1000.0</pre>
           <p>Chúng em khắc phục 3 khoảng trống: Task Isolation Gap, Latency Bottleneck Gap của mạng Depth, và Gradient Conflict Gap của mạng chia sẻ backbone.</p>
         </div>
       `,
-
       5: `
         <h4>Slide 05: Bản Đồ 5 Bộ Dữ Liệu Chuẩn Đối Sánh</h4>
         <div class="notes-section">
@@ -3745,7 +3505,6 @@ t_latency = (time.perf_counter() - t_start) * 1000.0</pre>
           <p>Nhóm sử dụng 5 bộ dữ liệu chuẩn hóa độc lập: BDD100K 10 lớp cho phát hiện vật thể, CULane cho làn đường, KITTI Tracking (834 frames liên tục đối chuẩn LiDAR 64 tia), CCD cho kiểm thử va chạm cực hạn, và CARLA cho giới hạn lý thuyết.</p>
         </div>
       `,
-
       6: `
         <h4>Slide 06: Phục Hồi Nhãn 10 Lớp & Làm Sạch BDD100K</h4>
         <div class="notes-section">
@@ -3753,187 +3512,143 @@ t_latency = (time.perf_counter() - t_start) * 1000.0</pre>
           <p>Nhóm phát hiện và sửa dứt điểm lỗi rớt nhãn bí danh của bộ convert cũ, phục hồi trọn vẹn 755.927 nhãn bao gồm 91.405 người đi bộ, 7.225 xe đạp và 3.002 xe máy, đóng gói niêm phong bộ dữ liệu kltn-adas-merged-data 4.69 GB độc lập 100%.</p>
         </div>
       `,
-
       7: `
-        <h4>Slide 07: Phân Tích Định Lượng Mất Cân Bằng Mẫu BDD100K</h4>
+        <h4>Slide 07: Định Lượng Mất Cân Bằng Mẫu & Giải Pháp CSAS / Focal Loss</h4>
         <div class="notes-section">
-          <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN THUYẾT TRÌNH:</div>
-          <p>Khảo sát định lượng chỉ ra tỷ lệ chênh lệch mẫu cực đoan 4.571,8 : 1 giữa ô tô con (713.206 mẫu) và tàu hỏa (156 mẫu). Nếu dùng hàm loss thông thường, các lớp người đi bộ và xe máy sẽ bị triệt tiêu gradient, gây nguy cơ bỏ sót vật cản khi lái xe.</p>
+          <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN THUYẾT MINH:</div>
+          <p>Kính thưa Hội đồng, phân tích phân bố dữ liệu BDD100K cho thấy sự chênh lệch tần suất cực đoan lên tới 4.571:1 giữa ô tô con (713.206 mẫu) và các lớp hiếm như tàu hỏa (156 mẫu) hay người đi bộ. Để tránh việc gradient của ô tô triệt tiêu tín hiệu học của người đi bộ, nhóm xây dựng giải pháp Class x Scale Sampler (CSAS) kết hợp hàm tổn thất Focal Loss.</p>
+          <p>Giải pháp này giúp nâng vượt bậc độ nhạy Recall của người đi bộ từ 0.321 lên 0.474 (+47.7%) và xe đạp từ 0.28 lên 0.41, triệt tiêu các điểm mù nguy hiểm trong đô thị.</p>
         </div>
       `,
-
       8: `
-        <h4>Slide 08: Giải Pháp Xử Lý Mất Cân Bằng: CSAS & Focal Loss</h4>
-        <div class="notes-section">
-          <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN THUYẾT TRÌNH:</div>
-          <p>Nhóm áp dụng bộ lấy mẫu CSAS kết hợp Task-Aligned Focal Loss (gamma = 2.0). Giải pháp này giúp nâng Recall nhóm người đi bộ từ 0.321 lên 0.474 (tăng 47.7% hiệu quả bảo vệ) mà không làm suy giảm độ chính xác của lớp ô tô.</p>
-        </div>
-      `,
-
-      9: `
-        <h4>Slide 09: Giao Thức Chống Rò Rỉ Dữ Liệu & Quy Mô KITTI</h4>
+        <h4>Slide 08: Giao Thức Chống Rò Rỉ Dữ Liệu & Quy Mô KITTI</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN THUYẾT TRÌNH:</div>
           <p>Tập train và val được cắt độc lập tuyệt đối theo mã chuỗi video (0% rò rỉ bối cảnh). Đồng thời, nhóm tuân thủ nghiêm ngặt quy tắc không cắt xén khung hình, duyệt trọn vẹn 100% cả 3 video KITTI (834 khung hình) để bảo toàn quỹ đạo động học.</p>
         </div>
       `,
-
-      10: `
-        <h4>Slide 10: Khóa Môi Trường Cloud & Quy Chuẩn Đo GPU</h4>
+      9: `
+        <h4>Slide 09: Khóa Môi Trường Cloud & Quy Chuẩn Đo GPU</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN THUYẾT TRÌNH:</div>
           <p>Mọi phép đo được thực hiện trên Kaggle GPU Tesla T4 16GB ở trạng thái khóa xung P0. Nhóm sử dụng lệnh torch.cuda.synchronize() trước và sau forward pass để đo độ trễ suy luận AI thuần túy, bóc tách hoàn toàn khỏi thời gian hiển thị giao diện.</p>
         </div>
       `,
-
-      11: `
-        <h4>Slide 11: Sàng Lọc Phân Hệ 1: 100 Epochs Đa Thế Hệ YOLO</h4>
+      10: `
+        <h4>Slide 10: Sàng Lọc Phân Hệ 1: 100 Epochs Đa Thế Hệ YOLO</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN THUYẾT TRÌNH:</div>
           <p>Qua 100 epochs huấn luyện trên BDD100K 10 lớp, YOLOv10s được chọn làm mô hình tối ưu với 30.22% mAP50-95 tại tốc độ 80.8 FPS. Điểm mấu chốt là kiến trúc One-to-One Head giúp loại bỏ hoàn toàn độ trễ khâu NMS (0.0 ms), đáp ứng tiêu chuẩn an toàn ô tô ASIL-D.</p>
         </div>
       `,
-
-      12: `
-        <h4>Slide 12: Sàng Lọc Phân Hệ 2: Đo Đạc 9 Kịch Bản CULane</h4>
+      11: `
+        <h4>Slide 11: Sàng Lọc Phân Hệ 2: Đo Đạc 9 Kịch Bản CULane</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN THUYẾT TRÌNH:</div>
           <p>Phân hệ làn đường UFLDv2-ResNet18 đạt F1 tổng hợp 74.50% trên tập CULane validation với tốc độ 212.8 FPS (chỉ mất 4.70 ms và 99.6 MB VRAM). Nhờ đó, phân hệ làn đường chỉ chiếm 15% quỹ thời gian, dành trọn GPU cho phân hệ đo độ sâu.</p>
         </div>
       `,
-
-      13: `
-        <h4>Slide 13: Sàng Lọc Phân Hệ 3: Monocular Metric Depth</h4>
+      12: `
+        <h4>Slide 12: Sàng Lọc Phân Hệ 3: Monocular Metric Depth</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN THUYẾT TRÌNH:</div>
           <p>Đối chuẩn các mô hình độ sâu cho thấy Metric3D và UniDepth ngốn hơn 2.8 GB VRAM và mất 64-82 ms. Depth Anything V2 Metric ViT-S khóa kích thước 518px (chỉ sinh 407 tokens) đạt sai số AbsRel 0.089 tại tốc độ 15.04 ms với chỉ 86.9 MB VRAM.</p>
         </div>
       `,
-
-      14: `
-        <h4>Slide 14: Bảng Gap Analysis: Số Liệu Bài Báo vs Thực Nghiệm</h4>
+      13: `
+        <h4>Slide 13: Bảng Gap Analysis: Số Liệu Bài Báo vs Thực Nghiệm</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN THUYẾT TRÌNH:</div>
           <p>Nhóm giải trình minh bạch độ lệch giữa số liệu bài báo và số liệu đo thực tế qua 4 nguyên nhân: Nhiễu cảm biến dashcam thực tế, co kích thước ViT để chống bùng nổ token, bus bộ nhớ GPU thương mại, và quy trình kiểm thử chuỗi thời gian liên tục.</p>
         </div>
       `,
-
-      15: `
-        <h4>Slide 15: Kiến Trúc Master Integrated Pipeline Đề Xuất</h4>
+      14: `
+        <h4>Slide 14: Kiến Trúc Master Integrated Pipeline Đề Xuất</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN THUYẾT TRÌNH:</div>
           <p>Kiến trúc đề xuất tách rời 3 luồng công nhân độc lập, tích hợp dữ liệu qua đối tượng bất biến FrameRecord contract v1.0. Giải pháp này loại bỏ 100% xung đột gradient của các mạng chia sẻ backbone và giữ mức trần VRAM dưới 2.0 GB.</p>
         </div>
       `,
-
-      16: `
-        <h4>Slide 16: Bảng Đối Đầu Toàn Hệ Thống</h4>
+      15: `
+        <h4>Slide 15: Bảng So Sánh Đối Chứng Toàn Hệ Thống</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN THUYẾT TRÌNH:</div>
           <p>So với YOLOPv2 (chỉ nhận diện ô tô và không có độ sâu mét) hay chuỗi ViT nặng (suy giảm dưới 9 FPS), Master Pipeline đạt đầy đủ 10 lớp đối tượng, có chiều sâu mét thực tế, tính toán TTC chính xác và duy trì thông lượng 33.0 FPS.</p>
         </div>
       `,
-
+      16: `
+        <h4>Slide 16: Báo Cáo Toàn Diện Ca Thất Bại Trên 3 Phân Hệ</h4>
+        <div class="notes-section">
+          <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN THUYẾT MINH:</div>
+          <p>Tuân thủ tuyệt đối tính trung thực khoa học, nhóm đã rà soát toàn diện các ca thất bại thực tế trên cả 834 khung hình KITTI Tracking.</p>
+          <p>Ở Phân hệ 2 (Làn đường), đường không vạch sơn ở KITTI 0000/0001 khiến điểm neo bắt nhầm vào vỉa hè lát đá và quầy báo. Ở Phân hệ 1 (Phát hiện & Bám vết), đèn pha ban đêm chiếu chói làm nhảy 73 lần ID. Ở Phân hệ 3 (Độ sâu & TTC), xe phía trước chạy xa dần làm nổ công thức tính đạo hàm TTC; nhóm xử lý bằng cơ chế khóa an toàn ISO 15623 gán TTC = null.</p>
+        </div>
+      `,
       17: `
-        <h4>Slide 17: Báo Cáo Thất Bại Thực Tế: Phân Hệ Làn Đường</h4>
-        <div class="notes-section">
-          <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN THUYẾT TRÌNH:</div>
-          <p>Tại chuỗi KITTI 0000 và 0001 đường đô thị không vạch kẻ, mạng UFLDv2 bị bắt nhầm vào vỉa hè và quầy báo, bẻ cong làn 60°. Đây là lỗi kỹ thuật thực tế được nhóm phát hiện trung thực và làm cơ sở cho giải pháp V2.</p>
-        </div>
-      `,
-
-      18: `
-        <h4>Slide 18: Báo Cáo Thất Bại Phân Hệ 1 & Phân Hệ 3</h4>
-        <div class="notes-section">
-          <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN THUYẾT TRÌNH:</div>
-          <p>Ở Phân hệ 1, chói đèn pha ban đêm làm co hộp BBox gây 73 lần nhảy ID. Ở Phân hệ 3, xe chạy xa dần khiến công thức TTC phân kỳ; nhóm chuẩn hóa thành TTC = null kèm mã NON_CLOSING_OBJECT theo chuẩn ISO 15623.</p>
-        </div>
-      `,
-
-      19: `
-        <h4>Slide 19: Giải Pháp Kỹ Thuật V2 Cho Phân Hệ Làn Đường</h4>
+        <h4>Slide 17: Giải Pháp Kỹ Thuật V2 Cho Phân Hệ Làn Đường</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN THUYẾT TRÌNH:</div>
           <p>Giải pháp V2 tích hợp Chế độ Chờ Standby Mode (ISO 17361) tự tắt dự đoán khi độ tin cậy thấp, đồng thời kích hoạt Hành lang Xe Chủ Đô thị 2.20m khóa thẳng theo trục quang camera, triệt tiêu 100% hiện tượng đâm vào vỉa hè.</p>
         </div>
       `,
-
-      20: `
-        <h4>Slide 20: Giải Pháp Kỹ Thuật V2 Cho Độ Sâu & TTC</h4>
+      18: `
+        <h4>Slide 18: Giải Pháp Kỹ Thuật V2 Cho Độ Sâu & TTC</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN THUYẾT TRÌNH:</div>
           <p>Phân hệ 3 ở V2 áp dụng Co ngót thích nghi ROI 20% vỏ kim loại xe loại bỏ nhiễu bóng đường, hiệu chuẩn tuyến tính với LiDAR 64 tia và lọc Kalman CV 1D ràng buộc gia tốc ô tô, hạ sai số TTC từ 2.12s xuống dưới 0.05s.</p>
         </div>
       `,
-
-      21: `
-        <h4>Slide 21: Ablation Study 1: Ngưỡng Ghép Nối ByteTrack</h4>
+      19: `
+        <h4>Slide 19: Ablation Study 1: Ngưỡng Ghép Nối ByteTrack</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN THUYẾT TRÌNH:</div>
           <p>Nghiên cứu bóc tách TR-10 trên 834 khung hình KITTI khẳng định ngưỡng track_low_thresh = 0.30 là điểm ngọt Pareto tối ưu, giúp giảm số lần nhảy ID xuống mức thấp nhất (73 lần) và nâng chỉ số bám vết IDF1 lên 61.22%.</p>
         </div>
       `,
-
-      22: `
-        <h4>Slide 22: Ablation Study 3: Ma Trận 12 Tổ Hợp Đạo Hàm TTC</h4>
+      20: `
+        <h4>Slide 20: Ablation Study 3: Ma Trận 12 Tổ Hợp Đạo Hàm TTC</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN THUYẾT TRÌNH:</div>
           <p>Khảo sát 12 tổ hợp giữa 3 mô hình độ sâu và 4 phương pháp vận tốc chứng minh Theil-Sen Robust đạt sai số vận tốc thấp nhất (0.21 m/s, giảm 19 lần so với sai phân) với thời gian tính toán siêu tốc chỉ 0.049 ms.</p>
         </div>
       `,
-
-      23: `
-        <h4>Slide 23: Kiến Trúc Replay Tích Hợp 2 Pha Độc Lập</h4>
+      21: `
+        <h4>Slide 21: Kiến Trúc Replay 2 Pha & HUD Buồng Lái (834f)</h4>
         <div class="notes-section">
-          <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN THUYẾT TRÌNH:</div>
-          <p>Quy trình Replay tách rời 2 pha: Pha 1 chạy suy luận Deep Learning thuần GPU đo chính xác 30.27 ms (33.0 FPS), Pha 2 đọc metadata vẽ banner HUD bất đồng bộ trên CPU (15.2 ms), đảm bảo số đo GPU không bị méo mó.</p>
+          <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN THUYẾT MINH:</div>
+          <p>Để đo độ trễ suy luận AI thuần GPU mà không bị méo mó bởi giao diện, pipeline Replay tách rời 2 pha độc lập: Pha 1 chạy suy luận AI thuần GPU ở trạng thái P0 đạt 30.27 ms (33.0 FPS), Pha 2 vẽ HUD buồng lái và ghi video bất đồng bộ tốn 15.2 ms CPU.</p>
+          <p>Nhóm đã chạy kiểm thử tái hiện thành công toàn bộ 834 khung hình KITTI 0000, 0001, 0002 mà không làm sai lệch số đo GPU.</p>
         </div>
       `,
-
-      24: `
-        <h4>Slide 24: Minh Chứng Tái Hiện Visual Replay KITTI (834f)</h4>
-        <div class="notes-section">
-          <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN THUYẾT TRÌNH:</div>
-          <p>Nhóm tái hiện trọn vẹn 834 khung hình trên cả 3 chuỗi KITTI. Giao diện buồng lái hiển thị minh bạch dải banner GPU vs CPU, cự ly mét thực tế, vận tốc tiếp cận và thẻ phân cấp cảnh báo va chạm trước FCW 3 mức.</p>
-        </div>
-      `,
-
-      25: `
-        <h4>Slide 25: Lan Truyền Sai Số Toàn Hệ Thống (Error Propagation)</h4>
+      22: `
+        <h4>Slide 22: Lan Truyền Sai Số Toàn Hệ Thống (Error Propagation)</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN THUYẾT TRÌNH:</div>
           <p>Nhóm mô hình hóa chuỗi lan truyền sai số: Nhiễu rung lắc BBox ±2.1 px truyền qua độ sâu ±0.35m được giảm chấn bằng Theil-Sen xuống ±0.21 m/s, khống chế sai số phán quyết an toàn TTC trong giới hạn an toàn ≤ 0.05 giây.</p>
         </div>
       `,
-
-      26: `
-        <h4>Slide 26: Đánh Giá Khả Thi: Latency Thuần GPU & VRAM</h4>
+      23: `
+        <h4>Slide 23: Đánh Giá Khả Thi: Latency Thuần GPU & VRAM</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN THUYẾT TRÌNH:</div>
           <p>Tổng thời gian suy luận toàn hệ thống trên GPU Tesla T4 là 30.27 ms (tương đương 33.0 FPS), vượt chuẩn thời gian thực ≥ 30 FPS. Bộ nhớ VRAM chiếm dụng chỉ 1.95 GB (12.2%), hoàn toàn sẵn sàng chuyển giao lên Jetson Orin Nano 8GB.</p>
         </div>
       `,
-
-      27: `
-        <h4>Slide 27: Bài Báo Springer Nature & Lộ Trình Task 3</h4>
+      24: `
+        <h4>Slide 24: Bài Báo Springer Nature & Lộ Trình Task 3</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN THUYẾT TRÌNH:</div>
           <p>Nhóm đã hoàn thành bản thảo bài báo chuẩn Springer Nature (sn-article.tex) với trọn bộ 6 hình xuất bản. Lộ trình Task 3 sẽ tập trung lượng tử hóa TensorRT FP16, gắn lên xe ô tô thật và hoàn tất bảo vệ KLTN xuất sắc.</p>
         </div>
       `,
-
-      28: `
-        <h4>Slide 28: Lời Cảm Ơn & Phiên Giải Trình Q&A</h4>
-        <div class="notes-section">
-          <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN THUYẾT TRÌNH:</div>
-          <p>Nhóm FA26AI50 xin chân thành cảm ơn Thầy Nguyễn Trọng Tài, Thầy Lê Phú Nguyên cùng quý Thầy Cô trong Hội đồng Review 2 đã chú ý lắng nghe. Nhóm kính mời quý Thầy Cô đặt câu hỏi chất vấn và đóng góp chuyên môn.</p>
-        </div>
-      `
+      25: `
+        
+      `,
     };
 
     // Engine State
     let currentSlide = 1;
-    const totalSlides = 28;
+    const totalSlides = document.querySelectorAll('.slide').length || 25;
 
     const slides = document.querySelectorAll('.slide');
     const progressBar = document.getElementById('topProgressBar');
@@ -3946,7 +3661,7 @@ t_latency = (time.perf_counter() - t_start) * 1000.0</pre>
 
     totalSlideNumEl.textContent = totalSlides.toString().padStart(2, '0');
 
-    // Build Overview Grid Cards for all 28 slides with safe fallback
+    // Build Overview Grid Cards for all 25 slides with safe fallback
     for (let i = 1; i <= totalSlides; i++) {
       const card = document.createElement('div');
       card.className = `overview-card ${i === 1 ? 'current' : ''}`;

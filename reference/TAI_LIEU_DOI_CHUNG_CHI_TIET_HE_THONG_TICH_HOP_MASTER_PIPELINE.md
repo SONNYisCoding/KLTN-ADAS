@@ -158,7 +158,7 @@ Luận chứng khoa học được khẳng định thông qua 3 trụ cột phư
 
 ```text
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│               ĐỐI ĐẦU PHƯƠNG PHÁP LUẬN: ALL-IN-ONE VS. DECOUPLED MODULAR PIPELINE      │
+│               SO SÁNH ĐỐI CHỨNG PHƯƠNG PHÁP LUẬN: ALL-IN-ONE VS. DECOUPLED MODULAR PIPELINE      │
 ├───────────────────────┬────────────────────────────────┬───────────────────────────────┤
 │ Tiêu chí Kỹ thuật     │ Mạng Đa nhiệm Gộp (YOLOPv2)   │ Module Tách rời (Master Core) │
 ├───────────────────────┼────────────────────────────────┼───────────────────────────────┤
@@ -270,13 +270,12 @@ Kế hoạch thực nghiệm tích hợp toàn hệ thống được kiểm th�
 
 ### 7.1. Bảng Thực Nghiệm Đối Chứng Toàn Hệ Thống (Master Pipeline vs. Baselines)
 
-| Cấu hình Pipeline | Kiến trúc Tích hợp | Tổng Trễ (ms) | Tốc độ (FPS) | Peak VRAM (MB) | Khả năng đo Metric Depth | Tính Tất Định Độ Trễ (Determinism) | Trạng thái Thực nghiệm |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **All-in-One YOLOPv2** | 1 Backbone + 3 Decoders | ~24.0 ms | ~41 FPS | ~1.600 | ❌ Không có | ⚠️ Phụ thuộc NMS | Tham chiếu |
-| **All-in-One HybridNets** | EfficientNet + BiFPN | ~33.0 ms | ~30 FPS | ~1.850 | ❌ Không có | ⚠️ Phụ thuộc NMS | Tham chiếu |
-| **Pipeline UniDepth** | UFLDv2 + v10s + UniDepth | ~69.0 ms | ~14.5 FPS | ~4.700 | ✓ Có Metric Depth | ❌ Vỡ chuẩn thời gian thực | Tham chiếu |
-| **Pipeline Metric3D** | UFLDv2 + v10s + Metric3D | ~76.0 ms | ~13.1 FPS | > 5.200 | ✓ Có Metric Depth | ❌ Vỡ chuẩn thời gian thực | Tham chiếu |
-| **Master Pipeline (Đề xuất)** | **Decoupled Modular Core** | **22.31 ms** | **45.27 FPS** | **156.07 MB (Det+Track)** | **✓ Có Metric Depth** | **✓ Tất định (NMS-free)** | **✓ ĐÃ NGHIỆM THU (834f)** |
+| Hệ thống / Công trình | Năm | Kiến trúc Tích hợp | Tác vụ Hỗ trợ | Khả năng đo Metric Depth | Tính Tất Định Độ Trễ | Tốc độ / Độ trễ Công bố | Nguồn gốc / Trạng thái |
+| :--- | :---: | :--- | :--- | :---: | :---: | :---: | :--- |
+| **YOLOPv2** (Han et al.) | 2022 | All-in-One (E-ELAN + 3 Decoders) | Detection + Drivable Area + Lane | ❌ Không có | ⚠️ Phụ thuộc NMS | ~91.0 FPS (~11.0 ms) | Tham chiếu bài báo (arXiv:2208.11434) |
+| **Dist-YOLO** (Vajgl et al.) | 2022 | Modular Decoupled (YOLO BBox Distance) | Detection + BBox Distance | ⚠️ BBox vô hướng | ⚠️ Phụ thuộc NMS | > 50.0 FPS (< 20.0 ms) | Tham chiếu bài báo (MDPI Appl. Sci. 2022) |
+| **DECADE** (Chen et al.) | 2024 | Detector-Coupled (Orientation + BBox Depth) | Detection + Distance Estimation | ⚠️ BBox Depth | ⚠️ Phụ thuộc NMS | Thiết bị di động (MAE 1.38m) | Tham chiếu bài báo (arXiv:2410.19336) |
+| **Master Pipeline (Đề xuất)** | **2026** | **Decoupled Modular Core (UFLDv2 + YOLOv10s + ByteTrack + DA-V2 + Theil-Sen)** | **Lane + Detection + Tracking + Dense Metric Depth + TTC (Full FCW/LDW)** | **✓ Có Metric Depth dày đặc** | **✓ Tất định (NMS-free)** | **33.00 FPS (30.27 ms)** | **✓ ĐÃ NGHIỆM THU (834f KITTI, GPU T4)** |
 
 > **Biên Bản Nghiệm Thu Hoàn Thành Toàn Diện (TR-11 Replay, QU-12 Replay & KH-12/13 Replay Validation)**:
 > 1. **Phân hệ 1 (Object Detection & Tracking)**: Hoàn thành nghiệm thu 100% trên 834 khung hình KITTI Tracking với `run_id`: `"detection-tracking-kitti-replay-20261017-131540"`, gói nén `artifacts_triet_independent_pipeline.zip` (SHA-256: `d6ac320068149fe51214fe8c3bd9438faa60f28b788289d7d7632c2f58258c3b`). Độ trễ toàn chuỗi đạt **$22.31\text{ ms}$** (**$45.27\text{ FPS}$**), $P_{95} = 23.36\text{ ms}$, Peak VRAM đo đạc thực tế là **$156.07\text{ MB}$**.

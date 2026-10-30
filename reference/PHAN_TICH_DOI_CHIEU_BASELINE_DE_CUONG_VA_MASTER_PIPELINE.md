@@ -67,7 +67,7 @@ $$\text{Video/Image} \longrightarrow \text{Lane Detection} \longrightarrow \text
 ## 3. PHÂN HỆ 2: NHẬN DIỆN & BÁM VẾT VẬT THỂ (OBJECT DETECTION & TRACKING - TRIẾT)
 
 ### 3.1. Danh mục Mô hình Đối chứng trong Đề cương
-* **Đối đầu liên thế hệ**: YOLOv8, YOLOv10, YOLOv11.
+* **Đánh giá đối chứng liên thế hệ**: YOLOv8, YOLOv10, YOLOv11.
 
 ### 3.2. Bảng Đối chứng Dữ liệu Thực nghiệm trên COCO / BDD100K từ Bài báo Gốc
 
@@ -106,7 +106,7 @@ Bản chất kỹ thuật và nguồn gốc công nghiệp được làm rõ qua
 * **Định hướng phần mềm đa tác vụ (Multitask Platform)**: Ultralytics là nền tảng mã nguồn mở thương mại phục vụ cùng lúc rất nhiều bài toán thị giác máy tính: Phát hiện vật thể (Detection), Phân đoạn đối tượng (Instance Segmentation), Ước lượng tư thế (Pose Estimation), và Xoay hộp bao (Oriented Bounding Boxes - OBB).
 * Cơ chế gán nhãn đối ngẫu (Dual Assignments) của YOLOv10 rất phức tạp để áp dụng đồng bộ sang khâu tạo mặt nạ (mask NMS) hay điểm khớp xương (keypoint NMS). Do đó, Ultralytics chọn giải pháp an toàn và bảo thủ: **Giữ nguyên cơ chế truyền thống One-to-Many và chấp nhận tiếp tục sử dụng NMS ở hậu xử lý** để duy trì tính đa năng trên toàn hệ sinh thái.
 
-#### 3. Phân tích Đối đầu Kỹ thuật: Lợi thế Tuyệt đối của YOLOv10 trong Tiêu chuẩn ADAS
+#### 3. Phân tích Đối chứng Kỹ thuật: Lợi thế Tuyệt đối của YOLOv10 trong Tiêu chuẩn ADAS
 
 | Tiêu chí Đánh giá | YOLO11 (Ultralytics) | YOLOv10 (Đại học Thanh Hoa) | Ý nghĩa Kỹ thuật trong Hệ thống ADAS |
 | :--- | :--- | :--- | :--- |
@@ -188,7 +188,7 @@ T_{\text{pipeline}} &= T_{\text{Lane (UFLD)}} + T_{\text{Detection (YOLOv10s)}} 
 * **Minh chứng Khoa học**: Tái định nghĩa thành Row-wise Selection $\rightarrow$ Tốc độ $> 150\text{ FPS}$, độ trễ chỉ **$3.5 - 4.5\text{ ms}$** (ngốn $< 15\%$ ngân sách pipeline), giải phóng GPU cho tác vụ vật thể và đo sâu.
 
 ### 🚗 Card 2: Vật thể & Bám vết (Detection & Tracking - Triết)
-* **Khảo sát Đề cương**: Đối đầu liên thế hệ họ YOLO (`YOLOv8` vs `YOLOv10` vs `YOLOv11`).
+* **Khảo sát Đề cương**: Đánh giá đối chứng liên thế hệ họ YOLO (`YOLOv8` vs `YOLOv10` vs `YOLOv11`).
 * **Selected Baseline Master**: **YOLOv10s NMS-Free + ByteTrack** (*Tsinghua 2024 & ECCV 2022*).
 * **Minh chứng Khoa học**: Đột phá Consistent Dual Assignments $\rightarrow$ Triệt tiêu hoàn toàn **NMS Overhead = 0.0 ms**, loại bỏ trễ phân vị p95 khi đường đông; độ trễ xác định **$7.15\text{ ms}$** ($139.8\text{ FPS}$), mAP@50 đạt $52.87\%$.
 

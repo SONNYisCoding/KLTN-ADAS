@@ -944,7 +944,7 @@ SLIDE_15 = """
             <div style="width: 100%; height: 310px; display: flex; align-items: center; justify-content: center;">
               <svg viewBox="0 0 520 280" style="width: 100%; height: 100%; font-family: var(--font-mono);">
                 <!-- Camera Ingestion -->
-                <rect x="180" y="10" width="160" height="35" rx="5" fill="rgba(0, 229, 255, 0.15)" stroke="var(--cyan-neon)" stroke-width="1.5"/>
+                <rect x="145" y="10" width="230" height="35" rx="5" fill="rgba(0, 229, 255, 0.15)" stroke="var(--cyan-neon)" stroke-width="1.5"/>
                 <text x="260" y="32" fill="#ffffff" font-size="11" font-weight="700" text-anchor="middle">RGB Camera (720p @ 30 FPS)</text>
 
                 <!-- Fan-out Bus -->

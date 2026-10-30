@@ -48,7 +48,7 @@ E:\KLTN_ADAS_ARTIFACT/
 
 | Tên Tệp Tin Thực Tế | Dung Lượng | Giai Đoạn & Nhiệm Vụ | Cấu Hình Đánh Giá | Chú Thích Nội Dung Kỹ Thuật |
 | :--- | :---: | :---: | :---: | :--- |
-| **`KLTN_Detection_Benchmark_runs.zip`** | 11.488.034 B (~11.49 MB) | Benchmark Tập trung (`TR-07`, `TR-08`) | Đánh giá đối đầu 3 models 50 epochs | Chứa bảng `pareto_screening_report.csv` (17 chỉ số đo lường so sánh), 3 file quỹ đạo ByteTrack `trajectories_yolov10*.jsonl` (phục vụ tính TTC và Replay Pipeline), và 18 biểu đồ PR/F1/Confusion Matrix. |
+| **`KLTN_Detection_Benchmark_runs.zip`** | 11.488.034 B (~11.49 MB) | Benchmark Tập trung (`TR-07`, `TR-08`) | Đánh giá đối chứng 3 models 50 epochs | Chứa bảng `pareto_screening_report.csv` (17 chỉ số đo lường so sánh), 3 file quỹ đạo ByteTrack `trajectories_yolov10*.jsonl` (phục vụ tính TTC và Replay Pipeline), và 18 biểu đồ PR/F1/Confusion Matrix. |
 
 ### 2.2. Phân nhóm Giai đoạn Sàng lọc: Screening 50 Epochs - Seed 17 (`TR-04`, `TR-05`, `TR-06`)
 
@@ -75,9 +75,9 @@ E:\KLTN_ADAS_ARTIFACT/
 
 ---
 
-## 3. SỐ LIỆU ĐO ĐẠC THỰC NGHIỆM ĐỐI ĐẦU TẠI MỐC TR-08 (TRÍCH XUẤT TỪ `pareto_screening_report.csv`)
+## 3. SỐ LIỆU ĐO ĐẠC THỰC NGHIỆM ĐỐI CHỨNG TẠI MỐC TR-08 (TRÍCH XUẤT TỪ `pareto_screening_report.csv`)
 
-Bảng số liệu đối đầu khách quan 3 mô hình ở mốc 50 epochs trên GPU Tesla T4 (dùng để tuyển chọn Top-2 ứng viên tại `TR-08`):
+Bảng số liệu đối chứng khách quan 3 mô hình ở mốc 50 epochs trên GPU Tesla T4 (dùng để tuyển chọn Top-2 ứng viên tại `TR-08`):
 
 | Chỉ Số Đo Lường | YOLOv10n (Fast Candidate) | YOLOv10s (Balanced Baseline) | YOLOv10m (Accurate Candidate) |
 | :--- | :---: | :---: | :---: |

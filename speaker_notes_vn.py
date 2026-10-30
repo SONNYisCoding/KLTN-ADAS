@@ -132,7 +132,7 @@ SPEAKER_NOTES_VN_JS = """
       `,
 
       16: `
-        <h4>Slide 16: Bảng Đối Đầu Toàn Hệ Thống</h4>
+        <h4>Slide 16: Bảng So Sánh Đối Chứng Toàn Hệ Thống</h4>
         <div class="notes-section">
           <div class="notes-heading" style="color: var(--cyan-neon);">🗣️ KỊCH BẢN THUYẾT TRÌNH:</div>
           <p>So với YOLOPv2 (chỉ nhận diện ô tô và không có độ sâu mét) hay chuỗi ViT nặng (suy giảm dưới 9 FPS), Master Pipeline đạt đầy đủ 10 lớp đối tượng, có chiều sâu mét thực tế, tính toán TTC chính xác và duy trì thông lượng 33.0 FPS.</p>

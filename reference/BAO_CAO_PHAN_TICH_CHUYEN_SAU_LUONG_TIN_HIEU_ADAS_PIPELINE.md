@@ -17,7 +17,7 @@
 2. [Bí ẩn Đường cao tốc Trên cao: Vì sao Lane Slicing đi thẳng sang LDW Engine mà không qua In-Path Filter?](#2-bí-ẩn-đường-cao-tốc-trên-cao-lane-slicing--ldw-engine)
 3. [Tấm lá chắn In-Path Vehicle Filter: Khắc tinh của "Bóng ma Phanh oan" (Phantom Braking)](#3-tấm-lá-chắn-in-path-vehicle-filter-chống-phanh-oan)
 4. [Sự hội tụ Hai Mảnh ghép tại FCW Engine (ISO 15623): Logic Ra quyết định Phanh khẩn](#4-sự-hội-tụ-hai-mảnh-ghép-tại-fcw-engine-iso-15623)
-5. [So sánh Đối đầu: LDW (ISO 17361) vs FCW (ISO 15623)](#5-so-sánh-đối-đầu-ldw-vs-fcw)
+5. [So sánh Đối chứng: LDW (ISO 17361) vs FCW (ISO 15623)](#5-so-sánh-đối-đầu-ldw-vs-fcw)
 6. [Đối chiếu Mã nguồn Thực tế 100% trong Repo `Phân chia/`](#6-đối-chiếu-mã-nguồn-thực-tế-100-trong-repo)
 
 ---
@@ -162,7 +162,7 @@ $$\text{FCW State} = \begin{cases}
 
 ---
 
-## 5. SO SÁNH ĐỐI ĐẦU: LDW (ISO 17361) VS FCW (ISO 15623)
+## 5. SO SÁNH ĐỐI CHỨNG: LDW (ISO 17361) VS FCW (ISO 15623)
 
 Bảng đối chiếu rạch ròi bản chất kỹ thuật giữa 2 hệ thống cảnh báo độc lập:
 

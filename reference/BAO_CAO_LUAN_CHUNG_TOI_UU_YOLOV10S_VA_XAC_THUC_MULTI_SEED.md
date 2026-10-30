@@ -8,8 +8,8 @@
 1. [Tóm tắt Điều hành & Tuyên bố Luận điểm Khoa học](#1-tóm-tắt-điều-hành--tuyên-bố-luận-điểm-khoa-học)
 2. [Bảng Dữ liệu Thực nghiệm Đầy đủ của 9 Lượt Huấn luyện](#2-bảng-dữ-liệu-thực-nghiệm-đầy-đủ-của-9-lượt-huấn-luyện)
 3. [Luận chứng Vì sao YOLOv10s là Lựa chọn Tối ưu cho Dự án (Pareto Frontier)](#3-luận-chứng-vì-sao-yolov10s-là-lựa-chọn-tối-ưu-cho-dự-án-pareto-frontier)
-   - [3.1. So sánh Đối đầu với YOLOv10n (Lợi thế Độ chính xác & An toàn Giao thông)](#31-so-sánh-đối-đầu-với-yolov10n-lợi-thế-độ-chính-xác--an-toàn-giao-thông)
-   - [3.2. So sánh Đối đầu với YOLOv10m (Hiện tượng Hiệu suất Biên Giảm dần)](#32-so-sánh-đối-đầu-với-yolov10m-hiện-tượng-hiệu-suất-biên-giảm-dần)
+   - [3.1. So sánh Đối chứng với YOLOv10n (Lợi thế Độ chính xác & An toàn Giao thông)](#31-so-sánh-đối-đầu-với-yolov10n-lợi-thế-độ-chính-xác--an-toàn-giao-thông)
+   - [3.2. So sánh Đối chứng với YOLOv10m (Hiện tượng Hiệu suất Biên Giảm dần)](#32-so-sánh-đối-đầu-với-yolov10m-hiện-tượng-hiệu-suất-biên-giảm-dần)
    - [3.3. Phân tích Đường biên Pareto Trade-off Đa Chiều](#33-phân-tích-đường-biên-pareto-trade-off-đa-chiều)
 4. [Ý nghĩa Khoa học của Giai đoạn Huấn luyện Xác thực Confirmation (100 Epochs)](#4-ý-nghĩa-khoa-học-của-giai-đoạn-huấn-luyện-xác-thực-confirmation-100-epochs)
    - [4.1. Động lực học Hội tụ: 50 Epochs (Screening) vs 100 Epochs (Confirmation)](#41-động-lực-học-hội-tụ-50-epochs-screening-vs-100-epochs-confirmation)
@@ -59,7 +59,7 @@ Tất cả các số liệu dưới đây được trích xuất trực tiếp 1
 
 ## 3. Luận chứng Vì sao YOLOv10s là Lựa chọn Tối ưu cho Dự án (Pareto Frontier)
 
-### 3.1. So sánh Đối đầu với YOLOv10n (Lợi thế Độ chính xác & An toàn Giao thông)
+### 3.1. So sánh Đối chứng với YOLOv10n (Lợi thế Độ chính xác & An toàn Giao thông)
 
 Mô hình Nano (`YOLOv10n`) có ưu thế về kích thước siêu nhỏ (5.48 MB) và tốc độ tính toán nhanh. Tuy nhiên, trong môi trường giao thông phức tạp BDD100K (chứa đựng mưa tuyết, đường ban đêm chói lóa, mật độ xe đông đúc):
 
@@ -76,7 +76,7 @@ Mô hình Nano (`YOLOv10n`) có ưu thế về kích thước siêu nhỏ (5.48 
 
 ---
 
-### 3.2. So sánh Đối đầu với YOLOv10m (Hiện tượng Hiệu suất Biên Giảm dần)
+### 3.2. So sánh Đối chứng với YOLOv10m (Hiện tượng Hiệu suất Biên Giảm dần)
 
 Mô hình Medium (`YOLOv10m`) đạt mAP50 là 56.96% ở 50 epochs, cao hơn YOLOv10s khoảng 3.03%. Tuy nhiên, khi đối chiếu theo nguyên lý chi phí - lợi ích trong kỹ thuật phần mềm nhúng (Pareto Principle & Diminishing Returns):
 
