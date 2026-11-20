@@ -468,7 +468,7 @@ Nhóm thực hiện rà soát nghiêm túc, bóc tách các trường hợp dự
 
 1. **Thất bại của Phân hệ 2 (Nhận diện Làn đường) trên KITTI 0000 & 0001**:
    - *Hiện tượng quan sát*: Trong chuỗi KITTI 0000 và 0001, xe di chuyển trong khu đô thị có mặt đường cũ, **hoàn toàn không có vạch sơn kẻ đường màu trắng/vàng**.
-   - *Hậu quả*: Mô hình UFLDv2 (huấn luyện trên tập CULane) vẫn bị ép buộc phải kích hoạt các điểm neo dự đoán. Do đó, mạng nhận diện sai lệch (False Positive) vào mép vỉa hè lát đá, bóng râm hàng cây, quầy bán báo ven đường và thân xe Peugeot đậu sát lề đường. Khi hệ thống chọn các điểm này làm `best_ref_lane`, dải làn đường dẫn hướng Lane C bị lệch hướng góc lớn về phía lề đường.
+   - *Hậu quả*: Mô hình UFLDv2 (huấn luyện trên tập CULane) vẫn bị kích hoạt các điểm neo dự đoán trên các gờ biên có độ tương phản cao. Do đó, mạng nhận diện sai lệch (False Positive) vào mép vỉa hè lát đá, bóng râm hàng cây, quầy bán báo ven đường và thân xe Peugeot đậu sát lề đường. Khi hệ thống chọn các điểm này làm `best_ref_lane`, dải làn đường dẫn hướng Lane C bị lệch hướng góc lớn về phía lề đường.
 2. **Thất bại của Phân hệ 1 (Object Detection & Tracking)**:
    - *Hiện tượng quan sát*: Khi xe đi qua đoạn đường có đèn đường chiếu chói (Night glare) hoặc vật thể bị che khuất một phần (Occlusion) bởi xe tải phía trước, thuật toán ByteTrack bị nhảy ID (ID Switches).
 3. **Thất bại của Phân hệ 3 (Depth & TTC)**:

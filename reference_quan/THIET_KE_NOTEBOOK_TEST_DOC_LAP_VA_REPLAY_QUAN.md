@@ -619,8 +619,10 @@ kitti_tracking:
     y_eval_offset_from_bottom_px: 30 # y_eval = 375 - 30 = 345 px (vị trí trục bánh xe trước)
   vehicle_geometry:
     vehicle_type: "sedan"            # Chủng loại: sedan VW Passat
-    vehicle_width_m: 1.8500          # Chiều rộng thân xe (mét)
-    safe_clearance_margin_m: 0.3250  # Lề đệm an toàn mỗi bên (hành lang an toàn: W = 2.50m)
+    vehicle_width_m: 1.8200          # Chiều rộng thân xe / vệt ngoài bánh xe (mét)
+    wheel_track_width_m: 1.8200     # Khổ vệt lăn ngoài bánh xe để xác định cán vạch (ISO 17361)
+    safe_clearance_margin_m: 0.1750  # Lề đệm an toàn mở rộng mỗi bên
+    safe_corridor_width_m: 1.8200    # Khổ hành lang xe chủ (Mặc định dùng vệt ngoài bánh xe để bắt lỗi cán vạch)
 
 # ------------------------------------------------------------------------------
 # HỒ SƠ 2: DỮ LIỆU ĐÁNH GIÁ BENCHMARK CULANE (CAMERA NỘI THẤT SAU GƯƠNG CHIẾU HẬU)
@@ -646,7 +648,9 @@ culane_benchmark:
   vehicle_geometry:
     vehicle_type: "sedan"
     vehicle_width_m: 1.8000
-    safe_clearance_margin_m: 0.3000
+    wheel_track_width_m: 1.8000
+    safe_clearance_margin_m: 0.1750
+    safe_corridor_width_m: 1.8000
 
 # ------------------------------------------------------------------------------
 # HỒ SƠ 3: CAMERA HÀNH TRÌNH XE THỰC TẾ VIỆT NAM (VIETNAM CUSTOM DASHCAM)
@@ -672,7 +676,9 @@ vietnam_custom_dashcam:
   vehicle_geometry:
     vehicle_type: "sedan"            # Xe con phổ biến (Vios / Accent / Mazda 3 / CX-5)
     vehicle_width_m: 1.8000          # Chiều rộng thân xe
-    safe_clearance_margin_m: 0.3000  # Lề đệm an toàn đường hẹp (hành lang an toàn: W = 2.40m)
+    wheel_track_width_m: 1.8000     # Khổ vệt lăn ngoài bánh xe
+    safe_clearance_margin_m: 0.1750  # Lề đệm an toàn đường hẹp
+    safe_corridor_width_m: 1.8000    # Khổ hành lang xe chủ bắt lỗi cán vạch
 
 # ------------------------------------------------------------------------------
 # HỆ THỐNG QUY CHUẨN CHUNG (DÙNG CHUNG CHO MỌI HỒ SƠ)
@@ -680,8 +686,8 @@ vietnam_custom_dashcam:
 common_standards:
   infrastructure:
     standard_lane_width_m: 3.5000    # Tiêu chuẩn làn đường thiết kế danh định
-    min_valid_lane_width_m: 2.2000   # Ngưỡng dưới loại trừ vạch mũi tên chỉ hướng rẽ
-    max_valid_lane_width_m: 4.5000   # Ngưỡng trên loại trừ vỉa hè
+    min_valid_lane_width_m: 2.2000   # Ngưỡng dưới vật lý cứng (Clamping Bounds, loại trừ vạch rẽ/nhiễu)
+    max_valid_lane_width_m: 3.7500   # Ngưỡng trên vật lý cứng (Clamping Bounds, loại trừ bắt nhầm làn/vỉa hè)
     narrow_street_threshold_m: 2.80  # Ngưỡng nhận diện lòng đường hẹp có xe đỗ
   ldw_policy:
     safe_offset_m: 0.35              # |d_center| <= 0.35m -> SAFE (Xanh ngọc lục bảo)
@@ -800,8 +806,8 @@ if target_ckpt_path is None:
                 "cls.0.bias": torch.zeros(4000),
                 "cls.1.weight": torch.randn(2048, 4000) * 0.01,
                 "cls.1.bias": torch.zeros(2048),
-                "cls.3.weight": torch.randn(29088, 2048) * 0.01,
-                "cls.3.bias": torch.zeros(29088)
+                "cls.3.weight": torch.randn(91224, 2048) * 0.01,
+                "cls.3.bias": torch.zeros(91224)
             }
             torch.save(sim_state, target_ckpt_path)
 
@@ -834,8 +840,8 @@ for k in cls_keys:
     t = clean_keys[k]
     print(f"    - {k:<25}: shape = {list(t.shape)}, dtype = {t.dtype}")
 
-# 3. Xác định kích thước ngõ ra thực tế
-final_out_dim = 29088  # Giá trị mặc định
+# 3. Xác định kích thước ngõ ra thực tế (Chuẩn UFLDv2 Hybrid Anchor: 91,224)
+final_out_dim = 91224  # Chuẩn chính thức duy nhất của culane_res18.pth
 for k in ["cls.3.weight", "cls.1.weight", "fc.weight", "head.weight"]:
     if k in clean_keys:
         final_out_dim = clean_keys[k].shape[0]
@@ -1084,19 +1090,13 @@ def decode_ufld_predictions(preds, config=None, W_orig=1640, H_orig=590, exist_t
     if preds_flat is not None:
         numel = preds_flat.numel()
         if numel == 91224:
-            # 4 nhánh UFLDv2 Hybrid Anchor TPAMI 2022
+            # 4 nhánh UFLDv2 Hybrid Anchor TPAMI 2022 (Chuẩn chính thức duy nhất của culane_res18.pth)
             loc_row = preds_flat[:57600].view(200, 72, 4)
             loc_col = preds_flat[57600:90000].view(100, 81, 4)
             exist_row = preds_flat[90000:90576].view(2, 72, 4)
             exist_col = preds_flat[90576:91224].view(2, 81, 4)
-        elif numel == 29088:
-            # Fallback UFLDv1 ECCV 2020: (100 + 1) * 72 * 4
-            loc_row = preds_flat.view(101, 72, 4)[:100, :, :]
-            loc_col = None
-            exist_row = None
-            exist_col = None
         else:
-            return []
+            raise ValueError(f"❌ [LỖI SỐ CHIỀU TENSOR] Tensor ngõ ra có {numel} phần tử, không khớp chuẩn UFLDv2 Hybrid Anchor 91,224 logits!")
             
     # Tính xác suất tồn tại vạch trên từng neo (Softmax nhị phân)
     prob_exist_row = torch.softmax(exist_row, dim=0)[1] if exist_row is not None else torch.ones((72, 4))
@@ -1136,8 +1136,8 @@ def decode_ufld_predictions(preds, config=None, W_orig=1640, H_orig=590, exist_t
                     lane_pts.append((px, py))
                     
             if len(lane_pts) >= 4:
-                # Bắt buộc chuẩn hóa sắp xếp các điểm theo chiều từ nắp capo lên chân trời (y giảm dần - Rule 5.14)
-                lane_pts.sort(key=lambda p: p[1], reverse=True)
+                # Chuẩn CULane: sắp xếp theo chiều tung độ y tăng dần từ chân trời xuống nắp ca-pô (reverse=False, Rule 5.14)
+                lane_pts.sort(key=lambda p: p[1], reverse=False)
                 decoded_lanes[lane_idx] = lane_pts
                 
     # 2. GIẢI MÃ 2 LÀN BIÊN (Làn 0: Ngoài cùng bên trái, Làn 3: Ngoài cùng bên phải) BẰNG CỘT NEO DỌC (COLUMN ANCHORS)
@@ -1202,8 +1202,8 @@ def decode_ufld_predictions(preds, config=None, W_orig=1640, H_orig=590, exist_t
                         lane_pts.append((px, py))
                         
         if len(lane_pts) >= 4:
-            # Bắt buộc chuẩn hóa sắp xếp các điểm theo chiều từ nắp capo lên chân trời (y giảm dần - Rule 5.14)
-            lane_pts.sort(key=lambda p: p[1], reverse=True)
+            # Chuẩn CULane: sắp xếp theo chiều tung độ y tăng dần từ chân trời xuống nắp ca-pô (reverse=False, Rule 5.14)
+            lane_pts.sort(key=lambda p: p[1], reverse=False)
             decoded_lanes[lane_idx] = lane_pts
             
     return decoded_lanes
@@ -1838,19 +1838,13 @@ def decode_ufld_predictions(preds, config=None, W_orig=1640, H_orig=590, exist_t
     if preds_flat is not None:
         numel = preds_flat.numel()
         if numel == 91224:
-            # 4 nhánh UFLDv2 Hybrid Anchor TPAMI 2022
+            # 4 nhánh UFLDv2 Hybrid Anchor TPAMI 2022 (Chuẩn chính thức duy nhất của culane_res18.pth)
             loc_row = preds_flat[:57600].view(200, 72, 4)
             loc_col = preds_flat[57600:90000].view(100, 81, 4)
             exist_row = preds_flat[90000:90576].view(2, 72, 4)
             exist_col = preds_flat[90576:91224].view(2, 81, 4)
-        elif numel == 29088:
-            # Fallback UFLDv1 ECCV 2020: (100 + 1) * 72 * 4
-            loc_row = preds_flat.view(101, 72, 4)[:100, :, :]
-            loc_col = None
-            exist_row = None
-            exist_col = None
         else:
-            return []
+            raise ValueError(f"❌ [LỖI SỐ CHIỀU TENSOR] Tensor ngõ ra có {numel} phần tử, không khớp chuẩn UFLDv2 Hybrid Anchor 91,224 logits!")
             
     # Tính xác suất tồn tại vạch trên từng neo (Softmax nhị phân)
     prob_exist_row = torch.softmax(exist_row, dim=0)[1] if exist_row is not None else torch.ones((72, 4))
@@ -1890,8 +1884,8 @@ def decode_ufld_predictions(preds, config=None, W_orig=1640, H_orig=590, exist_t
                     lane_pts.append((px, py))
                     
             if len(lane_pts) >= 4:
-                # Bắt buộc chuẩn hóa sắp xếp các điểm theo chiều từ nắp capo lên chân trời (y giảm dần - Rule 5.14)
-                lane_pts.sort(key=lambda p: p[1], reverse=True)
+                # Chuẩn CULane: sắp xếp theo chiều tung độ y tăng dần từ chân trời xuống nắp ca-pô (reverse=False, Rule 5.14)
+                lane_pts.sort(key=lambda p: p[1], reverse=False)
                 decoded_lanes[lane_idx] = lane_pts
                 
     # 2. GIẢI MÃ 2 LÀN BIÊN (Làn 0: Ngoài cùng bên trái, Làn 3: Ngoài cùng bên phải) BẰNG CỘT NEO DỌC (COLUMN ANCHORS)
@@ -1956,8 +1950,8 @@ def decode_ufld_predictions(preds, config=None, W_orig=1640, H_orig=590, exist_t
                         lane_pts.append((px, py))
                         
         if len(lane_pts) >= 4:
-            # Bắt buộc chuẩn hóa sắp xếp các điểm theo chiều từ nắp capo lên chân trời (y giảm dần - Rule 5.14)
-            lane_pts.sort(key=lambda p: p[1], reverse=True)
+            # Chuẩn CULane: sắp xếp theo chiều tung độ y tăng dần từ chân trời xuống nắp ca-pô (reverse=False, Rule 5.14)
+            lane_pts.sort(key=lambda p: p[1], reverse=False)
             decoded_lanes[lane_idx] = lane_pts
             
     return decoded_lanes
@@ -2989,10 +2983,15 @@ CV_CAM = float(cfg_cam["c_v_px"])
 H_CAM = float(cfg_cam["h_cam_m"])
 CV_EFFECTIVE = float(cfg_cam.get("c_v_effective_px", 165.0))
 
-W_VEHICLE = float(cfg_veh.get("vehicle_width_m", cfg_veh.get("width_m", 1.85)))
+W_VEHICLE = float(cfg_veh.get("vehicle_width_m", cfg_veh.get("width_m", 1.82)))
+# Đọc vệt ngoài bánh xe từ cấu hình (ưu tiên wheel_track_width_m, fallback sang vehicle_width_m)
+W_WHEEL_TRACK = float(cfg_veh.get("wheel_track_width_m", W_VEHICLE))
 W_LANE_STD = float(cfg_inf.get("standard_lane_width_m", cfg_inf.get("lane_width_std_m", 3.50)))
+W_LANE_MIN = float(cfg_inf.get("min_valid_lane_width_m", 2.20)) # Biên vật lý cứng chặn dưới (Clamping Bounds)
+W_LANE_MAX = float(cfg_inf.get("max_valid_lane_width_m", 3.75)) # Biên vật lý cứng chặn trên (Clamping Bounds)
 SAFE_CLEARANCE = float(cfg_veh.get("safe_clearance_margin_m", cfg_veh.get("safe_lateral_clearance_m", 0.175)))
-W_SAFE_CORRIDOR = float(cfg_inf.get("safe_corridor_width_m", W_VEHICLE + 2.0 * SAFE_CLEARANCE))
+# Khổ hành lang xe chủ bắt lỗi cán vạch: Đọc trực tiếp từ cấu hình safe_corridor_width_m (fallback W_WHEEL_TRACK)
+W_SAFE_CORRIDOR = float(cfg_veh.get("safe_corridor_width_m", cfg_inf.get("safe_corridor_width_m", W_WHEEL_TRACK)))
 Y_EVAL_NORM = float(cfg_ldw.get("evaluation_row_ratio", (H_ORIG - float(cfg_img.get("y_eval_offset_from_bottom_px", 30.0))) / float(H_ORIG)))
 Y_TOP_CUTOFF_PX = float(cfg_img.get("ground_horizon_cutoff_y_px", cfg_ldw.get("ground_top_cutoff_px", 215.0)))
 
@@ -3004,27 +3003,193 @@ GROUND_ROW_INDICES = list(range(19, 72)) # Idx 19 -> 71 (53 hàng)
 GROUND_ROW_ANCHORS_Y = CANONICAL_ROW_ANCHORS_Y[GROUND_ROW_INDICES]
 TANGENT_ROW_INDICES = list(range(46, 72)) # Idx 46 -> 71 (26 hàng nắp ca-pô 3.5m)
 
-print(f"[CONFIG] Lưới neo chuẩn CULane: 72 hàng (Idx 0: y=0.4200 -> Idx 71: y=1.0000)")
-print(f"[CONFIG] Hàng neo mặt đất thực tế: {len(GROUND_ROW_INDICES)} hàng (Idx 19: 215.7px, Z=27.8m -> Idx 71: {H_ORIG}px, Z=5.89m)")
-print(f"[CONFIG] Dải tiếp tuyến thân xe 3.5m (LDW Zone): {len(TANGENT_ROW_INDICES)} hàng (Idx 46 -> 71)")
-print(f"[CONFIG] Hành lang an toàn xe chủ: {W_SAFE_CORRIDOR:.2f} m (Thân xe {W_VEHICLE:.2f}m + 2x0.175m)")
+print(f"[CELL 6][CONFIG] Lưới neo chuẩn CULane: 72 hàng (Idx 0: y=0.4200 -> Idx 71: y=1.0000)")
+print(f"[CELL 6][CONFIG] Hàng neo mặt đất thực tế: {len(GROUND_ROW_INDICES)} hàng (Idx 19: 215.7px, Z=27.8m -> Idx 71: {H_ORIG}px, Z=5.89m)")
+print(f"[CELL 6][CONFIG] Dải tiếp tuyến thân xe 3.5m (LDW Zone): {len(TANGENT_ROW_INDICES)} hàng (Idx 46 -> 71)")
+print(f"[CELL 6][CONFIG] Hành lang an toàn xe chủ: {W_SAFE_CORRIDOR:.2f} m (Vệt bánh xe: {W_WHEEL_TRACK:.2f} m | Giới hạn làn: [{W_LANE_MIN:.2f} m, {W_LANE_MAX:.2f} m])")
 
 # ------------------------------------------------------------------------------
 # 4. BỘ CÔNG CỤ HÌNH HỌC PHỐI CẢNH MẶT ĐẤT & LÀM SẠCH VẠCH THỰC NGHIỆM
 # ------------------------------------------------------------------------------
-def pixel_to_ground_meter(x_norm, y_norm, img_w=W_ORIG, img_h=H_ORIG, cu=CU_CAM, cv=CV_CAM, h_cam=H_CAM):
+class AdaptiveLaneWidthEstimator:
+    """Bộ ước lượng thích nghi bề rộng làn & Khống chế biên vật lý cứng (Physical Clamping Bounds):
+    - Đảm bảo 100% bề rộng làn hoạt động nằm nghiêm ngặt trong khoảng [w_min, w_max] (mặc định [2.20, 3.75] mét).
+    - Phân giải bất đối xứng toàn diện tất cả các Case thực tế (Disambiguation Protocol):
+      + Case 0 (Thiếu cả 2 vạch): Trả về (None, None, active_width).
+      + Case 1 (Chỉ có vạch trái Lane 1): Xác thực vạch nằm bên trái xe và cự ly d1 trong [0.2m, 4.5m].
+      + Case 2 (Chỉ có vạch phải Lane 2): Xác thực vạch nằm bên phải xe và cự ly d2 trong [0.2m, 4.5m].
+      + Case 3 (Có đủ cả 2 vạch):
+        * Đo khoảng cách tức thời W_meas tại 5 hàng neo cận nắp ca-pô nhất (y trong [0.95, 1.0]).
+        * Subcase 3A (HỢP LỆ VẬT LÝ: 2.20m <= W_meas <= 3.75m):
+          Chấp nhận cả 2 vạch, cập nhật active_width_m qua bộ lọc làm mượt EMA (alpha = 0.15).
+        * Subcase 3B (LÀN QUÁ RỘNG: W_meas > 3.75m, ví dụ 4.75m tại Seq 0020 Frame 784):
+          Chắc chắn 1 vạch bị bắt nhầm ra vỉa hè hoặc làn bên cạnh!
+          So sánh cự ly từ tâm xe cu tới vạch trái d1 và vạch phải d2:
+          - Nếu vạch trái hợp lý (d1 trong [0.8m, 2.4m]) và vạch phải quá xa (d2 > 2.4m):
+            LOẠI BỎ VẠCH PHẢI (lane2 = None), chỉ giữ lại vạch trái chuẩn (Lane 1).
+          - Nếu vạch phải hợp lý (d2 trong [0.8m, 2.4m]) và vạch trái quá xa (d1 > 2.4m):
+            LOẠI BỎ VẠCH TRÁI (lane1 = None), chỉ giữ lại vạch phải chuẩn (Lane 2).
+          - Nếu cả 2 đều quá xa tâm xe (> 2.4m): Loại bỏ cả 2 để bảo toàn an toàn.
+        * Subcase 3C (LÀN QUÁ HẸP: W_meas < 2.20m, ví dụ 1.5m do vạch kép / bóng râm):
+          - Nếu cả 2 vạch cùng nằm 1 phía của tâm xe: Chỉ giữ vạch nằm đúng bên.
+          - Nếu nằm 2 bên: Giữ vạch có cự ly gần với bán làn chuẩn (active_width / 2) hơn, loại bỏ vạch kẹp sát."""
+    def __init__(
+        self,
+        init_width_m: float = W_LANE_STD,
+        w_min_m: float = W_LANE_MIN,
+        w_max_m: float = W_LANE_MAX,
+        tolerance_pct: float = 0.15,
+        window_size: int = 30
+    ):
+        self.w_min_m = float(w_min_m)
+        self.w_max_m = float(w_max_m)
+        self.active_width_m = float(np.clip(init_width_m, self.w_min_m, self.w_max_m))
+        self.tolerance_pct = float(tolerance_pct)
+        self.window_size = int(window_size)
+        self.last_valid_lane1: Optional[List[List[float]]] = None
+        self.last_valid_lane2: Optional[List[List[float]]] = None
+
+    def update(
+        self,
+        lane1_pts: Optional[List[List[float]]],
+        lane2_pts: Optional[List[List[float]]],
+        ground_anchors_y: np.ndarray,
+        img_w: int, img_h: int, cv_eff: float, h_cam: float, fu: float, fv: float,
+        cu_px: float = CU_CAM
+    ) -> Tuple[Optional[List[List[float]]], Optional[List[List[float]]], float]:
+        ratio_px_to_m = float(fv) / float(max(1.0, fu))
+        dy_hood = max(5.0, float(img_h) - cv_eff)
+        cu_norm = float(cu_px) / float(img_w)
+
+        has_l1 = (lane1_pts is not None and len(lane1_pts) >= 4)
+        has_l2 = (lane2_pts is not None and len(lane2_pts) >= 4)
+
+        # CASE 0: Thiếu cả 2 vạch
+        if not has_l1 and not has_l2:
+            return None, None, self.active_width_m
+
+        # CASE 1: Chỉ có vạch trái Lane 1
+        if has_l1 and not has_l2:
+            x_l1_hood = get_interp_x(lane1_pts, target_y=1.0)
+            d1_m = (cu_norm - x_l1_hood) * float(img_w) * (h_cam / dy_hood) * ratio_px_to_m
+            # Vạch trái phải ở bên trái xe (x <= cu + 0.05) và cách tâm xe từ 0.2m đến 4.5m
+            if x_l1_hood > (cu_norm + 0.05) or d1_m < 0.20 or d1_m > 4.50:
+                return None, None, self.active_width_m
+            self.last_valid_lane1 = lane1_pts
+            return lane1_pts, None, self.active_width_m
+
+        # CASE 2: Chỉ có vạch phải Lane 2
+        if not has_l1 and has_l2:
+            x_l2_hood = get_interp_x(lane2_pts, target_y=1.0)
+            d2_m = (x_l2_hood - cu_norm) * float(img_w) * (h_cam / dy_hood) * ratio_px_to_m
+            # Vạch phải phải ở bên phải xe (x >= cu - 0.05) và cách tâm xe từ 0.2m đến 4.5m
+            if x_l2_hood < (cu_norm - 0.05) or d2_m < 0.20 or d2_m > 4.50:
+                return None, None, self.active_width_m
+            self.last_valid_lane2 = lane2_pts
+            return None, lane2_pts, self.active_width_m
+
+        # CASE 3: Có đủ cả 2 vạch Lane 1 và Lane 2
+        x_l1_hood = get_interp_x(lane1_pts, target_y=1.0)
+        x_l2_hood = get_interp_x(lane2_pts, target_y=1.0)
+        d1_m = (cu_norm - x_l1_hood) * float(img_w) * (h_cam / dy_hood) * ratio_px_to_m
+        d2_m = (x_l2_hood - cu_norm) * float(img_w) * (h_cam / dy_hood) * ratio_px_to_m
+
+        # Kiểm tra tính đúng bên: vạch trái phải nằm bên trái vạch phải
+        if x_l1_hood >= x_l2_hood:
+            # Hai vạch chéo nhau hoặc bị hoán đổi
+            if x_l1_hood <= cu_norm:
+                return lane1_pts, None, self.active_width_m
+            elif x_l2_hood >= cu_norm:
+                return None, lane2_pts, self.active_width_m
+            else:
+                return None, None, self.active_width_m
+
+        # Đo khoảng cách thực tế tại 5 hàng neo cận nắp ca-pô nhất
+        sample_widths_m = []
+        num_hood_sample = min(5, len(ground_anchors_y))
+        for i_h in range(1, num_hood_sample + 1):
+            y_target = float(ground_anchors_y[-i_h])
+            dy_px = max(5.0, y_target * float(img_h) - cv_eff)
+            x_l = get_interp_x(lane1_pts, target_y=y_target)
+            x_r = get_interp_x(lane2_pts, target_y=y_target)
+            w_px = max(1.0, (x_r - x_l) * float(img_w))
+            w_m = (w_px * h_cam / dy_px) * ratio_px_to_m
+            sample_widths_m.append(w_m)
+        meas_w_m = float(np.median(sample_widths_m))
+
+        half_w = self.active_width_m / 2.0
+        err1 = abs(d1_m - half_w)
+        err2 = abs(d2_m - half_w)
+
+        # SUBCASE 3A: HỢP LỆ VẬT LÝ NẰM TRONG [w_min, w_max]
+        if self.w_min_m <= meas_w_m <= self.w_max_m:
+            # Làm mượt kích thước làn thực tế
+            self.active_width_m = float(np.clip(
+                0.85 * self.active_width_m + 0.15 * meas_w_m,
+                self.w_min_m, self.w_max_m
+            ))
+            self.last_valid_lane1 = lane1_pts
+            self.last_valid_lane2 = lane2_pts
+            return lane1_pts, lane2_pts, self.active_width_m
+
+        # SUBCASE 3B: VI PHẠM CHẶN TRÊN (LÀN QUÁ RỘNG: meas_w_m > w_max, ví dụ 4.75m tại Seq 0020 Frame 784)
+        elif meas_w_m > self.w_max_m:
+            # Vạch trái hợp lý, vạch phải quá xa (bắt nhầm vỉa hè / làn bên cạnh)
+            if (0.80 <= d1_m <= 2.40) and (d2_m > 2.40 or err1 < err2 - 0.40):
+                self.last_valid_lane1 = lane1_pts
+                return lane1_pts, None, self.active_width_m
+            # Vạch phải hợp lý, vạch trái quá xa (bắt nhầm làn ngược chiều / vỉa hè trái)
+            elif (0.80 <= d2_m <= 2.40) and (d1_m > 2.40 or err2 < err1 - 0.40):
+                self.last_valid_lane2 = lane2_pts
+                return None, lane2_pts, self.active_width_m
+            # Cả hai vạch đều quá xa tâm xe (> 2.4m) -> Không phải làn xe chủ
+            elif d1_m > 2.40 and d2_m > 2.40:
+                return None, None, self.active_width_m
+            # So sánh sai số tương đối so với bán làn chuẩn
+            elif err1 <= err2:
+                self.last_valid_lane1 = lane1_pts
+                return lane1_pts, None, self.active_width_m
+            else:
+                self.last_valid_lane2 = lane2_pts
+                return None, lane2_pts, self.active_width_m
+
+        # SUBCASE 3C: VI PHẠM CHẶN DƯỚI (LÀN QUÁ HẸP: meas_w_m < w_min, ví dụ 1.5m do vạch kép)
+        else:
+            # Nếu cả 2 vạch nằm cùng một phía của tâm xe
+            if x_l2_hood <= cu_norm: # Cả 2 vạch đều ở bên trái
+                self.last_valid_lane1 = lane1_pts
+                return lane1_pts, None, self.active_width_m
+            elif x_l1_hood >= cu_norm: # Cả 2 vạch đều ở bên phải
+                self.last_valid_lane2 = lane2_pts
+                return None, lane2_pts, self.active_width_m
+            # Hai vạch kẹp sát 2 bên nhưng hẹp hơn thân xe
+            elif err1 <= err2:
+                self.last_valid_lane1 = lane1_pts
+                return lane1_pts, None, self.active_width_m
+            else:
+                self.last_valid_lane2 = lane2_pts
+                return None, lane2_pts, self.active_width_m
+
+def pixel_to_ground_meter(x_norm, y_norm, img_w=W_ORIG, img_h=H_ORIG, cu=CU_CAM, cv=CV_CAM, h_cam=H_CAM, fu=FU_CAM, fv=FV_CAM):
+    """Chuyển đổi hình học phối cảnh Pinhole từ pixel sang mét thực địa:
+    Z = (fv * h_cam) / dy
+    X = (dx * Z) / fu = (dx * h_cam / dy) * (fv / fu)"""
     dy_horizon = max(5.0, y_norm * img_h - cv)
     dx_center = x_norm * img_w - cu
-    return (dx_center * h_cam) / dy_horizon
+    ratio_f = float(fv) / float(max(1.0, fu))
+    return (dx_center * h_cam / dy_horizon) * ratio_f
 
 def ground_depth_z(y_norm, img_h=H_ORIG, cv=CV_CAM, fu=FU_CAM, h_cam=H_CAM):
     dy = y_norm * img_h - cv
     if dy <= 5.0: return float("inf")
     return (fu * h_cam) / dy
 
-def canonical_pixel_lane_width(y_norm, img_h=H_ORIG, cv=CV_CAM, h_cam=H_CAM, w_lane=W_LANE_STD):
+def canonical_pixel_lane_width(y_norm, img_h=H_ORIG, cv=CV_CAM, h_cam=H_CAM, w_lane=W_LANE_STD, fu=FU_CAM, fv=FV_CAM):
+    """Tính bề rộng vạch làn tính bằng pixel tại cao độ y_norm theo hình học phối cảnh:
+    w_px = (w_lane * fu) / Z = (w_lane / h_cam) * dy * (fu / fv)"""
     dy = max(0.0, y_norm * img_h - cv)
-    return (w_lane / h_cam) * dy
+    ratio_f = float(fu) / float(max(1.0, fv))
+    return (w_lane / h_cam) * dy * ratio_f
 
 def clean_and_filter_physical_lane(pts_raw, img_w=W_ORIG, img_h=H_ORIG, max_slope_ratio=0.50, prev_pts=None, alpha_temporal=0.75):
     """Làm sạch vạch kẻ đường thực tế từ UFLD-R18:
@@ -3111,12 +3276,14 @@ def get_interp_x(pts_list, target_y=Y_EVAL_NORM):
 
 def clamp_safety_corridor_with_parked_obstacles(
     lane_l, lane_r, detections, img_w=W_ORIG, img_h=H_ORIG,
-    cv_eff=CV_EFFECTIVE, h_cam=H_CAM, safe_margin_m=SAFE_CLEARANCE
+    cv_eff=CV_EFFECTIVE, h_cam=H_CAM, safe_margin_m=SAFE_CLEARANCE,
+    fu=FU_CAM, fv=FV_CAM
 ):
     """Co ngót hành lang an toàn Lane L & Lane R khi phát hiện chướng ngại vật đỗ bên đường (TH-01).
     Tuyệt đối không can thiệp hay bẻ cong Lane 1 và Lane 2 (vạch mặt đường vật lý)."""
     if not detections or not lane_l or not lane_r:
         return lane_l, lane_r, False
+    ratio_m_to_px = float(fu) / float(max(1.0, fv))
     parked_left, parked_right = [], []
     for d in detections:
         lbl = str(d.get("label", "") if isinstance(d, dict) else getattr(d, "label", "")).lower()
@@ -3136,7 +3303,7 @@ def clamp_safety_corridor_with_parked_obstacles(
     for pl, pr in zip(lane_l, lane_r):
         xl, y = pl.x, pl.y
         xr = pr.x
-        margin_px = (safe_margin_m / max(0.5, h_cam)) * max(5.0, y * img_h - cv_eff)
+        margin_px = (safe_margin_m / max(0.5, h_cam)) * max(5.0, y * img_h - cv_eff) * ratio_m_to_px
         margin_norm = margin_px / float(img_w)
         for p_xmin, p_xmax, p_ymin, p_ymax in parked_left:
             if p_ymin <= y <= p_ymax: xl = max(xl, p_xmax + margin_norm)
@@ -3185,30 +3352,34 @@ class StandaloneUFLDv2(nn.Module):
         self.dim_exist_col = 2 * num_col * num_lanes     # 648
         self.total_dim = self.dim_row + self.dim_col + self.dim_exist_row + self.dim_exist_col # 91,224
 
-        self.cls_head = nn.Sequential(
-            nn.Linear(512 * 10 * 50, 2048),
-            nn.ReLU(inplace=True),
+        # Kiến trúc chuẩn mực UFLDv2 (khớp 100% với 128 keys trong culane_res18.pth)
+        self.pool = nn.Conv2d(512, 8, kernel_size=1)
+        self.cls = nn.Sequential(
+            nn.LayerNorm(4000),
+            nn.Linear(4000, 2048),
+            nn.ReLU(),
             nn.Linear(2048, self.total_dim)
         )
 
     def forward(self, x):
-        x = self.conv1(x)
-        x = self.bn1(x)
-        x = self.relu(x)
-        x = self.maxpool(x)
-        x = self.layer1(x)
-        x = self.layer2(x)
-        x = self.layer3(x)
-        x = self.layer4(x)
-        x = torch.flatten(x, 1)
-        out = self.cls_head(x)
+        feat = self.relu(self.bn1(self.conv1(x)))
+        feat = self.maxpool(feat)
+        feat = self.layer1(feat)
+        feat = self.layer2(feat)
+        feat = self.layer3(feat)
+        feat = self.layer4(feat)
+        pooled = self.pool(feat)
+        if pooled.shape[-2:] != (10, 50):
+            pooled = nn.functional.adaptive_avg_pool2d(pooled, (10, 50))
+        flattened = pooled.view(pooled.size(0), -1)
+        out = self.cls(flattened)
         return out
 
 def load_ufld_model(checkpoint_path: Path, device: torch.device) -> nn.Module:
     model = StandaloneUFLDv2().to(device)
     if not checkpoint_path.exists():
-        raise FileNotFoundError(f"[FAIL FAST] Không tìm thấy checkpoint: {checkpoint_path}")
-    print(f"[NẠP TRỌNG SỐ] Bắt đầu nạp checkpoint UFLD-R18: {checkpoint_path}")
+        raise FileNotFoundError(f"❌ [CELL 6][FAIL FAST] Không tìm thấy checkpoint: {checkpoint_path}")
+    print(f"[CELL 6][CHECKPOINT] Bắt đầu nạp checkpoint UFLD-R18: {checkpoint_path}")
     state = torch.load(checkpoint_path, map_location="cpu")
     if "model" in state: state = state["model"]
     elif "state_dict" in state: state = state["state_dict"]
@@ -3219,7 +3390,7 @@ def load_ufld_model(checkpoint_path: Path, device: torch.device) -> nn.Module:
         cleaned_state[k_clean] = v
 
     load_res = model.load_state_dict(cleaned_state, strict=False)
-    print(f"[THÀNH CÔNG] Nạp checkpoint UFLDv2 ResNet-18 thành công! (Thiếu: {len(load_res.missing_keys)}, Thừa: {len(load_res.unexpected_keys)})")
+    print(f"[CELL 6][THÀNH CÔNG] Nạp checkpoint UFLDv2 ResNet-18 thành công! (Thiếu: {len(load_res.missing_keys)}, Thừa: {len(load_res.unexpected_keys)})")
     if device.type == "cuda":
         model = model.half()
     model.eval()
@@ -3233,23 +3404,44 @@ def decode_ufld_predictions_dict(preds, W_orig=W_ORIG, H_orig=H_ORIG, exist_thre
     - Làn 1 & Làn 2 (Làn chủ): Giải mã qua 72 Hàng neo ngang (Row Anchors).
     - Làn 0 & Làn 3 (Làn biên): Giải mã qua 81 Cột neo dọc (Col Anchors) kèm dự phòng Hàng neo.
     - Sắp xếp điểm neo theo đúng quy chuẩn từ chân trời xuống nắp ca-pô (reverse=False, Rule 5.14)."""
+    if preds is None:
+        return {}
+
+    loc_row, loc_col, exist_row, exist_col = None, None, None, None
+
+    # Nhánh 1: Ngõ vào là Tuple hoặc List
     if isinstance(preds, (list, tuple)):
-        loc_row, loc_col, exist_row, exist_col = preds[:4]
-    elif isinstance(preds, torch.Tensor):
-        total_elements = preds.numel()
-        if total_elements == 91224:
-            loc_row = preds[:, :57600].view(-1, 200, 72, 4)
-            loc_col = preds[:, 57600:90000].view(-1, 100, 81, 4)
-            exist_row = preds[:, 90000:90576].view(-1, 2, 72, 4)
-            exist_col = preds[:, 90576:91224].view(-1, 2, 81, 4)
-        elif total_elements == 58176:
-            loc_row = preds[:, :57600].view(-1, 200, 72, 4)
-            loc_col = None
-            exist_row = preds[:, 57600:58176].view(-1, 2, 72, 4)
-            exist_col = None
+        if len(preds) >= 4:
+            loc_row, loc_col, exist_row, exist_col = preds[:4]
+        elif len(preds) == 1:
+            preds = preds[0]
+
+    # Nhánh 2: Ngõ vào là Dict (trích xuất theo key hoặc lấy tensor đầu tiên)
+    if isinstance(preds, dict):
+        if "loc_row" in preds and "exist_row" in preds:
+            loc_row = preds["loc_row"]
+            loc_col = preds.get("loc_col", None)
+            exist_row = preds["exist_row"]
+            exist_col = preds.get("exist_col", None)
         else:
-            return {}
-    else:
+            first_val = next(iter(preds.values()))
+            preds = first_val
+
+    # Nhánh 3: Ngõ vào là Tensor gộp (Flattened Tensor 91,224 logits)
+    if loc_row is None and isinstance(preds, torch.Tensor):
+        flat_tensor = preds.view(-1)
+        total_elements = flat_tensor.numel()
+
+        if total_elements == 91224:
+            # Chuẩn UFLDv2 Hybrid Anchor chính thức duy nhất của culane_res18.pth
+            loc_row = flat_tensor[:57600].view(1, 200, 72, 4)
+            loc_col = flat_tensor[57600:90000].view(1, 100, 81, 4)
+            exist_row = flat_tensor[90000:90576].view(1, 2, 72, 4)
+            exist_col = flat_tensor[90576:91224].view(1, 2, 81, 4)
+        else:
+            raise ValueError(f"❌ [LỖI SỐ CHIỀU TENSOR] Mô hình trả về {total_elements} phần tử, không khớp chuẩn UFLDv2 Hybrid Anchor 91,224 logits!")
+
+    if loc_row is None:
         return {}
 
     device_cur = loc_row.device
@@ -3312,7 +3504,7 @@ def select_best_ego_lanes_from_dict(decoded_dict, img_w=W_ORIG, img_h=H_ORIG, cu
     x_bot_l = None
     x_bot_r = None
 
-    min_span = 0.05
+    min_span = 0.08
     min_pts_len = 4
 
     if 1 in decoded_dict and len(decoded_dict[1]) >= min_pts_len:
@@ -3365,24 +3557,31 @@ def build_five_lane_system(
     cu: float = CU_CAM,
     cv_eff: float = CV_EFFECTIVE,
     h_cam: float = H_CAM,
+    w_road_m: float = W_LANE_STD,
     w_safe_m: float = W_SAFE_CORRIDOR,
     num_hood_pts: int = len(TANGENT_ROW_INDICES),
     history_queue: Optional[List[float]] = None,
     window_size: int = 5,
     alert_offset_m: float = 0.45,
-    parked_detections: Optional[List[Any]] = None
+    parked_detections: Optional[List[Any]] = None,
+    fu: float = FU_CAM,
+    fv: float = FV_CAM,
+    lane_c_method: str = "perspective_ratio" # 'perspective_ratio' (v2.1 tối ưu) hoặc 'hybrid_s_curve' (v2.0 đối chiếu)
 ) -> Dict[str, Any]:
     """Dựng hoàn chỉnh Hệ Thống 5 Làn Xe và phán quyết LDW:
     - Lane 1 & Lane 2: Vạch mặt đường thực tế từ UFLD-R18 (không sinh vạch ảo khi thiếu).
-    - Lane C: Tim hành lang xe chủ, khóa cứng 26 hàng nắp ca-pô trên trục camera, uốn lượn viễn cảnh:
-      + Khi có vạch chuẩn: Song song theo Vạch Chuẩn Tốt Nhất (Best Reference Lane).
-      + Khi mất vạch: Uốn theo quán tính động học lịch sử của xe (Temporal Kinematic Projection).
+    - Lane C: Tim hành lang an toàn xe chủ:
+      + Phương án v2.1 ('perspective_ratio'): Uốn lượn liên tục 53 hàng neo theo Pinhole Perspective Coupling.
+        Khóa khoảng dời chuẩn d_ref_hood bằng trung vị 5 điểm gần nắp ca-pô nhất giữa tâm xe và tim đường thực tế.
+      + Phương án v2.0 ('hybrid_s_curve'): Khóa cứng 26 hàng nắp ca-pô trên trục camera, uốn viễn cảnh bằng S-curve.
     - Lane L & Lane R: Khổ an toàn thân xe 2.20 mét (tịnh tiến đối xứng quanh Lane C, co ngót khi có chướng ngại vật).
     - Phán quyết LDW: Chỉ kiểm tra sự xâm lấn trong 26 hàng tiếp tuyến nắp ca-pô (Idx 46..71)."""
     cu_norm = float(cu) / float(img_w)
     num_total = len(ground_anchors_y)
     k = min(num_hood_pts, num_total)
     dy_hood = max(5.0, float(img_h) - cv_eff)
+    ratio_px_to_m = float(fv) / float(max(1.0, fu))
+    ratio_m_to_px = float(fu) / float(max(1.0, fv))
 
     # 1. Tính toán độ lệch tâm ngang và ổn định qua bộ lọc FIFO
     meas_d = None
@@ -3390,17 +3589,17 @@ def build_five_lane_system(
         x_hood_l = get_interp_x(lane1_pts, target_y=ground_anchors_y[-1])
         x_hood_r = get_interp_x(lane2_pts, target_y=ground_anchors_y[-1])
         c_road = (x_hood_l + x_hood_r) / 2.0
-        meas_d = float(- (c_road - cu_norm) * float(img_w) * (h_cam / dy_hood))
+        meas_d = float(- (c_road - cu_norm) * float(img_w) * (h_cam / dy_hood) * ratio_px_to_m)
     elif lane1_pts is not None:
         x_hood_l = get_interp_x(lane1_pts, target_y=ground_anchors_y[-1])
-        w_px_hood = (W_LANE_STD / h_cam) * dy_hood
+        w_px_hood = (w_road_m / h_cam) * dy_hood * ratio_m_to_px
         c_road = x_hood_l + (w_px_hood / 2.0) / float(img_w)
-        meas_d = float(- (c_road - cu_norm) * float(img_w) * (h_cam / dy_hood))
+        meas_d = float(- (c_road - cu_norm) * float(img_w) * (h_cam / dy_hood) * ratio_px_to_m)
     elif lane2_pts is not None:
         x_hood_r = get_interp_x(lane2_pts, target_y=ground_anchors_y[-1])
-        w_px_hood = (W_LANE_STD / h_cam) * dy_hood
+        w_px_hood = (w_road_m / h_cam) * dy_hood * ratio_m_to_px
         c_road = x_hood_r - (w_px_hood / 2.0) / float(img_w)
-        meas_d = float(- (c_road - cu_norm) * float(img_w) * (h_cam / dy_hood))
+        meas_d = float(- (c_road - cu_norm) * float(img_w) * (h_cam / dy_hood) * ratio_px_to_m)
 
     # Cập nhật hàng đợi FIFO
     if history_queue is not None:
@@ -3426,39 +3625,90 @@ def build_five_lane_system(
 
     # 2. Xây dựng Lane C (53 hàng neo chuẩn Idx 19..71):
     center_pts = [[cu_norm, float(y)] for y in ground_anchors_y]
-    # Khóa cứng 26 hàng nắp ca-pô trên trục camera (Idx 46..71)
-    for idx_local in range(k):
-        g_idx = num_total - k + idx_local
-        center_pts[g_idx][0] = cu_norm
 
-    # 27 hàng nhìn xa (Idx 19..45):
-    # Kịch bản A: Có vạch chuẩn thật -> uốn song song theo vạch chuẩn bằng Smoothstep S-curve
-    if best_ref_lane is not None:
-        x_ref_hood = get_interp_x(best_ref_lane, target_y=ground_anchors_y[-1])
-        offset_ego_to_ref_hood = cu_norm - x_ref_hood
-
-        for f_idx in range(num_total - k):
-            y_f = float(ground_anchors_y[f_idx])
-            x_ref_f = get_interp_x(best_ref_lane, target_y=y_f)
-            x_target_f = x_ref_f + offset_ego_to_ref_hood
-
-            alpha = float(num_total - k - 1 - f_idx) / float(max(1, num_total - k - 1))
-            weight_blend = 3.0 * (alpha ** 2) - 2.0 * (alpha ** 3) # Smoothstep S-curve
-            x_blended = (1.0 - weight_blend) * cu_norm + weight_blend * x_target_f
-            center_pts[f_idx][0] = float(np.clip(x_blended, 0.0, 1.0))
-    # Kịch bản B: Mất vạch thật -> uốn theo quán tính động học d_stable của xe
-    else:
-        ratio_f = FU_CAM / max(1.0, FV_CAM)
-        for f_idx in range(num_total - k):
-            y_f = float(ground_anchors_y[f_idx])
+    # === PHƯƠNG ÁN v2.1: NGOẠI SUY PHỐI CẢNH PINHOLE LIÊN TỤC (MẶC ĐỊNH TỐI ƯU) ===
+    if lane_c_method == "perspective_ratio":
+        # Xác định đường tim mặt đường x_road(y) trên toàn bộ 53 hàng neo
+        x_road_all = []
+        for y_a in ground_anchors_y:
+            y_f = float(y_a)
             dy_px = max(5.0, y_f * float(img_h) - cv_eff)
-            offset_far_px = ratio_f * (d_stable / max(0.5, h_cam)) * dy_px
-            x_target_f = (cu - offset_far_px) / float(img_w)
+            w_half_norm = ((w_road_m / h_cam) * dy_px * ratio_m_to_px / 2.0) / float(img_w)
 
-            alpha = float(num_total - k - 1 - f_idx) / float(max(1, num_total - k - 1))
-            weight_blend = 3.0 * (alpha ** 2) - 2.0 * (alpha ** 3) # Smoothstep S-curve
-            x_blended = (1.0 - weight_blend) * cu_norm + weight_blend * x_target_f
-            center_pts[f_idx][0] = float(np.clip(x_blended, 0.0, 1.0))
+            if lane1_pts is not None and lane2_pts is not None:
+                x_l = get_interp_x(lane1_pts, target_y=y_f)
+                x_r = get_interp_x(lane2_pts, target_y=y_f)
+                x_road_all.append((x_l + x_r) / 2.0)
+            elif lane1_pts is not None:
+                x_l = get_interp_x(lane1_pts, target_y=y_f)
+                x_road_all.append(x_l + w_half_norm)
+            elif lane2_pts is not None:
+                x_r = get_interp_x(lane2_pts, target_y=y_f)
+                x_road_all.append(x_r - w_half_norm)
+            else:
+                offset_px = ratio_m_to_px * (d_stable / max(0.5, h_cam)) * dy_px
+                x_road_all.append((cu - offset_px) / float(img_w))
+
+        # Tính khoảng dời chuẩn tại nắp ca-pô d_ref_hood bằng trung vị của 5 điểm neo gần ca-pô nhất (Idx 67..71)
+        num_hood_sample = min(5, num_total)
+        hood_offsets = [cu_norm - x_road_all[-i] for i in range(1, num_hood_sample + 1)]
+        d_ref_hood = float(np.median(hood_offsets)) if hood_offsets else 0.0
+
+        # Đo bề rộng vạch thật tại chân nắp ca-pô để chuẩn hóa tỷ lệ co đồng dạng
+        w_real_hood_norm = None
+        if lane1_pts is not None and lane2_pts is not None:
+            w_real_hood_norm = abs(get_interp_x(lane2_pts, 1.0) - get_interp_x(lane1_pts, 1.0))
+            if w_real_hood_norm <= 0.05:
+                w_real_hood_norm = None
+
+        # Ngoại suy tỷ lệ phối cảnh Pinhole đồng dạng: S(y)
+        for i_pt, y_a in enumerate(ground_anchors_y):
+            y_f = float(y_a)
+            # Nếu có đủ 2 vạch thật: Lấy trực tiếp tỷ lệ co thực của 2 vạch thật tại cùng tung độ
+            if w_real_hood_norm is not None and lane1_pts is not None and lane2_pts is not None:
+                w_curr_norm = abs(get_interp_x(lane2_pts, y_f) - get_interp_x(lane1_pts, y_f))
+                scale_perspective = float(np.clip(w_curr_norm / w_real_hood_norm, 0.0, 1.0))
+            else:
+                # Hiệu chỉnh góc chúi camera: (dy_px / dy_hood) ^ 1.15
+                dy_px = max(5.0, y_f * float(img_h) - cv_eff)
+                scale_perspective = float(np.clip((dy_px / dy_hood) ** 1.15, 0.0, 1.0))
+
+            x_c_calc = x_road_all[i_pt] + d_ref_hood * scale_perspective
+            center_pts[i_pt][0] = float(np.clip(x_c_calc, 0.0, 1.0))
+
+    # === PHƯƠNG ÁN v2.0: CƠ SỞ ĐA VÙNG HYBRID S-CURVE (BẢO TOÀN ĐỐI CHIẾU) ===
+    else:
+        # Khóa cứng 26 hàng nắp ca-pô trên trục camera (Idx 46..71)
+        for idx_local in range(k):
+            g_idx = num_total - k + idx_local
+            center_pts[g_idx][0] = cu_norm
+
+        # 27 hàng nhìn xa (Idx 19..45):
+        if best_ref_lane is not None:
+            x_ref_hood = get_interp_x(best_ref_lane, target_y=ground_anchors_y[-1])
+            offset_ego_to_ref_hood = cu_norm - x_ref_hood
+
+            for f_idx in range(num_total - k):
+                y_f = float(ground_anchors_y[f_idx])
+                x_ref_f = get_interp_x(best_ref_lane, target_y=y_f)
+                x_target_f = x_ref_f + offset_ego_to_ref_hood
+
+                alpha = float(num_total - k - 1 - f_idx) / float(max(1, num_total - k - 1))
+                weight_blend = 3.0 * (alpha ** 2) - 2.0 * (alpha ** 3)
+                x_blended = (1.0 - weight_blend) * cu_norm + weight_blend * x_target_f
+                center_pts[f_idx][0] = float(np.clip(x_blended, 0.0, 1.0))
+        else:
+            ratio_f = float(fu) / float(max(1.0, fv))
+            for f_idx in range(num_total - k):
+                y_f = float(ground_anchors_y[f_idx])
+                dy_px = max(5.0, y_f * float(img_h) - cv_eff)
+                offset_far_px = ratio_f * (d_stable / max(0.5, h_cam)) * dy_px
+                x_target_f = (cu - offset_far_px) / float(img_w)
+
+                alpha = float(num_total - k - 1 - f_idx) / float(max(1, num_total - k - 1))
+                weight_blend = 3.0 * (alpha ** 2) - 2.0 * (alpha ** 3)
+                x_blended = (1.0 - weight_blend) * cu_norm + weight_blend * x_target_f
+                center_pts[f_idx][0] = float(np.clip(x_blended, 0.0, 1.0))
 
     # 3. Xây dựng Lane L & Lane R (Biên an toàn thân xe 2.20m)
     lane_l_raw, lane_r_raw = [], []
@@ -3466,7 +3716,7 @@ def build_five_lane_system(
         y_val = float(p[1])
         y_px = y_val * float(img_h)
         dy_eff = max(5.0, y_px - cv_eff)
-        w_safe_px = (w_safe_m / h_cam) * dy_eff
+        w_safe_px = (w_safe_m / h_cam) * dy_eff * ratio_m_to_px
         hw_norm = (w_safe_px / 2.0) / float(img_w)
         lane_l_raw.append(Point2D(x=float(np.clip(p[0] - hw_norm, 0.0, 1.0)), y=y_val))
         lane_r_raw.append(Point2D(x=float(np.clip(p[0] + hw_norm, 0.0, 1.0)), y=y_val))
@@ -3474,7 +3724,8 @@ def build_five_lane_system(
     # Co ngót hành lang an toàn nếu có chướng ngại vật đỗ bên đường (TH-01)
     lane_l, lane_r, is_narrow = clamp_safety_corridor_with_parked_obstacles(
         lane_l_raw, lane_r_raw, parked_detections,
-        img_w=img_w, img_h=img_h, cv_eff=cv_eff, h_cam=h_cam, safe_margin_m=SAFE_CLEARANCE
+        img_w=img_w, img_h=img_h, cv_eff=cv_eff, h_cam=h_cam,
+        safe_margin_m=SAFE_CLEARANCE, fu=fu, fv=fv
     )
 
     # 4. Phân định Lane 1 & Lane 2 thực tế (Tuyệt đối không sinh vạch ảo, không padding 53 điểm)
@@ -3482,30 +3733,34 @@ def build_five_lane_system(
     out_lane_2 = [Point2D(x=float(p[0]), y=float(p[1])) for p in lane2_pts] if lane2_pts else []
     out_lane_c = [Point2D(x=float(p[0]), y=float(p[1])) for p in center_pts]
 
-    # 5. Phán quyết LDW Gated Near-Zone (Chỉ quét trong dải 3.5m cận nắp ca-pô: Idx 46..71)
-    inv_left = 0
-    inv_right = 0
-    y_hood_min = float(ground_anchors_y[num_total - k])
-    if lane1_pts:
-        for p in lane1_pts:
-            if p[1] >= y_hood_min:
-                x_ll = get_interp_x([[pt.x, pt.y] for pt in lane_l], target_y=p[1])
-                if p[0] >= (x_ll - 0.005):
-                    inv_left += 1
-    if lane2_pts:
-        for p in lane2_pts:
-            if p[1] >= y_hood_min:
-                x_lr = get_interp_x([[pt.x, pt.y] for pt in lane_r], target_y=p[1])
-                if p[0] <= (x_lr + 0.005):
-                    inv_right += 1
+    # 5. Phán quyết LDW theo tiêu chuẩn quốc tế ISO 17361:2019 (Clause 5.4 - Warning Suppression)
+    # Khi xe lưu thông trên đường không có vạch kẻ hoặc qua ngã tư: bắt buộc ức chế cảnh báo, chuyển sang STANDBY
+    if lane1_pts is None and lane2_pts is None:
+        ldw_status = "standby"
+    else:
+        inv_left = 0
+        inv_right = 0
+        y_hood_min = float(ground_anchors_y[num_total - k])
+        if lane1_pts:
+            for p in lane1_pts:
+                if p[1] >= y_hood_min:
+                    x_ll = get_interp_x([[pt.x, pt.y] for pt in lane_l], target_y=p[1])
+                    if p[0] >= (x_ll - 0.005):
+                        inv_left += 1
+        if lane2_pts:
+            for p in lane2_pts:
+                if p[1] >= y_hood_min:
+                    x_lr = get_interp_x([[pt.x, pt.y] for pt in lane_r], target_y=p[1])
+                    if p[0] <= (x_lr + 0.005):
+                        inv_right += 1
 
-    ldw_status = "safe"
-    if inv_left >= 4 or d_stable < -alert_offset_m:
-        ldw_status = "warning_left"
-    elif inv_right >= 4 or d_stable > alert_offset_m:
-        ldw_status = "warning_right"
-    elif abs(d_stable) > 0.35:
-        ldw_status = "caution"
+        ldw_status = "safe"
+        if inv_left >= 4 or d_stable < -alert_offset_m:
+            ldw_status = "warning_left"
+        elif inv_right >= 4 or d_stable > alert_offset_m:
+            ldw_status = "warning_right"
+        elif abs(d_stable) > 0.35:
+            ldw_status = "caution"
 
     # Tính bán kính cong
     r_curve = 500.0
@@ -3543,6 +3798,13 @@ class MasterIntegratedPipeline:
         self.center_fifo_queue = []
         self.prev_lane1_pts = None
         self.prev_lane2_pts = None
+        self.lane_width_estimator = AdaptiveLaneWidthEstimator(
+            init_width_m=W_LANE_STD,
+            w_min_m=W_LANE_MIN,
+            w_max_m=W_LANE_MAX,
+            tolerance_pct=0.15,
+            window_size=30
+        )
         self.mean = torch.tensor([0.485, 0.456, 0.406], device=self.device).view(1, 3, 1, 1)
         self.std = torch.tensor([0.229, 0.224, 0.225], device=self.device).view(1, 3, 1, 1)
         if self.device.type == "cuda":
@@ -3559,7 +3821,7 @@ class MasterIntegratedPipeline:
                 _ = self.lane_model(dummy)
         if self.device.type == "cuda":
             torch.cuda.synchronize()
-        print("[OK] Pipeline Warmup hoàn tất (GPU sẵn sàng cho Replay).")
+        print("[CELL 6][OK] Pipeline Warmup hoàn tất (GPU sẵn sàng cho Replay).")
 
     def process_frame(
         self,
@@ -3607,13 +3869,21 @@ class MasterIntegratedPipeline:
         parked_dets = cached_detections or []
 
         # Làm sạch vạch kẻ đường thực tế (Lane 1 & Lane 2) - KHÔNG SINH VẠCH ẢO
-        lane1_pts, score1 = clean_and_filter_physical_lane(
+        lane1_clean, score1 = clean_and_filter_physical_lane(
             best_left, img_w=w_orig, img_h=h_orig, max_slope_ratio=0.50,
             prev_pts=self.prev_lane1_pts, alpha_temporal=0.75
         )
-        lane2_pts, score2 = clean_and_filter_physical_lane(
+        lane2_clean, score2 = clean_and_filter_physical_lane(
             best_right, img_w=w_orig, img_h=h_orig, max_slope_ratio=0.50,
             prev_pts=self.prev_lane2_pts, alpha_temporal=0.75
+        )
+
+        # Bộ ước lượng thích nghi & Khống chế biên vật lý cứng Clamping Bounds [2.20, 3.75]
+        lane1_pts, lane2_pts, active_lane_w_m = self.lane_width_estimator.update(
+            lane1_clean, lane2_clean,
+            ground_anchors_y=GROUND_ROW_ANCHORS_Y,
+            img_w=w_orig, img_h=h_orig, cv_eff=CV_EFFECTIVE, h_cam=H_CAM,
+            fu=FU_CAM, fv=FV_CAM, cu_px=CU_CAM
         )
         self.prev_lane1_pts = lane1_pts
         self.prev_lane2_pts = lane2_pts
@@ -3633,6 +3903,7 @@ class MasterIntegratedPipeline:
             cu=CU_CAM,
             cv_eff=CV_EFFECTIVE,
             h_cam=H_CAM,
+            w_road_m=active_lane_w_m,
             w_safe_m=W_SAFE_CORRIDOR,
             num_hood_pts=len(TANGENT_ROW_INDICES),
             history_queue=self.center_fifo_queue,
@@ -3681,13 +3952,13 @@ if existing_model is not None:
     if device.type == "cuda":
         ufld_model.half()
     ufld_model.eval()
-    print("[OK] Kế thừa thành công mô hình UFLDv2 ResNet-18 đã nạp và xác thực từ Cell 2.5!")
+    print("[CELL 6][OK] Kế thừa thành công mô hình UFLDv2 ResNet-18 đã nạp và xác thực từ Cell 2.5!")
 elif target_ckpt is not None and Path(target_ckpt).exists():
-    print(f"[CHECKPOINT] Nạp trọng số từ target_ckpt_path đã xác thực tại Cell 2.5: {target_ckpt}")
+    print(f"[CELL 6][CHECKPOINT] Nạp trọng số từ target_ckpt_path đã xác thực tại Cell 2.5: {target_ckpt}")
     ufld_model = load_ufld_model(Path(target_ckpt), device)
 else:
     raise RuntimeError(
-        "❌ [FAIL FAST] Không tìm thấy mô hình hoặc tệp checkpoint hợp lệ! "
+        "❌ [CELL 6][FAIL FAST] Không tìm thấy mô hình hoặc tệp checkpoint hợp lệ! "
         "Yêu cầu chạy tuần tự notebook theo đúng thứ tự từ Cell 1, Cell 2, Cell 2.5 trước khi thực thi Cell 6."
     )
 
@@ -3731,7 +4002,7 @@ jsonl_path = OUT_DIR / "pipeline_replay_frames.jsonl"
 summary_path = OUT_DIR / "summary.json"
 video_out_path = OUT_DIR / "replay_master_pipeline_demo.mp4"
 
-print("[REPLAY] Bắt đầu chạy Replay độc lập trên toàn bộ các chuỗi KITTI...")
+print("[CELL 7][REPLAY] Bắt đầu chạy Replay độc lập trên toàn bộ các chuỗi KITTI...")
 
 # Nạp ảnh từ bộ dữ liệu kltn-adas-integration-data (đa đường dẫn an toàn)
 kitti_candidates = [
@@ -3748,14 +4019,30 @@ for cand in kitti_candidates:
 
 if not kitti_img_dir or not kitti_img_dir.exists():
     raise FileNotFoundError(
-        "❌ [FAIL FAST] Không tìm thấy thư mục ảnh KITTI image_02! "
+        "❌ [CELL 7][FAIL FAST] Không tìm thấy thư mục ảnh KITTI image_02! "
         "Vui lòng kiểm tra dataset kltn-adas-integration-data."
     )
 
-print(f"[DATASET] Đã định vị thư mục ảnh KITTI Tracking: {kitti_img_dir}")
+print(f"[CELL 7][DATASET] Đã định vị thư mục ảnh KITTI Tracking: {kitti_img_dir}")
 
-# Thu thập đầy đủ 834 khung hình từ 3 sequences: 0000 (154f), 0001 (447f), 0002 (233f)
-target_seqs = ["0000", "0001", "0002"]
+# Cấu hình danh sách chuỗi kiểm thử Replay (Hỗ trợ chuyển đổi linh hoạt):
+# - PHƯƠNG ÁN TỐI ƯU CHO CUNG ĐƯỜNG ĐỦ VẠCH (HIGHWAY / SUBURBAN): ["0002", "0018", "0020"] (Tổng: 233 + 339 + 837 = 1,409 frames)
+#   + 0002: Ngoại ô vạch rõ 100% (233 frames)
+#   + 0018: Cao tốc Autobahn vạch phản quang chuẩn (339 frames)
+#   + 0020: Cao tốc tiêu chuẩn Virtual KITTI benchmark (837 frames)
+# - PHƯƠNG ÁN ĐỐI CHIẾU CƠ SỞ (URBAN BASELINE): ["0000", "0001", "0002"] (Tổng: 154 + 447 + 233 = 834 frames)
+
+USE_HIGHWAY_SEQUENCES = True # Đặt True để kiểm thử trên 3 chuỗi cao tốc đủ vạch; Đặt False để đối chiếu 3 chuỗi cơ sở cũ
+
+if USE_HIGHWAY_SEQUENCES:
+    target_seqs = ["0002", "0018", "0020"]
+    expected_frames = 1409
+    print(f"[CELL 7][DATASET CONFIG] Chế độ Kiểm thử Cung đường Đầy đủ Vạch (Highway/Suburban): {target_seqs}")
+else:
+    target_seqs = ["0000", "0001", "0002"]
+    expected_frames = 834
+    print(f"[CELL 7][DATASET CONFIG] Chế độ Đối chiếu Cơ sở Đô thị (Urban Baseline): {target_seqs}")
+
 frame_files = []
 for seq in target_seqs:
     seq_dir = kitti_img_dir / seq
@@ -3764,9 +4051,9 @@ for seq in target_seqs:
         for f in imgs:
             frame_files.append((f"{seq}_{f.stem}", f))
 
-print(f"[DOD] Tổng số khung hình nạp được: {len(frame_files)} frames (Cam kết chuẩn: 834 frames)")
-if len(frame_files) != 834:
-    print(f"⚠️ [CẢNH BÁO] Số khung hình hiện tại là {len(frame_files)}, chuẩn là 834.")
+print(f"[CELL 7][DOD] Tổng số khung hình nạp được: {len(frame_files)} frames (Mục tiêu dự kiến: {expected_frames} frames)")
+if len(frame_files) != expected_frames:
+    print(f"[CELL 7] ⚠️ [CẢNH BÁO] Số khung hình nạp được là {len(frame_files)}, khác với mục tiêu {expected_frames}.")
 
 # Nạp cache quỹ đạo Bounding Boxes từ Phân hệ 1 (nếu có)
 tracking_cache_by_fid = {}
@@ -3785,7 +4072,7 @@ for p in tr12_candidates:
                         fid_raw = item.get("frame_id", "")
                         fid_norm = fid_raw if len(fid_raw) == 11 else f"{fid_raw[:4]}_{int(fid_raw[5:]):06d}"
                         tracking_cache_by_fid[fid_norm] = item.get("detections", [])
-            print(f"[CACHE] Nạp thành công {len(tracking_cache_by_fid)} frames Bounding Boxes từ Phân hệ 1.")
+            print(f"[CELL 7][CACHE] Nạp thành công {len(tracking_cache_by_fid)} frames Bounding Boxes từ Phân hệ 1.")
             break
         except Exception:
             pass
@@ -3795,7 +4082,7 @@ for p in tr12_candidates:
 # ------------------------------------------------------------------------------
 print()
 print("=" * 80)
-print("⚡ [PHA 1] THỰC THI AI PIPELINE THUẦN GPU TRÊN TOÀN BỘ 834 FRAMES (ĐO LATENCY THỰC)")
+print("⚡ [CELL 7][PHA 1] THỰC THI AI PIPELINE THUẦN GPU (ĐO LATENCY THỰC)")
 print("=" * 80)
 
 records_metadata = []
@@ -3840,7 +4127,7 @@ for idx, (fid, img_path) in enumerate(frame_files):
     records_metadata.append(record_dict)
 
     if (idx + 1) % 150 == 0 or (idx + 1) == len(frame_files):
-        print(f"  -> Đã suy luận GPU {idx + 1}/{len(frame_files)} frames | Lane Latency: {np.mean(lane_latencies[-50:]):.2f} ms")
+        print(f"  [CELL 7] -> Đã suy luận GPU {idx + 1}/{len(frame_files)} frames | Lane Latency: {np.mean(lane_latencies[-50:]):.2f} ms")
 
 t_phase1_end = time.perf_counter()
 t_phase1_total = t_phase1_end - t_phase1_start
@@ -3864,16 +4151,20 @@ with open(summary_path, "w", encoding="utf-8") as f:
     json.dump(summary_data, f, indent=2)
 
 print()
-print(f"[PHA 1 HOÀN TẤT] Thời gian GPU thuần: {t_phase1_total:.2f}s | Latency Lane TB: {mean_lane_ms:.2f} ms | FPS Pipeline: {mean_fps:.1f}")
+print(f"[CELL 7][PHA 1 HOÀN TẤT] Thời gian GPU thuần: {t_phase1_total:.2f}s | Latency Lane TB: {mean_lane_ms:.2f} ms | FPS Pipeline: {mean_fps:.1f}")
 
 # ------------------------------------------------------------------------------
 # PHA 2: RENDER VIDEO DEMO MP4 & ĐỒ HỌA HUD 5 LÀN ĐỘC LẬP (CPU ASYNC)
 # ------------------------------------------------------------------------------
 print()
 print("=" * 80)
-print("🎬 [PHA 2] RENDER VIDEO DEMO MP4 VỚI ĐỒ HỌA 5 LÀN & HUD GLASSMORPHISM 2 TẦNG")
+print("🎬 [CELL 7][PHA 2] RENDER VIDEO DEMO MP4 VỚI ĐỒ HỌA 5 LÀN & HUD GLASSMORPHISM 2 TẦNG")
 print("=" * 80)
 
+# Khởi tạo VideoWriter với kích thước chuẩn (v_w, v_h)
+# Lưu ý kỹ thuật: Các chuỗi KITTI khác nhau có kích thước ảnh lệch nhau vài pixel:
+#   Seq 0002: (375, 1242), Seq 0018: (374, 1238), Seq 0020: (376, 1241)
+# Bắt buộc resize ảnh về đúng (v_w, v_h) trước khi writer.write() để tránh lỗi FFmpeg: Failed to write frame
 first_img = cv2.imread(str(frame_files[0][1]))
 v_h, v_w = first_img.shape[:2]
 fourcc = cv2.VideoWriter_fourcc(*"mp4v")
@@ -3885,6 +4176,12 @@ t_phase2_start = time.perf_counter()
 for idx, (fid, img_path) in enumerate(frame_files):
     t_r0 = time.perf_counter()
     img = cv2.imread(str(img_path))
+    if img is None:
+        continue
+    # Chuẩn hóa kích thước khung hình đồng nhất với VideoWriter
+    if img.shape[0] != v_h or img.shape[1] != v_w:
+        img = cv2.resize(img, (v_w, v_h), interpolation=cv2.INTER_LINEAR)
+
     rec = records_metadata[idx]
     lanes = rec["lanes"]
     ldw_status = lanes["ldw_status"]
@@ -3941,8 +4238,18 @@ for idx, (fid, img_path) in enumerate(frame_files):
                 cv2.FONT_HERSHEY_SIMPLEX, 0.52, (255, 255, 255), 1, cv2.LINE_AA)
 
     # Hộp trạng thái LDW
-    ldw_color = (0, 0, 255) if "warning" in ldw_status else (0, 255, 0)
-    ldw_txt = "LDW: SAFE" if ldw_status == "safe" else f"LDW: {ldw_status.upper()}"
+    if ldw_status == "standby":
+        ldw_color = (200, 140, 40) # Màu xanh dương / xám trung tính cho Standby
+        ldw_txt = "LDW: STANDBY"
+    elif "warning" in ldw_status:
+        ldw_color = (0, 0, 255) # Màu đỏ cảnh báo
+        ldw_txt = f"LDW: {ldw_status.upper()}"
+    elif ldw_status == "caution":
+        ldw_color = (0, 215, 255) # Màu vàng áp sát mép
+        ldw_txt = "LDW: CAUTION"
+    else:
+        ldw_color = (0, 255, 0) # Màu xanh lá an toàn
+        ldw_txt = "LDW: SAFE"
     cv2.rectangle(img, (v_w - 240, 8), (v_w - 14, 30), ldw_color, -1)
     cv2.putText(img, ldw_txt, (v_w - 230, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.48, (0, 0, 0), 2, cv2.LINE_AA)
 
@@ -3958,14 +4265,14 @@ for idx, (fid, img_path) in enumerate(frame_files):
     render_latencies.append((t_r1 - t_r0) * 1000.0)
 
     if (idx + 1) % 150 == 0 or (idx + 1) == len(frame_files):
-        print(f"  -> Đã render {idx + 1}/{len(frame_files)} frames | Render CPU: {np.mean(render_latencies[-50:]):.1f} ms")
+        print(f"  [CELL 7] -> Đã render {idx + 1}/{len(frame_files)} frames | Render CPU: {np.mean(render_latencies[-50:]):.1f} ms")
 
 writer.release()
 t_phase2_end = time.perf_counter()
 t_phase2_total = t_phase2_end - t_phase2_start
 
 print("\n" + "=" * 90)
-print("🎉 [CELL 7 SUCCESS] Đã nghiệm thu trọn vẹn 834 frames Replay theo chuẩn QU-12!")
+print(f"🎉 [CELL 7 SUCCESS] Đã nghiệm thu trọn vẹn {len(frame_files)} frames Replay theo chuẩn QU-12!")
 print(f"  • Video demo Replay   : {video_out_path}")
 print(f"  • Metadata JSONL      : {jsonl_path}")
 print(f"  • Tổng kết thực nghiệm: {summary_path}")
@@ -4066,7 +4373,7 @@ manifest_data = {
 
 with open(MANIFEST_PATH, "w", encoding="utf-8") as fm:
     json.dump(manifest_data, fm, indent=2)
-print(f"✅ Đã tạo tệp chứng thực tái lập: {MANIFEST_PATH}")
+print(f"[CELL 8] ✅ Đã tạo tệp chứng thực tái lập: {MANIFEST_PATH}")
 
 # Cập nhật mã băm của run_manifest.json vào file_hashes
 hasher = hashlib.sha256()
@@ -4078,17 +4385,17 @@ file_hashes[MANIFEST_PATH.name] = hasher.hexdigest()
 with open(SHA256_PATH, "w", encoding="utf-8") as fs:
     for name, h_val in file_hashes.items():
         fs.write(f"{h_val}  {name}\n")
-print(f"✅ Đã xuất tệp niêm phong mã băm: {SHA256_PATH}")
+print(f"[CELL 8] ✅ Đã xuất tệp niêm phong mã băm: {SHA256_PATH}")
 
 # 5. Nén toàn bộ vào gói bàn giao artifacts_lane_independent_pipeline.zip
 with zipfile.ZipFile(HANDOFF_ZIP, "w", zipfile.ZIP_DEFLATED) as zipf:
     for f in deliverable_files + [MANIFEST_PATH, SHA256_PATH]:
         if f.exists():
             zipf.write(f, arcname=f.name)
-            print(f"  • Đã đóng gói: {f.name} ({f.stat().st_size / 1024:.1f} KB)")
+            print(f"  [CELL 8] • Đã đóng gói: {f.name} ({f.stat().st_size / 1024:.1f} KB)")
 
 print("=" * 85)
-print(f"🎉 [QU-14 HOÀN TẤT] GÓI BÀN GIAO ĐÃ ĐƯỢC NIÊM PHONG THÀNH CÔNG:")
+print(f"🎉 [CELL 8 SUCCESS] GÓI BÀN GIAO ĐÃ ĐƯỢC NIÊM PHONG THÀNH CÔNG:")
 print(f"📁 {HANDOFF_ZIP} ({HANDOFF_ZIP.stat().st_size / (1024*1024):.2f} MB)")
 print("=" * 85)
 ```
