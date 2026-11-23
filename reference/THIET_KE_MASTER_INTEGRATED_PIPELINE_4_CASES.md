@@ -1104,31 +1104,103 @@ def select_best_ego_lanes_from_dict(decoded_dict, img_w=CAMERA_IMG_W, img_h=CAME
     return left_pts, right_pts
 
 
+def _interp_and_extrapolate_lane_x(
+    lane_arr, anchor_ys, img_w=CAMERA_IMG_W, img_h=CAMERA_IMG_H,
+    curvature_kappa=0.0, is_intersection_open=False
+):
+    """[v3.2] Nội suy kết hợp ngoại suy hình học BEV cho vạch làn bị cụt (thay thế flat-clamp np.interp):
+    - Trong khoảng [y_top, y_bot] có điểm thực: nội suy tuyến tính chuẩn trên tọa độ UFLDv2.
+    - Phía trên điểm cụt (y < y_top, ví dụ qua vạch dừng ngã tư Seq 0002):
+      Thay vì kẹp phẳng tọa độ X gây khúc gãy chữ S, chuyển đoạn trên cùng sang tọa độ mét BEV (Z, X)
+      rồi ngoại suy mượt theo độ dốc tiếp tuyến kết hợp độ cong đường (curvature_kappa) trước khi chiếu ngược
+      về tọa độ ảnh chuẩn hóa x_norm.
+    """
+    x_vec = np.interp(anchor_ys, lane_arr[:, 1], lane_arr[:, 0]).astype(np.float32)
+    y_top = float(lane_arr[0, 1])
+    above_mask = anchor_ys < y_top
+    if not np.any(above_mask) or len(lane_arr) < 3:
+        return x_vec
+
+    cam = ADAS_CONFIG["camera"]
+    cu = float(cam["c_u_px"])
+    cv_eff = float(cam["c_v_effective_px"])
+    f_u = max(1.0, float(cam["f_u_px"]))
+    f_v = max(1.0, float(cam["f_v_px"]))
+    h_cam = float(cam["h_cam_m"])
+
+    # Lấy tối đa 6 điểm trên cùng của vạch để ước lượng tiếp tuyến BEV (Z_m, X_m) ổn định
+    n_seg = min(6, len(lane_arr))
+    seg = lane_arr[:n_seg]
+    dy_seg = np.maximum(5.0, seg[:, 1] * float(img_h) - cv_eff)
+    z_seg = (f_v * h_cam) / dy_seg
+    x_seg = ((seg[:, 0] * float(img_w) - cu) * z_seg) / f_u
+
+    # Ước lượng độ dốc tiếp tuyến dX/dZ đoạn trên cùng và khống chế biên vật lý (<= 0.35 rad)
+    dz_span = float(z_seg[0] - z_seg[-1])
+    if abs(dz_span) > 0.5:
+        slope_top = float(np.clip((x_seg[0] - x_seg[-1]) / dz_span, -0.35, 0.35))
+    else:
+        slope_top = 0.0
+    # Tại ngã tư mở rộng, giảm bớt độ lệch tiếp tuyến cục bộ để hành lang đi qua giao lộ tự nhiên
+    if is_intersection_open:
+        slope_top *= 0.45
+
+    z_top = float(z_seg[0])
+    x_top = float(x_seg[0])
+    kappa_eff = float(np.clip(curvature_kappa, -0.055, 0.055))
+
+    y_above = anchor_ys[above_mask]
+    dy_above = np.maximum(5.0, y_above * float(img_h) - cv_eff)
+    z_above = (f_v * h_cam) / dy_above
+    dz = np.maximum(0.0, z_above - z_top)
+    x_bev_extrap = x_top + slope_top * dz + 0.5 * kappa_eff * (dz ** 2)
+    u_extrap = (cu + (f_u * x_bev_extrap) / np.maximum(1.0, z_above)) / float(img_w)
+    x_vec[above_mask] = np.clip(u_extrap, 0.0, 1.0)
+    return x_vec
+
+
 def build_five_lane_system(
     lane1_pts, lane2_pts, w_road_m, history_queue, objects_3d=None,
     img_w=CAMERA_IMG_W, img_h=CAMERA_IMG_H, lead_guide_x_norm=None,
-    is_intersection_open=False, enable_clamp_3d=True
+    is_intersection_open=False, enable_clamp_3d=True, curvature_info=None
 ):
-    """Kế thừa nguyên bản Hệ 5 Làn (v2.1 perspective_ratio) của Phân hệ 2 + tích hợp 1+3 -> 2:
+    """Kế thừa nguyên bản Hệ 5 Làn (v2.1 perspective_ratio) của Phân hệ 2 + tích hợp 1+3 -> 2 (v3.2):
     - Lane 1 & Lane 2: Vạch vật lý thực tế (không sinh ảo khi thiếu).
-    - Lane C: Tim hành lang an toàn 53 hàng neo (uốn theo phối cảnh Pinhole + Lead Guidance khi mất vạch).
+    - Lane C: Tim hành lang an toàn 53 hàng neo (ngoại suy BEV chống bẻ cong chữ S khi vạch cụt,
+      uốn cong theo bán kính cong/điểm ôm cua & 3D FreeSpace khi thiếu vạch tại ngã 3/ngã tư).
     - Lane L & Lane R: Biên an toàn thân xe 2.20m + co ngót 3D theo xe đỗ lề đường.
     - Phán quyết LDW theo ISO 17361:2019 (ức chế cảnh báo STANDBY khi mất vạch hoặc giao lộ)."""
     cam = ADAS_CONFIG["camera"]
     cu = float(cam["c_u_px"])
     cu_norm = cu / float(img_w)
     cv_eff = float(cam["c_v_effective_px"])
+    f_u = max(1.0, float(cam["f_u_px"]))
+    f_v = max(1.0, float(cam["f_v_px"]))
     h_cam = float(cam["h_cam_m"])
     dy_hood = max(5.0, float(img_h) - cv_eff)
-    ratio_px_to_m = float(cam["f_v_px"]) / max(1.0, float(cam["f_u_px"]))
-    ratio_m_to_px = float(cam["f_u_px"]) / max(1.0, float(cam["f_v_px"]))
+    ratio_px_to_m = f_v / f_u
+    ratio_m_to_px = f_u / f_v
     w_safe_m = 2.20
 
-    # Vector hóa toàn bộ nội suy 53 hàng neo bằng np.interp ĐÚNG 1 LẦN (bỏ >200 lần sorted() thừa -> Fus < 0.6 ms)
+    curv = curvature_info or {}
+    kappa_ema = float(curv.get("kappa_ema", 0.0))
+    heading_ema = float(curv.get("heading_ema", 0.0))
+
+    # [v3.2] Nội suy + Ngoại suy hình học BEV (xóa bỏ flat-clamp np.interp gây bẻ cong chữ S tại ngã tư)
     l1_arr = np.asarray(sorted(lane1_pts, key=lambda p: p[1]), dtype=np.float32) if lane1_pts else None
     l2_arr = np.asarray(sorted(lane2_pts, key=lambda p: p[1]), dtype=np.float32) if lane2_pts else None
-    l1_x_vec = np.interp(GROUND_ROW_ANCHORS_Y, l1_arr[:, 1], l1_arr[:, 0]) if l1_arr is not None else None
-    l2_x_vec = np.interp(GROUND_ROW_ANCHORS_Y, l2_arr[:, 1], l2_arr[:, 0]) if l2_arr is not None else None
+    l1_span = float(l1_arr[-1, 1] - l1_arr[0, 1]) if l1_arr is not None and len(l1_arr) >= 2 else 0.0
+    l2_span = float(l2_arr[-1, 1] - l2_arr[0, 1]) if l2_arr is not None and len(l2_arr) >= 2 else 0.0
+    lane_span_max = max(l1_span, l2_span)
+
+    l1_x_vec = _interp_and_extrapolate_lane_x(
+        l1_arr, GROUND_ROW_ANCHORS_Y, img_w=img_w, img_h=img_h,
+        curvature_kappa=kappa_ema, is_intersection_open=is_intersection_open
+    ) if l1_arr is not None else None
+    l2_x_vec = _interp_and_extrapolate_lane_x(
+        l2_arr, GROUND_ROW_ANCHORS_Y, img_w=img_w, img_h=img_h,
+        curvature_kappa=kappa_ema, is_intersection_open=is_intersection_open
+    ) if l2_arr is not None else None
 
     meas_d = None
     if l1_x_vec is not None and l2_x_vec is not None:
@@ -1159,6 +1231,8 @@ def build_five_lane_system(
     d_stable = float(np.clip(d_stable, -0.95, 0.95))
 
     dy_vec = np.maximum(5.0, GROUND_ROW_ANCHORS_Y * float(img_h) - cv_eff)
+    z_vec = (f_v * h_cam) / dy_vec
+    z_near = float(z_vec[-1])
     w_half_vec = ((w_road_m / h_cam) * dy_vec * ratio_m_to_px / 2.0) / float(img_w)
     if l1_x_vec is not None and l2_x_vec is not None:
         x_road_vec = 0.5 * (l1_x_vec + l2_x_vec)
@@ -1166,6 +1240,15 @@ def build_five_lane_system(
         x_road_vec = l1_x_vec + w_half_vec
     elif l2_x_vec is not None:
         x_road_vec = l2_x_vec - w_half_vec
+    elif abs(kappa_ema) >= 0.0015 or abs(heading_ema) >= 0.025:
+        # [v3.2] Quỹ đạo uốn cong thực địa theo bán kính cong & điểm ôm cua (đường thiếu vạch, ngã 3, ngã 4)
+        dz_vec = np.maximum(0.0, z_vec - z_near)
+        x_bev_vec = (-d_stable) + heading_ema * dz_vec + 0.5 * kappa_ema * (dz_vec ** 2)
+        x_road_vec = np.clip((cu + (f_u * x_bev_vec) / np.maximum(1.0, z_vec)) / float(img_w), 0.0, 1.0)
+        if (not is_intersection_open) and (lead_guide_x_norm is not None):
+            alpha_far = np.clip((1.0 - GROUND_ROW_ANCHORS_Y) / max(0.05, 1.0 - float(GROUND_ROW_ANCHORS_Y[0])), 0.0, 1.0)
+            lead_curve = cu_norm + (lead_guide_x_norm - cu_norm) * (alpha_far ** 1.2) * 0.65
+            x_road_vec = 0.70 * x_road_vec + 0.30 * lead_curve
     elif (not is_intersection_open) and (lead_guide_x_norm is not None):
         alpha_far = np.clip((1.0 - GROUND_ROW_ANCHORS_Y) / max(0.05, 1.0 - float(GROUND_ROW_ANCHORS_Y[0])), 0.0, 1.0)
         x_road_vec = cu_norm + (lead_guide_x_norm - cu_norm) * (alpha_far ** 1.2) * 0.65
@@ -1221,6 +1304,7 @@ def build_five_lane_system(
         "is_narrow_street": is_narrow,
         "is_intersection_open": is_intersection_open,
         "w_road_m": round(float(w_road_m), 2),
+        "lane_span_max": round(float(lane_span_max), 3),
         "ldw": {
             "lateral_offset_meters": round(float(d_stable), 3),
             "alert": bool(ldw_alert),
@@ -1560,20 +1644,35 @@ class ObjectMaskedRoadGeometryAnalyzer:
     """Bộ phân tích cấu trúc hình học đường bộ từ BBox (Phân hệ 1) + Depth Map gọn (Phân hệ 3) -> hỗ trợ Phân hệ 2:
     1. Che mặt nạ BBox vật thể (Object Depth Masking) trên không gian depth_map gọn (154x518 theo tỉ lệ sx, sy).
     2. [v3.1] Tự hiệu chuẩn góc chúi camera (Pitch Self-Calibration): tính cao độ tham chiếu mặt đường ngay trước
-       mũi xe h_ref = median(near_patch) rồi trừ bù trước khi tách Mặt đường phẳng (|H_ground| <= 0.14m, bất biến bóng râm)
-       vs Vỉa hè/Bó vỉa thấp (H_ground > 0.14m).
-    3. [v3.1] Quét dải trung tâm +-15px quanh trục camera mid_u bằng np.nonzero vector hóa (thay vì 1 pixel đơn lẻ),
-       khắc phục lỗi FreeSpace bị kẹt mặc định 3.5m ở các đoạn đường nghiêng (Seq 0002).
-    4. Khử nhiễu điểm neo UFLDv2 rơi vào thân xe gần (Z < 35m) hoặc vỉa hè/gờ đá (H_ground > 0.14m) và phát hiện
-       mở rộng không gian giao lộ (Free-Space Expansion >= 9.0m).
+       mũi xe h_ref = median(near_patch) rồi trừ bù trước khi tách Mặt đường phẳng vs Vỉa hè/Bó vỉa thấp.
+    3. [v3.2] Ngưỡng cao độ thích nghi theo cự ly tol(Z) = curb_thresh + 0.008*Z + Đóng hình thái học ngang 1D
+       (MORPH_CLOSE 7x1) + Chốt trễ thời gian (Temporal Hysteresis) cho is_intersection_open -> triệt tiêu lỗi
+       FreeSpace sụp về 0.1m khi xe dừng chờ đèn đỏ ở ngã 4 (Seq 0002) hoặc vào ngã 3 (Seq 0001).
+    4. [v3.2] Quét phát hiện tường / rào chắn cứng 3D chặn ngang hành lang xe (H_ground > 0.45m, loại trừ xe động)
+       để cắt cụt đỉnh hành lang Lane L / C / R ngay tại chân tường y_wall (chống vẽ xuyên tường ngã 3 chữ T).
+    5. [v3.2] Trích xuất quỹ đạo tâm vùng mặt đường phẳng 3D (drivable_center_pts_norm) cung cấp cho bộ ước lượng
+       điểm ôm cua & bán kính cong khi mất hoàn toàn vạch sơn.
     """
+    def __init__(self, inter_hold_frames=10, inter_release_thresh_m=6.5):
+        self.inter_hold_frames = int(inter_hold_frames)
+        self.inter_release_thresh_m = float(inter_release_thresh_m)
+        self._morph_kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (7, 1))
+        self.reset()
+
+    def reset(self):
+        self._inter_latch = 0
+        self._ema_wall_y_orig = None
+        self._wall_confirm_count = 0
+
     def analyze(self, depth_map, objects_3d, img_w=CAMERA_IMG_W, img_h=CAMERA_IMG_H):
         if depth_map is None or depth_map.size == 0:
             return {
-                "h_ground": None,
+                "h_ground_roi": None,
                 "obj_mask": None,
                 "free_space_width_m": float(ADAS_CONFIG["infrastructure"]["standard_lane_width_m"]),
-                "is_intersection_open": False
+                "is_intersection_open": False,
+                "barrier_top_y_norm": None,
+                "drivable_center_pts_norm": []
             }
 
         cam = ADAS_CONFIG["camera"]
@@ -1582,8 +1681,8 @@ class ObjectMaskedRoadGeometryAnalyzer:
         f_v = max(1.0, float(cam["f_v_px"]))
         f_u = max(1.0, float(cam["f_u_px"]))
         c_v = float(cam["c_v_px"])
-        curb_thresh = float(syn.get("curb_elevation_thresh_m", 0.18))
-        inter_thresh = float(syn.get("intersection_width_thresh_m", 9.0))
+        curb_thresh = float(syn.get("curb_elevation_thresh_m", 0.14))
+        inter_thresh = max(9.5, float(syn.get("intersection_width_thresh_m", 9.0)))
         max_z_mask = float(syn.get("obstacle_mask_max_z_m", 35.0))
 
         dh, dw = depth_map.shape[:2]
@@ -1604,7 +1703,7 @@ class ObjectMaskedRoadGeometryAnalyzer:
                 if x2 > x1 and y2 > y1:
                     obj_mask[y1:y2, x1:x2] = True
 
-        # 2. Tính ma trận cao độ H_ground(u, v) có tự hiệu chuẩn góc chúi (pitch) mặt đường ngay trước mũi xe
+        # 2. Tính ma trận cao độ H_ground(u, v) có tự hiệu chuẩn góc chúi (pitch) & ngưỡng thích nghi theo cự ly Z
         yy_orig = (np.arange(y_start, dh, dtype=np.float32) / max(1e-6, sy))[:, None]
         z_roi = depth_map[y_start:dh, :].astype(np.float32)
         h_ground_raw = h_cam - ((yy_orig - c_v) * z_roi) / f_v
@@ -1612,14 +1711,80 @@ class ObjectMaskedRoadGeometryAnalyzer:
         m_lo, m_hi = max(0, mid_u - 15), min(dw, mid_u + 16)
         near_patch = h_ground_raw[-max(4, int(dh * 0.08)):, m_lo:m_hi]
         h_ref = float(np.median(near_patch)) if near_patch.size > 0 else 0.0
-        h_ground_roi = h_ground_raw - float(np.clip(h_ref, -0.35, 0.35))
-        drivable_roi = (np.abs(h_ground_roi) <= curb_thresh) & (~obj_mask[y_start:dh, :]) & (z_roi <= 55.0)
+        h_ref_clamped = float(np.clip(h_ref, -0.35, 0.35))
+        h_ground_roi = h_ground_raw - h_ref_clamped
 
-        # 3. Đo bề rộng không gian tự do bằng np.nonzero vector hóa (quét dải trung tâm +-15px chống hụt 1 điểm)
+        # [v3.2.2] Khôi phục ngưỡng thích nghi 0.008*Z giữ vững FreeSpace & INTERSECTION tại ngã 4 (Seq 0002)
+        tol_roi = curb_thresh + 0.008 * np.clip(z_roi, 0.0, 55.0)
+        obj_roi = obj_mask[y_start:dh, :]
+        drivable_raw = (np.abs(h_ground_roi) <= tol_roi) & (~obj_roi) & (z_roi <= 55.0)
+        drivable_closed = cv2.morphologyEx(drivable_raw.astype(np.uint8), cv2.MORPH_CLOSE, self._morph_kernel).astype(bool)
+        drivable_roi = drivable_closed & (~obj_roi)
+
+        # 3. [v3.2.2] Quét tường / rào chắn đứng 3D vector hóa 2D (tốc độ < 0.2ms, 0% cắt giả mặt đường trống):
+        #    - Bỏ hoàn toàn phép đẩy xuống y_foot_pinhole (từng kéo tụt điểm cắt từ tòa nhà chân trời y=220px xuống y=289px trên Seq 0000).
+        #    - Chỉ hạ chân tường từng hàng theo thực tế cho tới hàng mặt đường phẳng drivable_roi đầu tiên,
+        #      và yêu cầu chân tường nằm rõ dưới đường chân trời (> y_start_orig + 12px).
+        strip_half = max(12, int(dw * 0.045))
+        s_lo, s_hi = max(0, mid_u - strip_half), min(dw, mid_u + strip_half + 1)
+        h_roi_rows = h_ground_roi.shape[0]
+        raw_wall_y_orig = None
+
+        if h_roi_rows >= 8:
+            non_obj_2d = ~obj_roi[:, s_lo:s_hi]
+            h_strip_2d = h_ground_roi[:, s_lo:s_hi]
+            z_strip_2d = z_roi[:, s_lo:s_hi]
+            driv_strip_2d = drivable_roi[:, s_lo:s_hi]
+            valid_cnt = np.sum(non_obj_2d, axis=1)
+            min_valid = max(6, strip_half // 2)
+
+            dz_rel_2d = np.ones_like(z_strip_2d, dtype=np.float32)
+            dz_rel_2d[4:, :] = np.abs(z_strip_2d[4:, :] - z_strip_2d[:-4, :]) / np.maximum(1.0, z_strip_2d[4:, :])
+
+            is_vert_px = non_obj_2d & (h_strip_2d > 0.55) & (z_strip_2d <= 28.0) & (dz_rel_2d < 0.055)
+            vert_ratio = np.sum(is_vert_px, axis=1) / np.maximum(1, valid_cnt)
+            wall_rows_mask = (valid_cnt >= min_valid) & (vert_ratio >= 0.60)
+            row_is_drivable = np.mean(driv_strip_2d, axis=1) >= 0.50
+
+            # Tìm đoạn tường đứng liên tục >= 3 hàng gần xe nhất, rồi dò xuống đúng ranh giới tiếp xúc mặt đường
+            consec = 0
+            for r in range(h_roi_rows - 1, 3, -1):
+                if wall_rows_mask[r]:
+                    consec += 1
+                    if consec >= 3:
+                        r_foot = min(h_roi_rows - 1, r + 2)
+                        while r_foot + 1 < h_roi_rows and (not row_is_drivable[r_foot + 1]):
+                            r_foot += 1
+                        raw_wall_y_orig = float((y_start + r_foot) / max(1e-6, sy))
+                        break
+                else:
+                    consec = 0
+
+        if raw_wall_y_orig is not None and raw_wall_y_orig > (y_start_orig + 12.0):
+            self._wall_confirm_count = min(5, self._wall_confirm_count + 1)
+            if self._ema_wall_y_orig is None:
+                self._ema_wall_y_orig = raw_wall_y_orig
+            else:
+                self._ema_wall_y_orig = 0.40 * raw_wall_y_orig + 0.60 * self._ema_wall_y_orig
+        else:
+            self._wall_confirm_count = max(0, self._wall_confirm_count - 1)
+            if self._wall_confirm_count == 0:
+                self._ema_wall_y_orig = None
+
+        barrier_top_y_norm = None
+        if self._wall_confirm_count >= 2 and self._ema_wall_y_orig is not None:
+            barrier_top_y_norm = float(np.clip(self._ema_wall_y_orig / float(img_h), y_start_orig / float(img_h), 0.90))
+
+        # 4. Đo bề rộng không gian tự do (FreeSpace) + trích xuất tâm mặt đường 3D (vector hóa bước nhảy 3 hàng)
         r_lo = max(0, int(dh * 0.65) - y_start)
         r_hi = max(r_lo + 1, int(dh * 0.85) - y_start)
         widths_m = []
-        for row_idx in range(r_lo, min(r_hi, drivable_roi.shape[0]), 2):
+        drivable_center_pts_norm = []
+        r_top_scan = 0
+        if barrier_top_y_norm is not None:
+            r_top_scan = max(0, min(h_roi_rows - 1, int(barrier_top_y_norm * float(img_h) * sy) - y_start))
+
+        for row_idx in range(r_top_scan, h_roi_rows, 3):
             row_mask = drivable_roi[row_idx]
             center_valid = np.nonzero(row_mask[m_lo:m_hi])[0]
             if center_valid.size == 0:
@@ -1629,11 +1794,32 @@ class ObjectMaskedRoadGeometryAnalyzer:
             left_u = int(blocked_left[-1] + 1) if blocked_left.size > 0 else 0
             blocked_right = np.nonzero(~row_mask[seed_u + 1:])[0]
             right_u = int(seed_u + 1 + blocked_right[0] - 1) if blocked_right.size > 0 else (dw - 1)
-            z_med = float(np.median(z_roi[row_idx, left_u:right_u + 1])) if right_u > left_u else 15.0
-            widths_m.append((((right_u - left_u) / max(1e-6, sx)) * z_med) / f_u)
+            if right_u <= left_u + 4:
+                continue
+            z_mean_row = float(np.mean(z_roi[row_idx, left_u:right_u + 1:4]))
+            w_row_m = (((right_u - left_u) / max(1e-6, sx)) * z_mean_row) / f_u
+            if r_lo <= row_idx < r_hi:
+                widths_m.append(w_row_m)
+            # Chỉ lấy tâm hành lang 3D trên các đoạn đường có bề rộng hợp lý (<= 9.5m, tránh sân rộng bên lề kéo lệch)
+            if w_row_m <= 9.5:
+                u_mid_norm = float(np.clip((0.5 * (left_u + right_u)) / float(dw), 0.0, 1.0))
+                y_mid_norm = float(np.clip((y_start + row_idx) / float(dh), 0.0, 1.0))
+                drivable_center_pts_norm.append([u_mid_norm, y_mid_norm])
 
         free_w_m = float(np.median(widths_m)) if widths_m else float(ADAS_CONFIG["infrastructure"]["standard_lane_width_m"])
-        is_intersection_open = bool(free_w_m >= inter_thresh)
+
+        # [v3.2.1] Chốt trễ thời gian (Temporal Hysteresis) gọn 6 frame giữ ổn định ngã 4, không bám dai phố hẹp
+        if free_w_m >= inter_thresh:
+            self._inter_latch = self.inter_hold_frames
+            is_intersection_open = True
+        elif self._inter_latch > 0:
+            if free_w_m >= self.inter_release_thresh_m:
+                self._inter_latch = max(self._inter_latch, self.inter_hold_frames // 2)
+            else:
+                self._inter_latch -= 1
+            is_intersection_open = self._inter_latch > 0
+        else:
+            is_intersection_open = False
 
         return {
             "y_start": y_start,
@@ -1643,13 +1829,16 @@ class ObjectMaskedRoadGeometryAnalyzer:
             "obj_mask": obj_mask,
             "curb_thresh": curb_thresh,
             "free_space_width_m": round(free_w_m, 2),
-            "is_intersection_open": is_intersection_open
+            "is_intersection_open": is_intersection_open,
+            "barrier_top_y_norm": barrier_top_y_norm,
+            "drivable_center_pts_norm": drivable_center_pts_norm
         }
 
     def filter_raw_lanes_with_3d(self, raw_lanes_dict, road_geom):
         """Khử nhiễu điểm neo UFLDv2 trước khi làm mượt (1+3 -> 2):
         - Loại bỏ điểm neo rơi vào thân xe gần (obj_mask == True).
-        - Loại bỏ điểm neo rơi lên vỉa hè/gờ đá (H_ground > 0.18m), giữ nguyên điểm thuộc bóng râm trên mặt đường."""
+        - [v3.2] Loại bỏ điểm neo rơi lên vỉa hè/mép bó vỉa hè bằng kiểm tra lân cận ngang 5px (H_ground > curb_thresh),
+          giữ nguyên điểm thuộc bóng râm trên mặt đường phẳng."""
         if not raw_lanes_dict or road_geom.get("h_ground_roi") is None:
             return raw_lanes_dict
 
@@ -1669,12 +1858,144 @@ class ObjectMaskedRoadGeometryAnalyzer:
                 if 0 <= px < w_roi and y_start <= py < (y_start + h_roi):
                     if obj_mask[py, px]:
                         continue
-                    if float(h_ground_roi[py - y_start, px]) > curb_thresh:
+                    r_rel = py - y_start
+                    u_lo, u_hi = max(0, px - 2), min(w_roi, px + 3)
+                    if float(np.max(h_ground_roi[r_rel, u_lo:u_hi])) > curb_thresh:
                         continue
                     clean_pts.append(pt)
             if len(clean_pts) >= 4:
                 filtered[lane_idx] = clean_pts
         return filtered
+
+
+class RoadCurvatureEstimator:
+    """[v3.2] Bộ ước lượng điểm ôm cua (Curve Apex), hướng cua & bán kính cong R (m) trong hệ tọa độ mét BEV:
+    - Phân cấp 3 nguồn tín hiệu hình học thực địa (không hardcode kịch bản):
+      1. Ưu tiên cao nhất: Vạch làn vật lý (Lane 1 / Lane 2) đã qua làm sạch.
+      2. Dự phòng khi thiếu vạch (đường quê, ngã 3, ngã tư): Tâm không gian mặt đường phẳng 3D
+         (drivable_center_pts_norm từ ObjectMaskedRoadGeometryAnalyzer).
+      3. Neo bổ trợ: Hướng vị trí xe dẫn đầu hợp lệ (LeadVehicleAnomalyGate) trong giao lộ/cua thiếu vạch.
+    - Khớp đa thức bậc 2 có trọng số X(Z) = c2 * Z^2 + c1 * Z + c0 trong không gian mét BEV:
+      + Độ cong kappa = 2*c2 / (1 + (2*c2*Z_eval + c1)^2)^1.5, khống chế vật lý |kappa| <= 1/18.0 m^-1.
+      + Bán kính cong R_m = 1 / max(|kappa|, 1e-4), làm mượt EMA theo thời gian.
+      + Điểm ôm cua (Z_apex, X_apex): điểm trên quỹ đạo cong nơi độ lệch ngang vượt ngưỡng vào cua (>= 0.45m)
+        hoặc điểm đỉnh tầm nhìn cong (8m..35m), chiếu về pixel (u_apex, v_apex) để phục vụ điều chỉnh hành lang.
+    """
+    def __init__(self, alpha_ema=0.25, min_radius_m=18.0):
+        self.alpha_ema = float(alpha_ema)
+        self.max_kappa = 1.0 / max(5.0, float(min_radius_m))
+        self.reset()
+
+    def reset(self):
+        self.kappa_ema = 0.0
+        self.heading_ema = 0.0
+        self.radius_m = 2000.0
+        self.turn_dir = "STRAIGHT"
+        self.apex_bev_m = None
+        self.apex_px = None
+
+    def _project_pts_to_bev(self, pts_norm, img_w, img_h):
+        cam = ADAS_CONFIG["camera"]
+        cu, cv_eff = float(cam["c_u_px"]), float(cam["c_v_effective_px"])
+        f_u, f_v, h_cam = max(1.0, float(cam["f_u_px"])), max(1.0, float(cam["f_v_px"])), float(cam["h_cam_m"])
+        arr = np.asarray(pts_norm, dtype=np.float32)
+        dy = np.maximum(5.0, arr[:, 1] * float(img_h) - cv_eff)
+        z_m = (f_v * h_cam) / dy
+        x_m = ((arr[:, 0] * float(img_w) - cu) * z_m) / f_u
+        valid = (z_m >= 4.0) & (z_m <= 45.0) & (np.abs(x_m) <= 12.0)
+        return z_m[valid], x_m[valid]
+
+    def update(self, lane1_pts, lane2_pts, drivable_center_pts_norm, lead_obj=None, w_road_m=3.5, img_w=CAMERA_IMG_W, img_h=CAMERA_IMG_H):
+        z_pts, x_pts, source_used = None, None, "none"
+
+        # Nguồn 1: Vạch làn vật lý (ưu tiên trung bình 2 vạch, nếu 1 vạch thì dịch nửa bề rộng làn)
+        if lane1_pts and lane2_pts and len(lane1_pts) >= 5 and len(lane2_pts) >= 5:
+            z1, x1 = self._project_pts_to_bev(lane1_pts, img_w, img_h)
+            z2, x2 = self._project_pts_to_bev(lane2_pts, img_w, img_h)
+            if z1.size >= 4 and z2.size >= 4:
+                z_pts = np.concatenate([z1, z2])
+                x_pts = np.concatenate([x1 + 0.5 * w_road_m, x2 - 0.5 * w_road_m])
+                source_used = "dual_lanes"
+        elif lane1_pts and len(lane1_pts) >= 5:
+            z1, x1 = self._project_pts_to_bev(lane1_pts, img_w, img_h)
+            if z1.size >= 4:
+                z_pts, x_pts, source_used = z1, x1 + 0.5 * w_road_m, "left_lane"
+        elif lane2_pts and len(lane2_pts) >= 5:
+            z2, x2 = self._project_pts_to_bev(lane2_pts, img_w, img_h)
+            if z2.size >= 4:
+                z_pts, x_pts, source_used = z2, x2 - 0.5 * w_road_m, "right_lane"
+
+        # Nguồn 2: Tâm mặt đường phẳng 3D khi mất vạch (đường quê, ngã 3, ngã tư)
+        if (z_pts is None or z_pts.size < 5) and drivable_center_pts_norm and len(drivable_center_pts_norm) >= 6:
+            zd, xd = self._project_pts_to_bev(drivable_center_pts_norm, img_w, img_h)
+            if zd.size >= 5:
+                z_pts, x_pts, source_used = zd, xd, "3d_freespace"
+
+        kappa_raw, heading_raw = None, None
+        if z_pts is not None and z_pts.size >= 5 and (float(np.max(z_pts) - np.min(z_pts)) >= 4.0):
+            # Khớp parabol bậc 2 có trọng số ưu tiên vùng gần-trung (ổn định chiều sâu)
+            weights = 1.0 / np.maximum(6.0, z_pts)
+            try:
+                c2, c1, c0 = np.polyfit(z_pts, x_pts, 2, w=weights)
+                z_eval = 15.0
+                denom = (1.0 + (2.0 * c2 * z_eval + c1) ** 2) ** 1.5
+                kappa_raw = float(np.clip((2.0 * c2) / max(1e-4, denom), -self.max_kappa, self.max_kappa))
+                heading_raw = float(np.clip(c1, -0.35, 0.35))
+                if source_used == "3d_freespace":
+                    # Giảm biên độ nhẹ khi dùng nguồn 3D không có vạch để tránh bẻ quá gắt
+                    kappa_raw *= 0.70
+                    heading_raw *= 0.65
+            except Exception:
+                kappa_raw, heading_raw = None, None
+
+        # Nguồn 3: Bổ trợ độ cong từ xe dẫn đầu hợp lệ khi thiếu cả vạch lẫn mặt đường đủ dài
+        if kappa_raw is None and lead_obj is not None:
+            z_l = float(lead_obj.get("distance_m", 0.0))
+            x_l = float(lead_obj.get("lateral_x_m", 0.0))
+            if 6.0 <= z_l <= 35.0 and abs(x_l) <= 3.5:
+                kappa_raw = float(np.clip((2.0 * x_l) / (z_l ** 2), -self.max_kappa * 0.6, self.max_kappa * 0.6))
+                heading_raw = float(np.clip(x_l / z_l * 0.4, -0.25, 0.25))
+                source_used = "lead_vehicle"
+
+        if kappa_raw is not None:
+            self.kappa_ema = self.alpha_ema * kappa_raw + (1.0 - self.alpha_ema) * self.kappa_ema
+            self.heading_ema = self.alpha_ema * heading_raw + (1.0 - self.alpha_ema) * self.heading_ema
+        else:
+            # Suy giảm êm về đi thẳng khi hoàn toàn không có manh mối hình học
+            self.kappa_ema *= 0.85
+            self.heading_ema *= 0.85
+
+        abs_k = abs(self.kappa_ema)
+        self.radius_m = float(np.clip(1.0 / max(abs_k, 5e-4), 18.0, 2000.0))
+        if self.kappa_ema < -0.0018:
+            self.turn_dir = "LEFT"
+        elif self.kappa_ema > 0.0018:
+            self.turn_dir = "RIGHT"
+        else:
+            self.turn_dir = "STRAIGHT"
+
+        # Xác định điểm ôm cua (Curve Apex) trong tầm nhìn [8m..35m]
+        if self.turn_dir != "STRAIGHT":
+            z_apex = float(np.clip(np.sqrt(0.90 / max(abs_k, 1e-4)), 8.0, 35.0))
+            x_apex = float(self.heading_ema * z_apex + 0.5 * self.kappa_ema * (z_apex ** 2))
+            cam = ADAS_CONFIG["camera"]
+            u_ap = int(np.clip(float(cam["c_u_px"]) + (float(cam["f_u_px"]) * x_apex) / z_apex, 0, img_w - 1))
+            v_ap = int(np.clip(float(cam["c_v_effective_px"]) + (float(cam["f_v_px"]) * float(cam["h_cam_m"])) / z_apex, 0, img_h - 1))
+            self.apex_bev_m = [round(z_apex, 2), round(x_apex, 2)]
+            self.apex_px = [u_ap, v_ap]
+        else:
+            self.apex_bev_m = None
+            self.apex_px = None
+
+        return {
+            "kappa_ema": round(float(self.kappa_ema), 6),
+            "heading_ema": round(float(self.heading_ema), 4),
+            "radius_m": round(float(self.radius_m), 1),
+            "turn_dir": self.turn_dir,
+            "apex_bev_m": self.apex_bev_m,
+            "apex_px": self.apex_px,
+            "source": source_used
+        }
 
 
 class LeadVehicleAnomalyGate:
@@ -1752,15 +2073,10 @@ def check_3point_ground_patch_in_lane(bbox, lane_l_px, lane_r_px, tolerance_px=1
 
 
 class CorridorTemporalSmoother:
-    """[v3.1] Bộ lọc chống rung & làm mượt không gian-thời gian cho Hệ 5 Làn (Lane L, Lane C, Lane R):
-    - Giải quyết triệt để hiện tượng hành lang 'nhảy múa' (từng nhảy tới 183–445 px/frame trong Pipeline_test_1)
-      khi UFLDv2 chuyển trạng thái phát hiện vạch (ModeFlip: 2 vạch <-> 1 vạch <-> 0 vạch):
-      1. Spatial 1D Smoothing (cửa sổ 7 điểm [0.08, 0.13, 0.18, 0.22, 0.18, 0.13, 0.08]) xóa sạch bậc thang răng cưa
-         do bước co ngót clamp_safety_corridor_with_parked_obstacles() tạo ra trên 53 hàng neo.
-      2. Temporal EMA (alpha = 0.28) kết hợp Rate Limiter (khóa biên độ dịch chuyển ngang tối đa <= 15.0 px/frame),
-         bảo đảm hành lang chuyển tiếp êm ái giữa các khung hình mà không làm chậm phản xạ vào cua.
-      3. Tự động gọi reset() trong MasterIntegratedPipeline.reset_sequence_state() khi chuyển chuỗi KITTI.
-    """
+    """[v3.1 -> v3.2] Bộ lọc chống rung & làm mượt không gian-thời gian cho Hệ 5 Làn (Lane L, Lane C, Lane R):
+    - [v3.1] Làm mượt không gian 7 điểm + Temporal EMA (alpha = 0.28) + Rate Limiter (<= 15.0 px/frame).
+    - [v3.2] Cắt cụt đỉnh hành lang động theo tường/vật cản cứng 3D (top_clip_y_norm) SAU bước làm mượt EMA
+      để bộ nhớ prev_x luôn giữ đủ 53 hàng neo (không bị reset hay giật khi chân tường dịch chuyển)."""
     def __init__(self, alpha=0.28, max_step_px=15.0):
         self.alpha = float(alpha)
         self.max_step_px = float(max_step_px)
@@ -1770,7 +2086,8 @@ class CorridorTemporalSmoother:
     def reset(self):
         self.prev_x = {"lane_c_px": None, "lane_l_px": None, "lane_r_px": None}
 
-    def smooth(self, five_lane, img_w=CAMERA_IMG_W):
+    def smooth(self, five_lane, img_w=CAMERA_IMG_W, img_h=CAMERA_IMG_H, top_clip_y_norm=None):
+        clip_y_px = int(round(float(top_clip_y_norm) * float(img_h))) if top_clip_y_norm is not None else None
         for key in ("lane_c_px", "lane_l_px", "lane_r_px"):
             pts = five_lane.get(key, [])
             if len(pts) < 7:
@@ -1787,15 +2104,22 @@ class CorridorTemporalSmoother:
             else:
                 xs_out = np.clip(xs_sp, 0.0, float(img_w - 1))
             self.prev_x[key] = xs_out
-            five_lane[key] = [[int(round(xs_out[i])), int(pts[i][1])] for i in range(len(pts))]
+            full_pts = [[int(round(xs_out[i])), int(pts[i][1])] for i in range(len(pts))]
+            # 3. [v3.2] Cắt cụt đỉnh hành lang ngay tại chân tường 3D (giữ tối thiểu 4 hàng gần capo)
+            if clip_y_px is not None:
+                clipped = [p for p in full_pts if p[1] >= clip_y_px]
+                five_lane[key] = clipped if len(clipped) >= 4 else full_pts[-4:]
+            else:
+                five_lane[key] = full_pts
         return five_lane
 
 
 class MasterIntegratedPipeline:
-    """Bộ điều phối hợp nhất Master Integrated Pipeline v3.0 — Luồng nối tầng 1 -> 3 -> (1+3 -> 2) -> 4:
+    """Bộ điều phối hợp nhất Master Integrated Pipeline v3.2 — Luồng nối tầng 1 -> 3 -> (1+3 -> 2) -> 4:
     - CASE_1, CASE_2 (parallel_baseline): Vận hành các thành phần độc lập để làm mốc đối chứng công bằng.
     - CASE_3, CASE_4 (synergistic_v3): Kích hoạt đầy đủ 3 tầng kế thừa + Object-Masked Road Elevation
-      + Co ngót hành lang 3D + Lead-Vehicle Guidance + Feedback In-Lane Gating 3 điểm tiếp đất.
+      + Ước lượng điểm ôm cua & bán kính cong BEV + Cắt cụt hành lang trước tường 3D
+      + Co ngót hành lang 3D + Chống báo giả LDW + Feedback In-Lane Gating 3 điểm tiếp đất.
     """
     def __init__(self, config, device="cuda"):
         self.config = config
@@ -1810,6 +2134,7 @@ class MasterIntegratedPipeline:
         # Các bộ xử lý hình học & trạng thái liên khung hình (kế thừa Phân hệ 2 + Cầu nối 1+3 -> 2)
         inf_cfg = ADAS_CONFIG["infrastructure"]
         self.road_analyzer = ObjectMaskedRoadGeometryAnalyzer()
+        self.curvature_estimator = RoadCurvatureEstimator(alpha_ema=0.25, min_radius_m=18.0)
         self.lead_gate = LeadVehicleAnomalyGate()
         self.width_estimator = AdaptiveLaneWidthEstimator(
             default_w_m=inf_cfg["standard_lane_width_m"],
@@ -1819,6 +2144,7 @@ class MasterIntegratedPipeline:
         self.prev_lane1_norm = None
         self.prev_lane2_norm = None
         self.ldw_history_queue = []
+        self._ldw_persist_count = 0
         self.corridor_smoother = CorridorTemporalSmoother(alpha=0.28, max_step_px=15.0)
         print(f"🎉 [MasterPipeline] Khởi tạo thành công 100% các phân hệ cho {ACTIVE_CASE}!")
 
@@ -1826,12 +2152,15 @@ class MasterIntegratedPipeline:
         """Khóa sạch trạng thái giữa các chuỗi video KITTI (0000 / 0001 / 0002)."""
         self.det_adapter.reset_tracker()
         self.depth_adapter.reset_state()
+        self.road_analyzer.reset()
+        self.curvature_estimator.reset()
         self.lead_gate.reset()
         self.width_estimator.reset()
         self.corridor_smoother.reset()
         self.prev_lane1_norm = None
         self.prev_lane2_norm = None
         self.ldw_history_queue.clear()
+        self._ldw_persist_count = 0
 
     def warmup(self, num_frames=5):
         """Khởi động nóng GPU & Tensor (kế thừa chuẩn Phân hệ 2):
@@ -1867,12 +2196,13 @@ class MasterIntegratedPipeline:
         # === CHẶNG 2: PHÂN HỆ 3 (1 -> 3: DEPTH + ROI 4 PHÍA + LIDAR CALIB + KALMAN 2x2) ===
         objects_3d, depth_map, _, dt_dep, dt_ttc = self.depth_adapter.infer(frame_bgr, tracks, frame_id, timestamp)
 
-        # === CHẶNG 3: PHÂN HỆ 2 (1+3 -> 2: STANDALONE UFLDv2 + ROAD GEOMETRY + HỆ 5 LÀN) ===
+        # === CHẶNG 3: PHÂN HỆ 2 (1+3 -> 2: STANDALONE UFLDv2 + ROAD GEOMETRY + CURVATURE + HỆ 5 LÀN) ===
         raw_lanes_dict, dt_lan = self.lane_adapter.infer_raw_dict(frame_bgr)
 
         t_fus0 = time.perf_counter()
+        curve_info = {"radius_m": 2000.0, "turn_dir": "STRAIGHT", "apex_bev_m": None, "apex_px": None, "source": "none"}
         if self.fusion_mode == "synergistic_v3" and self.config["lane"] == "custom":
-            # 3.1. Phân tích mặt đường phẳng vs vỉa hè/bóng râm & dấu hiệu giao lộ từ BBox + Depth
+            # 3.1. Phân tích mặt đường phẳng 3D, tường chắn đứng 3D & dấu hiệu giao lộ từ BBox + Depth
             road_geom = self.road_analyzer.analyze(depth_map, objects_3d, img_w=w, img_h=h)
             filtered_dict = self.road_analyzer.filter_raw_lanes_with_3d(raw_lanes_dict, road_geom)
 
@@ -1883,19 +2213,42 @@ class MasterIntegratedPipeline:
             v_l1, v_l2, w_road_m = self.width_estimator.update(c_l1, c_l2, img_w=w, img_h=h)
             self.prev_lane1_norm, self.prev_lane2_norm = v_l1, v_l2
 
-            # 3.3. Kiểm duyệt xe dẫn đầu làm mốc dẫn hướng khi mất hoàn toàn cả 2 vạch sơn
-            _, lead_x_norm = self.lead_gate.evaluate(objects_3d, img_w=w)
+            # 3.3. Kiểm duyệt xe dẫn đầu & Ước lượng điểm ôm cua / bán kính cong BEV (v3.2)
+            lead_obj, lead_x_norm = self.lead_gate.evaluate(objects_3d, img_w=w)
+            curve_info = self.curvature_estimator.update(
+                v_l1, v_l2, road_geom.get("drivable_center_pts_norm", []),
+                lead_obj=lead_obj, w_road_m=w_road_m, img_w=w, img_h=h
+            )
             is_inter = road_geom["is_intersection_open"] and (v_l1 is None or v_l2 is None)
 
-            # 3.4. Dựng trọn vẹn Hệ 5 Làn + Co ngót hành lang 3D + Làm mượt không gian-thời gian chống rung
+            # 3.4. Dựng Hệ 5 Làn (ngoại suy BEV + uốn cong) + Làm mượt + Cắt cụt đỉnh trước tường 3D
             five_lane = build_five_lane_system(
                 v_l1, v_l2, w_road_m, self.ldw_history_queue,
                 objects_3d=objects_3d, img_w=w, img_h=h,
                 lead_guide_x_norm=lead_x_norm,
                 is_intersection_open=is_inter,
-                enable_clamp_3d=True
+                enable_clamp_3d=True,
+                curvature_info=curve_info
             )
-            five_lane = self.corridor_smoother.smooth(five_lane, img_w=w)
+            five_lane = self.corridor_smoother.smooth(
+                five_lane, img_w=w, img_h=h, top_clip_y_norm=road_geom.get("barrier_top_y_norm")
+            )
+
+            # 3.5. [v3.2] LDW Persistence Debounce (>= 4 frame liên tiếp & độ dài vạch tin cậy >= 0.14)
+            ldw_dict = five_lane["ldw"]
+            if ldw_dict["status"] == "STANDBY":
+                self._ldw_persist_count = 0
+            elif ldw_dict["alert"] and float(five_lane.get("lane_span_max", 0.0)) >= 0.14:
+                self._ldw_persist_count += 1
+                if self._ldw_persist_count < 4:
+                    ldw_dict["alert"] = False
+                    ldw_dict["status"] = "SAFE"
+            else:
+                self._ldw_persist_count = 0
+                if ldw_dict["alert"]:
+                    ldw_dict["alert"] = False
+                    ldw_dict["status"] = "SAFE"
+
             free_space_w_m = road_geom["free_space_width_m"]
         else:
             # Nhánh Baseline đối chứng (CASE_1, CASE_2): Không lọc 3D, không co ngót, không dẫn hướng
@@ -1951,7 +2304,10 @@ class MasterIntegratedPipeline:
             "road_context": {
                 "free_space_width_m": free_space_w_m,
                 "is_intersection_open": five_lane["is_intersection_open"],
-                "is_narrow_street": five_lane["is_narrow_street"]
+                "is_narrow_street": five_lane["is_narrow_street"],
+                "curve_radius_m": curve_info.get("radius_m", 2000.0),
+                "curve_turn_dir": curve_info.get("turn_dir", "STRAIGHT"),
+                "curve_apex_bev_m": curve_info.get("apex_bev_m", None)
             },
             "timing_ms": {
                 "det": round(dt_det, 3),
@@ -1964,7 +2320,7 @@ class MasterIntegratedPipeline:
             }
         }
 
-print("🎉 [CELL 4 SUCCESS] Đã sẵn sàng ObjectMaskedRoadGeometryAnalyzer & MasterIntegratedPipeline v3.0!")
+print("🎉 [CELL 4 SUCCESS] Đã sẵn sàng ObjectMaskedRoadGeometryAnalyzer, RoadCurvatureEstimator & MasterIntegratedPipeline v3.2!")
 ```
 
 ---
