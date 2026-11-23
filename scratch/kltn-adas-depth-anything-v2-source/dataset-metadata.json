@@ -1,0 +1,9 @@
+{
+  "title": "KLTN ADAS Depth Anything V2 Source",
+  "id": "sonnyiscoding/kltn-adas-depth-anything-v2-source",
+  "licenses": [
+    {
+      "name": "apache-2.0"
+    }
+  ]
+}

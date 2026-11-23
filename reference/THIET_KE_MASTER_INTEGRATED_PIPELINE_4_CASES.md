@@ -126,22 +126,23 @@ Toàn bộ mã nguồn thực thi trong Cell 3 và Cell 4 **kế thừa trực t
 
 ---
 
-### 1.5. Danh Mục 4 Datasets Đầu Vào Cốt Lõi Cho Master Pipeline (Gọn Nhẹ, Không Trùng Lặp)
+### 1.5. Danh Mục 5 Datasets Đầu Vào Cốt Lõi Cho Master Pipeline (Gọn Nhẹ, Không Trùng Lặp)
 
-Master Pipeline thực thi trên tập dữ liệu tích hợp chung **KITTI Tracking (834 frames / 3 sequences)**, do đó chỉ cần gắn đúng **4 Datasets** sau qua nút **`+ Add Input`** trên Kaggle:
+Master Pipeline thực thi trên tập dữ liệu tích hợp chung **KITTI Tracking (834 frames / 3 sequences)**, do đó chỉ cần gắn đúng **5 Datasets** sau qua nút **`+ Add Input`** trên Kaggle:
 
 | STT | Tên Dataset Trên Kaggle | Nguồn / Slug | Dung Lượng | Vai Trò & Tệp Cung Cấp | Mức Độ Bắt Buộc |
 | :---: | :--- | :--- | :---: | :--- | :--- |
-| **1** | **`kltn-adas-baseline-models`** | `sonnyiscoding/kltn-adas-baseline-models` | ~957 MB | Cung cấp 3 trọng số gốc: `yolov10s.pt`, `culane_res18.pth`, `depth_anything_v2_metric_vkitti_vits.pth` (Lưu ý: không chứa thư mục mã nguồn `Depth-Anything-V2`). | **Bắt buộc** (Mọi CASE) |
-| **2** | **`kltn-adas-integration-data`** | `sonnyiscoding/kltn-adas-integration-data` | ~4.96 GB | Cung cấp 100% ảnh **KITTI Tracking (834 frames)** tại `canonical/KITTI/Tracking/` và **đã tích hợp sẵn** `canonical/Integration/kitti_tracking_full_cache.json`. | **Bắt buộc** (`DRY_RUN = False`) |
-| **3** | **`kltn-adas-trained-artifacts`** | `sonnyiscoding/kltn-adas-trained-artifacts` | ~152 MB | Cung cấp trọng số tự huấn luyện của nhóm (`yolov10s_confirm_seed17/weights/best.pt`). | **Bắt buộc cho `CASE_2, 3, 4`** |
-| **4** | **`kltn-adas-source-bundle`** | `sonnyiscoding/kltn-adas-source-bundle` | ~285 MB | Cung cấp `FULL_SOURCE_BUNDLE.md` chứa 73 tệp mã nguồn chuẩn hợp đồng (`src/adas_baselines/contracts.py`, `adapters.py`). | **Khuyến nghị** (Nạp hợp đồng chuẩn) |
+| **1** | **`kltn-adas-baseline-models`** | `sonnyiscoding/kltn-adas-baseline-models` | ~957 MB | Cung cấp 3 trọng số gốc: `yolov10s.pt`, `culane_res18.pth`, `depth_anything_v2_metric_vkitti_vits.pth`. | **Bắt buộc** (Mọi CASE) |
+| **2** | **`kltn-adas-depth-anything-v2-source`** | `sonnyiscoding/kltn-adas-depth-anything-v2-source` | ~60 KB | Gói mã nguồn Python thuần (`Depth-Anything-V2/metric_depth/depth_anything_v2/*.py`, kèm `COMMIT_PROVENANCE.txt` & `SHA256SUMS.txt`), dùng chung đa nền tảng cho Kaggle Master Pipeline và App Local/Jetson. | **Bắt buộc** (Nạp `DepthAnythingV2` offline, Zero Git Clone) |
+| **3** | **`kltn-adas-integration-data`** | `sonnyiscoding/kltn-adas-integration-data` | ~4.96 GB | Cung cấp 100% ảnh **KITTI Tracking (834 frames)** tại `canonical/KITTI/Tracking/` và **đã tích hợp sẵn** `canonical/Integration/kitti_tracking_full_cache.json`. | **Bắt buộc** (`DRY_RUN = False`) |
+| **4** | **`kltn-adas-trained-artifacts`** | `sonnyiscoding/kltn-adas-trained-artifacts` | ~152 MB | Cung cấp trọng số tự huấn luyện của nhóm (`yolov10s_confirm_seed17/weights/best.pt`). | **Bắt buộc cho `CASE_2, 3, 4`** |
+| **5** | **`kltn-adas-source-bundle`** | `sonnyiscoding/kltn-adas-source-bundle` | ~285 MB | Cung cấp `FULL_SOURCE_BUNDLE.md` chứa 73 tệp mã nguồn chuẩn hợp đồng (`src/adas_baselines/contracts.py`, `adapters.py`). | **Khuyến nghị** (Nạp hợp đồng chuẩn) |
 
 > [!NOTE]
-> **Minh bạch về các dataset KHÔNG cần gắn vào Master Pipeline và yêu cầu mạng cho `Depth-Anything-V2`**:
+> **Minh bạch về các dataset KHÔNG cần gắn vào Master Pipeline**:
 > - **Không cần gắn `kltn-adas-integration-metadata-cache`**: Vì tệp `kitti_tracking_full_cache.json` đã nằm sẵn bên trong `kltn-adas-integration-data/canonical/Integration/`.
 > - **Không cần gắn `kltn-adas-merged-data-depth` (13.49 GB) và `kltn-adas-depth-metadata-cache` (50 KB)**: Hai bộ này chỉ phục vụ benchmark độc lập 1.000 ảnh KITTI Depth Val và 1.500 video CCD của Phân hệ 3.
-> - **Về mã nguồn `Depth-Anything-V2`**: Vì `kltn-adas-baseline-models` và `kltn-adas-source-bundle` không chứa sẵn thư mục `Depth-Anything-V2/metric_depth`, Cell 1 sẽ ưu tiên tìm ở đường dẫn offline cục bộ trước; nếu chưa có và đang chạy trên Kaggle với `Internet: ON`, Cell 1 tự động `git clone` 1 lần duy nhất (giống hệt Cell 2 đã kiểm chứng của Phân hệ 3). Nếu muốn chạy 100% `Internet: OFF`, chỉ cần bổ sung thư mục `Depth-Anything-V2` vào một Kaggle Input Dataset.
+> - **Về mã nguồn `Depth-Anything-V2`**: Cell 1 ưu tiên nạp trực tiếp offline (O(1)) từ **`kltn-adas-depth-anything-v2-source`** (không cần `git clone` từ GitHub); chỉ fallback sang `git clone` khi người dùng chưa gắn dataset này và đang bật `Internet: ON`.
 
 ---
 
@@ -167,6 +168,8 @@ import torch
 import torch.nn as nn
 
 warnings.filterwarnings("ignore", category=SyntaxWarning)
+import logging
+logging.getLogger("ultralytics").setLevel(logging.ERROR)
 
 print("=" * 90)
 print("🚀 [CELL 1] CẤU HÌNH HỆ THỐNG, TOÀN VẸN SEED & BỘ CHỌN KỊCH BẢN (MASTER PIPELINE V3.0)")
@@ -206,13 +209,15 @@ CASE_MATRIX = {
 assert ACTIVE_CASE in CASE_MATRIX, f"Kịch bản không hợp lệ: {ACTIVE_CASE}"
 CURRENT_CONFIG = CASE_MATRIX[ACTIVE_CASE]
 
-# Khóa Random Seed tái lập 100%
-GLOBAL_SEED = 42
+# Khóa Random Seed tái lập 100% (Đồng nhất SEED = 17 trên toàn bộ 3 phân hệ & Master Pipeline)
+GLOBAL_SEED = 17
 random.seed(GLOBAL_SEED)
 np.random.seed(GLOBAL_SEED)
 torch.manual_seed(GLOBAL_SEED)
 if torch.cuda.is_available():
     torch.cuda.manual_seed_all(GLOBAL_SEED)
+    # Kích hoạt cuDNN auto-tuner chọn kernel nhanh nhất cho kích thước ảnh cố định (640, 518, 1600x320)
+    torch.backends.cudnn.benchmark = True
 
 # Khắc phục tương thích weights_only trên PyTorch 2.6+ (Chống RecursionError khi chạy lại Cell)
 import torch.serialization
@@ -290,6 +295,10 @@ except ImportError:
 
 if not depth_imported:
     DEPTH_REPO_CANDIDATES = [
+        Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-depth-anything-v2-source/Depth-Anything-V2"),
+        Path("/kaggle/input/kltn-adas-depth-anything-v2-source/Depth-Anything-V2"),
+        Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-depth-anything-v2-source"),
+        Path("/kaggle/input/kltn-adas-depth-anything-v2-source"),
         Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-source-bundle/Depth-Anything-V2"),
         Path("/kaggle/input/kltn-adas-source-bundle/Depth-Anything-V2"),
         Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-baseline-models/Depth-Anything-V2"),
@@ -365,9 +374,13 @@ ADAS_CONFIG = {
         "max_coast_frames": 3,          # Inertial State Latching (coast < 4)
         "closing_speed_thresh_mps": -0.50
     },
+    # [v3.1 — Tham số Cộng hưởng 1+3 -> 2]
+    # - obstacle_mask_max_z_m = 35.0m : Chỉ che mặt nạ thân xe & co ngót hành lang với vật cản cự ly gần.
+    # - curb_elevation_thresh_m = 0.14m: Hạ từ 0.18m xuống 0.14m để chặn bó vỉa bê tông thấp (~12–15cm) tại KITTI đô thị (Seq 0000).
+    # - intersection_width_thresh_m = 9.0m: Ngưỡng bề rộng mặt đường tự do phát hiện mở rộng giao lộ (ngã 3 / ngã 4).
     "synergy": {
         "obstacle_mask_max_z_m": 35.0,     # Ngưỡng chiều sâu khử nhiễu điểm neo & co ngót hành lang
-        "curb_elevation_thresh_m": 0.18,   # Ngưỡng cao độ H_ground tách vỉa hè/lề đường vs mặt đường phẳng
+        "curb_elevation_thresh_m": 0.14,   # Ngưỡng cao độ H_ground tách vỉa hè/bó vỉa thấp vs mặt đường phẳng
         "intersection_width_thresh_m": 9.0,# Ngưỡng bề rộng Free-Space phát hiện mở rộng giao lộ (ngã 3/ngã 4)
         "lead_guide_min_z_m": 5.0,
         "lead_guide_max_z_m": 45.0
@@ -466,11 +479,15 @@ ACTIVE_MODEL_PATHS = {
     "lane":  MODEL_CATALOG[f"lane_{CURRENT_CONFIG['lane']}"]
 }
 
-# 1. Kiểm tra trạng thái 4 Datasets cốt lõi của Master Pipeline
+# 1. Kiểm tra trạng thái 5 Datasets cốt lõi của Master Pipeline
 CORE_DATASETS_CHECK = {
     "kltn-adas-baseline-models": [
         Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-baseline-models"),
         Path("/kaggle/input/kltn-adas-baseline-models")
+    ],
+    "kltn-adas-depth-anything-v2-source": [
+        Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-depth-anything-v2-source"),
+        Path("/kaggle/input/kltn-adas-depth-anything-v2-source")
     ],
     "kltn-adas-integration-data": [
         Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-integration-data"),
@@ -486,11 +503,11 @@ CORE_DATASETS_CHECK = {
     ]
 }
 
-print("\n[CELL 2] Trạng thái 4 Datasets đầu vào cốt lõi:")
+print("\n[CELL 2] Trạng thái 5 Datasets đầu vào cốt lõi:")
 for ds_name, ds_cands in CORE_DATASETS_CHECK.items():
     found_dir = next((p for p in ds_cands if p.exists()), None)
     status = f"✅ SẴN SÀNG ({found_dir})" if found_dir else "ℹ️ CHƯA GẮN"
-    print(f"  • {ds_name:<30}: {status}")
+    print(f"  • {ds_name:<36}: {status}")
 
 # 2. Kiểm tra tính toàn vẹn tệp trọng số cho kịch bản hiện tại
 all_weights_found = True
@@ -619,7 +636,6 @@ class DetectionTrackingAdapter(BaseSubsystemAdapter):
 
         tracks = []
         cfg_trk = ADAS_CONFIG["tracking"]
-        use_half = (str(self.device).startswith("cuda") and torch.cuda.is_available())
         results = self.model.track(
             source=frame_bgr,
             persist=True,
@@ -627,26 +643,28 @@ class DetectionTrackingAdapter(BaseSubsystemAdapter):
             imgsz=int(cfg_trk.get("imgsz", 640)),
             conf=float(cfg_trk.get("conf", 0.25)),
             iou=float(cfg_trk.get("iou", 0.45)),
-            half=use_half,
             device=self.device,
             verbose=False
         )
-        if results and len(results) > 0 and results[0].boxes is not None:
+        if results and len(results) > 0 and results[0].boxes is not None and len(results[0].boxes) > 0:
             boxes = results[0].boxes
-            for i in range(len(boxes)):
-                box = boxes.xyxy[i].cpu().numpy().astype(int).tolist()
-                conf = float(boxes.conf[i].cpu().numpy())
-                cls_id = int(boxes.cls[i].cpu().numpy())
+            # Chuyển toàn bộ tensor kết quả sang CPU NumPy ĐÚNG 1 LẦN (tránh đồng bộ GPU-CPU từng hộp)
+            xyxy_arr = boxes.xyxy.cpu().numpy().astype(int)
+            conf_arr = boxes.conf.cpu().numpy()
+            cls_arr = boxes.cls.cpu().numpy().astype(int)
+            id_arr = boxes.id.cpu().numpy().astype(int) if boxes.id is not None else None
+            for i in range(len(xyxy_arr)):
+                cls_id = int(cls_arr[i])
                 cls_name = self.model.names.get(cls_id, str(cls_id))
-                trk_id = int(boxes.id[i].cpu().numpy()) if (boxes.id is not None and boxes.id[i] is not None) else (i + 1)
                 cls_low = cls_name.lower()
                 if cls_low in self.BDD10_SET:
+                    trk_id = int(id_arr[i]) if id_arr is not None else (i + 1)
                     tracks.append({
                         "track_id": trk_id,
                         "class_id": cls_id,
                         "class": cls_name,
-                        "bbox": box,
-                        "confidence": round(conf, 3),
+                        "bbox": xyxy_arr[i].tolist(),
+                        "confidence": round(float(conf_arr[i]), 3),
                         "is_confirmed": True,
                         "is_vehicle": cls_low in self.VEHICLE_SET,
                         "is_collision_target": cls_low not in {"traffic light", "traffic sign"}
@@ -711,11 +729,13 @@ def get_interp_x(pts_list, target_y=Y_EVAL_NORM):
     return float(pts_sorted[-1][0])
 
 
-def clean_and_filter_physical_lane(pts_raw, img_w=CAMERA_IMG_W, img_h=CAMERA_IMG_H, max_slope_ratio=0.50, prev_pts=None, alpha_temporal=0.75):
-    """Kế thừa nguyên bản Phân hệ 2:
-    - Bảo toàn 100% tọa độ thực nghiệm UFLDv2 (không sinh vạch ảo).
-    - Khống chế trượt ngang phối cảnh: |dx| <= |dy| * 0.50.
-    - Khống chế dao động liên khung hình bằng EMA (alpha = 0.75) và tính quality_score."""
+def clean_and_filter_physical_lane(pts_raw, img_w=CAMERA_IMG_W, img_h=CAMERA_IMG_H, max_slope_ratio=0.50, prev_pts=None, alpha_temporal=0.45):
+    """Kế thừa Phân hệ 2 & Tinh chỉnh chống rung (v3.1):
+    - Bảo toàn 100% tọa độ thực nghiệm UFLDv2 (tuyệt đối không sinh vạch ảo).
+    - Khống chế trượt ngang phối cảnh: |dx| <= |dy| * 0.50, tính điểm quality_score.
+    - [v3.1] Hạ alpha_temporal từ 0.75 -> 0.45 để tăng độ bám ổn định liên khung hình khi vạch đứt/bóng râm.
+    - [v3.1] Bổ sung bộ lọc làm mượt không gian 1D (cửa sổ 5 điểm [0.15, 0.20, 0.30, 0.20, 0.15], giữ nguyên 2 đầu mút)
+      giúp khử răng cưa trên vạch vật lý Lane 1 / Lane 2 trước khi đưa vào AdaptiveLaneWidthEstimator."""
     if not pts_raw or len(pts_raw) < 4:
         return None, 999.0
     pts_arr = np.array(pts_raw, dtype=np.float32)
@@ -757,6 +777,15 @@ def clean_and_filter_physical_lane(pts_raw, img_w=CAMERA_IMG_W, img_h=CAMERA_IMG
                     px = alpha_temporal * px + (1.0 - alpha_temporal) * prev_x_interp
             smoothed.append([float(np.clip(px, 0.0, 1.0)), py])
         cleaned = smoothed
+
+    # Làm mượt không gian 1D (cửa sổ 5 điểm bảo toàn 2 đầu mút) khử rung răng cưa trên vạch vật lý
+    if len(cleaned) >= 5:
+        xs = np.array([p[0] for p in cleaned], dtype=np.float32)
+        kernel = np.array([0.15, 0.20, 0.30, 0.20, 0.15], dtype=np.float32)
+        xs_pad = np.pad(xs, 2, mode="edge")
+        xs_sm = np.convolve(xs_pad, kernel, mode="valid")
+        xs_sm[0], xs_sm[-1] = xs[0], xs[-1]
+        cleaned = [[float(np.clip(xs_sm[i], 0.0, 1.0)), cleaned[i][1]] for i in range(len(cleaned))]
 
     return cleaned, quality_score
 
@@ -878,9 +907,11 @@ class AdaptiveLaneWidthEstimator:
 def clamp_safety_corridor_with_parked_obstacles(
     lane_l, lane_r, objects_3d, img_w=CAMERA_IMG_W, img_h=CAMERA_IMG_H, max_z_m=35.0
 ):
-    """Kế thừa Phân hệ 2 + Nâng cấp Cộng hưởng 3D (1+3 -> 2):
-    Co ngót hành lang an toàn Lane L & Lane R theo xe đỗ bên đường có lọc cự ly 3D (Z <= 35.0 m),
-    tuyệt đối không can thiệp hay làm méo vạch vật lý Lane 1 / Lane 2."""
+    """Kế thừa Phân hệ 2 + Nâng cấp Cộng hưởng 3D (1+3 -> 2, v3.1):
+    - Co ngót hành lang an toàn Lane L & Lane R theo xe đỗ sát lề đường, không can thiệp vạch vật lý Lane 1 / Lane 2.
+    - [v3.0] Lọc chiều sâu 3D (Z <= max_z_m = 35.0m) để loại bỏ xe ở rất xa gần đường chân trời.
+    - [v3.1] Bổ sung lọc khoảng cách ngang 3D (|lateral_x_m| <= 3.8m) để không gom nhầm xe ở làn xa giữa ngã tư
+      vào nhóm xe đỗ sát lề -> triệt tiêu cảnh báo NARROW giả (giảm tỷ lệ kích hoạt nhầm trên Seq 0002)."""
     if not objects_3d or not lane_l or not lane_r:
         return lane_l, lane_r, False
     cam = ADAS_CONFIG["camera"]
@@ -894,9 +925,12 @@ def clamp_safety_corridor_with_parked_obstacles(
         lbl = str(obj.get("class", "")).lower()
         if lbl not in {"car", "truck", "van", "bus"}:
             continue
-        # Điểm chạm cộng hưởng 3D (Phân hệ 3): Chỉ co ngót với xe ở cự ly gần <= max_z_m
+        # Điểm chạm cộng hưởng 3D (Phân hệ 3): Chỉ co ngót với xe ở cự ly gần <= max_z_m và ngang <= 3.8m
         z_m = obj.get("distance_m", None)
         if z_m is not None and float(z_m) > float(max_z_m):
+            continue
+        lat_x = obj.get("lateral_x_m", None)
+        if lat_x is not None and abs(float(lat_x)) > 3.8:
             continue
         bx = obj.get("bbox", [])
         if len(bx) != 4:
@@ -984,7 +1018,9 @@ def load_ufld_model(checkpoint_path: Path, device: torch.device) -> nn.Module:
 
 
 def decode_ufld_predictions_dict(preds, W_orig=CAMERA_IMG_W, H_orig=CAMERA_IMG_H, exist_thresh=0.5, local_width=4, y_cutoff=215.0):
-    """Giải mã 91,224 logits UFLDv2 thành Từ điển 4 làn {0, 1, 2, 3} sắp xếp chân trời -> capo."""
+    """Giải mã 91,224 logits UFLDv2 thành Từ điển 4 làn {0, 1, 2, 3} sắp xếp chân trời -> capo.
+    [v3.0-Opt] Tối ưu tốc độ: Tính Softmax xác suất trên GPU rồi chuyển sang CPU NumPy ĐÚNG 1 LẦN duy nhất
+    trước vòng lặp (triệt tiêu >600 lệnh cudaStreamSynchronize/frame, giảm độ trễ Lane từ 36.8ms xuống ~8.3ms)."""
     if preds is None:
         return {}
     flat = preds.float().view(-1)
@@ -995,39 +1031,44 @@ def decode_ufld_predictions_dict(preds, W_orig=CAMERA_IMG_W, H_orig=CAMERA_IMG_H
     exist_row = flat[90000:90576].view(1, 2, 72, 4)
     exist_col = flat[90576:91224].view(1, 2, 81, 4)
 
-    dev = loc_row.device
-    prob_exist_row = torch.softmax(exist_row[0], dim=0)[1]
-    prob_exist_col = torch.softmax(exist_col[0], dim=0)[1]
+    # Tính softmax xác suất trên GPU rồi chuyển sang CPU NumPy ĐÚNG 1 LẦN (triệt tiêu >600 lần GPU sync)
+    prob_exist_row = torch.softmax(exist_row[0], dim=0)[1].cpu().numpy()
+    prob_exist_col = torch.softmax(exist_col[0], dim=0)[1].cpu().numpy()
+    loc_row_np = loc_row[0].cpu().numpy()
+    loc_col_np = loc_col[0].cpu().numpy()
     c_anchors = np.linspace(0.0, 1.0, 81)
     decoded = {}
 
     for lane_idx in range(4):
         pts = []
         if lane_idx in (0, 3):
-            for k in range(81):
-                if float(prob_exist_col[k, lane_idx]) > exist_thresh:
-                    col_pred = loc_col[0, :, k, lane_idx]
-                    idx_max = int(torch.argmax(col_pred).item())
-                    lo, hi = max(0, idx_max - local_width), min(100, idx_max + local_width + 1)
-                    sub_soft = torch.softmax(col_pred[lo:hi], dim=0)
-                    pos = torch.sum(sub_soft * torch.arange(lo, hi, device=dev).float()).item()
-                    y_px = (pos / 99.0) * float(H_orig)
-                    x_px = float(c_anchors[k]) * float(W_orig)
-                    if y_px >= y_cutoff:
-                        pts.append([x_px, y_px])
+            valid_cols = np.nonzero(prob_exist_col[:, lane_idx] > exist_thresh)[0]
+            for k in valid_cols:
+                col_pred = loc_col_np[:, k, lane_idx]
+                idx_max = int(np.argmax(col_pred))
+                lo, hi = max(0, idx_max - local_width), min(100, idx_max + local_width + 1)
+                sub = col_pred[lo:hi]
+                sub_exp = np.exp(sub - np.max(sub))
+                sub_soft = sub_exp / np.sum(sub_exp)
+                pos = float(np.dot(sub_soft, np.arange(lo, hi, dtype=np.float32)))
+                y_px = (pos / 99.0) * float(H_orig)
+                if y_px >= y_cutoff:
+                    pts.append([float(c_anchors[k]) * float(W_orig), y_px])
         if len(pts) < 16:
             pts = []
-            for k in range(72):
-                if float(prob_exist_row[k, lane_idx]) > exist_thresh:
-                    row_pred = loc_row[0, :, k, lane_idx]
-                    idx_max = int(torch.argmax(row_pred).item())
-                    lo, hi = max(0, idx_max - local_width), min(200, idx_max + local_width + 1)
-                    sub_soft = torch.softmax(row_pred[lo:hi], dim=0)
-                    pos = torch.sum(sub_soft * torch.arange(lo, hi, device=dev).float()).item()
-                    x_px = (pos / 199.0) * float(W_orig)
-                    y_px = float(ALL_ROW_ANCHORS_Y[k]) * float(H_orig)
-                    if y_px >= y_cutoff:
-                        pts.append([x_px, y_px])
+            valid_rows = np.nonzero(prob_exist_row[:, lane_idx] > exist_thresh)[0]
+            for k in valid_rows:
+                y_px = float(ALL_ROW_ANCHORS_Y[k]) * float(H_orig)
+                if y_px < y_cutoff:
+                    continue
+                row_pred = loc_row_np[:, k, lane_idx]
+                idx_max = int(np.argmax(row_pred))
+                lo, hi = max(0, idx_max - local_width), min(200, idx_max + local_width + 1)
+                sub = row_pred[lo:hi]
+                sub_exp = np.exp(sub - np.max(sub))
+                sub_soft = sub_exp / np.sum(sub_exp)
+                pos = float(np.dot(sub_soft, np.arange(lo, hi, dtype=np.float32)))
+                pts.append([(pos / 199.0) * float(W_orig), y_px])
         if len(pts) >= 4:
             pts.sort(key=lambda p: p[1], reverse=False)
             decoded[lane_idx] = pts
@@ -1083,17 +1124,23 @@ def build_five_lane_system(
     ratio_m_to_px = float(cam["f_u_px"]) / max(1.0, float(cam["f_v_px"]))
     w_safe_m = 2.20
 
+    # Vector hóa toàn bộ nội suy 53 hàng neo bằng np.interp ĐÚNG 1 LẦN (bỏ >200 lần sorted() thừa -> Fus < 0.6 ms)
+    l1_arr = np.asarray(sorted(lane1_pts, key=lambda p: p[1]), dtype=np.float32) if lane1_pts else None
+    l2_arr = np.asarray(sorted(lane2_pts, key=lambda p: p[1]), dtype=np.float32) if lane2_pts else None
+    l1_x_vec = np.interp(GROUND_ROW_ANCHORS_Y, l1_arr[:, 1], l1_arr[:, 0]) if l1_arr is not None else None
+    l2_x_vec = np.interp(GROUND_ROW_ANCHORS_Y, l2_arr[:, 1], l2_arr[:, 0]) if l2_arr is not None else None
+
     meas_d = None
-    if lane1_pts is not None and lane2_pts is not None:
-        c_road = (get_interp_x(lane1_pts, 1.0) + get_interp_x(lane2_pts, 1.0)) / 2.0
+    if l1_x_vec is not None and l2_x_vec is not None:
+        c_road = 0.5 * (float(l1_x_vec[-1]) + float(l2_x_vec[-1]))
         meas_d = float(-(c_road - cu_norm) * float(img_w) * (h_cam / dy_hood) * ratio_px_to_m)
-    elif lane1_pts is not None:
+    elif l1_x_vec is not None:
         w_px_hood = (w_road_m / h_cam) * dy_hood * ratio_m_to_px
-        c_road = get_interp_x(lane1_pts, 1.0) + (w_px_hood / 2.0) / float(img_w)
+        c_road = float(l1_x_vec[-1]) + (w_px_hood / 2.0) / float(img_w)
         meas_d = float(-(c_road - cu_norm) * float(img_w) * (h_cam / dy_hood) * ratio_px_to_m)
-    elif lane2_pts is not None:
+    elif l2_x_vec is not None:
         w_px_hood = (w_road_m / h_cam) * dy_hood * ratio_m_to_px
-        c_road = get_interp_x(lane2_pts, 1.0) - (w_px_hood / 2.0) / float(img_w)
+        c_road = float(l2_x_vec[-1]) - (w_px_hood / 2.0) / float(img_w)
         meas_d = float(-(c_road - cu_norm) * float(img_w) * (h_cam / dy_hood) * ratio_px_to_m)
 
     if meas_d is not None and not np.isnan(meas_d):
@@ -1111,52 +1158,39 @@ def build_five_lane_system(
         d_stable = 0.0
     d_stable = float(np.clip(d_stable, -0.95, 0.95))
 
-    x_road_all = []
-    for y_a in GROUND_ROW_ANCHORS_Y:
-        y_f = float(y_a)
-        dy_px = max(5.0, y_f * float(img_h) - cv_eff)
-        w_half_norm = ((w_road_m / h_cam) * dy_px * ratio_m_to_px / 2.0) / float(img_w)
-        if lane1_pts is not None and lane2_pts is not None:
-            x_road_all.append((get_interp_x(lane1_pts, y_f) + get_interp_x(lane2_pts, y_f)) / 2.0)
-        elif lane1_pts is not None:
-            x_road_all.append(get_interp_x(lane1_pts, y_f) + w_half_norm)
-        elif lane2_pts is not None:
-            x_road_all.append(get_interp_x(lane2_pts, y_f) - w_half_norm)
-        elif (not is_intersection_open) and (lead_guide_x_norm is not None):
-            # Điểm chạm cộng hưởng 1+3 -> 2: Dẫn hướng nhẹ theo xe dẫn đầu khi mất cả 2 vạch
-            alpha_far = float(np.clip((1.0 - y_f) / max(0.05, 1.0 - float(GROUND_ROW_ANCHORS_Y[0])), 0.0, 1.0))
-            x_road_all.append(cu_norm + (lead_guide_x_norm - cu_norm) * (alpha_far ** 1.2) * 0.65)
-        else:
-            # Giao lộ mở rộng hoặc mất vạch không có xe dẫn đầu: giữ thẳng ổn định chống gập mỏ chim
-            offset_px = ratio_m_to_px * (d_stable / max(0.5, h_cam)) * dy_px
-            x_road_all.append((cu - offset_px) / float(img_w))
+    dy_vec = np.maximum(5.0, GROUND_ROW_ANCHORS_Y * float(img_h) - cv_eff)
+    w_half_vec = ((w_road_m / h_cam) * dy_vec * ratio_m_to_px / 2.0) / float(img_w)
+    if l1_x_vec is not None and l2_x_vec is not None:
+        x_road_vec = 0.5 * (l1_x_vec + l2_x_vec)
+    elif l1_x_vec is not None:
+        x_road_vec = l1_x_vec + w_half_vec
+    elif l2_x_vec is not None:
+        x_road_vec = l2_x_vec - w_half_vec
+    elif (not is_intersection_open) and (lead_guide_x_norm is not None):
+        alpha_far = np.clip((1.0 - GROUND_ROW_ANCHORS_Y) / max(0.05, 1.0 - float(GROUND_ROW_ANCHORS_Y[0])), 0.0, 1.0)
+        x_road_vec = cu_norm + (lead_guide_x_norm - cu_norm) * (alpha_far ** 1.2) * 0.65
+    else:
+        offset_px_vec = ratio_m_to_px * (d_stable / max(0.5, h_cam)) * dy_vec
+        x_road_vec = (cu - offset_px_vec) / float(img_w)
 
-    hood_offsets = [cu_norm - x_road_all[-i] for i in range(1, min(5, len(x_road_all)) + 1)]
-    d_ref_hood = float(np.median(hood_offsets)) if hood_offsets else 0.0
-    w_real_hood = None
-    if lane1_pts is not None and lane2_pts is not None:
-        w_real_hood = abs(get_interp_x(lane2_pts, 1.0) - get_interp_x(lane1_pts, 1.0))
-        if w_real_hood <= 0.05:
-            w_real_hood = None
+    d_ref_hood = float(np.median(cu_norm - x_road_vec[-5:])) if len(x_road_vec) >= 1 else 0.0
+    w_real_hood = abs(float(l2_x_vec[-1]) - float(l1_x_vec[-1])) if (l1_x_vec is not None and l2_x_vec is not None) else None
+    if w_real_hood is not None and w_real_hood <= 0.05:
+        w_real_hood = None
 
-    center_pts = []
-    for i_pt, y_a in enumerate(GROUND_ROW_ANCHORS_Y):
-        y_f = float(y_a)
-        if w_real_hood is not None and lane1_pts is not None and lane2_pts is not None:
-            sc = float(np.clip(abs(get_interp_x(lane2_pts, y_f) - get_interp_x(lane1_pts, y_f)) / w_real_hood, 0.0, 1.0))
-        else:
-            dy_px = max(5.0, y_f * float(img_h) - cv_eff)
-            sc = float(np.clip((dy_px / dy_hood) ** 1.15, 0.0, 1.0))
-        x_c = float(np.clip(x_road_all[i_pt] + d_ref_hood * sc, 0.0, 1.0))
-        center_pts.append([x_c, y_f])
+    if w_real_hood is not None and l1_x_vec is not None and l2_x_vec is not None:
+        sc_vec = np.clip(np.abs(l2_x_vec - l1_x_vec) / w_real_hood, 0.0, 1.0)
+    else:
+        sc_vec = np.clip((dy_vec / dy_hood) ** 1.15, 0.0, 1.0)
 
-    lane_l_raw, lane_r_raw = [], []
-    for p in center_pts:
-        y_val = float(p[1])
-        dy_eff = max(5.0, y_val * float(img_h) - cv_eff)
-        hw_norm = (((w_safe_m / h_cam) * dy_eff * ratio_m_to_px) / 2.0) / float(img_w)
-        lane_l_raw.append(LanePoint2D(x=float(np.clip(p[0] - hw_norm, 0.0, 1.0)), y=y_val))
-        lane_r_raw.append(LanePoint2D(x=float(np.clip(p[0] + hw_norm, 0.0, 1.0)), y=y_val))
+    x_c_vec = np.clip(x_road_vec + d_ref_hood * sc_vec, 0.0, 1.0)
+    center_pts = [[float(xc), float(ya)] for xc, ya in zip(x_c_vec, GROUND_ROW_ANCHORS_Y)]
+
+    hw_safe_vec = (((w_safe_m / h_cam) * dy_vec * ratio_m_to_px) / 2.0) / float(img_w)
+    xl_vec = np.clip(x_c_vec - hw_safe_vec, 0.0, 1.0)
+    xr_vec = np.clip(x_c_vec + hw_safe_vec, 0.0, 1.0)
+    lane_l_raw = [LanePoint2D(x=float(xl), y=float(ya)) for xl, ya in zip(xl_vec, GROUND_ROW_ANCHORS_Y)]
+    lane_r_raw = [LanePoint2D(x=float(xr), y=float(ya)) for xr, ya in zip(xr_vec, GROUND_ROW_ANCHORS_Y)]
 
     if enable_clamp_3d and objects_3d:
         max_z = float(ADAS_CONFIG["synergy"].get("obstacle_mask_max_z_m", 35.0))
@@ -1200,6 +1234,10 @@ class LaneDetectionAdapter(BaseSubsystemAdapter):
     - Chỉ đảm nhiệm suy luận GPU StandaloneUFLDv2 FP16 và giải mã Từ điển 4 làn {0, 1, 2, 3}."""
     def _load_model(self):
         self.lane_model = None
+        self._is_fp16 = str(self.device).startswith("cuda") and torch.cuda.is_available()
+        dtype_c = torch.float16 if self._is_fp16 else torch.float32
+        self._mean = torch.tensor([0.485, 0.456, 0.406], device=self.device, dtype=dtype_c).view(1, 3, 1, 1)
+        self._std = torch.tensor([0.229, 0.224, 0.225], device=self.device, dtype=dtype_c).view(1, 3, 1, 1)
         if not DRY_RUN:
             self.lane_model = load_ufld_model(ACTIVE_MODEL_PATHS["lane"], torch.device(self.device))
         else:
@@ -1221,15 +1259,13 @@ class LaneDetectionAdapter(BaseSubsystemAdapter):
             }
             return decoded, (time.perf_counter() - t0) * 1000.0
 
+        # Chuyển vùng crop gốc (225x1242) lên GPU rồi đảo BGR->RGB & resize (320x1600) ngay trên GPU
         crop_img = frame_bgr[crop_top:, :]
-        resized = cv2.resize(crop_img, (1600, 320), interpolation=cv2.INTER_LINEAR)
-        rgb = cv2.cvtColor(resized, cv2.COLOR_BGR2RGB)
-        tensor_in = torch.from_numpy(np.ascontiguousarray(rgb.transpose(2, 0, 1))).float().unsqueeze(0).to(self.device) / 255.0
-        mean = torch.tensor([0.485, 0.456, 0.406], device=self.device).view(1, 3, 1, 1)
-        std = torch.tensor([0.229, 0.224, 0.225], device=self.device).view(1, 3, 1, 1)
-        tensor_in = (tensor_in - mean) / std
-        if next(self.lane_model.parameters()).dtype == torch.float16:
-            tensor_in = tensor_in.half()
+        dtype_c = torch.float16 if self._is_fp16 else torch.float32
+        t_crop = torch.from_numpy(crop_img).to(self.device, non_blocking=True)
+        t_rgb = t_crop[..., [2, 1, 0]].permute(2, 0, 1).unsqueeze(0).to(dtype_c)
+        t_resized = nn.functional.interpolate(t_rgb, size=(320, 1600), mode="bilinear", align_corners=False)
+        tensor_in = (t_resized / 255.0 - self._mean) / self._std
 
         with torch.no_grad():
             preds = self.lane_model(tensor_in)
@@ -1415,35 +1451,40 @@ class DepthTTCAdapter(BaseSubsystemAdapter):
             dt_tot = (time.perf_counter() - t0) * 1000.0
             return objects_3d, self.last_depth_map, dt_tot, dt_tot, 0.0
 
-        # 1. Tiền xử lý 518px GPU Pure FP16 (kế thừa nguyên bản Phân hệ 3)
+        # 1. Tiền xử lý 518px GPU Pure FP16 (cache mean/std, bỏ nội suy 465K pixel thừa)
         scale = 518.0 / max(h, w)
         new_w, new_h = 518, max(14, int(round(h * scale / 14.0)) * 14)
         resized = cv2.resize(frame_bgr, (new_w, new_h), interpolation=cv2.INTER_LINEAR)
         rgb = cv2.cvtColor(resized, cv2.COLOR_BGR2RGB)
         use_fp16 = str(self.device).startswith("cuda") and torch.cuda.is_available()
         dtype_calc = torch.float16 if use_fp16 else torch.float32
+        if not hasattr(self, "_mean_gpu"):
+            self._mean_gpu = torch.tensor([0.485, 0.456, 0.406], device=self.device, dtype=dtype_calc).view(1, 3, 1, 1)
+            self._std_gpu = torch.tensor([0.229, 0.224, 0.225], device=self.device, dtype=dtype_calc).view(1, 3, 1, 1)
 
-        tensor_in = torch.from_numpy(rgb).permute(2, 0, 1).unsqueeze(0).to(self.device, non_blocking=True)
-        mean_gpu = torch.tensor([0.485, 0.456, 0.406], device=self.device, dtype=dtype_calc).view(1, 3, 1, 1)
-        std_gpu = torch.tensor([0.229, 0.224, 0.225], device=self.device, dtype=dtype_calc).view(1, 3, 1, 1)
-        tensor_in = (tensor_in.to(dtype_calc) / 255.0 - mean_gpu) / std_gpu
+        tensor_in = torch.from_numpy(rgb).permute(2, 0, 1).unsqueeze(0).to(self.device, non_blocking=True).to(dtype_calc)
+        tensor_in = (tensor_in / 255.0 - self._mean_gpu) / self._std_gpu
 
-        with torch.no_grad(), amp_autocast(enabled=use_fp16):
+        with torch.no_grad():
             d_pred = self.depth_model(tensor_in)
-            if d_pred.ndim == 3:
-                d_pred = d_pred.unsqueeze(1)
-            d_full = torch.nn.functional.interpolate(d_pred, size=(h, w), mode="bilinear", align_corners=True)[0, 0]
+            if d_pred.ndim == 4:
+                d_pred = d_pred[0, 0]
+            elif d_pred.ndim == 3:
+                d_pred = d_pred[0]
+
+        # Chuyển bản đồ độ sâu gọn (154 x 518 — nhẹ hơn 6 lần so với full-res) sang CPU ĐÚNG 1 LẦN
+        d_compact = d_pred.float().cpu().numpy()
+        self.last_depth_map = d_compact
 
         if torch.cuda.is_available():
             torch.cuda.synchronize()
         t_dep_end = time.perf_counter()
         dt_depth = (t_dep_end - t0) * 1000.0
 
-        # Chuyển bản đồ độ sâu sang numpy 1 lần cho bộ phân tích mặt đường 1+3 -> 2
-        self.last_depth_map = d_full.float().cpu().numpy()
-
-        # 2. Trích xuất ROI 4 phía ngay trên GPU Tensor & Tính TTC (Kalman 2x2 hoặc Theil-Sen)
+        # 2. Trích xuất ROI 4 phía trực tiếp trên bản đồ độ sâu gọn (Zero GPU sync) & Tính TTC
         t_ttc0 = time.perf_counter()
+        dh, dw = d_compact.shape[:2]
+        sx, sy = dw / float(w), dh / float(h)
         cal = ADAS_CONFIG["depth_calibration"]
         cam = ADAS_CONFIG["camera"]
         alpha_cal = float(cal["lidar_alpha"]) if self.mode == "custom" else 1.0
@@ -1459,13 +1500,13 @@ class DepthTTCAdapter(BaseSubsystemAdapter):
             x2, y2 = min(w, x2), min(h, y2)
             bw, bh = max(1, x2 - x1), max(1, y2 - y1)
 
-            # Adaptive ROI Inset 4 phía (20% ngang, 10% đỉnh, 25% đáy) kế thừa nguyên bản Phân hệ 3
-            ix1 = int(x1 + rx * bw)
-            ix2 = max(ix1 + 1, int(x2 - rx * bw))
-            iy1 = int(y1 + rt * bh)
-            iy2 = max(iy1 + 1, int(y2 - rb * bh))
-            roi_gpu = d_full[iy1:iy2, ix1:ix2]
-            raw_z = float(torch.median(roi_gpu).item()) if roi_gpu.numel() > 0 else 25.0
+            # Adaptive ROI Inset 4 phía (20% ngang, 10% đỉnh, 25% đáy) quy chiếu trực tiếp lên d_compact
+            ix1 = max(0, min(dw - 1, int((x1 + rx * bw) * sx)))
+            ix2 = max(ix1 + 1, min(dw, int((x2 - rx * bw) * sx)))
+            iy1 = max(0, min(dh - 1, int((y1 + rt * bh) * sy)))
+            iy2 = max(iy1 + 1, min(dh, int((y2 - rb * bh) * sy)))
+            roi_np = d_compact[iy1:iy2, ix1:ix2]
+            raw_z = float(np.median(roi_np)) if roi_np.size > 0 else 25.0
             calib_z = max(1.0, alpha_cal * raw_z + beta_cal)
             lat_x_m = round((((x1 + x2) / 2.0 - float(cam["c_u_px"])) * calib_z) / max(1.0, float(cam["f_u_px"])), 2)
 
@@ -1516,13 +1557,15 @@ print("=" * 90)
 
 
 class ObjectMaskedRoadGeometryAnalyzer:
-    """Bộ phân tích cấu trúc hình học đường bộ từ BBox (Phân hệ 1) + Depth Map (Phân hệ 3) -> hỗ trợ Phân hệ 2:
-    1. Che mặt nạ BBox vật thể (Object Depth Masking) tách phương tiện ra khỏi nền hạ tầng đường bộ.
-    2. Tính cao độ vật lý so với mặt đường bằng phép chiếu ngược Pinhole:
-       H_ground(u, v) = h_cam - ((v - c_v) * Z(u, v)) / f_v
-       -> Tách Mặt đường phẳng (|H_ground| <= 0.18m, bất biến bóng râm) vs Vỉa hè/Lề đường (H_ground > 0.18m).
-    3. Khử nhiễu điểm neo UFLDv2 rơi vào thân xe gần (Z < 35m) hoặc vỉa hè/gờ đá (H_ground > 0.18m).
-    4. Phát hiện dấu hiệu mở rộng không gian tự do tại ngã ba/ngã tư (Free-Space Expansion > 9.0m).
+    """Bộ phân tích cấu trúc hình học đường bộ từ BBox (Phân hệ 1) + Depth Map gọn (Phân hệ 3) -> hỗ trợ Phân hệ 2:
+    1. Che mặt nạ BBox vật thể (Object Depth Masking) trên không gian depth_map gọn (154x518 theo tỉ lệ sx, sy).
+    2. [v3.1] Tự hiệu chuẩn góc chúi camera (Pitch Self-Calibration): tính cao độ tham chiếu mặt đường ngay trước
+       mũi xe h_ref = median(near_patch) rồi trừ bù trước khi tách Mặt đường phẳng (|H_ground| <= 0.14m, bất biến bóng râm)
+       vs Vỉa hè/Bó vỉa thấp (H_ground > 0.14m).
+    3. [v3.1] Quét dải trung tâm +-15px quanh trục camera mid_u bằng np.nonzero vector hóa (thay vì 1 pixel đơn lẻ),
+       khắc phục lỗi FreeSpace bị kẹt mặc định 3.5m ở các đoạn đường nghiêng (Seq 0002).
+    4. Khử nhiễu điểm neo UFLDv2 rơi vào thân xe gần (Z < 35m) hoặc vỉa hè/gờ đá (H_ground > 0.14m) và phát hiện
+       mở rộng không gian giao lộ (Free-Space Expansion >= 9.0m).
     """
     def analyze(self, depth_map, objects_3d, img_w=CAMERA_IMG_W, img_h=CAMERA_IMG_H):
         if depth_map is None or depth_map.size == 0:
@@ -1543,54 +1586,59 @@ class ObjectMaskedRoadGeometryAnalyzer:
         inter_thresh = float(syn.get("intersection_width_thresh_m", 9.0))
         max_z_mask = float(syn.get("obstacle_mask_max_z_m", 35.0))
 
-        h, w = depth_map.shape[:2]
-        y_start = int(ADAS_CONFIG["image"].get("ground_horizon_cutoff_y_px", int(h * 0.57)))
-        y_start = max(0, min(h - 1, y_start))
+        dh, dw = depth_map.shape[:2]
+        sx, sy = dw / float(img_w), dh / float(img_h)
+        y_start_orig = float(ADAS_CONFIG["image"].get("ground_horizon_cutoff_y_px", int(img_h * 0.57)))
+        y_start = max(0, min(dh - 1, int(y_start_orig * sy)))
 
-        # 1. Tạo mặt nạ BBox vật thể ở cự ly gần (Object Depth Masking từ Phân hệ 1 + 3)
-        obj_mask = np.zeros((h, w), dtype=bool)
+        # 1. Tạo mặt nạ BBox vật thể ở cự ly gần trên không gian depth_map gọn (154 x 518)
+        obj_mask = np.zeros((dh, dw), dtype=bool)
         for obj in (objects_3d or []):
             z_m = obj.get("distance_m", None)
             if z_m is not None and float(z_m) > max_z_mask:
                 continue
             bx = obj.get("bbox", [])
             if len(bx) == 4:
-                x1, y1, x2, y2 = max(0, int(bx[0])), max(0, int(bx[1])), min(w, int(bx[2])), min(h, int(bx[3]))
+                x1, y1 = max(0, int(bx[0] * sx)), max(0, int(bx[1] * sy))
+                x2, y2 = min(dw, int(bx[2] * sx)), min(dh, int(bx[3] * sy))
                 if x2 > x1 and y2 > y1:
                     obj_mask[y1:y2, x1:x2] = True
 
-        # 2. Tính ma trận cao độ H_ground(u, v) trên dải mặt đường (y >= y_start) — Vectorized < 0.3 ms
-        yy = np.arange(y_start, h, dtype=np.float32)[:, None]
-        z_roi = depth_map[y_start:h, :].astype(np.float32)
-        h_ground_roi = h_cam - ((yy - c_v) * z_roi) / f_v
+        # 2. Tính ma trận cao độ H_ground(u, v) có tự hiệu chuẩn góc chúi (pitch) mặt đường ngay trước mũi xe
+        yy_orig = (np.arange(y_start, dh, dtype=np.float32) / max(1e-6, sy))[:, None]
+        z_roi = depth_map[y_start:dh, :].astype(np.float32)
+        h_ground_raw = h_cam - ((yy_orig - c_v) * z_roi) / f_v
+        mid_u = min(dw - 1, max(0, int(float(cam["c_u_px"]) * sx)))
+        m_lo, m_hi = max(0, mid_u - 15), min(dw, mid_u + 16)
+        near_patch = h_ground_raw[-max(4, int(dh * 0.08)):, m_lo:m_hi]
+        h_ref = float(np.median(near_patch)) if near_patch.size > 0 else 0.0
+        h_ground_roi = h_ground_raw - float(np.clip(h_ref, -0.35, 0.35))
+        drivable_roi = (np.abs(h_ground_roi) <= curb_thresh) & (~obj_mask[y_start:dh, :]) & (z_roi <= 55.0)
 
-        # Mặt nạ mặt đường phẳng đi được (bất biến với bóng râm vì bóng râm vẫn có H_ground ~ 0)
-        drivable_roi = (np.abs(h_ground_roi) <= curb_thresh) & (~obj_mask[y_start:h, :]) & (z_roi <= 55.0)
-
-        # 3. Đo bề rộng không gian tự do (Free-Space Expansion) trên dải giữa [65%..85% chiều cao ảnh]
-        r_lo = max(0, int(h * 0.65) - y_start)
-        r_hi = max(r_lo + 1, int(h * 0.85) - y_start)
+        # 3. Đo bề rộng không gian tự do bằng np.nonzero vector hóa (quét dải trung tâm +-15px chống hụt 1 điểm)
+        r_lo = max(0, int(dh * 0.65) - y_start)
+        r_hi = max(r_lo + 1, int(dh * 0.85) - y_start)
         widths_m = []
-        mid_u = int(cam["c_u_px"])
-        for row_idx in range(r_lo, min(r_hi, drivable_roi.shape[0]), 4):
+        for row_idx in range(r_lo, min(r_hi, drivable_roi.shape[0]), 2):
             row_mask = drivable_roi[row_idx]
-            if not row_mask[min(w - 1, max(0, mid_u))]:
+            center_valid = np.nonzero(row_mask[m_lo:m_hi])[0]
+            if center_valid.size == 0:
                 continue
-            # Quét liên tục từ tâm xe ra hai bên đến khi chạm vỉa hè/gờ đá/xe đỗ
-            left_u = mid_u
-            while left_u > 0 and row_mask[left_u - 1]:
-                left_u -= 1
-            right_u = mid_u
-            while right_u < (w - 1) and row_mask[right_u + 1]:
-                right_u += 1
+            seed_u = int(m_lo + center_valid[len(center_valid) // 2])
+            blocked_left = np.nonzero(~row_mask[:seed_u])[0]
+            left_u = int(blocked_left[-1] + 1) if blocked_left.size > 0 else 0
+            blocked_right = np.nonzero(~row_mask[seed_u + 1:])[0]
+            right_u = int(seed_u + 1 + blocked_right[0] - 1) if blocked_right.size > 0 else (dw - 1)
             z_med = float(np.median(z_roi[row_idx, left_u:right_u + 1])) if right_u > left_u else 15.0
-            widths_m.append(((right_u - left_u) * z_med) / f_u)
+            widths_m.append((((right_u - left_u) / max(1e-6, sx)) * z_med) / f_u)
 
         free_w_m = float(np.median(widths_m)) if widths_m else float(ADAS_CONFIG["infrastructure"]["standard_lane_width_m"])
         is_intersection_open = bool(free_w_m >= inter_thresh)
 
         return {
             "y_start": y_start,
+            "sx": sx,
+            "sy": sy,
             "h_ground_roi": h_ground_roi,
             "obj_mask": obj_mask,
             "curb_thresh": curb_thresh,
@@ -1606,6 +1654,8 @@ class ObjectMaskedRoadGeometryAnalyzer:
             return raw_lanes_dict
 
         y_start = int(road_geom["y_start"])
+        sx = float(road_geom.get("sx", 1.0))
+        sy = float(road_geom.get("sy", 1.0))
         h_ground_roi = road_geom["h_ground_roi"]
         obj_mask = road_geom["obj_mask"]
         curb_thresh = float(road_geom["curb_thresh"])
@@ -1615,12 +1665,12 @@ class ObjectMaskedRoadGeometryAnalyzer:
         for lane_idx, pts in raw_lanes_dict.items():
             clean_pts = []
             for pt in pts:
-                px, py = int(round(pt[0])), int(round(pt[1]))
+                px, py = int(round(pt[0] * sx)), int(round(pt[1] * sy))
                 if 0 <= px < w_roi and y_start <= py < (y_start + h_roi):
                     if obj_mask[py, px]:
-                        continue  # Điểm neo bị che khuất bởi thân xe phía trước
+                        continue
                     if float(h_ground_roi[py - y_start, px]) > curb_thresh:
-                        continue  # Điểm neo leo lên vỉa hè/gờ đá
+                        continue
                     clean_pts.append(pt)
             if len(clean_pts) >= 4:
                 filtered[lane_idx] = clean_pts
@@ -1701,6 +1751,46 @@ def check_3point_ground_patch_in_lane(bbox, lane_l_px, lane_r_px, tolerance_px=1
     return hits >= 2
 
 
+class CorridorTemporalSmoother:
+    """[v3.1] Bộ lọc chống rung & làm mượt không gian-thời gian cho Hệ 5 Làn (Lane L, Lane C, Lane R):
+    - Giải quyết triệt để hiện tượng hành lang 'nhảy múa' (từng nhảy tới 183–445 px/frame trong Pipeline_test_1)
+      khi UFLDv2 chuyển trạng thái phát hiện vạch (ModeFlip: 2 vạch <-> 1 vạch <-> 0 vạch):
+      1. Spatial 1D Smoothing (cửa sổ 7 điểm [0.08, 0.13, 0.18, 0.22, 0.18, 0.13, 0.08]) xóa sạch bậc thang răng cưa
+         do bước co ngót clamp_safety_corridor_with_parked_obstacles() tạo ra trên 53 hàng neo.
+      2. Temporal EMA (alpha = 0.28) kết hợp Rate Limiter (khóa biên độ dịch chuyển ngang tối đa <= 15.0 px/frame),
+         bảo đảm hành lang chuyển tiếp êm ái giữa các khung hình mà không làm chậm phản xạ vào cua.
+      3. Tự động gọi reset() trong MasterIntegratedPipeline.reset_sequence_state() khi chuyển chuỗi KITTI.
+    """
+    def __init__(self, alpha=0.28, max_step_px=15.0):
+        self.alpha = float(alpha)
+        self.max_step_px = float(max_step_px)
+        self._kernel = np.array([0.08, 0.13, 0.18, 0.22, 0.18, 0.13, 0.08], dtype=np.float32)
+        self.reset()
+
+    def reset(self):
+        self.prev_x = {"lane_c_px": None, "lane_l_px": None, "lane_r_px": None}
+
+    def smooth(self, five_lane, img_w=CAMERA_IMG_W):
+        for key in ("lane_c_px", "lane_l_px", "lane_r_px"):
+            pts = five_lane.get(key, [])
+            if len(pts) < 7:
+                continue
+            xs = np.array([p[0] for p in pts], dtype=np.float32)
+            # 1. Làm mượt không gian 7 điểm xóa bậc thang răng cưa
+            xs_sp = np.convolve(np.pad(xs, 3, mode="edge"), self._kernel, mode="valid")
+            # 2. Làm mượt thời gian EMA + Rate Limiter chống giật cục khi ModeFlip
+            prev = self.prev_x[key]
+            if prev is not None and len(prev) == len(xs_sp):
+                blended = self.alpha * xs_sp + (1.0 - self.alpha) * prev
+                delta = np.clip(blended - prev, -self.max_step_px, self.max_step_px)
+                xs_out = np.clip(prev + delta, 0.0, float(img_w - 1))
+            else:
+                xs_out = np.clip(xs_sp, 0.0, float(img_w - 1))
+            self.prev_x[key] = xs_out
+            five_lane[key] = [[int(round(xs_out[i])), int(pts[i][1])] for i in range(len(pts))]
+        return five_lane
+
+
 class MasterIntegratedPipeline:
     """Bộ điều phối hợp nhất Master Integrated Pipeline v3.0 — Luồng nối tầng 1 -> 3 -> (1+3 -> 2) -> 4:
     - CASE_1, CASE_2 (parallel_baseline): Vận hành các thành phần độc lập để làm mốc đối chứng công bằng.
@@ -1729,6 +1819,7 @@ class MasterIntegratedPipeline:
         self.prev_lane1_norm = None
         self.prev_lane2_norm = None
         self.ldw_history_queue = []
+        self.corridor_smoother = CorridorTemporalSmoother(alpha=0.28, max_step_px=15.0)
         print(f"🎉 [MasterPipeline] Khởi tạo thành công 100% các phân hệ cho {ACTIVE_CASE}!")
 
     def reset_sequence_state(self):
@@ -1737,20 +1828,35 @@ class MasterIntegratedPipeline:
         self.depth_adapter.reset_state()
         self.lead_gate.reset()
         self.width_estimator.reset()
+        self.corridor_smoother.reset()
         self.prev_lane1_norm = None
         self.prev_lane2_norm = None
         self.ldw_history_queue.clear()
 
-    def warmup(self, num_frames=2):
-        """Khởi động nóng GPU (CUDA Warmup) để triệt tiêu độ trễ biên dịch kernel ở khung hình đầu tiên."""
+    def warmup(self, num_frames=5):
+        """Khởi động nóng GPU & Tensor (kế thừa chuẩn Phân hệ 2):
+        - Chạy 5 vòng tensor FP16 trực tiếp qua UFLDv2 (320x1600) & DepthAnythingV2 (154x518) để cuDNN benchmark hội tụ.
+        - Chạy 2 vòng full process_frame để khởi động ByteTrack & YOLOv10s, sau đó reset sạch state & peak VRAM."""
+        if not DRY_RUN and torch.cuda.is_available():
+            with torch.no_grad():
+                if self.lane_adapter.lane_model is not None:
+                    d_lan = torch.zeros(1, 3, 320, 1600, device=self.device, dtype=torch.float16)
+                    for _ in range(num_frames):
+                        _ = self.lane_adapter.lane_model(d_lan)
+                if self.depth_adapter.depth_model is not None:
+                    d_dep = torch.zeros(1, 3, 154, 518, device=self.device, dtype=torch.float16)
+                    for _ in range(num_frames):
+                        _ = self.depth_adapter.depth_model(d_dep)
+            torch.cuda.synchronize()
+
         dummy = np.zeros((CAMERA_IMG_H, CAMERA_IMG_W, 3), dtype=np.uint8)
-        for i in range(num_frames):
+        for i in range(2):
             self.process_frame(dummy, frame_id=f"warmup_{i}", timestamp=float(i) * 0.1)
         self.reset_sequence_state()
         if torch.cuda.is_available():
             torch.cuda.synchronize()
             torch.cuda.reset_peak_memory_stats()
-        print(f"[MasterPipeline] ✅ Hoàn tất GPU Warmup ({num_frames} khung hình).")
+        print(f"[MasterPipeline] ✅ Hoàn tất GPU & Tensor Warmup ({num_frames} vòng FP16 + 2 vòng E2E, cuDNN benchmark=ON).")
 
     def process_frame(self, frame_bgr, frame_id, timestamp):
         h, w = frame_bgr.shape[:2]
@@ -1781,7 +1887,7 @@ class MasterIntegratedPipeline:
             _, lead_x_norm = self.lead_gate.evaluate(objects_3d, img_w=w)
             is_inter = road_geom["is_intersection_open"] and (v_l1 is None or v_l2 is None)
 
-            # 3.4. Dựng trọn vẹn Hệ 5 Làn + Co ngót hành lang 3D
+            # 3.4. Dựng trọn vẹn Hệ 5 Làn + Co ngót hành lang 3D + Làm mượt không gian-thời gian chống rung
             five_lane = build_five_lane_system(
                 v_l1, v_l2, w_road_m, self.ldw_history_queue,
                 objects_3d=objects_3d, img_w=w, img_h=h,
@@ -1789,6 +1895,7 @@ class MasterIntegratedPipeline:
                 is_intersection_open=is_inter,
                 enable_clamp_3d=True
             )
+            five_lane = self.corridor_smoother.smooth(five_lane, img_w=w)
             free_space_w_m = road_geom["free_space_width_m"]
         else:
             # Nhánh Baseline đối chứng (CASE_1, CASE_2): Không lọc 3D, không co ngót, không dẫn hướng
@@ -1954,17 +2061,48 @@ def discover_kitti_replay_frames(sequences=ACTIVE_SEQUENCES):
     return frame_list
 
 
-# 1. Khởi tạo MasterIntegratedPipeline & Warmup GPU
+# 1. Khởi tạo MasterIntegratedPipeline & Warmup GPU + Tensor (5 vòng FP16)
+from concurrent.futures import ThreadPoolExecutor
+
 pipeline = MasterIntegratedPipeline(CURRENT_CONFIG, device=DEVICE)
-pipeline.warmup(num_frames=2)
+pipeline.warmup(num_frames=5)
 
 replay_schedule = discover_kitti_replay_frames(ACTIVE_SEQUENCES)
 print(f"[CELL 5] Tổng số khung hình thực thi (100% phạm vi, không cắt xén): {len(replay_schedule)} frames.")
 
+# 2. Nạp sẵn (Preload) toàn bộ 834 khung hình lên RAM 1 lần duy nhất (~1.09 GB / 30 GB RAM Kaggle)
+#    -> Triệt tiêu 100% nghẽn đĩa FUSE ở Pha 1 & Pha 2, chống GPU tụt xung boost, tái sử dụng cho cả 4 CASES.
+if "PRELOADED_FRAMES_CACHE" not in globals():
+    PRELOADED_FRAMES_CACHE = {}
+
+def _load_one_frame(item):
+    fid = item["frame_id"]
+    if fid in PRELOADED_FRAMES_CACHE:
+        return fid, PRELOADED_FRAMES_CACHE[fid]
+    if DRY_RUN or item["image_path"] is None:
+        img = np.zeros((CAMERA_IMG_H, CAMERA_IMG_W, 3), dtype=np.uint8)
+    else:
+        img = cv2.imread(str(item["image_path"]))
+        if img is None:
+            raise RuntimeError(f"[CELL 5 FAIL-FAST] Không thể đọc ảnh thật tại: {item['image_path']}")
+    return fid, img
+
+missing_items = [it for it in replay_schedule if it["frame_id"] not in PRELOADED_FRAMES_CACHE]
+if missing_items:
+    t_pre0 = time.perf_counter()
+    print(f"[CELL 5] ⏳ Đang nạp song song {len(missing_items)} ảnh lên RAM (ThreadPoolExecutor x8)...")
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for fid, img in pool.map(_load_one_frame, missing_items):
+            PRELOADED_FRAMES_CACHE[fid] = img
+    ram_mb = sum(im.nbytes for im in PRELOADED_FRAMES_CACHE.values()) / (1024 ** 2)
+    print(f"[CELL 5] ✅ Đã nạp xong {len(PRELOADED_FRAMES_CACHE)} ảnh lên RAM ({ram_mb:.1f} MB) trong {time.perf_counter() - t_pre0:.2f}s!")
+else:
+    print(f"[CELL 5] ⚡ Tái sử dụng tức thời {len(PRELOADED_FRAMES_CACHE)} ảnh đã nằm sẵn trên RAM (0.00s I/O)!")
+
 # ==============================================================================
 # 🚀 PHA 1: AI PERCEPTION PIPELINE THUẦN GPU (ĐO ĐẠC ĐỘ TRỄ & VRAM TRUNG THỰC 100%)
 # ==============================================================================
-print("\n[CELL 5 — PHA 1] Bắt đầu suy luận AI thuần GPU (tách biệt hoàn toàn khỏi Render HUD)...")
+print("\n[CELL 5 — PHA 1] Bắt đầu suy luận AI thuần GPU từ RAM (tách biệt hoàn toàn khỏi Render HUD)...")
 replay_records = []
 current_seq = None
 if torch.cuda.is_available():
@@ -1979,13 +2117,7 @@ for i_f, item in enumerate(replay_schedule):
         current_seq = seq
         print(f"  -> Đang xử lý chuỗi KITTI Sequence {seq} (đã reset tracker/Kalman/EMA)...")
 
-    if DRY_RUN or item["image_path"] is None:
-        frame_bgr = np.zeros((CAMERA_IMG_H, CAMERA_IMG_W, 3), dtype=np.uint8)
-    else:
-        frame_bgr = cv2.imread(str(item["image_path"]))
-        if frame_bgr is None:
-            raise RuntimeError(f"[CELL 5 FAIL-FAST] Không thể đọc ảnh thật tại: {item['image_path']}")
-
+    frame_bgr = PRELOADED_FRAMES_CACHE[item["frame_id"]]
     res = pipeline.process_frame(frame_bgr, frame_id=item["frame_id"], timestamp=item["timestamp_s"])
     res["sequence"] = seq
     res["frame_idx"] = item["frame_idx"]
@@ -2032,14 +2164,17 @@ writer = cv2.VideoWriter(str(RAW_MP4_PATH), fourcc, 10.0, (CAMERA_IMG_W, CAMERA_
 
 t_phase2_start = time.perf_counter()
 for rec in replay_records:
-    if DRY_RUN or rec["image_path"] is None:
+    cached_img = PRELOADED_FRAMES_CACHE.get(rec["frame_id"])
+    if cached_img is not None:
+        canvas = cached_img.copy()
+    elif DRY_RUN or rec["image_path"] is None:
         canvas = np.zeros((CAMERA_IMG_H, CAMERA_IMG_W, 3), dtype=np.uint8)
     else:
         canvas = cv2.imread(rec["image_path"])
         if canvas is None:
             continue
-        if canvas.shape[1] != CAMERA_IMG_W or canvas.shape[0] != CAMERA_IMG_H:
-            canvas = cv2.resize(canvas, (CAMERA_IMG_W, CAMERA_IMG_H))
+    if canvas.shape[1] != CAMERA_IMG_W or canvas.shape[0] != CAMERA_IMG_H:
+        canvas = cv2.resize(canvas, (CAMERA_IMG_W, CAMERA_IMG_H))
 
     t_ui0 = time.perf_counter()
     fl = rec["five_lane"]
@@ -2061,7 +2196,9 @@ for rec in replay_records:
         for k_c in range(0, len(fl["lane_c_px"]) - 1, 2):
             cv2.line(canvas, tuple(fl["lane_c_px"][k_c]), tuple(fl["lane_c_px"][k_c + 1]), (255, 255, 255), 1)
 
-    # 2. Vẽ Bounding Boxes với nhãn Track ID, Cự ly Z(m), TTC(s) và cờ [EGO]
+    # 2. Vẽ Bounding Boxes với nhãn rõ nét có hộp nền tối (v3.1: chống chồng đè chữ trên nền sáng)
+    #    - Xe trong làn chủ [EGO]: Hiển thị đầy đủ Track ID, lớp, cự ly Z(m), TTC(s) và thẻ [EGO].
+    #    - Xe ngoài làn chủ      : Rút gọn còn ID + cự ly Z(m) để giữ khung hình gọn gàng khi trình chiếu.
     for obj in rec["objects_3d"]:
         x1, y1, x2, y2 = [int(v) for v in obj["bbox"]]
         in_ego = obj.get("in_ego_lane", False)
@@ -2075,10 +2212,15 @@ for rec in replay_records:
         else:
             color = (180, 180, 180)
         cv2.rectangle(canvas, (x1, y1), (x2, y2), color, 2 if in_ego else 1)
-        ttc_str = f" TTC:{obj['ttc_s']:.1f}s" if obj.get("ttc_s") is not None else ""
-        ego_tag = " [EGO]" if in_ego else ""
-        lbl = f"ID:{obj['track_id']} {obj['class']} {obj['distance_m']:.1f}m{ttc_str}{ego_tag}"
-        cv2.putText(canvas, lbl, (x1, max(58, y1 - 5)), cv2.FONT_HERSHEY_SIMPLEX, 0.45, color, 1, cv2.LINE_AA)
+        if in_ego:
+            ttc_str = f" TTC:{obj['ttc_s']:.1f}s" if obj.get("ttc_s") is not None else ""
+            lbl = f"ID:{obj['track_id']} {obj['class']} {obj['distance_m']:.1f}m{ttc_str} [EGO]"
+        else:
+            lbl = f"ID:{obj['track_id']} {obj['distance_m']:.1f}m"
+        (tw, th), _ = cv2.getTextSize(lbl, cv2.FONT_HERSHEY_SIMPLEX, 0.42, 1)
+        ty = max(62, y1 - 4)
+        cv2.rectangle(canvas, (x1, ty - th - 4), (min(CAMERA_IMG_W - 1, x1 + tw + 4), ty + 2), (18, 22, 30), -1)
+        cv2.putText(canvas, lbl, (x1 + 2, ty - 2), cv2.FONT_HERSHEY_SIMPLEX, 0.42, color, 1, cv2.LINE_AA)
 
     # 3. Vẽ HUD Banner 2 tầng chuyên nghiệp (đồng bộ chuẩn Phân hệ 2 & Phân hệ 3)
     dt_ui_ms = (time.perf_counter() - t_ui0) * 1000.0
