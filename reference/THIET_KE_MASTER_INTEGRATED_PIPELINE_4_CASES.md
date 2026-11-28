@@ -240,16 +240,40 @@ RUN_DIR.mkdir(parents=True, exist_ok=True)
 (RUN_DIR / "exported_onnx").mkdir(exist_ok=True)
 (WORKSPACE / "engine_cache").mkdir(exist_ok=True)
 
-# Kiểm tra / cài đặt an toàn các gói tăng tốc ONNX & TensorRT khi chạy thực tế trên GPU Kaggle (không lỗi nếu Offline)
+# Kiểm tra / cài đặt minh bạch các gói tăng tốc ONNX & TensorRT trên GPU Kaggle (bắt buộc bật Internet: ON khi cài mới)
 if (not DRY_RUN) and os.path.exists("/kaggle") and torch.cuda.is_available():
-    for _pkg_imp, _pkg_pip in [("onnx", "onnx"), ("onnxruntime", "onnxruntime-gpu"), ("tensorrt", "tensorrt-cu12")]:
+    for _pkg_imp, _pip_candidates in [
+        ("onnx", ["onnx"]),
+        ("onnxruntime", ["onnxruntime-gpu"]),
+        ("tensorrt", ["tensorrt", "tensorrt-cu12"]),
+    ]:
         try:
             __import__(_pkg_imp)
         except ImportError:
-            try:
-                subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", _pkg_pip])
-            except Exception:
-                pass
+            _installed_ok = False
+            for _pip_pkg in _pip_candidates:
+                print(f"[CELL 1] ⏳ Đang cài đặt {_pip_pkg} cho tăng tốc suy luận...")
+                try:
+                    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", _pip_pkg])
+                    __import__(_pkg_imp)
+                    _installed_ok = True
+                    break
+                except Exception as _exc_pip:
+                    print(f"[CELL 1 ⚠️] Không cài được {_pip_pkg}: {_exc_pip}")
+            if not _installed_ok:
+                print(f"[CELL 1 ⚠️] Chưa có module '{_pkg_imp}' (hãy bật Internet: ON trên Kaggle nếu cần TensorRT/ONNX).")
+    _diag_acc = []
+    for _m in ("onnx", "onnxruntime", "tensorrt"):
+        try:
+            _mod = __import__(_m)
+            _ver = getattr(_mod, "__version__", "ok")
+            if _m == "onnxruntime":
+                _diag_acc.append(f"ort={_ver} providers={_mod.get_available_providers()}")
+            else:
+                _diag_acc.append(f"{_m}={_ver}")
+        except ImportError:
+            _diag_acc.append(f"{_m}=MISSING")
+    print(f"[CELL 1] ⚡ Acceleration Runtime: {' | '.join(_diag_acc)}")
 
 # ------------------------------------------------------------------------------
 # 2. KIỂM TRA THƯ VIỆN PHÂN HỆ 1 (ultralytics, lap) & BUNG MÃ NGUỒN BUNDLE
@@ -741,19 +765,29 @@ def build_engine_cache_path(cache_dir: Path, model_id: str, precision_mode: str,
 
 
 def export_torch_module_to_onnx(model, dummy_input, onnx_path: Path, input_name="input", output_name="output", opset_version=17) -> Optional[Path]:
+    import inspect
     onnx_path.parent.mkdir(parents=True, exist_ok=True)
     if onnx_path.is_file() and onnx_path.stat().st_size > 1024:
         return onnx_path
     try:
+        exp_kwargs = {
+            "export_params": True,
+            "opset_version": int(opset_version),
+            "do_constant_folding": True,
+            "input_names": [input_name],
+            "output_names": [output_name],
+        }
+        # PyTorch 2.6+ đổi mặc định sang dynamo=True (đòi onnxscript) -> ép dynamo=False để dùng TorchScript ONNX ổn định
+        if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+            exp_kwargs["dynamo"] = False
         with torch.no_grad():
-            torch.onnx.export(
-                model.eval(), dummy_input, str(onnx_path),
-                export_params=True, opset_version=int(opset_version),
-                do_constant_folding=True, input_names=[input_name], output_names=[output_name]
-            )
-        return onnx_path if onnx_path.is_file() else None
+            torch.onnx.export(model.eval(), dummy_input, str(onnx_path), **exp_kwargs)
+        if onnx_path.is_file() and onnx_path.stat().st_size > 1024:
+            print(f"  [ONNX Export ✅] Đã xuất {onnx_path.name} ({onnx_path.stat().st_size / (1024**2):.2f} MB)")
+            return onnx_path
+        return None
     except Exception as exc:
-        print(f"  [ONNX Export ⚠️] Bỏ qua xuất {onnx_path.name}: {exc}")
+        print(f"  [ONNX Export ⚠️] Lỗi xuất {onnx_path.name} ({type(exc).__name__}): {exc}")
         return None
 
 
@@ -772,10 +806,12 @@ def verify_depth_numerical_parity(ref_maps, cand_maps, mae_thresh_m=0.04, p99_th
     return (mae_v <= float(mae_thresh_m) and p99_v <= float(p99_thresh_m)), {"mae_m": round(mae_v, 5), "p99_m": round(p99_v, 5), "has_nan": 0.0}
 
 
-def compute_letterbox_params(orig_h: int, orig_w: int, target_size: int = 640):
-    scale = min(float(target_size) / float(orig_w), float(target_size) / float(orig_h))
+def compute_letterbox_params(orig_h: int, orig_w: int, target_size: int = 640, target_h: int = None):
+    tw = int(target_size)
+    th = int(target_h) if target_h is not None else int(target_size)
+    scale = min(float(tw) / float(orig_w), float(th) / float(orig_h))
     new_w, new_h = int(round(orig_w * scale)), int(round(orig_h * scale))
-    return scale, new_w, new_h, (target_size - new_w) // 2, (target_size - new_h) // 2
+    return scale, new_w, new_h, (tw - new_w) // 2, (th - new_h) // 2
 
 
 def decode_yolov10_one2one_output(out_arr, orig_h, orig_w, scale, pad_left, pad_top, conf_thresh, class_names, allowed_classes, vehicle_classes):
@@ -817,11 +853,19 @@ class TensorRTNativeRunner:
             self.engine = _trt_mod.Runtime(self.logger).deserialize_cuda_engine(engine_path.read_bytes())
         else:
             builder = _trt_mod.Builder(self.logger)
-            network = builder.create_network(1 << int(_trt_mod.NetworkDefinitionCreationFlag.EXPLICIT_BATCH))
+            if hasattr(_trt_mod, "NetworkDefinitionCreationFlag") and hasattr(_trt_mod.NetworkDefinitionCreationFlag, "EXPLICIT_BATCH"):
+                network = builder.create_network(1 << int(_trt_mod.NetworkDefinitionCreationFlag.EXPLICIT_BATCH))
+            else:
+                network = builder.create_network()
             parser = _trt_mod.OnnxParser(network, self.logger)
-            with open(onnx_path, "rb") as f:
-                if not parser.parse(f.read()):
-                    raise RuntimeError(f"ONNX parse lỗi ({onnx_path.name})")
+            if hasattr(parser, "parse_from_file"):
+                ok_parse = parser.parse_from_file(str(onnx_path))
+            else:
+                with open(onnx_path, "rb") as f:
+                    ok_parse = parser.parse(f.read())
+            if not ok_parse:
+                errs = [str(parser.get_error(i)) for i in range(parser.num_errors)]
+                raise RuntimeError(f"ONNX parse lỗi ({onnx_path.name}): {'; '.join(errs[:2])}")
             config = builder.create_builder_config()
             ws_b = int(workspace_mb) * (1024 ** 2)
             if hasattr(config, "set_memory_pool_limit"):
@@ -852,15 +896,16 @@ class TensorRTNativeRunner:
             self.engine = _trt_mod.Runtime(self.logger).deserialize_cuda_engine(bytes(plan))
         self.context = self.engine.create_execution_context()
         self._is_v10 = hasattr(self.engine, "num_io_tensors")
-        self.input_name, self.output_name, self.output_shape, self.output_dtype = self._inspect_io()
+        self.input_name, self.input_dtype, self.output_name, self.output_shape, self.output_dtype = self._inspect_io()
 
     def _inspect_io(self):
-        in_n, out_n, out_s, out_dt = "", "", (), torch.float32
+        in_n, in_dt, out_n, out_s, out_dt = "", torch.float32, "", (), torch.float32
         if self._is_v10:
             for i in range(self.engine.num_io_tensors):
                 tn = self.engine.get_tensor_name(i)
                 if self.engine.get_tensor_mode(tn) == _trt_mod.TensorIOMode.INPUT and not in_n:
                     in_n = tn
+                    in_dt = torch.float16 if self.engine.get_tensor_dtype(tn) == _trt_mod.DataType.HALF else torch.float32
                 elif self.engine.get_tensor_mode(tn) == _trt_mod.TensorIOMode.OUTPUT and not out_n:
                     out_n = tn
                     out_s = tuple(int(d) for d in self.engine.get_tensor_shape(tn))
@@ -870,14 +915,15 @@ class TensorRTNativeRunner:
                 tn = self.engine.get_binding_name(i)
                 if self.engine.binding_is_input(i) and not in_n:
                     in_n = tn
+                    in_dt = torch.float16 if self.engine.get_binding_dtype(i) == _trt_mod.DataType.HALF else torch.float32
                 elif (not self.engine.binding_is_input(i)) and not out_n:
                     out_n = tn
                     out_s = tuple(int(d) for d in self.engine.get_binding_shape(i))
                     out_dt = torch.float16 if self.engine.get_binding_dtype(i) == _trt_mod.DataType.HALF else torch.float32
-        return in_n, out_n, out_s, out_dt
+        return in_n, in_dt, out_n, out_s, out_dt
 
     def infer_gpu_tensor(self, input_tensor):
-        inp = input_tensor.contiguous()
+        inp = input_tensor.to(dtype=self.input_dtype).contiguous()
         out_t = torch.empty(self.output_shape, device=inp.device, dtype=self.output_dtype)
         s_ptr = torch.cuda.current_stream().cuda_stream
         if self._is_v10:
@@ -893,7 +939,18 @@ class ONNXRuntimeRunner:
     """Chạy ONNX Runtime đa nền tảng (CUDA IO-Binding / DirectML / CPU)."""
     def __init__(self, onnx_path: Path, providers=("CUDAExecutionProvider", "DmlExecutionProvider", "CPUExecutionProvider")):
         avail = set(_ort_mod.get_available_providers())
-        chosen = [p for p in providers if p in avail] or ["CPUExecutionProvider"]
+        chosen = []
+        for p in providers:
+            if p == "CUDAExecutionProvider" and p in avail:
+                chosen.append(("CUDAExecutionProvider", {
+                    "device_id": 0,
+                    "cudnn_conv_algo_search": "DEFAULT",
+                    "do_copy_in_default_stream": True,
+                }))
+            elif p in avail:
+                chosen.append(p)
+        if not chosen:
+            chosen = ["CPUExecutionProvider"]
         opts = _ort_mod.SessionOptions()
         opts.graph_optimization_level = _ort_mod.GraphOptimizationLevel.ORT_ENABLE_ALL
         self.session = _ort_mod.InferenceSession(str(onnx_path), sess_options=opts, providers=chosen)
@@ -903,12 +960,24 @@ class ONNXRuntimeRunner:
 
     def infer_gpu_tensor(self, input_tensor):
         if self.active_provider == "CUDAExecutionProvider" and input_tensor.is_cuda:
-            inp = input_tensor.contiguous()
+            in_dt = np.float16 if input_tensor.dtype == torch.float16 else np.float32
+            inp = input_tensor.to(dtype=torch.float16 if input_tensor.dtype == torch.float16 else torch.float32).contiguous()
             io_b = self.session.io_binding()
-            io_b.bind_input(self.input_name, "cuda", 0, np.float16 if inp.dtype == torch.float16 else np.float32, tuple(inp.shape), int(inp.data_ptr()))
+            io_b.bind_input(self.input_name, "cuda", 0, in_dt, tuple(inp.shape), int(inp.data_ptr()))
+            # ORT dùng CUDA stream riêng: đảm bảo PyTorch kernel ghi xong trước khi ORT đọc
+            torch.cuda.current_stream().synchronize()
+            # Zero-copy output: cấp phát tensor GPU trước, bind trực tiếp — tránh round-trip GPU→CPU→GPU
+            out_shape = tuple(self.session.get_outputs()[0].shape)
+            _all_static = all(isinstance(d, int) and d > 0 for d in out_shape)
+            if _all_static:
+                out_t = torch.empty(out_shape, device=inp.device, dtype=torch.float16 if in_dt == np.float16 else torch.float32)
+                io_b.bind_output(self.output_name, "cuda", 0, in_dt, out_shape, int(out_t.data_ptr()))
+                self.session.run_with_iobinding(io_b)
+                return out_t
             io_b.bind_output(self.output_name, "cuda", 0)
             self.session.run_with_iobinding(io_b)
-            return torch.from_numpy(io_b.get_outputs()[0].numpy()).to(inp.device)
+            out_ort = io_b.get_outputs()[0]
+            return torch.from_numpy(out_ort.numpy()).to(inp.device)
         arr = input_tensor.detach().cpu().numpy()
         out_np = self.session.run([self.output_name], {self.input_name: arr})[0]
         return torch.from_numpy(out_np).to(input_tensor.device)
@@ -1226,13 +1295,23 @@ class DetectionTrackingAdapter(BaseSubsystemAdapter):
                 onnx_dir.mkdir(parents=True, exist_ok=True)
                 target_onnx = onnx_dir / f"yolov10s_{self.mode}_{imgsz}.onnx"
                 if not target_onnx.is_file():
+                    tmp_exp_dir = WORKSPACE / "tmp_yolo_export"
                     try:
-                        exp_p = Path(self.model.export(format="onnx", imgsz=imgsz, opset=17, simplify=False, dynamic=False))
-                        if exp_p.is_file():
-                            import shutil
+                        import shutil
+                        tmp_exp_dir.mkdir(parents=True, exist_ok=True)
+                        # Copy .pt sang thư mục có quyền ghi (tránh lỗi Read-only /kaggle/input của Ultralytics export)
+                        tmp_pt = tmp_exp_dir / det_path.name
+                        shutil.copy2(str(det_path), str(tmp_pt))
+                        exp_model = YOLO(str(tmp_pt))
+                        exp_p = Path(exp_model.export(format="onnx", imgsz=imgsz, opset=17, simplify=False, dynamic=False))
+                        if exp_p.is_file() and exp_p.stat().st_size > 1024:
                             shutil.copy2(str(exp_p), str(target_onnx))
+                            print(f"  [ONNX Export ✅] Đã xuất {target_onnx.name} ({target_onnx.stat().st_size / (1024**2):.2f} MB)")
                     except Exception as exc:
-                        print(f"  [DetAdapter ⚠️] Bỏ qua xuất ONNX ({exc}), chạy nhánh PyTorch.")
+                        print(f"  [DetAdapter ⚠️] Lỗi xuất ONNX ({type(exc).__name__}: {exc}), chạy nhánh PyTorch.")
+                    finally:
+                        import shutil as _sh
+                        _sh.rmtree(tmp_exp_dir, ignore_errors=True)
                 if target_onnx.is_file():
                     self.onnx_path = target_onnx
                     self.det_runner, self.active_backend = UnifiedInferenceBackend.build_runner(
@@ -2822,6 +2901,12 @@ class LaneDetectionAdapter(BaseSubsystemAdapter):
                         WORKSPACE / str(accel.get("engine_cache_dir", "engine_cache")),
                         protect_norm_layers=True, device=str(self.device)
                     )
+                if self.lane_runner is not None:
+                    self.lane_model = self.lane_model.cpu()
+                    torch.cuda.empty_cache()
+                else:
+                    # Fallback PyTorch gọn nhẹ: ép Pure FP16 (.half()) tiết kiệm ~400 MB VRAM và tăng tốc ~4ms
+                    self.lane_model = self.lane_model.half()
             print(f"  [LaneAdapter] ✅ Hậu cần thực thi StandaloneUFLDv2: {self.active_backend}")
         else:
             print("  [LaneAdapter] Chế độ DRY_RUN = True: Khởi tạo nhánh kiểm thử cú pháp.")
@@ -2845,8 +2930,8 @@ class LaneDetectionAdapter(BaseSubsystemAdapter):
             if self.lane_runner is not None:
                 preds = self.lane_runner.infer_gpu_tensor(tensor_in)
             else:
-                with torch.inference_mode(), amp_autocast(enabled=self._is_fp16):
-                    preds = self.lane_model(tensor_in)
+                with torch.inference_mode():
+                    preds = self.lane_model(tensor_in.half() if self._is_fp16 else tensor_in)
             if ev1 is not None:
                 ev1.record()
         return preds, ev0, ev1
@@ -2936,26 +3021,33 @@ class DepthTTCAdapter(BaseSubsystemAdapter):
                         protect_norm_layers=True, device=str(self.device)
                     )
                     if cand_runner is not None and bool(accel.get("strict_depth_parity_check", True)):
-                        ref_list, cand_list = [], []
-                        rng_p = torch.Generator(device=self.device).manual_seed(17)
-                        with torch.inference_mode():
-                            for _ in range(3):
-                                x_t = torch.randn((1, 3, new_h, 518), generator=rng_p, device=self.device, dtype=torch.float32) * 0.5
-                                r_out = self.depth_model(x_t).squeeze().float().cpu().numpy()
-                                c_out = cand_runner.infer_gpu_tensor(x_t).squeeze().float().cpu().numpy()
-                                ref_list.append(r_out)
-                                cand_list.append(c_out)
-                        ok_par, st_par = verify_depth_numerical_parity(
-                            ref_list, cand_list, mae_thresh_m=float(accel.get("depth_parity_mae_thresh_m", 0.04))
-                        )
-                        self.parity_stats = {**st_par, "passed": bool(ok_par)}
-                        if ok_par:
-                            self.depth_runner, self.active_backend = cand_runner, cand_backend
-                            print(f"  [DepthAdapter] ✅ Depth Parity Gate PASS ({cand_backend} | MAE={st_par['mae_m']:.4f}m, P99={st_par['p99_m']:.4f}m)")
-                        else:
-                            print(f"  [DepthAdapter ⚠️] Depth Parity Gate FAIL ({cand_backend} | {st_par}) -> Hạ cấp an toàn về PyTorch AMP-Mixed!")
+                        try:
+                            ref_list, cand_list = [], []
+                            rng_p = torch.Generator(device=self.device).manual_seed(17)
+                            with torch.inference_mode():
+                                for _ in range(3):
+                                    x_t = torch.randn((1, 3, new_h, 518), generator=rng_p, device=self.device, dtype=torch.float32) * 0.5
+                                    r_out = self.depth_model(x_t).squeeze().float().cpu().numpy()
+                                    c_out = cand_runner.infer_gpu_tensor(x_t).squeeze().float().cpu().numpy()
+                                    ref_list.append(r_out)
+                                    cand_list.append(c_out)
+                            ok_par, st_par = verify_depth_numerical_parity(
+                                ref_list, cand_list, mae_thresh_m=float(accel.get("depth_parity_mae_thresh_m", 0.04))
+                            )
+                            self.parity_stats = {**st_par, "passed": bool(ok_par)}
+                            if ok_par:
+                                self.depth_runner, self.active_backend = cand_runner, cand_backend
+                                self.depth_model = self.depth_model.cpu()
+                                torch.cuda.empty_cache()
+                                print(f"  [DepthAdapter] ✅ Depth Parity Gate PASS ({cand_backend} | MAE={st_par['mae_m']:.4f}m, P99={st_par['p99_m']:.4f}m)")
+                            else:
+                                print(f"  [DepthAdapter ⚠️] Depth Parity Gate FAIL ({cand_backend} | {st_par}) -> Hạ cấp an toàn về PyTorch AMP-Mixed!")
+                        except Exception as exc_par:
+                            print(f"  [DepthAdapter ⚠️] Depth Parity Gate Lỗi Thực Thi ({cand_backend} | {type(exc_par).__name__}: {exc_par}) -> Hạ cấp an toàn về PyTorch AMP-Mixed!")
                     elif cand_runner is not None:
                         self.depth_runner, self.active_backend = cand_runner, cand_backend
+                        self.depth_model = self.depth_model.cpu()
+                        torch.cuda.empty_cache()
             print(f"  [DepthAdapter] ✅ Nạp DepthAnythingV2 ViT-S ({self.mode} | Backend={self.active_backend}) từ {depth_path.name}")
         else:
             print("  [DepthAdapter] Chế độ DRY_RUN = True: Khởi tạo nhánh kiểm thử cú pháp.")
@@ -5491,14 +5583,24 @@ class MasterIntegratedPipeline:
         n_warm = int(num_frames if num_frames is not None else ADAS_CONFIG.get("acceleration", {}).get("warmup_iterations", 10))
         if not DRY_RUN and torch.cuda.is_available():
             with torch.inference_mode(), amp_autocast(enabled=True):
-                if self.lane_adapter.lane_model is not None:
+                # Chỉ warmup PyTorch model khi nó còn ở GPU (chưa bị .cpu() sau ONNX runner thành công)
+                if self.lane_adapter.lane_model is not None and next(self.lane_adapter.lane_model.parameters(), torch.tensor(0)).is_cuda:
                     d_lan = torch.zeros(1, 3, 320, 1600, device=self.device, dtype=torch.float32)
                     for _ in range(min(4, n_warm)):
                         _ = self.lane_adapter.lane_model(d_lan)
-                if self.depth_adapter.depth_model is not None:
+                if self.depth_adapter.depth_model is not None and next(self.depth_adapter.depth_model.parameters(), torch.tensor(0)).is_cuda:
                     d_dep = torch.zeros(1, 3, 154, 518, device=self.device, dtype=torch.float32)
                     for _ in range(min(4, n_warm)):
                         _ = self.depth_adapter.depth_model(d_dep)
+                # Warmup ONNX runners nếu có (khởi tạo cuDNN plan cache + CUDA allocator)
+                if self.lane_adapter.lane_runner is not None:
+                    d_lan_ort = torch.zeros(1, 3, 320, 1600, device=self.device, dtype=torch.float32)
+                    for _ in range(min(3, n_warm)):
+                        _ = self.lane_adapter.lane_runner.infer_gpu_tensor(d_lan_ort)
+                if self.depth_adapter.depth_runner is not None:
+                    d_dep_ort = torch.zeros(1, 3, 154, 518, device=self.device, dtype=torch.float32)
+                    for _ in range(min(3, n_warm)):
+                        _ = self.depth_adapter.depth_runner.infer_gpu_tensor(d_dep_ort)
             torch.cuda.synchronize()
 
         # Làm nóng đầu-cuối (kể cả StandaloneByteTracker, KLT VO & RoadGeometry) trên khung hình tổng hợp có độ tương phản

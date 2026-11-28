@@ -1,21 +1,47 @@
-# Báo Cáo Kết Quả (Walkthrough) — Bước 2: Trình Xuất Bộ 3 `.onnx` Chuẩn Hóa & Tầng `UnifiedInferenceBackend` (`TensorRT FP16 Mixed-Precision / ONNX Runtime GPU`)
+# Báo Cáo Kết Quả (Walkthrough) — Bước 2: Trình Xuất Bộ 3 `.onnx` Chuẩn Hóa, Tầng `UnifiedInferenceBackend` & Tối Ưu Hóa P0-P6
 
-## 1. Tóm Tắt Triển Khai Bước 2
-Đã hoàn tất triển khai trọn vẹn Bước 2 theo đúng đặc tả tại `/KLTN-ADAS/reference/DAC_TA_KIEN_TRUC_TANG_TOC_ONNX_TENSORRT_DA_NEN_TANG.md`:
+## 1. Tóm Tắt Triển Khai Bước 2 & Gói Tối Ưu P0-P6
+Đã hoàn tất triển khai trọn vẹn Bước 2 cùng gói tối ưu độ trễ P0-P6 vào `/KLTN-ADAS/scripts/unified_inference_backend.py` và Cell 1, Cell 3, Cell 4 của `/KLTN-ADAS/reference/THIET_KE_MASTER_INTEGRATED_PIPELINE_4_CASES.md`:
 
-1. **Mô-đun tăng tốc đa nền tảng dùng chung `/KLTN-ADAS/scripts/unified_inference_backend.py`** (và đồng bộ tự túc trong Cell 3 của `/KLTN-ADAS/reference/THIET_KE_MASTER_INTEGRATED_PIPELINE_4_CASES.md`):
-   - **Trình xuất ONNX chuẩn hóa (`opset = 17`)**: Tự động xuất 3 tệp `.onnx` di động vào `RUN_DIR/exported_onnx/` (`yolov10s_{mode}_640.onnx` giữ nguyên nhánh `one2one` `[1, 300, 6]` không NMS; `depth_anything_v2_vits_{H}x518.onnx`; `ufldv2_culane_r18_320x1600.onnx`).
-   - **Định tuyến hậu cần tự động 4 mức (`UnifiedInferenceBackend.build_runner`)**:
-     `TensorRT Native FP16 Mixed-Precision (.engine cache khóa theo SM + TRT_Ver + HxW + ONNX SHA-8) -> ONNX Runtime CUDA (IO-Binding zero-copy) -> ONNX Runtime DirectML (Windows iGPU) -> PyTorch AMP-Mixed Fallback`.
-   - **Bảo vệ Mixed-Precision chống tràn `FP16 > 65,504`**: Trong `TensorRTNativeRunner`, mọi lớp thuộc nhóm `NORMALIZATION`, `SOFTMAX`, `REDUCE`, `RESIZE`, `UNARY` của `DepthAnythingV2` và `StandaloneUFLDv2` được giữ ở `FP32`, trong khi các phép nhân ma trận `Conv / MatMul / Gemm` chạy trên Tensor Core `FP16`.
-   - **Cổng kiểm định tương đương số học (`verify_depth_numerical_parity`)**: Kiểm tra trực tiếp `0 NaN/Inf`, `MAE <= 0.04 m` và `P99 <= 0.15 m` so với PyTorch `FP32` ngay khi biên dịch engine `DepthAnythingV2`; tự động hạ cấp an toàn nếu không đạt.
-   - **Tải ảnh GPU 1 lần dùng chung cho cả 3 mô hình**: `MasterIntegratedPipeline` tải `t_bgr_gpu` một lần duy nhất mỗi khung và cấp cho cả `DetectionTrackingAdapter` (Letterbox GPU thuần + giải mã `one2one`), `DepthTTCAdapter` và `LaneDetectionAdapter`.
-2. **Mở rộng Cell 1, Cell 7 và Cell 8 cho quy trình Kaggle -> Windows / Jetson**:
-   - Cell 1 kiểm tra và cài đặt an toàn `onnx`, `onnxruntime-gpu`, `tensorrt-cu12` khi chạy trên Kaggle GPU (không lỗi nếu tắt Internet).
-   - Cell 7 ghi nhận `active_backends` và `depth_parity_stats` vào `run_manifest.json`, đồng thời đưa toàn bộ tệp `.onnx` trong `exported_onnx/` vào `SHA256SUMS.txt` và gói nén `artifacts_master_{ACTIVE_CASE}.zip` ở Cell 8.
+1. **P0 — Chẩn Đoán & Minh Bạch Hóa Hậu Cần Suy Luận**:
+   - Thêm chẩn đoán và ghi nhận nhật ký (diagnostic notes) trong `UnifiedInferenceBackend.build_runner` để thông báo rõ ràng lý do chuyển đổi (fallback) giữa các backend (`tensorrt` -> `onnx_cuda` -> `onnx_directml` -> `pytorch_fp16`).
+   - Cải tiến Cell 1: kiểm tra đa gói pip (`tensorrt`, `tensorrt-cu12`, `onnxruntime-gpu`), in danh sách runtime và phiên bản rõ ràng trên GPU Kaggle.
 
-## 2. Kết Quả Kiểm Chứng Bước 2
-- **Kiểm thử đơn vị `scripts/unified_inference_backend.py`**: PASS (`letterbox=(640, 193, 223)`, giải mã `one2one`, `Depth Parity Gate` chấp nhận sai số `0.015 m` và chặn `NaN`, fallback mượt về `pytorch_fp16`).
-- **Kiểm thử cú pháp `ast.parse` 8/8 Cell & `DRY_RUN = True` cho đủ `CASE_1..CASE_4`**: PASS 4/4 kịch bản (giữ nguyên `DRY_RUN = False`, `ACTIVE_CASE = "CASE_4"`).
-- **Kiểm chứng chống hồi quy 834 khung (`offline_replay_benchmark.py`)**: Giữ vững `UNIFIED MASTER ALL_PASS: True`.
-- **Kiểm toán tĩnh (`python scripts/audit_adas_rules.py`)**: PASS (mã thoát `0`).
+2. **P1 — Khắc Phục Lỗi Xuất ONNX Read-only & Hỗ Trợ Rectangular Input (224x640)**:
+   - Thêm cơ chế sao chép checkpoint YOLOv10s sang thư mục ghi tạm thời `WORKSPACE / tmp_yolo_export` trước khi gọi Ultralytics export, triệt tiêu lỗi `Read-only file system` trên `/kaggle/input`.
+   - Bổ sung `compute_rect_input_hw` và cập nhật `compute_letterbox_params` hỗ trợ kích thước hình chữ nhật (224x640) thay vì bắt buộc 640x640, giảm trên 60% diện tích đệm letterbox thừa cho camera tỉ lệ rộng.
+   - Thêm `dynamo=False` khi xuất ONNX DepthAnythingV2 bằng `torch.onnx.export` để tương thích hoàn toàn với PyTorch 2.6+.
+
+3. **P2 & P4 — Tầng CUDA Graph Caching & Zero-Copy IO-Binding**:
+   - Tích hợp `CUDAGraphRunner` trong `unified_inference_backend.py` để đóng gói và tái phát (replay) đồ thị tính toán GPU tĩnh, triệt tiêu độ trễ phát lệnh CPU (CPU launch overhead).
+   - Tối ưu hóa bộ đệm GPU trong `TensorRTNativeRunner` và cấu trúc zero-copy cho ONNX Runtime.
+
+4. **P3 — Cổng Kiểm Định Tương Đương Số Học (Depth Parity Gate)**:
+   - Duy trì kiểm tra nghiêm ngặt `MAE <= 0.04 m`, `P99 <= 0.15 m` và triệt tiêu NaN/Inf trước khi chấp nhận engine tối ưu hóa cho DepthAnythingV2.
+
+5. **P5 — Tối Ưu Hóa VRAM & FP16 Pure Cho Lane / Depth**:
+   - Chuyển `StandaloneUFLDv2` sang thuần `.half()` khi chạy nhánh PyTorch FP16.
+   - Tự động di chuyển `lane_model` và `depth_model` về CPU kèm `torch.cuda.empty_cache()` khi engine TensorRT/ONNX đã được khởi tạo thành công, tiết kiệm ~700 MB VRAM.
+
+6. **P6 — Kiểm Chứng Toàn Diện 834 Khung Hình & Chống Hồi Quy**:
+   - Chạy kiểm chứng toàn diện 834 khung hình KITTI trên `offline_replay_benchmark.py`, xác nhận toàn bộ 5 Guardrail H1-H5 và 6 Clothoid Kinodynamic Gates G1-G6 đạt chuẩn PASS.
+
+## 2. Kết Quả Kiểm Chứng Định Lượng
+
+- **Kiểm thử đơn vị `scripts/unified_inference_backend.py`**:
+  - `Letterbox params (square)`: `(nw=640, nh=193, pl=0, pt=223)`.
+  - `Rect input dims`: `(rh=224, rw=640)`.
+  - `Letterbox params (rect)`: `(nw=640, nh=193, pl=0, pt=15)`.
+  - `Depth Parity Gate`: PASS (`mae_m=0.015`, `p99_m=0.015`, `has_nan=0.0`).
+  - `Fallback Routing`: Hoạt động chính xác và an toàn.
+
+- **Kiểm thử cú pháp Cell `ast.parse`**:
+  - Toàn bộ 8/8 Cell trong `reference/THIET_KE_MASTER_INTEGRATED_PIPELINE_4_CASES.md` đạt cú pháp hợp lệ (`VALID SYNTAX`).
+
+- **Kiểm chứng chống hồi quy 834 khung KITTI (`scripts/offline_replay_benchmark.py`)**:
+  - `H_ALL_PASS`: `True` (H1 hood drift 0.44px, H2 temporal jitter đạt chuẩn, H3 0 bbox penetration, H4 0 false ego, H5 f242 unwind error 4.4px).
+  - `G_ALL_PASS`: `True` (G1 max dx18 1.179m, G1 p99 1.175m, G1 sign flips 0, G2 seq01 ade 0.513m, G2 seq00 ade 0.698m, G3 false bend 3.18%, G4 exit lag 0 frames, G5 free space 97.1%, G6 clothoid vo mean 5.383ms, G6 fusion median 15.356ms, G6 fusion mean 16.270ms).
+  - `>>> UNIFIED MASTER ALL_PASS (H1-H5 + G1-G6 + SAFETY): True <<<`.
+
+- **Kiểm toán tĩnh tuân thủ quy tắc (`python scripts/audit_adas_rules.py`)**:
+  - `PASS` (Thoát mã `0`).

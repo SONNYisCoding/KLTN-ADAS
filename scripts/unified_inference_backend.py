@@ -17,6 +17,7 @@ Key engineering guarantees:
 from __future__ import annotations
 
 import hashlib
+import inspect
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 import numpy as np
@@ -79,21 +80,26 @@ def export_torch_module_to_onnx(
     output_name: str = "output",
     opset_version: int = 17,
 ) -> Path:
-    """Export a PyTorch module cleanly in FP32 to static ONNX (Opset 17)."""
+    """Export a PyTorch module cleanly in FP32 to static ONNX (Opset 17, dynamo=False for PyTorch 2.6+ compat)."""
     onnx_path.parent.mkdir(parents=True, exist_ok=True)
     if onnx_path.is_file() and onnx_path.stat().st_size > 1024:
         return onnx_path
     model_cpu_or_dev = model.eval()
+    exp_kwargs: Dict[str, Any] = {
+        "export_params": True,
+        "opset_version": int(opset_version),
+        "do_constant_folding": True,
+        "input_names": [input_name],
+        "output_names": [output_name],
+    }
+    if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+        exp_kwargs["dynamo"] = False
     with torch.no_grad():
         torch.onnx.export(
             model_cpu_or_dev,
             dummy_input,
             str(onnx_path),
-            export_params=True,
-            opset_version=int(opset_version),
-            do_constant_folding=True,
-            input_names=[input_name],
-            output_names=[output_name],
+            **exp_kwargs,
         )
     return onnx_path
 
@@ -124,14 +130,28 @@ def verify_depth_numerical_parity(
     return passed, {"mae_m": round(mae_v, 5), "p99_m": round(p99_v, 5), "has_nan": 0.0}
 
 
-def compute_letterbox_params(orig_h: int, orig_w: int, target_size: int = 640) -> Tuple[float, int, int, int, int]:
-    """Compute exact YOLO letterbox geometry (scale, new_w, new_h, pad_left, pad_top)."""
+def compute_letterbox_params(
+    orig_h: int, orig_w: int, target_size: int = 640, target_h: Optional[int] = None
+) -> Tuple[float, int, int, int, int]:
+    """Compute exact YOLO letterbox geometry (scale, new_w, new_h, pad_left, pad_top).
+    target_size is the network width; target_h (optional) enables rectangular inputs such as 224x640."""
+    tw = int(target_size)
+    th = int(target_h) if target_h is not None else int(target_size)
+    scale = min(float(tw) / float(orig_w), float(th) / float(orig_h))
+    new_w = int(round(orig_w * scale))
+    new_h = int(round(orig_h * scale))
+    pad_left = (tw - new_w) // 2
+    pad_top = (th - new_h) // 2
+    return scale, new_w, new_h, pad_left, pad_top
+
+
+def compute_rect_input_hw(orig_h: int, orig_w: int, target_size: int = 640, stride: int = 32) -> Tuple[int, int]:
+    """Minimal stride-aligned rectangular network input (Ultralytics rect letterbox), e.g. 375x1242 -> 224x640."""
     scale = min(float(target_size) / float(orig_w), float(target_size) / float(orig_h))
     new_w = int(round(orig_w * scale))
     new_h = int(round(orig_h * scale))
-    pad_left = (target_size - new_w) // 2
-    pad_top = (target_size - new_h) // 2
-    return scale, new_w, new_h, pad_left, pad_top
+    s = int(stride)
+    return int(-(-new_h // s) * s), int(-(-new_w // s) * s)
 
 
 def decode_yolov10_one2one_output(
@@ -204,7 +224,7 @@ class TensorRTNativeRunner:
             raise RuntimeError(f"Failed to load/build TensorRT engine: {engine_path.name}")
         self.context = self.engine.create_execution_context()
         self._is_v10 = hasattr(self.engine, "num_io_tensors")
-        self.input_name, self.output_name, self.output_shape, self.output_dtype = self._inspect_io()
+        self.input_name, self.input_dtype, self.output_name, self.output_shape, self.output_dtype = self._inspect_io()
 
     def _build_and_cache(
         self,
@@ -215,13 +235,19 @@ class TensorRTNativeRunner:
         protect_norm_layers: bool,
     ) -> Any:
         builder = trt.Builder(self.logger)
-        flags = 1 << int(trt.NetworkDefinitionCreationFlag.EXPLICIT_BATCH)
-        network = builder.create_network(flags)
+        if hasattr(trt, "NetworkDefinitionCreationFlag") and hasattr(trt.NetworkDefinitionCreationFlag, "EXPLICIT_BATCH"):
+            network = builder.create_network(1 << int(trt.NetworkDefinitionCreationFlag.EXPLICIT_BATCH))
+        else:
+            network = builder.create_network()
         parser = trt.OnnxParser(network, self.logger)
-        with open(onnx_path, "rb") as f:
-            if not parser.parse(f.read()):
-                errs = [str(parser.get_error(i)) for i in range(parser.num_errors)]
-                raise RuntimeError(f"ONNX parse failed for {onnx_path.name}: {'; '.join(errs[:3])}")
+        if hasattr(parser, "parse_from_file"):
+            ok_parse = parser.parse_from_file(str(onnx_path))
+        else:
+            with open(onnx_path, "rb") as f:
+                ok_parse = parser.parse(f.read())
+        if not ok_parse:
+            errs = [str(parser.get_error(i)) for i in range(parser.num_errors)]
+            raise RuntimeError(f"ONNX parse failed for {onnx_path.name}: {'; '.join(errs[:3])}")
 
         config = builder.create_builder_config()
         ws_bytes = int(workspace_mb) * (1024 ** 2)
@@ -258,14 +284,16 @@ class TensorRTNativeRunner:
         runtime = trt.Runtime(self.logger)
         return runtime.deserialize_cuda_engine(bytes(plan))
 
-    def _inspect_io(self) -> Tuple[str, str, Tuple[int, ...], Any]:
-        in_name, out_name, out_shape, out_dt = "", "", (), torch.float32
+    def _inspect_io(self) -> Tuple[str, Any, str, Tuple[int, ...], Any]:
+        in_name, in_dt, out_name, out_shape, out_dt = "", torch.float32, "", (), torch.float32
         if self._is_v10:
             for i in range(self.engine.num_io_tensors):
                 tname = self.engine.get_tensor_name(i)
                 mode = self.engine.get_tensor_mode(tname)
                 if mode == trt.TensorIOMode.INPUT and not in_name:
                     in_name = tname
+                    dt_i = self.engine.get_tensor_dtype(tname)
+                    in_dt = torch.float16 if dt_i == trt.DataType.HALF else torch.float32
                 elif mode == trt.TensorIOMode.OUTPUT and not out_name:
                     out_name = tname
                     out_shape = tuple(int(d) for d in self.engine.get_tensor_shape(tname))
@@ -276,15 +304,17 @@ class TensorRTNativeRunner:
                 tname = self.engine.get_binding_name(i)
                 if self.engine.binding_is_input(i) and not in_name:
                     in_name = tname
+                    dt_i = self.engine.get_binding_dtype(i)
+                    in_dt = torch.float16 if dt_i == trt.DataType.HALF else torch.float32
                 elif (not self.engine.binding_is_input(i)) and not out_name:
                     out_name = tname
                     out_shape = tuple(int(d) for d in self.engine.get_binding_shape(i))
                     dt = self.engine.get_binding_dtype(i)
                     out_dt = torch.float16 if dt == trt.DataType.HALF else torch.float32
-        return in_name, out_name, out_shape, out_dt
+        return in_name, in_dt, out_name, out_shape, out_dt
 
     def infer_gpu_tensor(self, input_tensor: Any) -> Any:
-        inp = input_tensor.contiguous()
+        inp = input_tensor.to(dtype=self.input_dtype).contiguous()
         out_t = torch.empty(self.output_shape, device=inp.device, dtype=self.output_dtype)
         stream_ptr = torch.cuda.current_stream().cuda_stream
         if self._is_v10:
@@ -298,35 +328,67 @@ class TensorRTNativeRunner:
 
 
 class ONNXRuntimeRunner:
-    """Cross-platform ONNX Runtime runner supporting CUDA IO-Binding, DirectML (Windows iGPU) & CPU."""
+    """Cross-platform ONNX Runtime runner supporting CUDA IO-Binding (zero-copy into torch buffers), DirectML & CPU."""
 
     def __init__(self, onnx_path: Path, provider_priority: Sequence[str] = ("CUDAExecutionProvider", "DmlExecutionProvider", "CPUExecutionProvider")) -> None:
         if ort is None:
             raise RuntimeError("onnxruntime is not installed.")
         avail = set(ort.get_available_providers())
-        chosen = [p for p in provider_priority if p in avail]
+        chosen: List[Any] = []
+        for p in provider_priority:
+            if p == "CUDAExecutionProvider" and p in avail:
+                chosen.append((
+                    "CUDAExecutionProvider",
+                    {
+                        "device_id": 0,
+                        "cudnn_conv_algo_search": "DEFAULT",
+                        "do_copy_in_default_stream": True,
+                    },
+                ))
+            elif p in avail:
+                chosen.append(p)
         if not chosen:
             chosen = ["CPUExecutionProvider"]
         opts = ort.SessionOptions()
         opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
         self.session = ort.InferenceSession(str(onnx_path), sess_options=opts, providers=chosen)
         self.active_provider = self.session.get_providers()[0]
-        self.input_name = self.session.get_inputs()[0].name
-        self.output_name = self.session.get_outputs()[0].name
+        in_meta = self.session.get_inputs()[0]
+        out_meta = self.session.get_outputs()[0]
+        self.input_name = in_meta.name
+        self.output_name = out_meta.name
+        self.in_is_fp16 = "float16" in str(in_meta.type)
+        self.out_is_fp16 = "float16" in str(out_meta.type)
+        self.out_shape = tuple(out_meta.shape)
+        self._zero_copy = all(isinstance(d, int) and d > 0 for d in self.out_shape)
 
     def infer_gpu_tensor(self, input_tensor: Any) -> Any:
         if torch is not None and self.active_provider == "CUDAExecutionProvider" and input_tensor.is_cuda:
-            inp = input_tensor.contiguous()
+            in_dt = torch.float16 if self.in_is_fp16 else torch.float32
+            inp = input_tensor.to(dtype=in_dt).contiguous()
             io_b = self.session.io_binding()
-            np_dt = np.float16 if inp.dtype == torch.float16 else np.float32
             io_b.bind_input(
                 name=self.input_name,
                 device_type="cuda",
                 device_id=0,
-                element_type=np_dt,
+                element_type=np.float16 if self.in_is_fp16 else np.float32,
                 shape=tuple(inp.shape),
                 buffer_ptr=int(inp.data_ptr()),
             )
+            # ORT uses its own CUDA stream: make sure the torch producer kernels have finished
+            torch.cuda.current_stream().synchronize()
+            if self._zero_copy:
+                out_t = torch.empty(self.out_shape, device=inp.device, dtype=torch.float16 if self.out_is_fp16 else torch.float32)
+                io_b.bind_output(
+                    name=self.output_name,
+                    device_type="cuda",
+                    device_id=0,
+                    element_type=np.float16 if self.out_is_fp16 else np.float32,
+                    shape=self.out_shape,
+                    buffer_ptr=int(out_t.data_ptr()),
+                )
+                self.session.run_with_iobinding(io_b)
+                return out_t
             io_b.bind_output(self.output_name, device_type="cuda", device_id=0)
             self.session.run_with_iobinding(io_b)
             out_ort = io_b.get_outputs()[0]
@@ -338,8 +400,54 @@ class ONNXRuntimeRunner:
         return out_np
 
 
+class CUDAGraphRunner:
+    """Static-shape CUDA Graph capture of a PyTorch module.
+    Replays hundreds of kernels with a single launch, removing per-op Python / kernel-launch overhead
+    (the dominant cost of eager ViT-S / ResNet-18 inference on slow host CPUs). Needs no extra packages.
+    NOTE: the returned tensor is a static buffer overwritten by the next replay (consume it before the next call)."""
+
+    def __init__(
+        self,
+        module: Any,
+        input_shape: Sequence[int],
+        device: str = "cuda",
+        input_dtype: Any = None,
+        use_autocast: bool = False,
+        warmup_iters: int = 3,
+    ) -> None:
+        if torch is None or (not torch.cuda.is_available()):
+            raise RuntimeError("CUDAGraphRunner requires CUDA PyTorch.")
+        self.module = module
+        self.use_autocast = bool(use_autocast)
+        dt = input_dtype if input_dtype is not None else torch.float32
+        self.static_in = torch.zeros(tuple(int(d) for d in input_shape), device=device, dtype=dt)
+        side = torch.cuda.Stream()
+        side.wait_stream(torch.cuda.current_stream())
+        with torch.no_grad(), torch.cuda.stream(side):
+            for _ in range(max(1, int(warmup_iters))):
+                self._forward()
+        torch.cuda.current_stream().wait_stream(side)
+        torch.cuda.synchronize()
+        self.graph = torch.cuda.CUDAGraph()
+        with torch.no_grad():
+            with torch.cuda.graph(self.graph):
+                self.static_out = self._forward()
+        torch.cuda.synchronize()
+
+    def _forward(self) -> Any:
+        if self.use_autocast:
+            with torch.autocast(device_type="cuda", dtype=torch.float16, cache_enabled=False):
+                return self.module(self.static_in)
+        return self.module(self.static_in)
+
+    def infer_gpu_tensor(self, input_tensor: Any) -> Any:
+        self.static_in.copy_(input_tensor)
+        self.graph.replay()
+        return self.static_out
+
+
 class UnifiedInferenceBackend:
-    """Automatic 4-tier backend router: TensorRT Native -> ONNX CUDA -> ONNX DirectML -> PyTorch AMP."""
+    """Automatic backend router: TensorRT Native -> ONNX CUDA -> ONNX DirectML -> (CUDA Graph, handled by adapters) -> PyTorch."""
 
     @staticmethod
     def build_runner(
@@ -350,8 +458,15 @@ class UnifiedInferenceBackend:
         cache_dir: Path,
         protect_norm_layers: bool = True,
         device: str = "cuda",
+        notes: Optional[List[str]] = None,
     ) -> Tuple[Optional[Any], str]:
+        def _note(msg: str) -> None:
+            print(f"  [UnifiedBackend ⚠️] {msg}")
+            if notes is not None:
+                notes.append(msg)
+
         if onnx_path is None or (not onnx_path.is_file()):
+            _note(f"{model_id}: no ONNX file available -> skip TensorRT/ORT")
             return None, "pytorch_fp16"
 
         priorities = list(accel_cfg.get("backend_priority", ["tensorrt", "onnx_cuda", "onnx_directml", "pytorch_fp16"]))
@@ -373,18 +488,22 @@ class UnifiedInferenceBackend:
                     )
                     return runner, f"tensorrt_{prec}"
                 except Exception as exc:
-                    print(f"  [UnifiedBackend ⚠️] TensorRT build fallback ({model_id}): {exc}")
+                    _note(f"{model_id}: TensorRT fallback ({type(exc).__name__}: {exc})")
+            elif cand == "tensorrt" and has_cuda and trt is None:
+                _note(f"{model_id}: tensorrt module not installed")
             elif cand == "onnx_cuda" and has_cuda and ort is not None and "CUDAExecutionProvider" in ort.get_available_providers():
                 try:
                     return ONNXRuntimeRunner(onnx_path, ("CUDAExecutionProvider", "CPUExecutionProvider")), "onnx_cuda"
                 except Exception as exc:
-                    print(f"  [UnifiedBackend ⚠️] ORT-CUDA fallback ({model_id}): {exc}")
+                    _note(f"{model_id}: ORT-CUDA fallback ({type(exc).__name__}: {exc})")
+            elif cand == "onnx_cuda" and has_cuda:
+                _note(f"{model_id}: onnxruntime CUDAExecutionProvider unavailable")
             elif cand == "onnx_directml" and ort is not None and "DmlExecutionProvider" in ort.get_available_providers():
                 try:
                     return ONNXRuntimeRunner(onnx_path, ("DmlExecutionProvider", "CPUExecutionProvider")), "onnx_directml"
                 except Exception as exc:
-                    print(f"  [UnifiedBackend ⚠️] ORT-DirectML fallback ({model_id}): {exc}")
-            elif cand == "pytorch_fp16":
+                    _note(f"{model_id}: ORT-DirectML fallback ({type(exc).__name__}: {exc})")
+            elif cand in ("pytorch_cudagraph", "pytorch_fp16"):
                 return None, "pytorch_fp16"
         return None, "pytorch_fp16"
 
@@ -393,6 +512,10 @@ if __name__ == "__main__":
     # Self-test cache keying, YOLOv10 one2one letterbox decoding, Parity Gate & graceful fallback
     s, nw, nh, pl, pt = compute_letterbox_params(375, 1242, 640)
     assert nw == 640 and nh == 193 and pl == 0 and pt == 223, f"Unexpected letterbox: {(s, nw, nh, pl, pt)}"
+    rh, rw = compute_rect_input_hw(375, 1242, 640, 32)
+    assert (rh, rw) == (224, 640), f"Unexpected rect input: {(rh, rw)}"
+    _, nw_r, nh_r, pl_r, pt_r = compute_letterbox_params(375, 1242, rw, target_h=rh)
+    assert (nw_r, nh_r, pl_r, pt_r) == (640, 193, 0, 15), f"Unexpected rect letterbox: {(nw_r, nh_r, pl_r, pt_r)}"
 
     dummy_out = np.zeros((1, 300, 6), dtype=np.float32)
     dummy_out[0, 0] = [100.0, 260.0, 220.0, 360.0, 0.91, 2.0]
@@ -409,6 +532,7 @@ if __name__ == "__main__":
     ok_nan, _ = verify_depth_numerical_parity([ref_d], [bad_d], mae_thresh_m=0.04)
     assert not ok_nan, "Parity gate must reject NaN!"
 
-    runner, bname = UnifiedInferenceBackend.build_runner("test", None, (154, 518), {}, Path("./tmp_cache"), device="cpu")
-    assert runner is None and bname == "pytorch_fp16", f"Expected graceful fallback, got {bname}"
-    print(f"[UnifiedInferenceBackend PASS] letterbox={(nw, nh, pt)} | parity={st_good} | fallback={bname}")
+    notes_t: List[str] = []
+    runner, bname = UnifiedInferenceBackend.build_runner("test", None, (154, 518), {}, Path("./tmp_cache"), device="cpu", notes=notes_t)
+    assert runner is None and bname == "pytorch_fp16" and len(notes_t) == 1, f"Expected graceful fallback, got {bname} {notes_t}"
+    print(f"[UnifiedInferenceBackend PASS] letterbox={(nw, nh, pt)} | rect={(rh, rw, pt_r)} | parity={st_good} | fallback={bname}")
