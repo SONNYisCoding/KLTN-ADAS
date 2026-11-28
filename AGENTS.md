@@ -20,7 +20,7 @@ Agent CHỈ ĐƯỢC nạp tệp luật chuyên biệt tương ứng với nhi�
 
 ---
 
-## 2. 5 Nguyên Tắc Tối Thượng (Non-Negotiable Invariants)
+## 2. 6 Nguyên Tắc Tối Thượng (Non-Negotiable Invariants)
 
 1. **Liêm Chính Khoa Học Tuyệt Đối (Zero Mock / Zero Hardcoded Metrics):**
    - Tuyệt đối CẤM gán cứng (hardcode) từ điển hoặc mảng số liệu hiệu năng (F1, mAP, Latency, FPS, VRAM, TTC, RMSE) mà không chạy qua mô hình và dữ liệu thật.
@@ -41,6 +41,11 @@ Agent CHỈ ĐƯỢC nạp tệp luật chuyên biệt tương ứng với nhi�
 
 5. **Can Thiệp Tối Thiểu & Tập Trung Cục Bộ (Minimal Invasive Editing):**
    - Chỉ chỉnh sửa đúng cell/hàm/file có vấn đề; tuyệt đối không tự ý sửa lan man sang các cell/file ổn định khác.
+
+6. **Kiểm Chứng Liên Khung, Kịch Bản Biên & Chống Hồi Quy (Temporal, Edge-Case & Anti-Regression Gate):**
+   - **Chống mù dấu & mù thời gian**: Mọi thuật toán theo chuỗi khung hình (VO, Clothoid, Tracking, LDW, TTC) BẮT BỘC phải đo cả tính liên tục theo thời gian (độ giật liên khung `|ΔX|/frame`, sai số có dấu, số lần đảo dấu/vẫy đuôi, tính đơn điệu vật lý) — tuyệt đối KHÔNG chỉ dựa vào trung bình trị tuyệt đối (`ADE`, `MAE`) trên từng khung độc lập.
+   - **Kiểm tra trực quan theo chuỗi chuyển tiếp & đủ kịch bản biên**: Phải soi ảnh theo trình tự thời gian liên tiếp (ví dụ: vào cua → đỉnh cua → trả lái → đi thẳng, đường chữ S, cua nhẹ, đường thẳng, dừng đỗ, che khuất) thay vì xem rời rạc từng khung; chủ động phá bỏ thiên kiến chỉ kiểm tra lỗi vòng trước.
+   - **Tái kiểm tra chống hồi quy sau mỗi lần sửa/gỡ cơ chế**: Bất cứ khi nào gỡ bỏ hoặc thay đổi một thành phần/ràng buộc cũ, BẮT BỘC liệt kê và chạy lại kiểm chứng toàn bộ chức năng, bất biến và trường hợp biên phụ thuộc vào nó trước khi kết luận đạt.
 
 ---
 

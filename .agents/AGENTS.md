@@ -16,4 +16,5 @@
 5. **Văn phong Khoa học, Giấu tên & Quản lý Task**: [04_ACADEMIC_REPORTING.md](rules/04_ACADEMIC_REPORTING.md)
 
 ---
-Xem toàn văn 5 Nguyên tắc Tối thượng tại [AGENTS.md](../AGENTS.md).
+Xem toàn văn 6 Nguyên tắc Tối thượng tại [AGENTS.md](../AGENTS.md).  
+Các điểm nạp đồng bộ đa tác tử (Single Source of Truth): `AGENTS.md` (Antigravity / Codex / GPT), `CLAUDE.md` (Claude Code), `GEMINI.md` (Gemini CLI).
