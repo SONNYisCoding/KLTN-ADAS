@@ -93,6 +93,8 @@ inference_acceleration:
     - "pytorch_fp16"
   precision_mode: "fp16_mixed"
   trt_workspace_mb: 1024
+  trt_max_gemm_out_dim: 32768       # Chặn trt.Builder in-process trên ma trận Gemm >32K chiều (UFLDv2 91,224 chiều)
+  ort_conv_algo_search: "HEURISTIC" # Tránh cờ DEFAULT gây Fallback mode chậm trên cuDNN 9 Frontend
   onnx_export_dir: "exported_onnx"
   engine_cache_dir: "engine_cache"
   enable_single_upload_gpu: true
@@ -102,3 +104,5 @@ inference_acceleration:
   depth_top_crop_y_px: 0
   strict_depth_parity_check: true
   depth_parity_mae_thresh_m: 0.04
+  depth_parity_p99_thresh_m: 0.15
+  enable_speed_gate: true           # Chỉ nhận backend nhanh hơn hoặc tương đương nhánh tham chiếu PyTorch

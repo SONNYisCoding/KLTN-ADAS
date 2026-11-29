@@ -240,16 +240,48 @@ RUN_DIR.mkdir(parents=True, exist_ok=True)
 (RUN_DIR / "exported_onnx").mkdir(exist_ok=True)
 (WORKSPACE / "engine_cache").mkdir(exist_ok=True)
 
-# Kiểm tra / cài đặt an toàn các gói tăng tốc ONNX & TensorRT khi chạy thực tế trên GPU Kaggle (không lỗi nếu Offline)
+# Kiểm tra / cài đặt gói tăng tốc ONNX & TensorRT trên GPU Kaggle (ưu tiên wheel offline nếu gắn kèm, dự phòng PyPI)
 if (not DRY_RUN) and os.path.exists("/kaggle") and torch.cuda.is_available():
-    for _pkg_imp, _pkg_pip in [("onnx", "onnx"), ("onnxruntime", "onnxruntime-gpu"), ("tensorrt", "tensorrt-cu12")]:
+    _wheel_dirs = [p for p in Path("/kaggle/input").glob("*wheel*") if p.is_dir()] if Path("/kaggle/input").exists() else []
+    for _pkg_imp, _pip_cands in [
+        ("onnx", ["onnx"]),
+        ("onnxruntime", ["onnxruntime-gpu"]),
+        ("tensorrt", ["tensorrt", "tensorrt-cu13", "tensorrt-cu12"]),
+    ]:
         try:
             __import__(_pkg_imp)
         except ImportError:
-            try:
-                subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", _pkg_pip])
-            except Exception:
-                pass
+            _ok_inst = False
+            for _wdir in _wheel_dirs:
+                for _cand in _pip_cands:
+                    try:
+                        subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "--no-index", f"--find-links={_wdir}", _cand])
+                        __import__(_pkg_imp)
+                        _ok_inst = True
+                        break
+                    except Exception:
+                        pass
+                if _ok_inst:
+                    break
+            if not _ok_inst:
+                for _cand in _pip_cands:
+                    try:
+                        print(f"[CELL 1] ⏳ Đang cài đặt {_cand} cho tầng tăng tốc suy luận...")
+                        subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", _cand])
+                        __import__(_pkg_imp)
+                        _ok_inst = True
+                        break
+                    except Exception as _exc_p:
+                        print(f"[CELL 1 ⚠️] Bỏ qua {_cand}: {_exc_p}")
+    _acc_diag = []
+    for _mn in ("onnx", "onnxruntime", "tensorrt"):
+        try:
+            _mm = __import__(_mn)
+            _vv = getattr(_mm, "__version__", "ok")
+            _acc_diag.append(f"ort={_vv} {list(_mm.get_available_providers())}" if _mn == "onnxruntime" else f"{_mn}={_vv}")
+        except ImportError:
+            _acc_diag.append(f"{_mn}=MISSING")
+    print(f"[CELL 1] ⚡ Acceleration Runtime: {' | '.join(_acc_diag)}")
 
 # ------------------------------------------------------------------------------
 # 2. KIỂM TRA THƯ VIỆN PHÂN HỆ 1 (ultralytics, lap) & BUNG MÃ NGUỒN BUNDLE
@@ -417,6 +449,8 @@ DEFAULT_ADAS_YAML = {
         "backend_priority": ["tensorrt", "onnx_cuda", "onnx_directml", "pytorch_fp16"],
         "precision_mode": "fp16_mixed",
         "trt_workspace_mb": 1024,
+        "trt_max_gemm_out_dim": 32768,
+        "ort_conv_algo_search": "HEURISTIC",
         "onnx_export_dir": "exported_onnx",
         "engine_cache_dir": "engine_cache",
         "enable_single_upload_gpu": True,
@@ -425,7 +459,9 @@ DEFAULT_ADAS_YAML = {
         "warmup_iterations": 10,
         "depth_top_crop_y_px": 0,
         "strict_depth_parity_check": True,
-        "depth_parity_mae_thresh_m": 0.04
+        "depth_parity_mae_thresh_m": 0.04,
+        "depth_parity_p99_thresh_m": 0.15,
+        "enable_speed_gate": True
     }
 }
 
@@ -712,6 +748,10 @@ class BaseSubsystemAdapter:
 # 0. TẦNG TĂNG TỐC ĐA HẬU CẦN (WRITE-ONCE ONNX + TENSORRT MIXED-PRECISION / ORT)
 # ==============================================================================
 try:
+    import onnx as _onnx_mod
+except ImportError:
+    _onnx_mod = None
+try:
     import tensorrt as _trt_mod
 except ImportError:
     _trt_mod = None
@@ -719,6 +759,15 @@ try:
     import onnxruntime as _ort_mod
 except ImportError:
     _ort_mod = None
+
+_TRT_SHARED_LOGGER = None
+
+
+def _get_trt_shared_logger():
+    global _TRT_SHARED_LOGGER
+    if _TRT_SHARED_LOGGER is None and _trt_mod is not None:
+        _TRT_SHARED_LOGGER = _trt_mod.Logger(_trt_mod.Logger.WARNING)
+    return _TRT_SHARED_LOGGER
 
 
 def _sha256_short_file(path: Path, n_chars: int = 8) -> str:
@@ -735,26 +784,119 @@ def _sha256_short_file(path: Path, n_chars: int = 8) -> str:
 def build_engine_cache_path(cache_dir: Path, model_id: str, precision_mode: str, input_hw: Tuple[int, int], onnx_path: Path) -> Path:
     cache_dir.mkdir(parents=True, exist_ok=True)
     sm_tag = f"sm{torch.cuda.get_device_capability(0)[0]}{torch.cuda.get_device_capability(0)[1]}" if torch.cuda.is_available() else "cpu"
-    trt_ver = str(getattr(_trt_mod, "__version__", "0")).replace(".", "")[:4] if _trt_mod is not None else "0000"
+    trt_digits = "".join(ch for ch in str(getattr(_trt_mod, "__version__", "0")) if ch.isdigit()) if _trt_mod is not None else ""
+    trt_ver = (trt_digits + "0000")[:4]
     sha8 = _sha256_short_file(onnx_path, 8) if onnx_path.is_file() else "00000000"
-    return cache_dir / f"{model_id}_{precision_mode}_{int(input_hw[0])}x{int(input_hw[1])}_{sm_tag}_trt{trt_ver}_{sha8}.engine"
+    return cache_dir / f"{model_id}_{precision_mode.replace('_', '')}_{int(input_hw[0])}x{int(input_hw[1])}_{sm_tag}_trt{trt_ver}_{sha8}.engine"
 
 
 def export_torch_module_to_onnx(model, dummy_input, onnx_path: Path, input_name="input", output_name="output", opset_version=17) -> Optional[Path]:
+    import inspect
     onnx_path.parent.mkdir(parents=True, exist_ok=True)
     if onnx_path.is_file() and onnx_path.stat().st_size > 1024:
         return onnx_path
+    tmp_p = onnx_path.with_suffix(".onnx.tmp")
+    exp_kw = {
+        "export_params": True,
+        "opset_version": int(opset_version),
+        "do_constant_folding": True,
+        "input_names": [input_name],
+        "output_names": [output_name],
+    }
+    if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+        exp_kw["dynamo"] = False
     try:
-        with torch.no_grad():
-            torch.onnx.export(
-                model.eval(), dummy_input, str(onnx_path),
-                export_params=True, opset_version=int(opset_version),
-                do_constant_folding=True, input_names=[input_name], output_names=[output_name]
-            )
-        return onnx_path if onnx_path.is_file() else None
+        with torch.inference_mode():
+            torch.onnx.export(model.eval(), dummy_input, str(tmp_p), **exp_kw)
+        if tmp_p.is_file() and tmp_p.stat().st_size > 1024:
+            tmp_p.replace(onnx_path)
+            return onnx_path
     except Exception as exc:
-        print(f"  [ONNX Export ⚠️] Bỏ qua xuất {onnx_path.name}: {exc}")
+        print(f"  [ONNX Export ⚠️] Bỏ qua xuất {onnx_path.name} ({type(exc).__name__}: {exc})")
+        if tmp_p.exists():
+            tmp_p.unlink(missing_ok=True)
+    return None
+
+
+def convert_onnx_fp32_to_mixed_fp16(fp32_onnx_path: Path, fp16_onnx_path: Path, extra_block_ops=()) -> Optional[Path]:
+    """Chuyển đồ thị ONNX FP32 sang Mixed-FP16 kiểu mạnh (giữ I/O và LayerNorm/Softmax/ReduceMean/Pow/Sqrt/Resize ở FP32)."""
+    if fp16_onnx_path.is_file() and fp16_onnx_path.stat().st_size > 1024:
+        return fp16_onnx_path
+    if _onnx_mod is None or (not fp32_onnx_path.is_file()):
         return None
+    try:
+        from onnxruntime.transformers.float16 import DEFAULT_OP_BLOCK_LIST, convert_float_to_float16
+        m_fp32 = _onnx_mod.load(str(fp32_onnx_path))
+        b_ops = sorted(set(DEFAULT_OP_BLOCK_LIST) | {"LayerNormalization", "Softmax", "ReduceMean", "Pow", "Sqrt", "Resize"} | set(extra_block_ops))
+        m_fp16 = convert_float_to_float16(m_fp32, keep_io_types=True, op_block_list=b_ops)
+        fp16_onnx_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp_p = fp16_onnx_path.with_suffix(".onnx.tmp")
+        _onnx_mod.save(m_fp16, str(tmp_p))
+        if tmp_p.is_file() and tmp_p.stat().st_size > 1024:
+            tmp_p.replace(fp16_onnx_path)
+            return fp16_onnx_path
+    except Exception as exc:
+        print(f"  [ONNX Mixed-FP16 ⚠️] Không chuyển được {fp32_onnx_path.name} sang Mixed-FP16: {exc}")
+    return None
+
+
+def onnx_exceeds_trt_gemm_guard(onnx_path: Path, max_gemm_dim: int = 32768) -> Tuple[bool, int]:
+    """Phát hiện ma trận Gemm/MatMul khổng lồ (>32K chiều như UFLDv2 91224x2048) tránh trt.Builder OOM/treo C++."""
+    if _onnx_mod is None or (not onnx_path.is_file()) or int(max_gemm_dim) <= 0:
+        return False, 0
+    try:
+        m = _onnx_mod.load(str(onnx_path), load_external_data=False)
+        max_d = 0
+        for init in m.graph.initializer:
+            if len(init.dims) == 2:
+                d_cur = int(max(init.dims))
+                if d_cur > max_d:
+                    max_d = d_cur
+        return (max_d > int(max_gemm_dim)), max_d
+    except Exception:
+        return False, 0
+
+
+def load_calibration_sample_frames() -> List[np.ndarray]:
+    """Nạp 5 khung hình KITTI thực tế cố định phục vụ Cổng kiểm chứng Parity & Speed Gate lúc khởi tạo."""
+    if DRY_RUN:
+        return []
+    root_cands = [
+        Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-integration-data/canonical/KITTI/Tracking/training/image_02"),
+        Path("/kaggle/input/kltn-adas-integration-data/canonical/KITTI/Tracking/training/image_02"),
+        Path("./Data/00_SHARED_INTEGRATION/canonical/KITTI/Tracking/training/image_02"),
+        Path("./datasets/canonical/KITTI/Tracking/training/image_02"),
+    ]
+    k_root = next((p for p in root_cands if p.exists()), None)
+    if k_root is None:
+        return []
+    samples = []
+    for seq_id, f_idx in [("0000", 0), ("0000", 30), ("0001", 100), ("0001", 242), ("0002", 30)]:
+        for ext in ("png", "jpg"):
+            ip = k_root / seq_id / f"{f_idx:06d}.{ext}"
+            if ip.is_file():
+                im = cv2.imread(str(ip))
+                if im is not None:
+                    samples.append(im)
+                break
+    return samples
+
+
+def measure_runner_latency_ms(fn, warmup: int = 5, iters: int = 15) -> float:
+    for _ in range(max(1, int(warmup))):
+        _ = fn()
+    if torch.cuda.is_available():
+        torch.cuda.synchronize()
+    ts = []
+    for _ in range(max(3, int(iters))):
+        if torch.cuda.is_available():
+            torch.cuda.synchronize()
+        t0 = time.perf_counter()
+        _ = fn()
+        if torch.cuda.is_available():
+            torch.cuda.synchronize()
+        ts.append((time.perf_counter() - t0) * 1000.0)
+    return float(np.median(np.asarray(ts, dtype=np.float64)))
 
 
 def verify_depth_numerical_parity(ref_maps, cand_maps, mae_thresh_m=0.04, p99_thresh_m=0.15, max_eval_z_m=40.0):
@@ -772,14 +914,18 @@ def verify_depth_numerical_parity(ref_maps, cand_maps, mae_thresh_m=0.04, p99_th
     return (mae_v <= float(mae_thresh_m) and p99_v <= float(p99_thresh_m)), {"mae_m": round(mae_v, 5), "p99_m": round(p99_v, 5), "has_nan": 0.0}
 
 
-def compute_letterbox_params(orig_h: int, orig_w: int, target_size: int = 640):
-    scale = min(float(target_size) / float(orig_w), float(target_size) / float(orig_h))
+def compute_letterbox_params(orig_h: int, orig_w: int, target_size: int = 640, target_h: int = None):
+    tw = int(target_size)
+    th = int(target_h) if target_h is not None else int(target_size)
+    scale = min(float(tw) / float(orig_w), float(th) / float(orig_h))
     new_w, new_h = int(round(orig_w * scale)), int(round(orig_h * scale))
-    return scale, new_w, new_h, (target_size - new_w) // 2, (target_size - new_h) // 2
+    return scale, new_w, new_h, (tw - new_w) // 2, (th - new_h) // 2
 
 
 def decode_yolov10_one2one_output(out_arr, orig_h, orig_w, scale, pad_left, pad_top, conf_thresh, class_names, allowed_classes, vehicle_classes):
     arr = out_arr[0] if out_arr.ndim == 3 else out_arr
+    if arr.ndim != 2 or arr.shape[1] != 6:
+        raise RuntimeError(f"[YOLOv10 Decode FAIL-FAST] Đầu ra có shape {out_arr.shape}, không khớp hợp đồng one2one [1, 300, 6]!")
     if arr.size == 0:
         return []
     keep = arr[:, 4] >= float(conf_thresh)
@@ -791,7 +937,7 @@ def decode_yolov10_one2one_output(out_arr, orig_h, orig_w, scale, pad_left, pad_
     y1 = np.clip((sub[:, 1] - float(pad_top)) * inv_s, 0.0, float(orig_h - 1))
     x2 = np.clip((sub[:, 2] - float(pad_left)) * inv_s, 0.0, float(orig_w - 1))
     y2 = np.clip((sub[:, 3] - float(pad_top)) * inv_s, 0.0, float(orig_h - 1))
-    confs, cls_ids = sub[:, 4], sub[:, 5].astype(int)
+    confs, cls_ids = sub[:, 4], np.rint(sub[:, 5]).astype(int)
     dets = []
     for i in range(len(sub)):
         cid = int(cls_ids[i])
@@ -809,39 +955,57 @@ def decode_yolov10_one2one_output(out_arr, orig_h, orig_w, scale, pad_left, pad_
 
 
 class TensorRTNativeRunner:
-    """Chạy zero-copy TensorRT FP16 Mixed-Precision trên Tensor GPU (tương thích TRT 8.x & 10.x)."""
+    """Chạy zero-copy TensorRT trên Tensor GPU (tương thích TRT 8.x, 10.x & 11.x STRONGLY_TYPED + luồng CUDA riêng)."""
     def __init__(self, onnx_path: Path, engine_path: Path, precision_mode="fp16_mixed", workspace_mb=1024, protect_norm_layers=True, device="cuda"):
         self.device = device
-        self.logger = _trt_mod.Logger(_trt_mod.Logger.WARNING)
+        self.engine_path = engine_path
+        self.logger = _get_trt_shared_logger()
+        self._exec_stream = torch.cuda.Stream(device=device)
         if engine_path.is_file() and engine_path.stat().st_size > 1024:
             self.engine = _trt_mod.Runtime(self.logger).deserialize_cuda_engine(engine_path.read_bytes())
         else:
             builder = _trt_mod.Builder(self.logger)
-            network = builder.create_network(1 << int(_trt_mod.NetworkDefinitionCreationFlag.EXPLICIT_BATCH))
+            has_strong = hasattr(_trt_mod, "NetworkDefinitionCreationFlag") and hasattr(_trt_mod.NetworkDefinitionCreationFlag, "STRONGLY_TYPED")
+            has_weak_fp16 = hasattr(_trt_mod, "BuilderFlag") and hasattr(_trt_mod.BuilderFlag, "FP16")
+            if has_strong and (not has_weak_fp16):
+                flags = 1 << int(_trt_mod.NetworkDefinitionCreationFlag.STRONGLY_TYPED)
+            elif hasattr(_trt_mod, "NetworkDefinitionCreationFlag") and hasattr(_trt_mod.NetworkDefinitionCreationFlag, "EXPLICIT_BATCH"):
+                flags = 1 << int(_trt_mod.NetworkDefinitionCreationFlag.EXPLICIT_BATCH)
+            elif has_strong:
+                flags = 1 << int(_trt_mod.NetworkDefinitionCreationFlag.STRONGLY_TYPED)
+            else:
+                flags = 0
+            network = builder.create_network(flags)
             parser = _trt_mod.OnnxParser(network, self.logger)
-            with open(onnx_path, "rb") as f:
-                if not parser.parse(f.read()):
-                    raise RuntimeError(f"ONNX parse lỗi ({onnx_path.name})")
+            if not parser.parse_from_file(str(onnx_path)):
+                errs = [str(parser.get_error(i)) for i in range(parser.num_errors)]
+                raise RuntimeError(f"ONNX parse lỗi ({onnx_path.name}): {'; '.join(errs)}")
             config = builder.create_builder_config()
             ws_b = int(workspace_mb) * (1024 ** 2)
             if hasattr(config, "set_memory_pool_limit"):
                 config.set_memory_pool_limit(_trt_mod.MemoryPoolType.WORKSPACE, ws_b)
             else:
                 config.max_workspace_size = ws_b
-            if precision_mode.startswith("fp16") and builder.platform_has_fast_fp16:
-                config.set_flag(_trt_mod.BuilderFlag.FP16)
-                if protect_norm_layers:
-                    if hasattr(_trt_mod.BuilderFlag, "PREFER_PRECISION_CONSTRAINTS"):
-                        config.set_flag(_trt_mod.BuilderFlag.PREFER_PRECISION_CONSTRAINTS)
-                    sens = {getattr(_trt_mod.LayerType, n, None) for n in ("NORMALIZATION", "SOFTMAX", "REDUCE", "RESIZE", "UNARY")}
-                    sens.discard(None)
-                    for li in range(network.num_layers):
-                        ly = network.get_layer(li)
-                        if ly.type in sens:
-                            ly.precision = _trt_mod.DataType.FLOAT
-                            for oi in range(ly.num_outputs):
-                                if ly.get_output(oi).dtype in (_trt_mod.DataType.FLOAT, _trt_mod.DataType.HALF):
-                                    ly.set_output_type(oi, _trt_mod.DataType.FLOAT)
+            if has_weak_fp16 and precision_mode.startswith("fp16") and getattr(builder, "platform_has_fast_fp16", False):
+                has_fp16_nodes = any(
+                    network.get_layer(li).get_output(0).dtype == _trt_mod.DataType.HALF
+                    for li in range(min(network.num_layers, 32))
+                    if network.get_layer(li).num_outputs > 0
+                )
+                if not has_fp16_nodes:
+                    config.set_flag(_trt_mod.BuilderFlag.FP16)
+                    if protect_norm_layers:
+                        if hasattr(_trt_mod.BuilderFlag, "PREFER_PRECISION_CONSTRAINTS"):
+                            config.set_flag(_trt_mod.BuilderFlag.PREFER_PRECISION_CONSTRAINTS)
+                        sens = {getattr(_trt_mod.LayerType, n, None) for n in ("NORMALIZATION", "SOFTMAX", "REDUCE", "RESIZE", "UNARY")}
+                        sens.discard(None)
+                        for li in range(network.num_layers):
+                            ly = network.get_layer(li)
+                            if ly.type in sens:
+                                ly.precision = _trt_mod.DataType.FLOAT
+                                for oi in range(ly.num_outputs):
+                                    if ly.get_output(oi).dtype in (_trt_mod.DataType.FLOAT, _trt_mod.DataType.HALF):
+                                        ly.set_output_type(oi, _trt_mod.DataType.FLOAT)
             plan = builder.build_serialized_network(network, config)
             if plan is None:
                 raise RuntimeError(f"build_serialized_network trả về None ({onnx_path.name})")
@@ -850,62 +1014,97 @@ class TensorRTNativeRunner:
             tmp_e.write_bytes(bytes(plan))
             tmp_e.replace(engine_path)
             self.engine = _trt_mod.Runtime(self.logger).deserialize_cuda_engine(bytes(plan))
+        if self.engine is None:
+            raise RuntimeError(f"Không thể khởi tạo TensorRT engine cho {onnx_path.name}")
         self.context = self.engine.create_execution_context()
         self._is_v10 = hasattr(self.engine, "num_io_tensors")
-        self.input_name, self.output_name, self.output_shape, self.output_dtype = self._inspect_io()
+        self.input_name, self.input_dtype, self.output_name, self.output_shape, self.output_dtype = self._inspect_io()
 
     def _inspect_io(self):
-        in_n, out_n, out_s, out_dt = "", "", (), torch.float32
+        in_n, in_dt, out_n, out_s, out_dt = "", torch.float32, "", (), torch.float32
         if self._is_v10:
             for i in range(self.engine.num_io_tensors):
                 tn = self.engine.get_tensor_name(i)
+                dt = self.engine.get_tensor_dtype(tn)
                 if self.engine.get_tensor_mode(tn) == _trt_mod.TensorIOMode.INPUT and not in_n:
                     in_n = tn
+                    in_dt = torch.float16 if dt == _trt_mod.DataType.HALF else torch.float32
                 elif self.engine.get_tensor_mode(tn) == _trt_mod.TensorIOMode.OUTPUT and not out_n:
                     out_n = tn
                     out_s = tuple(int(d) for d in self.engine.get_tensor_shape(tn))
-                    out_dt = torch.float16 if self.engine.get_tensor_dtype(tn) == _trt_mod.DataType.HALF else torch.float32
+                    out_dt = torch.float16 if dt == _trt_mod.DataType.HALF else torch.float32
         else:
             for i in range(self.engine.num_bindings):
                 tn = self.engine.get_binding_name(i)
+                dt = self.engine.get_binding_dtype(i)
                 if self.engine.binding_is_input(i) and not in_n:
                     in_n = tn
+                    in_dt = torch.float16 if dt == _trt_mod.DataType.HALF else torch.float32
                 elif (not self.engine.binding_is_input(i)) and not out_n:
                     out_n = tn
                     out_s = tuple(int(d) for d in self.engine.get_binding_shape(i))
-                    out_dt = torch.float16 if self.engine.get_binding_dtype(i) == _trt_mod.DataType.HALF else torch.float32
-        return in_n, out_n, out_s, out_dt
+                    out_dt = torch.float16 if dt == _trt_mod.DataType.HALF else torch.float32
+        return in_n, in_dt, out_n, out_s, out_dt
 
     def infer_gpu_tensor(self, input_tensor):
-        inp = input_tensor.contiguous()
+        inp = input_tensor.to(dtype=self.input_dtype).contiguous()
         out_t = torch.empty(self.output_shape, device=inp.device, dtype=self.output_dtype)
-        s_ptr = torch.cuda.current_stream().cuda_stream
+        cur_s = torch.cuda.current_stream(inp.device)
+        self._exec_stream.wait_stream(cur_s)
+        s_ptr = int(self._exec_stream.cuda_stream)
         if self._is_v10:
             self.context.set_tensor_address(self.input_name, int(inp.data_ptr()))
             self.context.set_tensor_address(self.output_name, int(out_t.data_ptr()))
-            self.context.execute_async_v3(s_ptr)
+            ok = self.context.execute_async_v3(s_ptr)
         else:
-            self.context.execute_async_v2([int(inp.data_ptr()), int(out_t.data_ptr())], s_ptr)
+            ok = self.context.execute_async_v2([int(inp.data_ptr()), int(out_t.data_ptr())], s_ptr)
+        cur_s.wait_stream(self._exec_stream)
+        if not ok:
+            raise RuntimeError(f"TensorRT execute_async thất bại ({self.engine_path.name})")
         return out_t
 
 
 class ONNXRuntimeRunner:
-    """Chạy ONNX Runtime đa nền tảng (CUDA IO-Binding / DirectML / CPU)."""
-    def __init__(self, onnx_path: Path, providers=("CUDAExecutionProvider", "DmlExecutionProvider", "CPUExecutionProvider")):
+    """Chạy ONNX Runtime đa nền tảng (CUDA IO-Binding zero-copy với HEURISTIC conv search / DirectML / CPU)."""
+    def __init__(self, onnx_path: Path, providers=("CUDAExecutionProvider", "DmlExecutionProvider", "CPUExecutionProvider"), conv_algo_search="HEURISTIC"):
         avail = set(_ort_mod.get_available_providers())
-        chosen = [p for p in providers if p in avail] or ["CPUExecutionProvider"]
+        chosen = []
+        for p in providers:
+            if p == "CUDAExecutionProvider" and p in avail:
+                chosen.append(("CUDAExecutionProvider", {
+                    "device_id": 0,
+                    "cudnn_conv_algo_search": str(conv_algo_search),
+                    "do_copy_in_default_stream": True,
+                }))
+            elif p in avail:
+                chosen.append(p)
+        if not chosen:
+            chosen = ["CPUExecutionProvider"]
         opts = _ort_mod.SessionOptions()
         opts.graph_optimization_level = _ort_mod.GraphOptimizationLevel.ORT_ENABLE_ALL
         self.session = _ort_mod.InferenceSession(str(onnx_path), sess_options=opts, providers=chosen)
         self.active_provider = self.session.get_providers()[0]
-        self.input_name = self.session.get_inputs()[0].name
-        self.output_name = self.session.get_outputs()[0].name
+        in_meta = self.session.get_inputs()[0]
+        out_meta = self.session.get_outputs()[0]
+        self.input_name = in_meta.name
+        self.output_name = out_meta.name
+        self.in_is_fp16 = "float16" in str(in_meta.type)
+        self.out_is_fp16 = "float16" in str(out_meta.type)
+        self.out_shape = tuple(out_meta.shape)
+        self._zero_copy = all(isinstance(d, int) and d > 0 for d in self.out_shape)
 
     def infer_gpu_tensor(self, input_tensor):
         if self.active_provider == "CUDAExecutionProvider" and input_tensor.is_cuda:
-            inp = input_tensor.contiguous()
+            in_dt = torch.float16 if self.in_is_fp16 else torch.float32
+            inp = input_tensor.to(dtype=in_dt).contiguous()
             io_b = self.session.io_binding()
-            io_b.bind_input(self.input_name, "cuda", 0, np.float16 if inp.dtype == torch.float16 else np.float32, tuple(inp.shape), int(inp.data_ptr()))
+            io_b.bind_input(self.input_name, "cuda", 0, np.float16 if self.in_is_fp16 else np.float32, tuple(inp.shape), int(inp.data_ptr()))
+            torch.cuda.current_stream(inp.device).synchronize()
+            if self._zero_copy:
+                out_t = torch.empty(self.out_shape, device=inp.device, dtype=torch.float16 if self.out_is_fp16 else torch.float32)
+                io_b.bind_output(self.output_name, "cuda", 0, np.float16 if self.out_is_fp16 else np.float32, self.out_shape, int(out_t.data_ptr()))
+                self.session.run_with_iobinding(io_b)
+                return out_t
             io_b.bind_output(self.output_name, "cuda", 0)
             self.session.run_with_iobinding(io_b)
             return torch.from_numpy(io_b.get_outputs()[0].numpy()).to(inp.device)
@@ -915,30 +1114,42 @@ class ONNXRuntimeRunner:
 
 
 class UnifiedInferenceBackend:
-    """Định tuyến tự động 4 mức ưu tiên: TensorRT Native -> ONNX CUDA -> ONNX DirectML -> PyTorch AMP."""
+    """Định tuyến tự động có khóa bảo vệ ma trận Gemm lớn & tách cấu hình cuDNN HEURISTIC."""
     @staticmethod
-    def build_runner(model_id: str, onnx_path: Optional[Path], input_hw: Tuple[int, int], accel_cfg: Dict[str, Any], cache_dir: Path, protect_norm_layers=True, device="cuda"):
+    def build_runner(model_id: str, onnx_path: Optional[Path], input_hw: Tuple[int, int], accel_cfg: Dict[str, Any], cache_dir: Path, protect_norm_layers=True, device="cuda", priority_override=None, trt_onnx_override: Optional[Path] = None):
         if onnx_path is None or (not onnx_path.is_file()):
             return None, "pytorch_fp16"
-        priorities = list(accel_cfg.get("backend_priority", ["tensorrt", "onnx_cuda", "onnx_directml", "pytorch_fp16"]))
+        priorities = list(priority_override if priority_override is not None else accel_cfg.get("backend_priority", ["tensorrt", "onnx_cuda", "onnx_directml", "pytorch_fp16"]))
         prec = str(accel_cfg.get("precision_mode", "fp16_mixed"))
         ws_mb = int(accel_cfg.get("trt_workspace_mb", 1024))
+        max_gemm = int(accel_cfg.get("trt_max_gemm_out_dim", 32768))
+        conv_algo = str(accel_cfg.get("ort_conv_algo_search", "HEURISTIC"))
         has_cuda = str(device).startswith("cuda") and torch.cuda.is_available()
+        ort_avail = set(_ort_mod.get_available_providers()) if _ort_mod is not None else set()
         for cand in priorities:
             if cand == "tensorrt" and has_cuda and _trt_mod is not None:
+                trt_src = trt_onnx_override if (trt_onnx_override is not None and trt_onnx_override.is_file()) else onnx_path
+                too_wide, wide_dim = onnx_exceeds_trt_gemm_guard(trt_src, max_gemm_dim=max_gemm)
+                if too_wide:
+                    print(f"  [UnifiedBackend ℹ️] {model_id}: bỏ qua trt.Builder in-process (chiều Gemm {wide_dim} > {max_gemm}) -> ưu tiên ORT-CUDA")
+                    continue
                 try:
-                    eng_p = build_engine_cache_path(cache_dir, model_id, prec, input_hw, onnx_path)
-                    return TensorRTNativeRunner(onnx_path, eng_p, prec, ws_mb, protect_norm_layers, device), f"tensorrt_{prec}"
+                    eng_p = build_engine_cache_path(cache_dir, model_id, prec, input_hw, trt_src)
+                    return TensorRTNativeRunner(trt_src, eng_p, prec, ws_mb, protect_norm_layers, device), f"tensorrt_{prec}"
                 except Exception as exc:
                     print(f"  [UnifiedBackend ⚠️] TensorRT fallback ({model_id}): {exc}")
-            elif cand == "onnx_cuda" and has_cuda and _ort_mod is not None and "CUDAExecutionProvider" in _ort_mod.get_available_providers():
+            elif cand == "onnx_cuda" and has_cuda and ("CUDAExecutionProvider" in ort_avail):
                 try:
-                    return ONNXRuntimeRunner(onnx_path, ("CUDAExecutionProvider", "CPUExecutionProvider")), "onnx_cuda"
+                    r_ort = ONNXRuntimeRunner(onnx_path, ("CUDAExecutionProvider", "CPUExecutionProvider"), conv_algo_search=conv_algo)
+                    if r_ort.active_provider == "CUDAExecutionProvider":
+                        return r_ort, "onnx_cuda"
                 except Exception as exc:
                     print(f"  [UnifiedBackend ⚠️] ORT-CUDA fallback ({model_id}): {exc}")
-            elif cand == "onnx_directml" and _ort_mod is not None and "DmlExecutionProvider" in _ort_mod.get_available_providers():
+            elif cand == "onnx_directml" and ("DmlExecutionProvider" in ort_avail):
                 try:
-                    return ONNXRuntimeRunner(onnx_path, ("DmlExecutionProvider", "CPUExecutionProvider")), "onnx_directml"
+                    r_dml = ONNXRuntimeRunner(onnx_path, ("DmlExecutionProvider", "CPUExecutionProvider"), conv_algo_search=conv_algo)
+                    if r_dml.active_provider == "DmlExecutionProvider":
+                        return r_dml, "onnx_directml"
                 except Exception as exc:
                     print(f"  [UnifiedBackend ⚠️] ORT-DirectML fallback ({model_id}): {exc}")
             elif cand == "pytorch_fp16":
@@ -1212,6 +1423,7 @@ class DetectionTrackingAdapter(BaseSubsystemAdapter):
             track_high_thresh=0.50, track_low_thresh=low_th, new_track_thresh=0.60,
             track_buffer=30, match_thresh=0.80, fuse_score=True
         )
+        self.parity_stats = {"passed": True, "backend": "pytorch_fp16"}
         if not DRY_RUN:
             det_path = ACTIVE_MODEL_PATHS["det"]
             if not det_path.exists():
@@ -1226,20 +1438,101 @@ class DetectionTrackingAdapter(BaseSubsystemAdapter):
                 onnx_dir.mkdir(parents=True, exist_ok=True)
                 target_onnx = onnx_dir / f"yolov10s_{self.mode}_{imgsz}.onnx"
                 if not target_onnx.is_file():
+                    tmp_exp_dir = WORKSPACE / "tmp_yolo_export"
                     try:
-                        exp_p = Path(self.model.export(format="onnx", imgsz=imgsz, opset=17, simplify=False, dynamic=False))
-                        if exp_p.is_file():
-                            import shutil
-                            shutil.copy2(str(exp_p), str(target_onnx))
+                        import shutil
+                        tmp_exp_dir.mkdir(parents=True, exist_ok=True)
+                        tmp_pt = tmp_exp_dir / det_path.name
+                        shutil.copy2(str(det_path), str(tmp_pt))
+                        exp_model = YOLO(str(tmp_pt))
+                        # Bắt buộc bật nhánh one2one Zero-NMS (khắc phục _end2end=False lưu trong best.pt xuất nhầm (1,14,8400))
+                        head_m = exp_model.model.model[-1]
+                        if hasattr(head_m, "end2end"):
+                            head_m.end2end = True
+                        if hasattr(head_m, "_end2end"):
+                            head_m._end2end = True
+                        exp_fp32 = Path(exp_model.export(format="onnx", imgsz=imgsz, opset=17, simplify=False, dynamic=False, nms=False))
+                        del exp_model
+                        if _onnx_mod is not None and exp_fp32.is_file():
+                            om = _onnx_mod.load(str(exp_fp32), load_external_data=False)
+                            out_dims = [[int(d.dim_value or 0) for d in o.type.tensor_type.shape.dim] for o in om.graph.output]
+                            if not out_dims or out_dims[0] != [1, 300, 6]:
+                                raise RuntimeError(f"Shape đầu ra YOLOv10 ONNX {out_dims} không khớp hợp đồng one2one [[1, 300, 6]]!")
+                        # Chuyển sang Mixed-FP16 kiểu mạnh (13.95 MB) cho TensorRT 11.5 STRONGLY_TYPED & ORT-CUDA
+                        conv_fp16 = convert_onnx_fp32_to_mixed_fp16(exp_fp32, target_onnx)
+                        if conv_fp16 is None and exp_fp32.is_file():
+                            shutil.copy2(str(exp_fp32), str(target_onnx))
+                        if target_onnx.is_file():
+                            print(f"  [ONNX Export ✅] Đã xuất {target_onnx.name} ({target_onnx.stat().st_size / (1024**2):.2f} MB, shape=[1,300,6])")
                     except Exception as exc:
-                        print(f"  [DetAdapter ⚠️] Bỏ qua xuất ONNX ({exc}), chạy nhánh PyTorch.")
+                        print(f"  [DetAdapter ⚠️] Bỏ qua xuất ONNX ({type(exc).__name__}: {exc}), chạy nhánh PyTorch.")
+                    finally:
+                        import shutil as _sh
+                        _sh.rmtree(tmp_exp_dir, ignore_errors=True)
                 if target_onnx.is_file():
                     self.onnx_path = target_onnx
-                    self.det_runner, self.active_backend = UnifiedInferenceBackend.build_runner(
+                    cand_r, cand_b = UnifiedInferenceBackend.build_runner(
                         f"yolov10s_{self.mode}", target_onnx, (imgsz, imgsz), accel,
                         WORKSPACE / str(accel.get("engine_cache_dir", "engine_cache")),
                         protect_norm_layers=False, device=str(self.device)
                     )
+                    if cand_r is not None:
+                        try:
+                            cal_frames = load_calibration_sample_frames()
+                            min_c = min(float(ADAS_CONFIG["tracking"].get("conf", 0.25)), float(self.tracker.track_low_thresh))
+                            ok_det, det_stat = True, {}
+                            if cal_frames:
+                                ref_cnt, cand_cnt, matched_50 = 0, 0, 0
+                                for bgr_c in cal_frames:
+                                    r_res = self.model.predict(source=bgr_c, imgsz=imgsz, conf=min_c, iou=0.45, device=self.device, verbose=False)[0]
+                                    r_bxs = []
+                                    if r_res.boxes is not None and len(r_res.boxes) > 0:
+                                        r_xy = r_res.boxes.xyxy.cpu().numpy()
+                                        r_cl = r_res.boxes.cls.cpu().numpy().astype(int)
+                                        for bi in range(len(r_xy)):
+                                            cn = self.class_names.get(int(r_cl[bi]), str(r_cl[bi])).lower()
+                                            if cn in self.BDD10_SET:
+                                                r_bxs.append((cn, r_xy[bi]))
+                                    hc, wc = bgr_c.shape[:2]
+                                    sc, nw, nh, pl, pt = compute_letterbox_params(hc, wc, imgsz)
+                                    tc = torch.from_numpy(bgr_c).to(self.device)[..., [2, 1, 0]].permute(2, 0, 1).unsqueeze(0).float() / 255.0
+                                    tr = nn.functional.interpolate(tc, size=(nh, nw), mode="bilinear", align_corners=False)
+                                    din = torch.full((1, 3, imgsz, imgsz), 114.0 / 255.0, device=self.device, dtype=torch.float32)
+                                    din[:, :, pt:pt + nh, pl:pl + nw] = tr
+                                    c_dets = decode_yolov10_one2one_output(cand_r.infer_gpu_tensor(din).float().cpu().numpy(), hc, wc, sc, pl, pt, min_c, self.class_names, self.BDD10_SET, self.VEHICLE_SET)
+                                    ref_cnt += len(r_bxs)
+                                    cand_cnt += len(c_dets)
+                                    if r_bxs and c_dets:
+                                        c_arr = np.asarray([d["bbox"] for d in c_dets], dtype=np.float64)
+                                        for r_cn, r_bx in r_bxs:
+                                            ious = _bt_iou_matrix(np.asarray([r_bx], dtype=np.float64), c_arr)[0]
+                                            best_i = max([float(ious[j]) for j, cd in enumerate(c_dets) if cd["class"].lower() == r_cn], default=0.0)
+                                            if best_i >= 0.50:
+                                                matched_50 += 1
+                                if ref_cnt > 0:
+                                    rec_50 = matched_50 / float(ref_cnt)
+                                    ok_det = (cand_cnt >= max(1, int(0.65 * ref_cnt))) and (rec_50 >= 0.75)
+                                else:
+                                    rec_50 = 1.0
+                                    ok_det = True
+                                det_stat = {"ref_boxes": ref_cnt, "cand_boxes": cand_cnt, "recall_iou50": round(rec_50, 4)}
+                            if ok_det and bool(accel.get("enable_speed_gate", True)) and cal_frames:
+                                x_sp = torch.zeros((1, 3, imgsz, imgsz), device=self.device, dtype=torch.float32)
+                                cand_ms = measure_runner_latency_ms(lambda: cand_r.infer_gpu_tensor(x_sp))
+                                ref_ms = measure_runner_latency_ms(lambda: self.model.predict(source=cal_frames[0], imgsz=imgsz, conf=min_c, device=self.device, verbose=False), warmup=3, iters=9)
+                                det_stat.update({"cand_median_ms": round(cand_ms, 3), "ref_median_ms": round(ref_ms, 3)})
+                                if cand_ms > ref_ms * 1.05:
+                                    ok_det = False
+                            self.parity_stats = {**det_stat, "passed": bool(ok_det), "backend": cand_b if ok_det else "pytorch_fp16"}
+                            if ok_det:
+                                self.det_runner, self.active_backend = cand_r, cand_b
+                                self.model = None
+                                torch.cuda.empty_cache()
+                                print(f"  [DetAdapter] ✅ Det Parity & Speed Gate PASS ({cand_b} | {det_stat})")
+                            else:
+                                print(f"  [DetAdapter ⚠️] Det Gate FAIL ({cand_b} | {det_stat}) -> Hạ cấp an toàn về PyTorch!")
+                        except Exception as exc_g:
+                            print(f"  [DetAdapter ⚠️] Lỗi kiểm tra Det Gate ({type(exc_g).__name__}: {exc_g}) -> Hạ cấp về PyTorch!")
             print(f"  [DetAdapter] ✅ Nạp YOLOv10s ({self.mode} | Backend={self.active_backend}) | Tracker: StandaloneByteTracker (low={low_th:.2f})")
         else:
             print("  [DetAdapter] Chế độ DRY_RUN = True: Khởi tạo nhánh kiểm thử cú pháp.")
@@ -2797,37 +3090,102 @@ def build_clothoid_five_lane_system(
     return out_dict, new_state
 
 
+class UFLDv2DirectMixedFP16Wrapper(nn.Module):
+    """Bọc Mixed-FP16 kiểu mạnh cho StandaloneUFLDv2: Conv + Linear (747MB -> 373MB) ở FP16, giữ LayerNorm(4000) ở FP32.
+    Giảm 50% kích thước .onnx (393.5 MB) và cắt giảm >1.1 GB VRAM so với PyTorch FP32 autocast."""
+    def __init__(self, base_fp32: nn.Module):
+        super().__init__()
+        self.ln_fp32 = base_fp32.cls[0].float()
+        self.backbone_fp16 = nn.Sequential(
+            base_fp32.conv1, base_fp32.bn1, base_fp32.relu, base_fp32.maxpool,
+            base_fp32.layer1, base_fp32.layer2, base_fp32.layer3, base_fp32.layer4, base_fp32.pool,
+        ).half()
+        self.head_fp16 = nn.Sequential(base_fp32.cls[1], base_fp32.cls[2], base_fp32.cls[3]).half()
+
+    def forward(self, x_fp32: torch.Tensor) -> torch.Tensor:
+        feat = self.backbone_fp16(x_fp32.half())
+        flat_fp32 = feat.reshape(feat.size(0), -1).float()
+        ln_out = self.ln_fp32(flat_fp32).half()
+        return self.head_fp16(ln_out).float()
+
+
 class LaneDetectionAdapter(BaseSubsystemAdapter):
-    """Adapter Phân hệ 2 [v5.2 Bước 1]:
-    - Tái sử dụng tensor GPU tải 1 lần (t_bgr_gpu), gỡ xung đột .half() + amp_autocast trên LayerNorm."""
+    """Adapter Phân hệ 2 [v5.4 K0-Verified]:
+    - Xuất trực tiếp Mixed-FP16 ONNX (393.5 MB, giữ LayerNorm(4000) ở FP32) + định tuyến ORT-CUDA HEURISTIC."""
     def _load_model(self):
         self.lane_model = None
         self.lane_runner = None
         self.onnx_path = None
+        self.parity_stats = {"passed": True, "backend": "pytorch_fp16"}
         self._is_fp16 = str(self.device).startswith("cuda") and torch.cuda.is_available()
         self._mean = torch.tensor([0.485, 0.456, 0.406], device=self.device, dtype=torch.float32).view(1, 3, 1, 1)
         self._std = torch.tensor([0.229, 0.224, 0.225], device=self.device, dtype=torch.float32).view(1, 3, 1, 1)
         if not DRY_RUN:
-            self.lane_model = load_ufld_model(ACTIVE_MODEL_PATHS["lane"], torch.device(self.device))
+            raw_lane_m = load_ufld_model(ACTIVE_MODEL_PATHS["lane"], torch.device(self.device))
             accel = ADAS_CONFIG.get("acceleration", {})
             if self._is_fp16:
+                cal_frames = load_calibration_sample_frames()
+                y_cut = float(ADAS_CONFIG["image"].get("ground_horizon_cutoff_y_px", 215.0))
+                crop_t = int(ADAS_CONFIG["image"].get("crop_top_y_px", 150))
+                ref_lanes_cal = []
+                with torch.inference_mode(), amp_autocast(enabled=True):
+                    for bgr_c in cal_frames:
+                        hc, wc = bgr_c.shape[:2]
+                        tc = torch.from_numpy(bgr_c).to(self.device)[crop_t:min(hc, int(ADAS_CONFIG["image"].get("hood_cutoff_y_px", hc))), :, [2, 1, 0]].permute(2, 0, 1).unsqueeze(0).float()
+                        xin = (nn.functional.interpolate(tc, size=(320, 1600), mode="bilinear", align_corners=False) / 255.0 - self._mean) / self._std
+                        ref_lanes_cal.append((xin, wc, hc, decode_ufld_predictions_dict(raw_lane_m(xin), W_orig=wc, H_orig=hc, exist_thresh=0.50, y_cutoff=y_cut)))
+                self.lane_model = UFLDv2DirectMixedFP16Wrapper(raw_lane_m).to(self.device).eval()
+                del raw_lane_m
+                torch.cuda.empty_cache()
+
                 onnx_dir = RUN_DIR / str(accel.get("onnx_export_dir", "exported_onnx"))
                 target_onnx = onnx_dir / "ufldv2_culane_r18_320x1600.onnx"
                 dummy_in = torch.zeros(1, 3, 320, 1600, device=self.device, dtype=torch.float32)
                 exp_p = export_torch_module_to_onnx(self.lane_model, dummy_in, target_onnx, "input", "logits", 17)
                 if exp_p is not None:
+                    print(f"  [ONNX Export ✅] Đã xuất {exp_p.name} ({exp_p.stat().st_size / (1024**2):.2f} MB, Mixed-FP16)")
                     self.onnx_path = exp_p
-                    self.lane_runner, self.active_backend = UnifiedInferenceBackend.build_runner(
+                    cand_r, cand_b = UnifiedInferenceBackend.build_runner(
                         "ufldv2_culane_r18", exp_p, (320, 1600), accel,
                         WORKSPACE / str(accel.get("engine_cache_dir", "engine_cache")),
                         protect_norm_layers=True, device=str(self.device)
                     )
+                    if cand_r is not None:
+                        try:
+                            dxs = []
+                            for xin_c, wc, hc, rdict in ref_lanes_cal:
+                                cdict = decode_ufld_predictions_dict(cand_r.infer_gpu_tensor(xin_c), W_orig=wc, H_orig=hc, exist_thresh=0.50, y_cutoff=y_cut)
+                                for lk, rpts in rdict.items():
+                                    cpts = cdict.get(lk)
+                                    if cpts and len(cpts) == len(rpts):
+                                        dxs.extend(abs(a[0] - b[0]) for a, b in zip(rpts, cpts))
+                            mean_dx = float(np.mean(dxs)) if dxs else 0.0
+                            ok_lan = (mean_dx <= 1.5)
+                            lan_stat = {"mean_dx_px": round(mean_dx, 4), "n_pts": len(dxs)}
+                            if ok_lan and bool(accel.get("enable_speed_gate", True)):
+                                cand_ms = measure_runner_latency_ms(lambda: cand_r.infer_gpu_tensor(dummy_in))
+                                ref_ms = measure_runner_latency_ms(lambda: self.lane_model(dummy_in))
+                                lan_stat.update({"cand_median_ms": round(cand_ms, 3), "ref_median_ms": round(ref_ms, 3)})
+                                if cand_ms > ref_ms * 1.05:
+                                    ok_lan = False
+                            self.parity_stats = {**lan_stat, "passed": bool(ok_lan), "backend": cand_b if ok_lan else "pytorch_fp16"}
+                            if ok_lan:
+                                self.lane_runner, self.active_backend = cand_r, cand_b
+                                self.lane_model = None
+                                torch.cuda.empty_cache()
+                                print(f"  [LaneAdapter] ✅ Lane Parity & Speed Gate PASS ({cand_b} | {lan_stat})")
+                            else:
+                                print(f"  [LaneAdapter ⚠️] Lane Gate giữ nhánh PyTorch Mixed-FP16 ({lan_stat})")
+                        except Exception as exc_lg:
+                            print(f"  [LaneAdapter ⚠️] Lỗi kiểm tra Lane Gate ({exc_lg}) -> giữ PyTorch Mixed-FP16!")
+            else:
+                self.lane_model = raw_lane_m
             print(f"  [LaneAdapter] ✅ Hậu cần thực thi StandaloneUFLDv2: {self.active_backend}")
         else:
             print("  [LaneAdapter] Chế độ DRY_RUN = True: Khởi tạo nhánh kiểm thử cú pháp.")
 
     def enqueue_gpu(self, frame_bgr, cuda_stream=None, t_bgr_gpu=None):
-        """Đẩy tiền xử lý & suy luận StandaloneUFLDv2 (TensorRT/ORT/AMP-Mixed) lên 1 CUDA Stream."""
+        """Đẩy tiền xử lý & suy luận StandaloneUFLDv2 (ORT-CUDA/TensorRT/Mixed-FP16) lên 1 CUDA Stream."""
         h, w = frame_bgr.shape[:2]
         crop_top = int(ADAS_CONFIG["image"].get("crop_top_y_px", int(h * 0.4)))
         hood_y = min(h, int(ADAS_CONFIG["image"].get("hood_cutoff_y_px", h)))
@@ -2845,7 +3203,7 @@ class LaneDetectionAdapter(BaseSubsystemAdapter):
             if self.lane_runner is not None:
                 preds = self.lane_runner.infer_gpu_tensor(tensor_in)
             else:
-                with torch.inference_mode(), amp_autocast(enabled=self._is_fp16):
+                with torch.inference_mode():
                     preds = self.lane_model(tensor_in)
             if ev1 is not None:
                 ev1.record()
@@ -2924,38 +3282,73 @@ class DepthTTCAdapter(BaseSubsystemAdapter):
                 y_bot = min(CAMERA_IMG_H, int(ADAS_CONFIG["image"].get("hood_cutoff_y_px", CAMERA_IMG_H)))
                 h_eff = max(14, y_bot - y_top)
                 new_h = max(14, int(round(h_eff * (518.0 / max(h_eff, CAMERA_IMG_W)) / 14.0)) * 14)
+                cache_dir = WORKSPACE / str(accel.get("engine_cache_dir", "engine_cache"))
                 onnx_dir = RUN_DIR / str(accel.get("onnx_export_dir", "exported_onnx"))
+                fp32_cache_onnx = cache_dir / f"depth_anything_v2_vits_{new_h}x518_fp32_ref.onnx"
                 target_onnx = onnx_dir / f"depth_anything_v2_vits_{new_h}x518.onnx"
                 dummy_in = torch.zeros(1, 3, new_h, 518, device=self.device, dtype=torch.float32)
-                exp_p = export_torch_module_to_onnx(self.depth_model, dummy_in, target_onnx, "pixel_values", "predicted_depth", 17)
+                exp_fp32 = export_torch_module_to_onnx(self.depth_model, dummy_in, fp32_cache_onnx, "pixel_values", "predicted_depth", 17)
+                exp_p = None
+                if exp_fp32 is not None:
+                    # Xuất tệp di động Mixed-FP16 (48.32 MB): chạy 6.97ms trên ORT-CUDA HEURISTIC (MAE=0.0206m, không lỗi cuDNN 9 44x148);
+                    # đồng thời giữ fp32_cache_onnx cho nhánh TensorRT Native (11.15ms, MAE=0.0253m trên Jetson/TRT không trôi RefineNet).
+                    exp_p = convert_onnx_fp32_to_mixed_fp16(exp_fp32, target_onnx) or exp_fp32
+                    if target_onnx.is_file():
+                        print(f"  [ONNX Export ✅] Đã xuất {target_onnx.name} ({target_onnx.stat().st_size / (1024**2):.2f} MB, Mixed-FP16)")
                 if exp_p is not None:
                     self.onnx_path = exp_p
+                    # Theo kết quả thực nghiệm K0.4: ưu tiên onnx_cuda HEURISTIC (6.97ms, MAE=0.0206m) -> tensorrt FP32 (11.15ms, MAE=0.0253m) -> directml -> pytorch
+                    dep_prio = ["onnx_cuda", "tensorrt", "onnx_directml", "pytorch_fp16"]
                     cand_runner, cand_backend = UnifiedInferenceBackend.build_runner(
                         "depth_anything_v2_vits", exp_p, (new_h, 518), accel,
-                        WORKSPACE / str(accel.get("engine_cache_dir", "engine_cache")),
-                        protect_norm_layers=True, device=str(self.device)
+                        cache_dir, protect_norm_layers=True, device=str(self.device),
+                        priority_override=dep_prio, trt_onnx_override=exp_fp32
                     )
                     if cand_runner is not None and bool(accel.get("strict_depth_parity_check", True)):
-                        ref_list, cand_list = [], []
-                        rng_p = torch.Generator(device=self.device).manual_seed(17)
-                        with torch.inference_mode():
-                            for _ in range(3):
-                                x_t = torch.randn((1, 3, new_h, 518), generator=rng_p, device=self.device, dtype=torch.float32) * 0.5
-                                r_out = self.depth_model(x_t).squeeze().float().cpu().numpy()
-                                c_out = cand_runner.infer_gpu_tensor(x_t).squeeze().float().cpu().numpy()
-                                ref_list.append(r_out)
-                                cand_list.append(c_out)
-                        ok_par, st_par = verify_depth_numerical_parity(
-                            ref_list, cand_list, mae_thresh_m=float(accel.get("depth_parity_mae_thresh_m", 0.04))
-                        )
-                        self.parity_stats = {**st_par, "passed": bool(ok_par)}
-                        if ok_par:
-                            self.depth_runner, self.active_backend = cand_runner, cand_backend
-                            print(f"  [DepthAdapter] ✅ Depth Parity Gate PASS ({cand_backend} | MAE={st_par['mae_m']:.4f}m, P99={st_par['p99_m']:.4f}m)")
-                        else:
-                            print(f"  [DepthAdapter ⚠️] Depth Parity Gate FAIL ({cand_backend} | {st_par}) -> Hạ cấp an toàn về PyTorch AMP-Mixed!")
+                        try:
+                            cal_frames = load_calibration_sample_frames()
+                            mean_d = torch.tensor([0.485, 0.456, 0.406], device=self.device, dtype=torch.float32).view(1, 3, 1, 1)
+                            std_d = torch.tensor([0.229, 0.224, 0.225], device=self.device, dtype=torch.float32).view(1, 3, 1, 1)
+                            eval_tensors = []
+                            for bgr_c in cal_frames:
+                                t_c = torch.from_numpy(bgr_c).to(self.device)[y_top:min(bgr_c.shape[0], y_bot), :, [2, 1, 0]].permute(2, 0, 1).unsqueeze(0).float()
+                                eval_tensors.append((nn.functional.interpolate(t_c, size=(new_h, 518), mode="bilinear", align_corners=False) / 255.0 - mean_d) / std_d)
+                            if not eval_tensors:
+                                rng_p = torch.Generator(device=self.device).manual_seed(17)
+                                eval_tensors = [torch.randn((1, 3, new_h, 518), generator=rng_p, device=self.device, dtype=torch.float32) * 0.5 for _ in range(3)]
+                            ref_list, cand_list = [], []
+                            with torch.inference_mode(), amp_autocast(enabled=True):
+                                for x_t in eval_tensors:
+                                    ref_list.append(self.depth_model(x_t).squeeze().float().cpu().numpy())
+                                    cand_list.append(cand_runner.infer_gpu_tensor(x_t).squeeze().float().cpu().numpy())
+                            ok_par, st_par = verify_depth_numerical_parity(
+                                ref_list, cand_list,
+                                mae_thresh_m=float(accel.get("depth_parity_mae_thresh_m", 0.04)),
+                                p99_thresh_m=float(accel.get("depth_parity_p99_thresh_m", 0.15)),
+                            )
+                            if ok_par and bool(accel.get("enable_speed_gate", True)):
+                                cand_ms = measure_runner_latency_ms(lambda: cand_runner.infer_gpu_tensor(eval_tensors[0]))
+                                def _ref_dep():
+                                    with torch.inference_mode(), amp_autocast(enabled=True):
+                                        return self.depth_model(eval_tensors[0])
+                                ref_ms = measure_runner_latency_ms(_ref_dep)
+                                st_par.update({"cand_median_ms": round(cand_ms, 3), "ref_median_ms": round(ref_ms, 3)})
+                                if cand_ms > ref_ms * 0.95:
+                                    ok_par = False
+                            self.parity_stats = {**st_par, "passed": bool(ok_par), "backend": cand_backend if ok_par else "pytorch_fp16"}
+                            if ok_par:
+                                self.depth_runner, self.active_backend = cand_runner, cand_backend
+                                self.depth_model = self.depth_model.cpu()
+                                torch.cuda.empty_cache()
+                                print(f"  [DepthAdapter] ✅ Depth Parity & Speed Gate PASS ({cand_backend} | MAE={st_par['mae_m']:.4f}m, P99={st_par['p99_m']:.4f}m, {st_par.get('cand_median_ms', 0):.2f}ms)")
+                            else:
+                                print(f"  [DepthAdapter ⚠️] Depth Gate FAIL ({cand_backend} | {st_par}) -> Hạ cấp an toàn về PyTorch AMP-Mixed!")
+                        except Exception as exc_dp:
+                            print(f"  [DepthAdapter ⚠️] Lỗi thực thi Depth Gate ({type(exc_dp).__name__}: {exc_dp}) -> Hạ cấp về PyTorch AMP-Mixed!")
                     elif cand_runner is not None:
                         self.depth_runner, self.active_backend = cand_runner, cand_backend
+                        self.depth_model = self.depth_model.cpu()
+                        torch.cuda.empty_cache()
             print(f"  [DepthAdapter] ✅ Nạp DepthAnythingV2 ViT-S ({self.mode} | Backend={self.active_backend}) từ {depth_path.name}")
         else:
             print("  [DepthAdapter] Chế độ DRY_RUN = True: Khởi tạo nhánh kiểm thử cú pháp.")
@@ -5425,6 +5818,11 @@ class MasterIntegratedPipeline:
             "lane": getattr(self.lane_adapter, "active_backend", "pytorch_fp16"),
         }
         self.depth_parity_stats = getattr(self.depth_adapter, "parity_stats", {"passed": True})
+        self.subsystem_parity_gates = {
+            "det": getattr(self.det_adapter, "parity_stats", {"passed": True}),
+            "depth": self.depth_parity_stats,
+            "lane": getattr(self.lane_adapter, "parity_stats", {"passed": True}),
+        }
 
         inf_cfg = ADAS_CONFIG["infrastructure"]
         veh_cfg = ADAS_CONFIG["vehicle"]
@@ -5486,31 +5884,33 @@ class MasterIntegratedPipeline:
         self._corridor_state = None
 
     def warmup(self, num_frames=None):
-        """[v5.2 Bước 1] Làm nóng toàn tuyến 10 vòng (GPU Models + StandaloneByteTracker + RoadAnalyzer + ClothoidVO)
-        để khóa sạch bộ cấp phát CUDA/NumPy và triệt tiêu gai trễ khung đầu tiên (217ms/171ms)."""
+        """[v5.4 K0-Verified] Làm nóng toàn tuyến 10 vòng (Engine TRT/ORT + StandaloneByteTracker + RoadAnalyzer + ClothoidVO)
+        để khóa sạch bộ cấp phát CUDA/NumPy và triệt tiêu gai trễ khung đầu tiên."""
+        import gc
         n_warm = int(num_frames if num_frames is not None else ADAS_CONFIG.get("acceleration", {}).get("warmup_iterations", 10))
         if not DRY_RUN and torch.cuda.is_available():
             with torch.inference_mode(), amp_autocast(enabled=True):
-                if self.lane_adapter.lane_model is not None:
+                if self.lane_adapter.lane_runner is None and self.lane_adapter.lane_model is not None:
                     d_lan = torch.zeros(1, 3, 320, 1600, device=self.device, dtype=torch.float32)
                     for _ in range(min(4, n_warm)):
                         _ = self.lane_adapter.lane_model(d_lan)
-                if self.depth_adapter.depth_model is not None:
+                if self.depth_adapter.depth_runner is None and self.depth_adapter.depth_model is not None:
                     d_dep = torch.zeros(1, 3, 154, 518, device=self.device, dtype=torch.float32)
                     for _ in range(min(4, n_warm)):
                         _ = self.depth_adapter.depth_model(d_dep)
             torch.cuda.synchronize()
 
-        # Làm nóng đầu-cuối (kể cả StandaloneByteTracker, KLT VO & RoadGeometry) trên khung hình tổng hợp có độ tương phản
+        # Làm nóng đầu-cuối (kể cả TRT/ORT Runners, StandaloneByteTracker, KLT VO & RoadGeometry)
         rng_w = np.random.default_rng(17)
         dummy = rng_w.integers(30, 180, size=(CAMERA_IMG_H, CAMERA_IMG_W, 3), dtype=np.uint8)
         for i in range(n_warm):
             self.process_frame(dummy, frame_id=f"warmup_{i}", timestamp=float(i) * 0.1)
         self.reset_sequence_state()
+        gc.collect()
         if torch.cuda.is_available():
             torch.cuda.synchronize()
             torch.cuda.reset_peak_memory_stats()
-        print(f"[MasterPipeline v5.2-Step1] ✅ Hoàn tất Full-Pipeline Warmup ({n_warm} vòng AMP-Mixed + 1 CUDA Stream + CPU–GPU Overlap).")
+        print(f"[MasterPipeline v5.4] ✅ Hoàn tất Full-Pipeline Warmup ({n_warm} vòng | Backends={self.active_backends}).")
 
     def process_frame(self, frame_bgr, frame_id, timestamp):
         h, w = frame_bgr.shape[:2]
@@ -5937,9 +6337,18 @@ SAVE_OFFLINE_CACHE = False  # [v4.2] Lưu 1 lần duy nhất depth_maps_834_fp16
 replay_records = []
 depth_cache_list = []
 current_seq = None
+def _device_vram_used_mb() -> float:
+    if not torch.cuda.is_available():
+        return 0.0
+    free_b, total_b = torch.cuda.mem_get_info(0)
+    return float((total_b - free_b) / (1024 ** 2))
+
+
+_dev_vram_peak_mb = 0.0
 if torch.cuda.is_available():
     torch.cuda.synchronize()
     torch.cuda.reset_peak_memory_stats()
+    _dev_vram_peak_mb = _device_vram_used_mb()
 
 t_phase1_start = time.perf_counter()
 for i_f, item in enumerate(replay_schedule):
@@ -5958,17 +6367,27 @@ for i_f, item in enumerate(replay_schedule):
     if SAVE_OFFLINE_CACHE and (not DRY_RUN) and pipeline.depth_adapter.last_depth_map is not None:
         depth_cache_list.append(pipeline.depth_adapter.last_depth_map.astype(np.float16))
 
+    if (i_f + 1) % 100 == 0 and torch.cuda.is_available():
+        _dev_vram_peak_mb = max(_dev_vram_peak_mb, _device_vram_used_mb())
     if (i_f + 1) % 200 == 0 or (i_f + 1) == len(replay_schedule):
         t_ai = res["timing_ms"]["total_ai"]
         print(f"     [Pha 1] Đã xử lý {i_f + 1:4d}/{len(replay_schedule)} frames | Frame cuối AI E2E: {t_ai:.2f} ms")
 
 if torch.cuda.is_available():
     torch.cuda.synchronize()
-    PEAK_VRAM_MB = float(torch.cuda.max_memory_allocated() / (1024 ** 2))
+    _dev_vram_peak_mb = max(_dev_vram_peak_mb, _device_vram_used_mb())
+    # Đo VRAM toàn tiến trình qua cudaMemGetInfo (bao gồm cả bộ nhớ của TensorRT & ONNX Runtime ngoài bộ đếm PyTorch)
+    PEAK_VRAM_MB = float(max(torch.cuda.max_memory_allocated() / (1024 ** 2), _dev_vram_peak_mb))
 else:
     PEAK_VRAM_MB = 0.0
 
 PHASE1_WALL_S = time.perf_counter() - t_phase1_start
+
+# Cổng Fail-Fast chống nhận thức rỗng (Nguyên tắc 1 — nghiêm cấm báo cáo thành công khi toàn bộ chuỗi trả về 0 đối tượng)
+if (not DRY_RUN) and len(replay_records) >= 20:
+    _tot_trk_obs = sum(len(r.get("tracks") or []) for r in replay_records)
+    if _tot_trk_obs == 0:
+        raise RuntimeError("[CELL 5 FAIL-FAST] Toàn bộ chuỗi thực nghiệm trả về 0 đối tượng bám vết! Dừng ngay để chống ngụy tạo kết quả rỗng.")
 
 # Xuất tệp hợp đồng bất biến FrameRecord v1.0.0 (pipeline_replay_frames.jsonl)
 JSONL_PATH = RUN_DIR / "pipeline_replay_frames.jsonl"
@@ -6204,7 +6623,7 @@ deliverable_files = sorted([
 
 RUN_MANIFEST = {
     "schema_version": "1.0.0",
-    "pipeline_version": "master_integrated_v5.2_onnx_trt_autobackend",
+    "pipeline_version": "master_integrated_v5.4_k0_verified_onnx_trt",
     "run_id": f"master_{ACTIVE_CASE.lower()}_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}",
     "timestamp_utc": datetime.now(timezone.utc).isoformat(),
     "active_case": ACTIVE_CASE,
@@ -6212,6 +6631,7 @@ RUN_MANIFEST = {
     "fusion_mode": CURRENT_CONFIG["fusion_mode"],
     "active_backends": getattr(pipeline, "active_backends", {"det": "pytorch_fp16", "depth": "pytorch_fp16", "lane": "pytorch_fp16"}),
     "depth_parity_stats": getattr(pipeline, "depth_parity_stats", {"passed": True}),
+    "subsystem_parity_gates": getattr(pipeline, "subsystem_parity_gates", {}),
     "dry_run": bool(DRY_RUN),
     "global_seed": int(GLOBAL_SEED),
     "sequences": list(ACTIVE_SEQUENCES),

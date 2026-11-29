@@ -246,3 +246,74 @@ inference_acceleration:
 - **Nội dung thực hiện** *(chỉ bắt đầu sau khi Bước 3 đạt 100% cổng nghiệm thu trên Kaggle)*:
   1. Trích xuất lõi suy luận `UnifiedInferenceBackend` + `ClothoidDepthVOEngine` + `ConfigurableHUDRenderer` thành gói Python gọn nhẹ dùng trực tiếp 3 tệp `.onnx` từ Bước 3 và `adas_config.yaml`.
   2. Xây dựng luồng `Zero-Queue-Lag Live Pipeline` 3 luồng + cơ chế cắt `Active Driving ROI Band` cho camera `16:9` + giao diện `PySide6` (gồm màn hình biên dịch `.engine` lần đầu, bảng cân chỉnh `FOE / Horizon / Hood` và bảng bật/tắt lớp hiển thị HUD).
+
+---
+
+## 7. Báo Cáo Chẩn Đoán Thực Nghiệm (`v5.2` → `v5.3` → `K0 Probe`) & Hiệu Chuẩn Kiến Trúc `v5.4`
+
+Trong quá trình triển khai thực nghiệm trên GPU NVIDIA Tesla T4 (`15 GB VRAM`, kiến trúc Turing `SM 7.5`, môi trường Kaggle `Python 3.13.16`, `PyTorch 2.11.0+cu130`, `cuDNN 9.27.0`, `ONNX 1.23.2`, `ONNX Runtime 1.32.0`, `TensorRT 11.5.0.63`), nhóm nghiên cứu đã ghi nhận đầy đủ nhật ký từ ba phiên chạy thực tế (`Pipeline_test_v5.2`, `Pipeline_test_v5.3` và phiên thăm dò chuyên biệt `kaggle_probe_k0.log`) để bóc tách nguyên nhân gốc và hiệu chuẩn chính xác tầng tăng tốc ở phiên bản `v5.4`.
+
+### 7.1. Đối Chiếu Thực Đo Giữa `Pipeline_test_v5.2` và `Pipeline_test_v5.3` (834 Khung Hình KITTI)
+
+| Chỉ Số Thực Đo | `Pipeline_test_v5.1` | `Pipeline_test_v5.2` | `Pipeline_test_v5.3` | Chẩn Đoán Kỹ Thuật Gốc Rễ Trên `v5.3` |
+| :--- | :---: | :---: | :---: | :--- |
+| **Hậu cần thực thi (`det / dep / lan`)** | `pytorch_fp16` | `pytorch_fp16` | `onnx_cuda` (cả 3 nhánh) | Cả 3 nhánh trượt khỏi TensorRT do `TensorRT 11.5` đã gỡ bỏ API kiểu yếu (`Builder.platform_has_fast_fp16` và `BuilderFlag.FP16`). |
+| **`det` Mean / P95 (`ms`)** | `11.65 / 12.62` | `10.73 / 11.83` | `169.81 / 176.42` | Cờ `cudnn_conv_algo_search = "DEFAULT"` trên nhánh cuDNN 9 Graph API của ORT `1.20+` (`conv.cc:439`) đẩy toàn bộ 103 lớp tích chập của YOLOv10s vào `Fallback mode`. |
+| **`byt` Mean (`ms`)** | `3.85` | `1.04` | `0.02` | `0.02 ms` trên `v5.3` là hệ quả của việc bộ phát hiện trả về `0` hộp giới hạn đầu vào. |
+| **`dep` Mean / P95 (`ms`)** | `24.41 / 26.32` | `24.30 / 26.15` | **`15.40 / 15.64`** | Kiến trúc ViT-S chủ yếu dùng phép nhân ma trận `MatMul` nên vẫn giảm độ trễ từ `24.30 ms` xuống `15.40 ms` trên `onnx_cuda`, chứng minh GPU thực thi bình thường. |
+| **`lan` Mean / P95 (`ms`)** | `12.07 / 14.43` | `13.13 / 15.10` | `22.26 / 24.38` | Các lớp tích chập của ResNet-18 bị rơi vào `Fallback mode` tương tự nhánh phát hiện, đồng thời tệp ONNX xuất ở kiểu `FP32` nặng `786.97 MB`. |
+| **`fus` Mean (`ms`)** | `5.44` | `5.77` | `6.42` | Ổn định quanh `5.4 – 6.4 ms`. |
+| **`total_ai` Mean / FPS** | `53.03 ms` (`18.8 FPS`) | `55.52 ms` (`18.0 FPS`) | `214.99 ms` (`4.65 FPS`) | Bị chi phối bởi độ trễ `169.81 ms` của các lớp `Conv` chạy chế độ dự phòng. |
+| **Số đối tượng bám vết / 834 khung** | `4,782` (`5.73/khung`) | `4,782` (`5.73/khung`) | **`0` (`0.00/khung`)** | Trong tệp `best.pt`, lớp `v10Detect` lưu thuộc tính nội bộ `_end2end = False`; gọi `export()` mặc định làm Ultralytics cắt bỏ nhánh `one2one` và xuất nhánh `one2many` kích thước `(1, 14, 8400)` thay vì `(1, 300, 6)`. |
+| **Sai lệch vạch làn so với `v5.2`** | — | Tham chiếu | `Mean = 0.063 px`, `P99 = 0.100 px` | So khớp trên `65,380` điểm vạch trong `raw_lanes_dict` xác nhận nhánh ONNX bảo toàn độ chính xác hình học của UFLDv2. |
+| **Peak VRAM ghi nhận (`MB`)** | `1,317.3` | `1,317.3` | `55.4` *(sai lệch)* | `torch.cuda.max_memory_allocated()` không thống kê vùng nhớ GPU do ONNX Runtime / TensorRT cấp phát riêng ngoài bộ cấp phát PyTorch. |
+
+### 7.2. Kết Quả Thăm Dò Thực Nghiệm Độc Lập `K0` Trên Tesla T4 (`kaggle_probe_k0.log`)
+
+Để xác thực định lượng từng phương án khắc phục trước khi tích hợp vào đường ống chính, kịch bản độc lập `/KLTN-ADAS/scripts/kaggle_probe_k0.py` đã được thực thi trực tiếp trên GPU Kaggle Tesla T4 với **6 khung hình KITTI thực tế** (`0000_000000`, `0000_000030`, `0000_000037` chứa người đi xe đạp trong làn kích hoạt `FCW CAUTION`, `0001_000100`, `0001_000242`, `0002_000030`):
+
+| Phân Hệ & Biến Thể Thử Nghiệm | Kích Thước `.onnx` | Hậu Cần Thực Thi | Độ Trễ Thực Đo (`Median / P95 ms`) | Chỉ Số Tương Đương Số Học Trên Khung KITTI Thật | Kết Luận Thiết Kế Cho `v5.4` |
+| :--- | :---: | :--- | :---: | :--- | :--- |
+| **`YOLOv10s` — PyTorch `v5.2` (`predict` FP32)** | — | PyTorch CUDA | `8.885 / 10.055` | Tham chiếu (`66` hộp / 6 khung; `5` VRU ở `0000_000030`) | Mốc đối chứng chất lượng phát hiện. |
+| **`YOLOv10s` — `one2one` (`640x640`, `[1,300,6]`)** | `13.95 MB` *(Mixed-FP16)* | **TensorRT 11.5 (`STRONGLY_TYPED`)** | **`3.832 / 4.603`** | `Recall@IoU0.5 = 95.5%`; bắt đúng xe đạp chính diện ở `0000_000030` (`conf = 0.8354`) | **Chốt làm cấu hình mặc định**: nhanh gấp `2.8 lần` `v5.2`, dùng chung cho cả ảnh KITTI và camera `16:9`. |
+| **`YOLOv10s` — `one2one` (`640x640`, `[1,300,6]`)** | `13.95 MB` *(Mixed-FP16)* | **ORT-CUDA (`HEURISTIC`)** | **`5.791 / 5.937`** | `Recall@IoU0.5 = 95.5%`; `0` cảnh báo `Fallback mode` | Hậu cần dự phòng ổn định trên máy không có TensorRT. |
+| **`YOLOv10s` — `one2one` (`224x640`, `[1,300,6]`)** | `13.90 MB` *(Mixed-FP16)* | **TensorRT 11.5 (`STRONGLY_TYPED`)** | **`2.634 / 2.649`** | `Recall@IoU0.5 = 97.0%`; bắt đủ `5` VRU ở `0000_000030` | Tùy chọn tối ưu chuyên biệt cho tỷ lệ khung hình dẹt `1242x375`. |
+| **`YOLOv10s` — `one2many + NMS` (`nms=True`)** | `13.97 MB` *(Mixed-FP16)* | TensorRT 11.5 / ORT-CUDA | Lỗi TRT `Code 8` / ORT `6.113 ms` | `Recall@IoU0.5 = 97.0%` trên ORT, nhưng sập `enqueueV3` trên TRT do nút NMS động | **Loại bỏ**: xác nhận tính đúng đắn của quy định không chèn NMS vào đồ thị ở Mục 3.1. |
+| **`DepthAnythingV2` — PyTorch `v5.2` (`AMP`)** | — | PyTorch CUDA | `22.083 / 23.287` | Tham chiếu cự ly mét | Mốc đối chứng độ sâu. |
+| **`DepthAnythingV2` — Mixed-FP16 (`154x518`)** | `48.32 MB` | **ORT-CUDA (`HEURISTIC`)** | **`6.970 / 7.057`** | **`MAE = 0.02058 m <= 0.04 m`**, `P99 = 0.14062 m <= 0.15 m`, `0 NaN` (**ĐẠT**) | **Chốt ưu tiên 1 trên CUDA có ORT**: nhanh gấp `3.48 lần` `v5.2`, khắc phục hoàn toàn lỗi cuDNN 9 tại kích thước `44x148`. |
+| **`DepthAnythingV2` — Mixed-FP16 (`154x518`)** | `48.32 MB` | TensorRT 11.5 (`STRONGLY_TYPED`) | `5.792 / 6.026` | `MAE = 0.20699 m > 0.04 m`, `P99 = 1.0625 m` (**KHÔNG ĐẠT**) | Bị Cổng Parity từ chối do TRT tích lũy phép cộng nhánh giải mã `RefineNet` ở `FP16`. |
+| **`DepthAnythingV2` — Chuẩn `FP32` (`154x518`)** | `94.36 MB` | **TensorRT 11.5 (`STRONGLY_TYPED`)** | **`11.147 / 11.199`** *(build `19s`)* | **`MAE = 0.02528 m <= 0.04 m`**, `P99 = 0.13533 m <= 0.15 m`, `0 NaN` (**ĐẠT**) | **Chốt ưu tiên cho môi trường thuần TensorRT (NVIDIA Jetson)**: đạt cả chuẩn độ trễ lẫn chuẩn sai số LiDAR. |
+| **`StandaloneUFLDv2` — PyTorch `v5.2` (`AMP`)** | — | PyTorch CUDA | `12.182 / 12.885` | Tham chiếu tọa độ vạch; ngốn **`1,824.9 MB` VRAM** do ép kiểu lớp `Linear(2048, 91224)` mỗi khung | Cần loại bỏ việc giữ trọng số `747 MB` ở `FP32`. |
+| **`StandaloneUFLDv2` — Direct Mixed-FP16 (`320x1600`)** | `393.51 MB` *(xuất `6.45s`)* | `trt.Builder` in-process vs **ORT-CUDA (`HEURISTIC`)** | Treo/OOM trên `trt.Builder` tại dòng `605` | Giảm `50%` kích thước tệp `.onnx` và cắt giảm `> 1.1 GB` VRAM; giữ `LayerNorm(4000)` ở `FP32` | **Chốt khóa bảo vệ `trt_max_gemm_out_dim = 32768`**: bỏ qua `trt.Builder` in-process cho mạng có ma trận `Gemm > 32K` chiều, định tuyến trực tiếp sang `ORT-CUDA (HEURISTIC)` / `DirectML` / `UFLDv2DirectMixedFP16Wrapper`. |
+
+### 7.3. Năm Quy Tắc Kỹ Thuật Bổ Sung Đã Tích Hợp Vào `v5.4`
+
+1. **Kích hoạt tường minh nhánh `one2one` và khẳng định cứng kích thước `[1, 300, 6]`**: Trước khi xuất `YOLOv10s`, ép tường minh `head.end2end = True` và `head._end2end = True`, sau đó kiểm tra siêu dữ liệu đồ thị ONNX và bộ giải mã `decode_yolov10_one2one_output` để kích hoạt `RuntimeError` tức thời nếu chiều đầu ra khác `[1, 300, 6]`.
+2. **Tương thích đồng thời TensorRT `8.x / 10.x` và TensorRT `11.x` (`STRONGLY_TYPED`) + Luồng CUDA riêng**: Chuyển đồ thị sang biểu diễn kiểu mạnh Mixed-FP16 (`keep_io_types = True`, giữ `LayerNormalization`, `Softmax`, `ReduceMean`, `Pow`, `Sqrt`, `Resize` ở `FP32`); sử dụng một đối tượng `trt.Logger` dùng chung và một `torch.cuda.Stream` riêng truyền vào `execute_async_v3()` để loại bỏ chi phí đồng bộ ngầm của luồng mặc định.
+3. **Cấu hình `cudnn_conv_algo_search = "HEURISTIC"` và khóa bảo vệ `trt_max_gemm_out_dim = 32768`**: Khắc phục triệt để hiện tượng `Fallback mode` trên ONNX Runtime `1.20+` và ngăn chặn lỗi tràn bộ nhớ C++ khi biên dịch lớp tuyến tính `91,224` chiều của `StandaloneUFLDv2`.
+4. **Hệ cổng kép (Real-Frame Parity Gate + Speed Gate) cho cả 3 phân hệ**: Kiểm chứng trực tiếp trên 5 khung hình KITTI thực tế đối với cả `Det` (`Recall@IoU0.5 >= 0.75`), `Depth` (`MAE <= 0.04 m`, `P99 <= 0.15 m`, `0 NaN`) và `Lane` (`mean |Δx| <= 1.5 px`), kết hợp đo trung vị thời gian suy luận để chỉ nhận hậu cần thực sự nhanh hơn nhánh tham chiếu.
+5. **Đo VRAM toàn tiến trình qua `torch.cuda.mem_get_info` và Cổng Fail-Fast nhận thức rỗng**: Ghi nhận trung thực tổng bộ nhớ GPU của cả PyTorch, TensorRT và ONNX Runtime; tự động dừng bằng `RuntimeError` nếu toàn bộ chuỗi đánh giá thực tế trả về `0` đối tượng bám vết.
+
+### 7.4. Kết Quả Nghiệm Thu Thực Nghiệm `Pipeline_test_v5.4` (834 Khung Hình Trên GPU Kaggle Tesla T4)
+
+Phiên chạy thực nghiệm đầy đủ 8 Cell trên GPU NVIDIA Tesla T4 (`CASE_4`, `DRY_RUN = False`, 100% phạm vi 834 khung hình KITTI Tracking Sequences `0000 / 0001 / 0002`, mã chạy `master_case_4_20261129T073527Z`) đã đạt ngân sách thời gian thực `<= 35.0 ms` với bộ 3 tệp `.onnx` di động đầy đủ:
+
+| Chỉ Tiêu Thực Đo (834 Khung KITTI) | `Pipeline_test_v5.1` | `Pipeline_test_v5.2` | `Pipeline_test_v5.3` | **`Pipeline_test_v5.4`** | Cổng Nghiệm Thu Bước 3 |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Hậu cần thực thi (`det / dep / lan`)** | `pytorch_fp16` | `pytorch_fp16` | `onnx_cuda` (3 nhánh) | **`tensorrt_fp16_mixed` / `onnx_cuda` / `pytorch_fp16`** *(tự chọn qua Speed Gate)* | Tự động chọn tối ưu |
+| **`det` Mean / P95 (`ms`)** | `11.65 / 12.62` | `10.73 / 11.83` | `169.81 / 176.42` | **`3.46 / 3.67`** *(max `6.62`)* | Đạt (`<= 5.8 ms`) |
+| **`byt` Mean / Max (`ms`)** | `3.85 / 217.56` | `1.04 / 2.39` | `0.02 / 0.11` | **`1.25 / 3.21`** | Đạt (`L2 <= 15.0 ms`) |
+| **`dep` Mean / P95 (`ms`)** | `24.41 / 26.32` | `24.30 / 26.15` | `15.40 / 15.64` | **`6.79 / 7.29`** *(max `12.23`)* | Đạt (`<= 13.0 ms`) |
+| **`ttc` Mean (`ms`)** | `0.83` | `0.88` | `0.02` | **`1.03`** | Ổn định |
+| **`lan` Mean / P95 (`ms`)** | `12.07 / 14.43` | `13.13 / 15.10` | `22.26 / 24.38` | **`8.74 / 10.39`** | Đạt (giảm `33.4%` so với `v5.2`) |
+| **`fus` Mean / P95 (`ms`)** | `5.44 / 8.05` | `5.77 / 8.41` | `6.42 / 8.84` | **`6.37 / 9.79`** *(1 gai đơn lẻ `249.2 ms` tại `0002_000056`)* | Ổn định (`99.9%` khung) |
+| **Tổng `total_ai` Mean / P95 (`ms`)** | `53.03 / 58.48` | `55.52 / 60.84` | `214.99 / 222.89` | **`27.24 / 32.92`** (`816/834 = 97.8%` khung `<= 35 ms`) | **Đạt `L1` (`<= 35.0 ms`)** |
+| **Tốc độ xử lý AI E2E (`FPS`)** | `18.80` | `18.01` | `4.65` | **`36.71 FPS`** *(Pha 1 wall `22.93s`)* | **Đạt (`>= 30 FPS`)** |
+| **Cổng Parity Độ sâu (`MAE / P99 / NaN`)** | — | — | `0.0000 m` *(trên `randn`)* | **`0.0217 m / 0.1406 m / 0`** *(trên 5 khung KITTI thật)* | **Đạt `P1`** |
+| **Cảnh báo `FCW CAUTION` (Seq `0000 / 0001 / 0002`)** | `24 / 0 / 0` | `24 / 0 / 0` | `0 / 0 / 0` | **`24 / 0 / 0`** (`5,040` lượt đối tượng = `6.04/khung`) | **Đạt `P2`** |
+| **Bộ 3 tệp `.onnx` di động (`exported_onnx/`)** | Chưa xuất | Chưa xuất | `910.4 MB` (`FP32`) | **`455.8 MB` (`13.95 + 48.32 + 393.51 MB` Mixed-FP16)** | **Đạt `P3`** |
+| **Peak VRAM (`MB`)** | `1,317.3` *(PyTorch)* | `1,317.3` *(PyTorch)* | `55.4` *(sai lệch)* | **`1,736.9`** *(toàn thiết bị qua `cudaMemGetInfo`, gồm TRT + ORT + PyTorch)* | Ghi nhận trung thực |
+
+*Ghi nhận kỹ thuật từ `Pipeline_test_v5.4`*:
+- Cổng tốc độ (`Speed Gate`) hoạt động đúng thiết kế trên nhánh `Lane`: mặc dù `ORT-CUDA (HEURISTIC)` đạt chuẩn độ chính xác (`mean_dx_px = 0.5148 px`), tốc độ đo được là `10.395 ms` so với `6.779 ms` của `UFLDv2DirectMixedFP16Wrapper` trên PyTorch, nên hệ thống tự động chọn `UFLDv2DirectMixedFP16Wrapper` khi chạy trên Kaggle trong khi vẫn bàn giao đầy đủ tệp `ufldv2_culane_r18_320x1600.onnx` (`393.51 MB`) cho ứng dụng Windows / Jetson.
+- Mức `Peak VRAM = 1,736.9 MB` (đo toàn thiết bị qua `cudaMemGetInfo`, vượt nhẹ mức tham chiếu `1,500 MB` của `L3` do phiên ORT thử nghiệm ở Lane Speed Gate chưa giải phóng trước khi thu mẫu và cộng thêm bộ nhớ ngữ cảnh CUDA của 3 runtime cùng lúc) hoàn toàn an toàn trên cả Tesla T4 (`15 GB`), PC RTX (`>= 6 GB`) lẫn Jetson Orin (`8–16 GB`).
