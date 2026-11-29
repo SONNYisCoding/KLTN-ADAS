@@ -1,0 +1,97 @@
+schema_version: "1.0.0"
+profile_name: "jetson_csi_720p_suv"
+
+camera_hardware:
+  img_w: 1280
+  img_h: 720
+  fps_nominal: 30.0
+  f_u_px: 790.0
+  f_v_px: 790.0
+  c_u_px: 640.0
+  c_v_px: 360.0
+  depth_focal_ref_px: 721.5377
+  dist_coeffs: [0.0, 0.0, 0.0, 0.0, 0.0]
+
+mounting_extrinsics:
+  h_cam_m: 1.68
+  x_cam_to_ego_m: 0.0
+  horizon_y_px: 340.0
+  sky_cutoff_y_px: 200
+  ground_horizon_cutoff_y_px: 378.0
+  hood_cutoff_y_px: 590
+  auto_calibrate_horizon: true
+  calibrated_foe_x_px: 640.0
+  calibration_confidence_pct: 80.0
+  lidar_alpha: 0.997823
+  lidar_beta: 0.059170
+
+vehicle_kinematics:
+  vehicle_width_m: 1.90
+  min_side_margin_m: 0.20
+  safe_clearance_m: 0.45
+  obs_surface_buffer_m: 0.25
+  standard_lane_width_m: 3.50
+  min_valid_lane_width_m: 2.20
+  max_valid_lane_width_m: 3.75
+  min_turn_radius_m: 6.2
+  max_accel_mps2: 6.0
+  max_dx18_rate_mps: 11.80
+
+safety_iso_thresholds:
+  fcw_ttc_caution_s: 2.70
+  fcw_ttc_critical_s: 1.60
+  fcw_closing_speed_mps: -0.50
+  ldw_offset_thresh_m: 0.70
+  ldw_persist_time_s: 0.40
+  vl2_persist_time_s: 0.30
+  stationary_confirm_time_s: 0.30
+  turn_entry_persist_time_s: 0.30
+  track_ttl_seconds: 3.00
+  obstacle_mask_max_z_m: 35.0
+  curb_elevation_thresh_m: 0.14
+  intersection_width_thresh_m: 12.0
+  lead_guide_min_z_m: 5.0
+  lead_guide_max_z_m: 45.0
+  profile_gpu_sync: false
+
+hud_display:
+  preset_mode: "DRIVER_MINIMAL"
+  layers:
+    show_physical_lane_1: false
+    show_physical_lane_2: false
+    show_virtual_lane_2: false
+    show_ego_corridor_fill: true
+    show_ego_corridor_borders: true
+    show_clothoid_centerline: true
+    bbox_mode: "IN_PATH_ONLY"
+    show_object_distance_ttc: true
+    show_in_lane_objects_dist: true
+    show_out_of_lane_objects_dist: false
+    show_right_target_stack: true
+    target_stack_max_rows: 8
+    target_stack_sort_mode: "PIN_LEAD_THEN_NEAR_TO_FAR"
+    target_stack_fadeout_s: 0.60
+    target_stack_swap_hysteresis_m: 0.50
+    show_top_telemetry_banner: false
+    show_kinematics_overlay: false
+    show_iso_warning_badges: true
+    show_calibration_guides: false
+    enable_audio_alerts: true
+
+inference_acceleration:
+  backend_priority: ["tensorrt", "onnx_cuda", "onnx_directml", "pytorch_fp16"]
+  precision_mode: "fp16_mixed"
+  trt_workspace_mb: 768
+  trt_max_gemm_out_dim: 32768
+  ort_conv_algo_search: "HEURISTIC"
+  onnx_export_dir: "exported_onnx"
+  engine_cache_dir: "engine_cache"
+  enable_single_upload_gpu: true
+  enable_cpu_gpu_overlap: true
+  use_standalone_bytetrack: true
+  warmup_iterations: 10
+  depth_top_crop_y_px: 160
+  strict_depth_parity_check: true
+  depth_parity_mae_thresh_m: 0.04
+  depth_parity_p99_thresh_m: 0.15
+  enable_speed_gate: true

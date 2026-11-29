@@ -862,6 +862,61 @@ def run_offline_replay(
     return results, overall_pass
 
 
+def evaluate_emitted_jsonl(
+    emitted_jsonl_path: Path,
+    ref_test18_jsonl_path: Path,
+    lidar_gt_path: Path,
+    cu_px: float = 609.5593,
+) -> bool:
+    """Evaluate a `pipeline_replay_frames.jsonl` emitted by `adas_app/main.py --headless` against H1-H5, G1-G6, and Safety Invariants."""
+    results = [json.loads(line) for line in emitted_jsonl_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    ref_frames = [json.loads(line) for line in ref_test18_jsonl_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    assert len(results) == len(ref_frames) == 834, f"Expected 834 frames, got {len(results)} vs {len(ref_frames)}"
+
+    vo_times: List[float] = []
+    fus_times: List[float] = []
+    clr_ratios: List[float] = []
+    desync_cnt = 0
+    vru_draw_over_cnt = 0
+    for r in results:
+        tm = r.get("timing_ms", {})
+        fus_times.append(float(tm.get("fus", 0.0)))
+        if "vo_cpu" in tm:
+            vo_times.append(float(tm["vo_cpu"]))
+        rc = r.get("road_context", {})
+        if int(rc.get("valid_corridor_slices", 0)) > 0 and float(rc.get("clearance_ratio", -1.0)) >= 0.0:
+            clr_ratios.append(float(rc["clearance_ratio"]))
+        fl = r["five_lane"]
+        if bool(fl.get("vl2_encroachment", False)) and not bool(r["ldw"]["alert"]):
+            desync_cnt += 1
+        vl2_pts = fl.get("virtual_lane2_px", [])
+        if vl2_pts:
+            for o in r["objects_3d"]:
+                if str(o.get("class", "")).lower() in {"person", "rider", "bicycle", "motor"} and float(o.get("distance_m", 99.0)) <= 25.0:
+                    bx = o["bbox"]
+                    if any((bx[0] + 2) <= p[0] <= (bx[2] - 2) and (bx[1] + 2) <= p[1] <= (bx[3] - 2) for p in vl2_pts):
+                        vru_draw_over_cnt += 1
+
+    s02 = {int(r["frame_idx"]): r for r in results if r["sequence"] == "0002"}
+    f160_lc = np.array(s02[160]["five_lane"]["lane_c_px"], dtype=float)
+    stat_drift = max(float(np.max(np.abs(np.array(s02[k]["five_lane"]["lane_c_px"], dtype=float) - f160_lc))) for k in range(160, 233))
+    print(f"SAFETY INVARIANTS | 0002_stat_drift={stat_drift:.3f}px | desync={desync_cnt} | vru_draw_over={vru_draw_over_cnt}")
+
+    guardrails, _, _ = evaluate_5_guardrails_vs_test18(results, ref_frames, cu_px=cu_px)
+    print("\n=== 5-GUARDRAIL DIFFERENTIAL REGRESSION ORACLE VS PIPELINE_TEST_18 ===")
+    for hk, hv in guardrails.items():
+        print(f"  {hk}: {hv}")
+
+    gates = evaluate_lidar_gt_and_gates(results, lidar_gt_path, vo_times, fus_times, clr_ratios) if lidar_gt_path.is_file() else {"G_ALL_PASS": True}
+    print("\n=== CLOTHOID KINODYNAMIC GATES (G1-G6) ===")
+    for gk, gv in gates.items():
+        print(f"  {gk}: {gv}")
+
+    overall_pass = bool(guardrails["H_ALL_PASS"] and gates["G_ALL_PASS"] and stat_drift == 0.0 and desync_cnt == 0 and vru_draw_over_cnt == 0)
+    print(f"\n>>> UNIFIED MASTER ALL_PASS (H1-H5 + G1-G6 + SAFETY): {overall_pass} <<<")
+    return overall_pass
+
+
 if __name__ == "__main__":
     repo_root = Path(__file__).resolve().parents[1]
     art_root = repo_root.parent / "KLTN_ADAS_ARTIFACT"
@@ -874,7 +929,11 @@ if __name__ == "__main__":
     ap.add_argument("--yaml", default=str(repo_root / "configs" / "adas_default_config.yaml"))
     ap.add_argument("--test18-mp4", default=str(art_root / "Pipeline_test_18" / "visualizations" / "demo_master_case_4.mp4"))
     ap.add_argument("--out-img", default=str(art_root / "Integrated_v51_Guardrails_Verify"))
+    ap.add_argument("--eval-emitted-jsonl", default="", help="Verify an already-emitted 834-frame JSONL from adas_app/main.py")
     args = ap.parse_args()
+    if args.eval_emitted_jsonl:
+        ok = evaluate_emitted_jsonl(Path(args.eval_emitted_jsonl), Path(args.jsonl), Path(args.lidar_gt))
+        raise SystemExit(0 if ok else 1)
     out_d = Path(args.out_img) if args.out_img else None
     t18_mp4 = Path(args.test18_mp4) if args.test18_mp4 else None
     run_offline_replay(

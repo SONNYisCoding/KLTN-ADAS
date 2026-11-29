@@ -42,38 +42,40 @@
 
 ## 2. Cấu Trúc Cây Thư Mục Chuẩn Của Ứng Dụng (`Directory Structure`)
 
-Toàn bộ mã nguồn ứng dụng được đặt gọn trong gói `/KLTN-ADAS/adas_app/`, liên kết trực tiếp với `/KLTN-ADAS/configs/` và các mô-đun nền tảng hiện có:
+Toàn bộ mã nguồn, cấu hình, mô hình và dữ liệu chạy ứng dụng được đóng gói **tự chủ 100% (self-contained project root)** trong thư mục `/KLTN-ADAS/adas_app/`, hoàn toàn độc lập với phần nghiên cứu và thực nghiệm trên Notebook Kaggle. Khi chuyển sang máy Windows RTX hoặc NVIDIA Jetson Orin Nano, chỉ cần sao chép duy nhất thư mục `/KLTN-ADAS/adas_app/`. Các script nghiên cứu trong `/KLTN-ADAS/scripts/` gọi lại lõi toán học qua 2 cầu nối siêu mỏng (`clothoid_depth_vo.py`, `adas_config_hud.py`) để bảo toàn tuyệt đối **Bất biến 1 (Zero Code Duplication)**:
 
 ```text
 /KLTN-ADAS/
-├── configs/
-│   ├── adas_default_config.yaml              # Cấu hình mặc định chuẩn 6 khối (KITTI P2)
-│   └── profiles/                             # Hồ sơ cấu hình mẫu cho từng loại xe / camera
-│       ├── kitti_p2_calibrated.yaml          # Chuẩn đối chứng học thuật 1242x375 @ 10Hz
-│       ├── usb_dashcam_1080p_sedan.yaml      # Camera USB 1920x1080 (h_cam=1.28m, hood_y=880)
-│       └── jetson_csi_720p_suv.yaml          # Camera CSI Jetson 1280x720 (h_cam=1.68m, hood_y=590)
+├── scripts/                                  # Script nghiên cứu & đối chứng học thuật (Notebook / Offline)
+│   ├── clothoid_depth_vo.py                  # Cầu nối siêu mỏng (re-export shim) -> adas_app.core.clothoid_depth_vo
+│   ├── adas_config_hud.py                    # Cầu nối siêu mỏng (re-export shim) -> adas_app.core.adas_config_hud
+│   └── offline_replay_benchmark.py           # Bộ kiểm chuẩn đối chiếu 834 khung KITTI
 │
-├── models/
-│   ├── exported_onnx/                        # Bộ 3 tệp .onnx chuẩn hóa (Opset 17, di động đa nền tảng)
-│   │   ├── yolov10s_bdd10.onnx
-│   │   ├── depth_anything_v2_vits.onnx
-│   │   ├── ufldv2_culane_r18.onnx
-│   │   └── SHA256SUMS.txt
-│   └── engine_cache/                         # Thư mục tự sinh tệp .engine đặc thù theo GPU máy đích (gitignored)
-│
-├── recordings/                               # Thư mục lưu phiên hộp đen khi bật nút REC (gitignored)
-│
-├── scripts/
-│   ├── clothoid_depth_vo.py                  # Động cơ Clothoid 3 tầng v5.1 (dùng chung)
-│   ├── adas_config_hud.py                    # Quản lý YAML, OnlineCameraCalibrator & ConfigurableHUDRenderer
-│   └── offline_replay_benchmark.py           # Bộ kiểm chuẩn đối chiếu 834 khung
-│
-└── adas_app/                                 # GÓI ỨNG DỤNG ĐA NỀN TẢNG CHÍNH
-    ├── __init__.py
+└── adas_app/                                 # THƯ MỤC GỐC DỰ ÁN ỨNG DỤNG TỰ CHỦ 100% (WINDOWS & JETSON)
+    ├── .gitignore                            # Bỏ qua *.onnx, *.engine, recordings/*, __pycache__/
+    ├── __init__.py                           # APP_ROOT, CONFIGS_DIR, MODELS_DIR, RECORDINGS_DIR (không phụ thuộc ../scripts)
     ├── main.py                               # Điểm vào chính (hỗ trợ cả GUI mode & --headless CLI mode)
     │
-    ├── core/                                 # Tầng dữ liệu, cấu hình nóng & lõi hợp nhất
+    ├── configs/                              # Cấu hình ứng dụng nội bộ (tự chủ hoàn toàn)
+    │   ├── adas_default_config.yaml          # Cấu hình mặc định chuẩn 6 khối (KITTI P2)
+    │   └── profiles/                         # Hồ sơ cấu hình mẫu cho từng loại xe / camera
+    │       ├── kitti_p2_calibrated.yaml      # Chuẩn đối chứng học thuật 1242x375 @ 10Hz
+    │       ├── usb_dashcam_1080p_sedan.yaml  # Camera USB 1920x1080 (h_cam=1.28m, hood_y=880)
+    │       └── jetson_csi_720p_suv.yaml      # Camera CSI Jetson 1280x720 (h_cam=1.68m, hood_y=590)
+    │
+    ├── models/                               # Trọng số & bộ nhớ đệm biên dịch theo GPU đích
+    │   ├── exported_onnx/                    # Bộ 3 tệp .onnx Mixed-FP16 di động từ v5.4 (gitignored, giữ .gitkeep)
+    │   │   ├── yolov10s_custom_640.onnx
+    │   │   ├── depth_anything_v2_vits_154x518.onnx
+    │   │   └── ufldv2_culane_r18_320x1600.onnx
+    │   └── engine_cache/                     # Thư mục tự sinh tệp .engine đặc thù theo GPU máy đích (gitignored)
+    │
+    ├── recordings/                           # Thư mục lưu phiên hộp đen khi bật nút REC (gitignored)
+    │
+    ├── core/                                 # Tầng dữ liệu, cấu hình nóng & lõi toán học bản gốc (Single Source of Truth)
     │   ├── __init__.py
+    │   ├── clothoid_depth_vo.py              # Động cơ Clothoid 3 tầng v5.1 (bản gốc duy nhất)
+    │   ├── adas_config_hud.py                # Quản lý YAML, OnlineCameraCalibrator & ConfigurableHUDRenderer (bản gốc duy nhất)
     │   ├── contracts.py                      # Dataclasses: SourceConfig, RawFramePacket, FramePerceptionResult...
     │   ├── config_manager.py                 # Quản lý đọc/ghi YAML 6 khối, Snapshot nguyên tử & Debounce save
     │   ├── latest_frame_slot.py              # Bộ đệm nguyên tử 1 khe (Drop-Oldest) không nghẽn luồng
@@ -115,6 +117,7 @@ Toàn bộ mã nguồn ứng dụng được đặt gọn trong gói `/KLTN-ADAS
     │   └── sounds/                           # Chứa fcw_critical.wav, fcw_caution.wav, ldw_beep.wav (tự tạo nếu thiếu)
     │
     ├── deploy/                               # Kịch bản đóng gói & triển khai thực tế
+    │   ├── setup_windows.ps1                 # Tự nhận diện GPU Windows (RTX vs GTX/iGPU) & cài đặt hậu cần tối ưu
     │   ├── requirements_win_nvidia.txt
     │   ├── requirements_win_igpu.txt
     │   ├── requirements_jetson.txt

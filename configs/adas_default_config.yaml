@@ -78,6 +78,13 @@ hud_display:
     show_clothoid_centerline: true
     bbox_mode: "ALL_OBJECTS"        # OFF | IN_PATH_ONLY | ALL_OBJECTS
     show_object_distance_ttc: true
+    show_in_lane_objects_dist: true
+    show_out_of_lane_objects_dist: true
+    show_right_target_stack: true
+    target_stack_max_rows: 8
+    target_stack_sort_mode: "PIN_LEAD_THEN_NEAR_TO_FAR"  # PIN_LEAD_THEN_NEAR_TO_FAR | NEAR_TO_FAR | FAR_TO_NEAR
+    target_stack_fadeout_s: 0.60
+    target_stack_swap_hysteresis_m: 0.50
     show_top_telemetry_banner: true
     show_kinematics_overlay: true
     show_iso_warning_badges: true

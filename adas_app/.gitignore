@@ -1,0 +1,21 @@
+# Bytecode & test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Local virtual environments
+.venv/
+venv/
+
+# Large model weights, compiled TensorRT engines & live recordings (keep .gitkeep)
+models/exported_onnx/*.onnx
+models/exported_onnx/*.onnx.data
+models/exported_onnx/SHA256SUMS.txt
+models/engine_cache/*.engine
+models/engine_cache/*.plan
+models/engine_cache/*.cache
+recordings/*
+!recordings/.gitkeep
+assets/sounds/*.wav
+!assets/sounds/.gitkeep
