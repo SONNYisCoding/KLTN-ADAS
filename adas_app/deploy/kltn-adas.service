@@ -1,0 +1,42 @@
+# ==============================================================================
+# KLTN-ADAS — Systemd Auto-Start Service for NVIDIA Jetson Orin Nano
+# ==============================================================================
+# Installation on Jetson (`/opt/kltn-adas/adas_app`):
+#   sudo cp /opt/kltn-adas/adas_app/deploy/kltn-adas.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now kltn-adas.service
+#
+# Note: Adjust `User=`, `WorkingDirectory=`, and `ExecStart=` if deployed under
+# `/home/jetson/KLTN-ADAS/adas_app` instead of `/opt/kltn-adas/adas_app`.
+
+[Unit]
+Description=KLTN-ADAS Real-Time Only-Vision Collision & Lane Warning System
+After=network-online.target graphical.target nvargus-daemon.service
+Wants=network-online.target nvargus-daemon.service
+
+[Service]
+Type=simple
+User=jetson
+Group=video
+WorkingDirectory=/opt/kltn-adas
+Environment="PYTHONPATH=/opt/kltn-adas"
+Environment="DISPLAY=:0"
+Environment="QT_QPA_PLATFORM=xcb"
+Environment="PYTHONUNBUFFERED=1"
+
+# Lock Jetson Orin Nano power profile & clocks (if sudoers NOPASSWD configured; "-" ignores non-fatal exit)
+ExecStartPre=-/opt/kltn-adas/adas_app/deploy/jetson_max_perf.sh --non-interactive
+
+# Default: Launch In-Vehicle Fullscreen Cockpit on 7-inch touch display with Jetson CSI SUV profile.
+# For headless MJPEG telemetry over Wi-Fi/LAN instead of HDMI display, replace ExecStart with:
+# ExecStart=/opt/kltn-adas/adas_app/.venv/bin/python3 -m adas_app.main --headless --config /opt/kltn-adas/adas_app/configs/profiles/jetson_csi_720p_suv.yaml --source 0 --mjpeg-host 0.0.0.0 --mjpeg-port 8080
+ExecStart=/opt/kltn-adas/adas_app/.venv/bin/python3 -m adas_app.main --cockpit --config /opt/kltn-adas/adas_app/configs/profiles/jetson_csi_720p_suv.yaml
+
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=graphical.target

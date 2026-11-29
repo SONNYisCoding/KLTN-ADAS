@@ -1,0 +1,16 @@
+# KLTN-ADAS — Windows 10/11 (x64) Dependencies for NVIDIA RTX GPUs (SM >= 7.5)
+# Target hardware: NVIDIA RTX 20 / 30 / 40 / 50 series (CUDA / TensorRT Execution Providers)
+# Note: Do NOT install both `onnxruntime-gpu` and `onnxruntime-directml` in the same venv.
+
+PySide6>=6.6.0
+numpy>=1.26.0
+opencv-python>=4.9.0
+PyYAML>=6.0.1
+lapx>=0.5.9
+onnx>=1.16.0
+onnxruntime-gpu>=1.19.0
+nvidia-ml-py>=12.535.0
+pytest>=8.0.0
+
+# Optional native TensorRT Python runtime (uncomment if CUDA 12.x is installed on host):
+# tensorrt>=10.0.0

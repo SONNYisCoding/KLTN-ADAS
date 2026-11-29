@@ -400,8 +400,23 @@ class ConfigurableHUDRenderer:
     """
 
     def __init__(self, hud_cfg: Optional[Dict[str, Any]] = None, ext_cfg: Optional[Dict[str, Any]] = None):
+        from adas_app.ui.target_stack_tracker import TargetStackTracker
+
         self.hud_cfg = copy.deepcopy(hud_cfg or DEFAULT_ADAS_YAML["hud_display"])
         self.ext_cfg = copy.deepcopy(ext_cfg or DEFAULT_ADAS_YAML["mounting_extrinsics"])
+        self.target_stack = TargetStackTracker()
+        self.last_stack_cards: List[Any] = []
+        self.last_render_ms: float = 0.0
+
+    def reset_state(self) -> None:
+        self.target_stack.reset()
+        self.last_stack_cards = []
+
+    def update_configs(self, hud_cfg: Optional[Dict[str, Any]] = None, ext_cfg: Optional[Dict[str, Any]] = None) -> None:
+        if hud_cfg is not None:
+            self.hud_cfg = copy.deepcopy(hud_cfg)
+        if ext_cfg is not None:
+            self.ext_cfg = copy.deepcopy(ext_cfg)
 
     def set_preset(self, preset_mode: str) -> None:
         mode = str(preset_mode).upper()
@@ -419,7 +434,15 @@ class ConfigurableHUDRenderer:
             return HUD_PRESET_TABLE[mode]
         return _deep_merge(HUD_PRESET_TABLE["ENGINEERING_FULL"], self.hud_cfg.get("layers", {}))
 
-    def render(self, frame_bgr: np.ndarray, rec: Dict[str, Any], active_case: str = "CASE_4") -> np.ndarray:
+    def render(
+        self,
+        frame_bgr: np.ndarray,
+        rec: Dict[str, Any],
+        active_case: str = "CASE_4",
+        camera_reconnecting: bool = False,
+    ) -> np.ndarray:
+        from adas_app.ui.target_stack_tracker import classify_object_iso_style
+
         t_ui0 = time.perf_counter()
         canvas = frame_bgr.copy()
         h, w = canvas.shape[:2]
@@ -468,39 +491,48 @@ class ConfigurableHUDRenderer:
                 p2 = (int(round(lc_pts[k_c + 1][0])), int(round(lc_pts[k_c + 1][1])))
                 cv2.line(canvas, p1, p2, (255, 255, 255), 1, cv2.LINE_AA)
 
-        # 3. 3D Object Bounding Boxes (Pass 3A: boxes first, Pass 3B: text pills on top so box lines never cut text)
+        # 3. 3D Object Bounding Boxes & Synchronized ISO Full-Card Pills (Section 5.4.1 & 5.4.2)
         bbox_mode = str(layers.get("bbox_mode", "ALL_OBJECTS")).upper()
         show_dist_ttc = bool(layers.get("show_object_distance_ttc", True))
-        if bbox_mode != "OFF":
-            label_queue: List[Tuple[int, int, str, Tuple[int, int, int]]] = []
+        show_in_lane = bool(layers.get("show_in_lane_objects_dist", True))
+        show_out_lane = bool(layers.get("show_out_of_lane_objects_dist", True))
+        if bbox_mode != "OFF" and (show_in_lane or show_out_lane):
+            label_queue: List[Tuple[int, int, str, Tuple[int, int, int], Tuple[int, int, int], float]] = []
             for obj in rec.get("objects_3d", []):
                 in_ego = bool(obj.get("in_ego_lane", False))
-                if bbox_mode == "IN_PATH_ONLY" and not in_ego:
+                if in_ego and not show_in_lane:
+                    continue
+                if (not in_ego) and (not show_out_lane or bbox_mode == "IN_PATH_ONLY"):
                     continue
                 x1, y1, x2, y2 = [int(v) for v in obj["bbox"]]
-                r_lvl = obj.get("risk_level", "SAFE")
-                if in_ego and r_lvl == "CRITICAL_BRAKE":
-                    color = (0, 0, 255)
-                elif in_ego and r_lvl == "CAUTION":
-                    color = (0, 165, 255)
-                elif in_ego:
-                    color = (0, 255, 255)
-                else:
-                    color = (180, 180, 180)
-                cv2.rectangle(canvas, (x1, y1), (x2, y2), color, 2 if in_ego else 1)
+                r_lvl = str(obj.get("risk_level", "SAFE"))
+                dist_m = float(obj.get("distance_m", 99.0))
+                _, _, bg_bgr, _, fg_bgr, pill_alpha = classify_object_iso_style(in_ego, r_lvl, dist_m)
+                thickness = 3 if (in_ego and r_lvl == "CRITICAL_BRAKE") else (2 if in_ego else 1)
+                cv2.rectangle(canvas, (x1, y1), (x2, y2), bg_bgr, thickness)
                 if show_dist_ttc:
                     if in_ego:
                         ttc_str = f" TTC:{obj['ttc_s']:.1f}s" if obj.get("ttc_s") is not None else ""
-                        lbl = f"ID:{obj['track_id']} {obj.get('class', 'obj')} {obj['distance_m']:.1f}m{ttc_str} [EGO]"
+                        lbl = f"ID:{obj['track_id']} {obj.get('class', 'obj')} {dist_m:.1f}m{ttc_str} [EGO]"
                     else:
-                        lbl = f"ID:{obj['track_id']} {obj['distance_m']:.1f}m"
-                    label_queue.append((x1, y1, lbl, color))
+                        lbl = f"OUT #{obj['track_id']} {dist_m:.1f}m"
+                    label_queue.append((x1, y1, lbl, bg_bgr, fg_bgr, pill_alpha))
             min_lbl_y = 62 if layers.get("show_top_telemetry_banner", True) else 22
-            for x1, y1, lbl, color in label_queue:
-                (tw, th), _ = cv2.getTextSize(lbl, cv2.FONT_HERSHEY_SIMPLEX, 0.42, 1)
+            for x1, y1, lbl, bg_bgr, fg_bgr, pill_alpha in label_queue:
+                (tw, th), _ = cv2.getTextSize(lbl, cv2.FONT_HERSHEY_SIMPLEX, 0.41, 1)
                 ty = max(min_lbl_y, y1 - 4)
-                cv2.rectangle(canvas, (x1, ty - th - 4), (min(w - 1, x1 + tw + 4), ty + 2), (18, 22, 30), -1)
-                cv2.putText(canvas, lbl, (x1 + 2, ty - 2), cv2.FONT_HERSHEY_SIMPLEX, 0.42, color, 1, cv2.LINE_AA)
+                px0 = max(0, x1)
+                py0 = max(0, ty - th - 5)
+                px1 = min(w - 1, x1 + tw + 6)
+                py1 = min(h - 1, ty + 2)
+                if px1 > px0 and py1 > py0:
+                    if pill_alpha < 0.96:
+                        sub = canvas[py0:py1, px0:px1]
+                        rect_fill = np.full_like(sub, bg_bgr)
+                        cv2.addWeighted(rect_fill, pill_alpha, sub, 1.0 - pill_alpha, 0, sub)
+                    else:
+                        cv2.rectangle(canvas, (px0, py0), (px1, py1), bg_bgr, -1)
+                cv2.putText(canvas, lbl, (px0 + 3, ty - 2), cv2.FONT_HERSHEY_SIMPLEX, 0.41, fg_bgr, 1, cv2.LINE_AA)
 
         # 4. Calibration Overlay Guides (Horizon FOE line + Hood cutoff line)
         if layers.get("show_calibration_guides", False):
@@ -549,20 +581,68 @@ class ConfigurableHUDRenderer:
             pill = f"v:{v_kmh:4.0f} km/h | Lead:{lead_txt} (TTC:{ttc_txt}) | R:{r_m:.0f}m {ph_str} | Off:{float(ldw.get('lateral_offset_meters', 0.0)):+.2f}m"
             cv2.putText(canvas, pill, (18, 27), cv2.FONT_HERSHEY_SIMPLEX, 0.46, (220, 245, 255), 1, cv2.LINE_AA)
 
-        # 6. ISO 15623 (FCW) & ISO 17361 (LDW) Warning Badge
+        # 6. Row 1 ISO Warning Badge + Rows 2..8 Live Target Distance Stack (Section 5.3 & 5.4)
+        by0 = 56 if layers.get("show_top_telemetry_banner", True) else 8
+        card_w = min(335, max(240, int(w * 0.27)))
+        rx0 = max(8, w - card_w - 10)
+        rx1 = w - 10
+        cur_y = by0
+
         if layers.get("show_iso_warning_badges", True):
             is_driver_min = str(self.hud_cfg.get("preset_mode", "")).upper() == "DRIVER_MINIMAL"
             has_any_alert = bool(fcw.get("alert", False) or ldw.get("alert", False) or fcw.get("risk_level") == "CRITICAL_BRAKE")
             if (not is_driver_min) or has_any_alert:
                 badge_color = (
-                    (0, 0, 220) if fcw.get("risk_level") == "CRITICAL_BRAKE"
-                    else ((0, 140, 255) if has_any_alert else (0, 150, 60))
+                    (38, 38, 220) if fcw.get("risk_level") == "CRITICAL_BRAKE"
+                    else ((6, 119, 217) if has_any_alert else (61, 128, 21))
                 )
-                ctx_tag = " | INTERSECTION" if rctx.get("is_intersection_open") else (" | NARROW" if rctx.get("is_narrow_street") else "")
+                ctx_tag = " | INTER" if rctx.get("is_intersection_open") else (" | NARROW" if rctx.get("is_narrow_street") else "")
                 vl2_tag = " | VL2" if (layers.get("show_virtual_lane_2", True) and len(fl.get("virtual_lane2_px", [])) >= 2) else ""
                 badge_text = f"FCW:{fcw.get('risk_level', 'SAFE')} | LDW:{ldw.get('status', 'SAFE')}{ctx_tag}{vl2_tag}"
-                by0 = 56 if layers.get("show_top_telemetry_banner", True) else 8
-                cv2.rectangle(canvas, (w - 490, by0), (w - 10, by0 + 30), badge_color, -1)
-                cv2.putText(canvas, badge_text, (w - 480, by0 + 20), cv2.FONT_HERSHEY_SIMPLEX, 0.47, (255, 255, 255), 1, cv2.LINE_AA)
+                bx0 = min(rx0, max(8, w - 490))
+                cv2.rectangle(canvas, (bx0, cur_y), (rx1, cur_y + 28), badge_color, -1)
+                cv2.putText(canvas, badge_text, (bx0 + 8, cur_y + 19), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (255, 255, 255), 1, cv2.LINE_AA)
+                cur_y += 32
 
+        ts_val = float(rec.get("timestamp_s", time.perf_counter()))
+        stack_cards = self.target_stack.update(rec.get("objects_3d", []), timestamp_s=ts_val, layers_cfg=layers)
+        self.last_stack_cards = stack_cards
+        row_h = 24
+        for card in stack_cards:
+            if cur_y + row_h > h - 8:
+                break
+            sub = canvas[cur_y : cur_y + row_h, rx0:rx1]
+            if sub.size == 0:
+                break
+            alpha = max(0.05, min(1.0, float(card.alpha)))
+            overlay_card = sub.copy()
+            overlay_card[:, :] = card.bg_bgr
+            tx = rx0 + 8
+            if card.is_overflow_summary:
+                (tw_o, _), _ = cv2.getTextSize(card.text_ascii, cv2.FONT_HERSHEY_SIMPLEX, 0.40, 1)
+                tx = max(rx0 + 6, rx0 + ((rx1 - rx0) - tw_o) // 2)
+            cv2.putText(
+                overlay_card,
+                card.text_ascii,
+                (tx - rx0, 16),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.41 if not card.is_overflow_summary else 0.39,
+                card.fg_bgr,
+                1,
+                cv2.LINE_AA,
+            )
+            cv2.addWeighted(overlay_card, alpha, sub, 1.0 - alpha, 0, sub)
+            cur_y += row_h + 3
+
+        # 7. Camera Reconnecting Amber Banner (Section 3.2)
+        if camera_reconnecting:
+            cy = h // 2 - 22
+            sub_b = canvas[max(0, cy) : min(h, cy + 44), :]
+            amber = np.full_like(sub_b, (6, 119, 217))
+            cv2.addWeighted(amber, 0.88, sub_b, 0.12, 0, sub_b)
+            msg = "CAMERA SIGNAL LOST - RECONNECTING..."
+            (mw, _), _ = cv2.getTextSize(msg, cv2.FONT_HERSHEY_SIMPLEX, 0.72, 2)
+            cv2.putText(canvas, msg, (max(12, (w - mw) // 2), cy + 30), cv2.FONT_HERSHEY_SIMPLEX, 0.72, (255, 255, 255), 2, cv2.LINE_AA)
+
+        self.last_render_ms = round((time.perf_counter() - t_ui0) * 1000.0, 3)
         return canvas

@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+import adas_app
 from adas_app.core.adas_config_hud import (
     DEFAULT_ADAS_YAML,
     HUD_PRESET_TABLE,

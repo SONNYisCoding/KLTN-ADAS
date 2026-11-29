@@ -1,0 +1,16 @@
+# KLTN-ADAS — NVIDIA Jetson Orin Nano Dependencies (JetPack 5.x / 6.x — Linux aarch64)
+# CRITICAL HARDWARE ACCELERATION INVARIANT:
+#   1. ALWAYS create the virtual environment with `--system-site-packages`:
+#        python3 -m venv .venv --system-site-packages
+#      so `tensorrt`, `cv2` (built with GStreamer + NVMM CSI zero-copy), and CUDA libraries
+#      from NVIDIA JetPack are inherited directly.
+#   2. NEVER install `opencv-python` or `opencv-contrib-python` from PyPI on Jetson aarch64,
+#      because PyPI wheels lack GStreamer & NVMM hardware decoding and overwrite system `cv2`!
+
+PyYAML>=6.0.1
+lapx>=0.5.9
+pytest>=8.0.0
+
+# Note on Qt6 GUI on Jetson Ubuntu 22.04 (JetPack 6):
+# Prefer system apt packages (`sudo apt-get install -y python3-pyside6.qtwidgets python3-pyside6.qtgui python3-pyside6.qtcore`)
+# or run in zero-overhead headless MJPEG mode (`python3 -m adas_app.main --headless --mjpeg-port 8080`).
