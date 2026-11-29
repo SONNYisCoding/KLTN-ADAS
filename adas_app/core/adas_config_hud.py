@@ -81,6 +81,7 @@ DEFAULT_ADAS_YAML: Dict[str, Any] = {
         "profile_gpu_sync": True,
     },
     "hud_display": {
+        "language": "en",
         "preset_mode": "ENGINEERING_FULL",
         "layers": {
             "show_physical_lane_1": True,
@@ -507,9 +508,10 @@ class ConfigurableHUDRenderer:
                 x1, y1, x2, y2 = [int(v) for v in obj["bbox"]]
                 r_lvl = str(obj.get("risk_level", "SAFE"))
                 dist_m = float(obj.get("distance_m", 99.0))
-                _, _, bg_bgr, _, fg_bgr, pill_alpha = classify_object_iso_style(in_ego, r_lvl, dist_m)
+                s_key, _, bg_bgr, _, fg_bgr, pill_alpha = classify_object_iso_style(in_ego, r_lvl, dist_m)
+                box_bgr = (128, 222, 74) if s_key == "OUT_MID_FAR" else bg_bgr
                 thickness = 3 if (in_ego and r_lvl == "CRITICAL_BRAKE") else (2 if in_ego else 1)
-                cv2.rectangle(canvas, (x1, y1), (x2, y2), bg_bgr, thickness)
+                cv2.rectangle(canvas, (x1, y1), (x2, y2), box_bgr, thickness)
                 if show_dist_ttc:
                     if in_ego:
                         ttc_str = f" TTC:{obj['ttc_s']:.1f}s" if obj.get("ttc_s") is not None else ""
@@ -517,22 +519,24 @@ class ConfigurableHUDRenderer:
                     else:
                         lbl = f"OUT #{obj['track_id']} {dist_m:.1f}m"
                     label_queue.append((x1, y1, lbl, bg_bgr, fg_bgr, pill_alpha))
-            min_lbl_y = 62 if layers.get("show_top_telemetry_banner", True) else 22
+            min_lbl_y = 64 if layers.get("show_top_telemetry_banner", True) else 24
             for x1, y1, lbl, bg_bgr, fg_bgr, pill_alpha in label_queue:
-                (tw, th), _ = cv2.getTextSize(lbl, cv2.FONT_HERSHEY_SIMPLEX, 0.41, 1)
+                (tw, th), _ = cv2.getTextSize(lbl, cv2.FONT_HERSHEY_SIMPLEX, 0.44, 1)
                 ty = max(min_lbl_y, y1 - 4)
                 px0 = max(0, x1)
-                py0 = max(0, ty - th - 5)
-                px1 = min(w - 1, x1 + tw + 6)
-                py1 = min(h - 1, ty + 2)
+                py0 = max(0, ty - th - 6)
+                px1 = min(w - 1, x1 + tw + 8)
+                py1 = min(h - 1, ty + 3)
                 if px1 > px0 and py1 > py0:
-                    if pill_alpha < 0.96:
+                    # Pure borderless fill (alpha = 0.90 for dark [OUT] pills, >= 0.92 for ISO pills)
+                    if pill_alpha < 0.98:
                         sub = canvas[py0:py1, px0:px1]
                         rect_fill = np.full_like(sub, bg_bgr)
                         cv2.addWeighted(rect_fill, pill_alpha, sub, 1.0 - pill_alpha, 0, sub)
                     else:
                         cv2.rectangle(canvas, (px0, py0), (px1, py1), bg_bgr, -1)
-                cv2.putText(canvas, lbl, (px0 + 3, ty - 2), cv2.FONT_HERSHEY_SIMPLEX, 0.41, fg_bgr, 1, cv2.LINE_AA)
+                cv2.putText(canvas, lbl, (px0 + 5, ty - 1), cv2.FONT_HERSHEY_SIMPLEX, 0.44, (10, 14, 20), 2, cv2.LINE_AA)
+                cv2.putText(canvas, lbl, (px0 + 4, ty - 2), cv2.FONT_HERSHEY_SIMPLEX, 0.44, fg_bgr, 1, cv2.LINE_AA)
 
         # 4. Calibration Overlay Guides (Horizon FOE line + Hood cutoff line)
         if layers.get("show_calibration_guides", False):
@@ -581,11 +585,17 @@ class ConfigurableHUDRenderer:
             pill = f"v:{v_kmh:4.0f} km/h | Lead:{lead_txt} (TTC:{ttc_txt}) | R:{r_m:.0f}m {ph_str} | Off:{float(ldw.get('lateral_offset_meters', 0.0)):+.2f}m"
             cv2.putText(canvas, pill, (18, 27), cv2.FONT_HERSHEY_SIMPLEX, 0.46, (220, 245, 255), 1, cv2.LINE_AA)
 
-        # 6. Row 1 ISO Warning Badge + Rows 2..8 Live Target Distance Stack (Section 5.3 & 5.4)
+        # 6. Unified Right-Side Column: Row 1 [FCW | LDW] + Rows 2..8 Target Distance Stack
+        # All cards share identical width (rx0..rx1), height (28 px), vertical gap (3 px), and font scale (0.45).
         by0 = 56 if layers.get("show_top_telemetry_banner", True) else 8
-        card_w = min(335, max(240, int(w * 0.27)))
+        card_w = min(372, max(290, int(round(w * 0.295))))
         rx0 = max(8, w - card_w - 10)
         rx1 = w - 10
+        card_h = 28
+        card_gap = 3
+        card_font_scale = 0.45
+        card_text_y = 19
+        card_pad_x = 9
         cur_y = by0
 
         if layers.get("show_iso_warning_badges", True):
@@ -598,41 +608,81 @@ class ConfigurableHUDRenderer:
                 )
                 ctx_tag = " | INTER" if rctx.get("is_intersection_open") else (" | NARROW" if rctx.get("is_narrow_street") else "")
                 vl2_tag = " | VL2" if (layers.get("show_virtual_lane_2", True) and len(fl.get("virtual_lane2_px", [])) >= 2) else ""
-                badge_text = f"FCW:{fcw.get('risk_level', 'SAFE')} | LDW:{ldw.get('status', 'SAFE')}{ctx_tag}{vl2_tag}"
-                bx0 = min(rx0, max(8, w - 490))
-                cv2.rectangle(canvas, (bx0, cur_y), (rx1, cur_y + 28), badge_color, -1)
-                cv2.putText(canvas, badge_text, (bx0 + 8, cur_y + 19), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (255, 255, 255), 1, cv2.LINE_AA)
-                cur_y += 32
+                fcw_lbl = str(fcw.get("risk_level", "SAFE"))
+                ldw_lbl = str(ldw.get("status", "SAFE"))
+                badge_text = f"FCW:{fcw_lbl} | LDW:{ldw_lbl}{ctx_tag}{vl2_tag}"
+                (btw, _), _ = cv2.getTextSize(badge_text, cv2.FONT_HERSHEY_SIMPLEX, card_font_scale, 1)
+                if btw > (rx1 - rx0 - 2 * card_pad_x):
+                    fcw_short = fcw_lbl.replace("CRITICAL_BRAKE", "CRIT").replace("CAUTION", "CAUT")
+                    ldw_short = ldw_lbl.replace("WARNING_LEFT", "WARN_L").replace("WARNING_RIGHT", "WARN_R")
+                    badge_text = f"FCW:{fcw_short} | LDW:{ldw_short}{ctx_tag}{vl2_tag}"
+
+                sub_b1 = canvas[cur_y : cur_y + card_h, rx0:rx1]
+                if sub_b1.size > 0:
+                    overlay_b1 = sub_b1.copy()
+                    overlay_b1[:, :] = badge_color
+                    cv2.putText(
+                        overlay_b1,
+                        badge_text,
+                        (card_pad_x + 1, card_text_y + 1),
+                        cv2.FONT_HERSHEY_SIMPLEX,
+                        card_font_scale,
+                        (10, 14, 20),
+                        2,
+                        cv2.LINE_AA,
+                    )
+                    cv2.putText(
+                        overlay_b1,
+                        badge_text,
+                        (card_pad_x, card_text_y),
+                        cv2.FONT_HERSHEY_SIMPLEX,
+                        card_font_scale,
+                        (255, 255, 255),
+                        1,
+                        cv2.LINE_AA,
+                    )
+                    cv2.addWeighted(overlay_b1, 0.93, sub_b1, 0.07, 0, sub_b1)
+                cur_y += card_h + card_gap
 
         ts_val = float(rec.get("timestamp_s", time.perf_counter()))
         stack_cards = self.target_stack.update(rec.get("objects_3d", []), timestamp_s=ts_val, layers_cfg=layers)
         self.last_stack_cards = stack_cards
-        row_h = 24
         for card in stack_cards:
-            if cur_y + row_h > h - 8:
+            if cur_y + card_h > h - 6:
                 break
-            sub = canvas[cur_y : cur_y + row_h, rx0:rx1]
+            sub = canvas[cur_y : cur_y + card_h, rx0:rx1]
             if sub.size == 0:
                 break
-            alpha = max(0.05, min(1.0, float(card.alpha)))
+            alpha = max(0.20, min(1.0, float(card.alpha)))
             overlay_card = sub.copy()
+            # Borderless high-opacity dark/ISO fill aligned flush with Row 1 [FCW | LDW]
             overlay_card[:, :] = card.bg_bgr
-            tx = rx0 + 8
+            tx_rel = card_pad_x
             if card.is_overflow_summary:
-                (tw_o, _), _ = cv2.getTextSize(card.text_ascii, cv2.FONT_HERSHEY_SIMPLEX, 0.40, 1)
-                tx = max(rx0 + 6, rx0 + ((rx1 - rx0) - tw_o) // 2)
+                (tw_o, _), _ = cv2.getTextSize(card.text_ascii, cv2.FONT_HERSHEY_SIMPLEX, card_font_scale, 1)
+                tx_rel = max(card_pad_x, ((rx1 - rx0) - tw_o) // 2)
             cv2.putText(
                 overlay_card,
                 card.text_ascii,
-                (tx - rx0, 16),
+                (tx_rel + 1, card_text_y + 1),
                 cv2.FONT_HERSHEY_SIMPLEX,
-                0.41 if not card.is_overflow_summary else 0.39,
+                card_font_scale,
+                (10, 14, 20),
+                2,
+                cv2.LINE_AA,
+            )
+            cv2.putText(
+                overlay_card,
+                card.text_ascii,
+                (tx_rel, card_text_y),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                card_font_scale,
                 card.fg_bgr,
                 1,
                 cv2.LINE_AA,
             )
             cv2.addWeighted(overlay_card, alpha, sub, 1.0 - alpha, 0, sub)
-            cur_y += row_h + 3
+            cur_y += card_h + card_gap
 
         # 7. Camera Reconnecting Amber Banner (Section 3.2)
         if camera_reconnecting:

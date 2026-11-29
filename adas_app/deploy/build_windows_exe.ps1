@@ -45,6 +45,7 @@ try {
         --workpath $BuildRoot `
         --specpath $BuildRoot `
         --collect-submodules "adas_app" `
+        --collect-data "adas_app.ui" `
         $EntryScript
 } finally {
     Pop-Location

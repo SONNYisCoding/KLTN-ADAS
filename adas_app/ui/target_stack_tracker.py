@@ -28,13 +28,15 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 
 # Full-card ISO color palette: (bg_hex, bg_bgr, fg_hex, fg_bgr, base_alpha)
+# Note: Dark-slate [OUT] cards & overflow summary use bright green (#4ADE80 -> BGR (128, 222, 74))
+# on opaque dark background (alpha = 0.90) with zero border for high-contrast daylight readability.
 ISO_CARD_PALETTE: Dict[str, Tuple[str, Tuple[int, int, int], str, Tuple[int, int, int], float]] = {
     "EGO_CRITICAL": ("#DC2626", (38, 38, 220), "#FFFFFF", (255, 255, 255), 0.94),
-    "EGO_CAUTION": ("#D97706", (6, 119, 217), "#FFFFFF", (255, 255, 255), 0.92),
-    "EGO_SAFE": ("#15803D", (61, 128, 21), "#FFFFFF", (255, 255, 255), 0.88),
-    "OUT_NEAR_SIDE": ("#CA8A04", (4, 138, 202), "#FFFFFF", (255, 255, 255), 0.88),
-    "OUT_MID_FAR": ("#1E293B", (59, 41, 30), "#E2E8F0", (240, 232, 226), 0.78),
-    "OVERFLOW_SUMMARY": ("#0F172A", (42, 23, 15), "#94A3B8", (184, 163, 148), 0.82),
+    "EGO_CAUTION": ("#D97706", (6, 119, 217), "#FFFFFF", (255, 255, 255), 0.93),
+    "EGO_SAFE": ("#15803D", (61, 128, 21), "#FFFFFF", (255, 255, 255), 0.92),
+    "OUT_NEAR_SIDE": ("#CA8A04", (4, 138, 202), "#FFFFFF", (255, 255, 255), 0.92),
+    "OUT_MID_FAR": ("#1E293B", (59, 41, 30), "#4ADE80", (128, 222, 74), 0.90),
+    "OVERFLOW_SUMMARY": ("#0F172A", (42, 23, 15), "#4ADE80", (128, 222, 74), 0.90),
 }
 
 _RISK_PRIORITY = {"CRITICAL_BRAKE": 0, "CAUTION": 1, "SAFE": 2}
@@ -240,7 +242,7 @@ class TargetStackTracker:
                 if dt_gone >= fadeout_s:
                     stale_ids.append(tid)
                 else:
-                    fade_ratio = max(0.05, 1.0 - (dt_gone / fadeout_s))
+                    fade_ratio = 0.35 + 0.65 * max(0.0, 1.0 - (dt_gone / fadeout_s))
                     expiring_list.append((st, fade_ratio))
 
         for tid in stale_ids:

@@ -55,6 +55,7 @@ safety_iso_thresholds:
   profile_gpu_sync: false
 
 hud_display:
+  language: "en"
   preset_mode: "ADAS_STANDARD"
   layers:
     show_physical_lane_1: true

@@ -2,6 +2,8 @@
 
 Thư mục `adas_app/` là dự án ứng dụng độc lập 100% (self-contained project root) của hệ thống **Only-Vision Real-Time ADAS** hỗ trợ đồng thời **Windows 10/11 (`x64`)** và **NVIDIA Jetson Orin Nano (`JetPack 5.x / 6.x — Linux aarch64`)**.
 
+> **Tài liệu Hướng dẫn Sử dụng Từng bước (User Guide)**: [English (`docs/user_guide.md`)](docs/user_guide.md) | [Tiếng Việt (`docs/user_guide_vn.md`)](docs/user_guide_vn.md)
+
 ---
 
 ## 1. Cấu Trúc Thư Mục Chính

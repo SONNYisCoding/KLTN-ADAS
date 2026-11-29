@@ -1,11 +1,7 @@
 """
 `adas_app/ui/engine_build_dialog.py` — Cold-Start Engine Builder & Warmup x10 Dialog (Wireframe 1)
 ==================================================================================================
-Implements Section 5.1 (`620 x 360 px`) of:
-`/KLTN-ADAS/reference/DAC_TA_UNG_DUNG_ADAS_WINDOWS_VA_NVIDIA_JETSON.md`
-
-Runs `ADASPerceptionPipeline` initialization & 10-iteration warmup on a background `QThread`
-so the UI never freezes during first-run TensorRT `.engine` compilation.
+Implements Section 5.1 (`620 x 360 px`) with `I18nManager` localization.
 """
 
 from __future__ import annotations
@@ -27,6 +23,7 @@ from PySide6.QtWidgets import (
 from adas_app.core.config_manager import ADASConfigManager
 from adas_app.core.perception_pipeline import ADASPerceptionPipeline
 from adas_app.inference.trt_engine_builder import detect_host_hardware_profile
+from adas_app.ui.i18n import I18nManager, get_i18n
 from adas_app.ui.theme import DARK_AUTOMOTIVE_QSS
 
 
@@ -50,7 +47,7 @@ class _PipelineInitWorker(QThread):
 
     def run(self) -> None:
         try:
-            self.step_updated.emit(15, "[1/4] Đang khởi tạo các mô hình ONNX / TensorRT...")
+            self.step_updated.emit(15, "[1/4] Initializing ONNX / TensorRT runtime...")
 
             def _progress_cb(msg: str) -> None:
                 if "yolov10" in msg.lower():
@@ -69,9 +66,9 @@ class _PipelineInitWorker(QThread):
                 fusion_only=False,
                 on_build_progress=_progress_cb,
             )
-            self.step_updated.emit(82, "[4/4] Đang chạy Full-Pipeline Warmup (khử gai khung đầu)...")
+            self.step_updated.emit(82, "[4/4] Running Full-Pipeline Warmup x10...")
             pipeline.warmup(num_iterations=self.warmup_iters)
-            self.step_updated.emit(100, "[HOÀN TẤT] Động cơ suy luận sẵn sàng 100%.")
+            self.step_updated.emit(100, "[READY] Inference engine 100% ready.")
             self.finished_ready.emit(pipeline)
         except Exception as exc:
             self.failed_error.emit(f"{type(exc).__name__}: {exc}")
@@ -85,9 +82,12 @@ class EngineBuildDialog(QDialog):
         config_manager: ADASConfigManager,
         parent: Optional[object] = None,
         warmup_iters: Optional[int] = None,
+        i18n: Optional[I18nManager] = None,
     ) -> None:
         super().__init__(parent)  # type: ignore[arg-type]
-        self.setWindowTitle("KLTN-ADAS — Khởi Tạo Động Cơ Suy Luận Thời Gian Thực")
+        self.i18n = i18n or get_i18n()
+        tr = self.i18n.tr
+        self.setWindowTitle(tr("engine_dialog.win_title"))
         self.setFixedSize(620, 360)
         self.setStyleSheet(DARK_AUTOMOTIVE_QSS)
 
@@ -109,19 +109,19 @@ class EngineBuildDialog(QDialog):
         layout.setContentsMargins(20, 18, 20, 18)
         layout.setSpacing(10)
 
-        title = QLabel("KLTN-ADAS — KHỞI TẠO ĐỘNG CƠ SUY LUẬN THỜI GIAN THỰC")
+        title = QLabel(tr("engine_dialog.header"))
         title.setStyleSheet("font-size: 15px; font-weight: 700; color: #38BDF8;")
         layout.addWidget(title)
 
-        self.lbl_hw = QLabel(f"Thiết bị phát hiện : {hw_desc}")
-        self.lbl_prof = QLabel(f"Hồ sơ cấu hình     : {prof_name}")
+        self.lbl_hw = QLabel(tr("engine_dialog.hw_fmt", hw=hw_desc))
+        self.lbl_prof = QLabel(tr("engine_dialog.prof_fmt", prof=prof_name))
         layout.addWidget(self.lbl_hw)
         layout.addWidget(self.lbl_prof)
 
-        self.lbl_step1 = QLabel("[1/4] YOLOv10s BDD100K (one2one)    : Chờ kiểm tra...")
-        self.lbl_step2 = QLabel("[2/4] DepthAnythingV2 ViT-S         : Chờ kiểm tra...")
-        self.lbl_step3 = QLabel("[3/4] StandaloneUFLDv2 ResNet-18    : Chờ kiểm tra...")
-        self.lbl_step4 = QLabel("[4/4] Kiểm định Parity & Warmup x10 : Chờ thực thi...")
+        self.lbl_step1 = QLabel(tr("engine_dialog.s1_wait"))
+        self.lbl_step2 = QLabel(tr("engine_dialog.s2_wait"))
+        self.lbl_step3 = QLabel(tr("engine_dialog.s3_wait"))
+        self.lbl_step4 = QLabel(tr("engine_dialog.s4_wait"))
         for lb in (self.lbl_step1, self.lbl_step2, self.lbl_step3, self.lbl_step4):
             lb.setStyleSheet("font-family: Consolas, monospace; font-size: 12px;")
             layout.addWidget(lb)
@@ -131,14 +131,16 @@ class EngineBuildDialog(QDialog):
         self.progress_bar.setValue(5)
         layout.addWidget(self.progress_bar)
 
-        self.lbl_elapsed = QLabel("Ghi chú: Quá trình biên dịch phần cứng chỉ thực hiện 1 lần duy nhất cho thiết bị. (00:00)")
+        self.lbl_elapsed = QLabel(tr("engine_dialog.note_fmt", mm=0, ss=0))
         self.lbl_elapsed.setStyleSheet("color: #94A3B8; font-size: 12px;")
         layout.addWidget(self.lbl_elapsed)
 
         btn_row = QHBoxLayout()
         btn_row.addStretch(1)
-        self.btn_fallback = QPushButton("Chạy tạm bằng ONNX Runtime")
-        self.btn_cancel = QPushButton("Hủy thoát")
+        self.btn_fallback = QPushButton(tr("engine_dialog.btn_fallback"))
+        self.btn_cancel = QPushButton(tr("engine_dialog.btn_cancel"))
+        self.btn_fallback.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_cancel.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_fallback.clicked.connect(self._on_switch_ort_fallback)
         self.btn_cancel.clicked.connect(self.reject)
         btn_row.addWidget(self.btn_fallback)
@@ -161,19 +163,18 @@ class EngineBuildDialog(QDialog):
 
     def _tick_elapsed(self) -> None:
         sec = int(time.perf_counter() - self._t0)
-        self.lbl_elapsed.setText(
-            f"Ghi chú: Quá trình tối ưu phần cứng chỉ thực hiện 1 lần duy nhất. (Đã chạy: {sec // 60:02d}:{sec % 60:02d})"
-        )
+        self.lbl_elapsed.setText(self.i18n.tr("engine_dialog.note_fmt", mm=sec // 60, ss=sec % 60))
 
     def _on_step_updated(self, pct: int, msg: str) -> None:
+        tr = self.i18n.tr
         self.progress_bar.setValue(pct)
         if pct >= 25:
-            self.lbl_step1.setText("[1/4] YOLOv10s BDD100K (one2one)    : [OK] Đã nạp")
+            self.lbl_step1.setText(tr("engine_dialog.s1_ok"))
         if pct >= 48:
-            self.lbl_step2.setText("[2/4] DepthAnythingV2 ViT-S         : [>>] Đang nạp / biên dịch...")
+            self.lbl_step2.setText(tr("engine_dialog.s2_run"))
         if pct >= 68:
-            self.lbl_step2.setText("[2/4] DepthAnythingV2 ViT-S         : [OK] Đã nạp")
-            self.lbl_step3.setText("[3/4] StandaloneUFLDv2 ResNet-18    : [OK] Đã nạp")
+            self.lbl_step2.setText(tr("engine_dialog.s2_ok"))
+            self.lbl_step3.setText(tr("engine_dialog.s3_ok"))
         if pct >= 82:
             self.lbl_step4.setText(msg)
 
@@ -185,7 +186,7 @@ class EngineBuildDialog(QDialog):
     def _on_failed_error(self, err: str) -> None:
         self._timer.stop()
         self.error_message = err
-        self.lbl_step4.setText(f"[LỖI] {err}")
+        self.lbl_step4.setText(f"{self.i18n.tr('engine_dialog.err_prefix')} {err}")
         self.lbl_step4.setStyleSheet("color: #EF4444; font-weight: 700;")
 
     def _on_switch_ort_fallback(self) -> None:

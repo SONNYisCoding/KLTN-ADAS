@@ -41,7 +41,7 @@ from adas_app.core import (
     TimingBreakdownRecord,
 )
 from adas_app.io import AudioAlertWorker
-from adas_app.ui import TargetStackTracker
+from adas_app.ui import DARK_AUTOMOTIVE_QSS, I18nManager, TargetStackTracker
 from adas_app.ui.main_window import MainWindow
 from adas_app.web_headless import MJPEGStreamServer
 
@@ -90,11 +90,13 @@ def test_target_stack_tracker_8_row_cap_pin_lead_hysteresis_fadeout_and_4_switch
     # Hard ceiling: max_rows=8 -> Row 1 is [FCW|LDW], so at most 7 cards in Rows 2..8
     assert len(cards) == 7
     assert cards[0].row_number == 2 and cards[0].is_pinned_lead is True and cards[0].track_id == 12
-    assert cards[0].bg_hex == "#D97706"  # ISO Amber CAUTION
+    assert cards[0].bg_hex == "#D97706" and cards[0].fg_hex == "#FFFFFF"  # ISO Amber CAUTION
     assert cards[1].track_id == 4 and cards[1].bg_hex == "#CA8A04"  # OUT <= 8.5m Caution Yellow
-    assert cards[2].track_id == 8 and cards[2].bg_hex == "#1E293B"  # OUT 8.5..35m Slate
+    assert cards[2].track_id == 8 and cards[2].bg_hex == "#1E293B"  # OUT 8.5..35m Dark Slate
+    assert cards[2].fg_hex == "#4ADE80" and cards[2].fg_bgr == (128, 222, 74) and cards[2].alpha == 0.90
     assert cards[3].track_id == 15 and cards[3].bg_hex == "#15803D"  # EGO SAFE Green
     assert cards[-1].row_number == 8 and cards[-1].is_overflow_summary is True and cards[-1].bg_hex == "#0F172A"
+    assert cards[-1].fg_hex == "#4ADE80" and cards[-1].fg_bgr == (128, 222, 74) and cards[-1].alpha == 0.90
     assert cards[-1].overflow_count == 3  # 2 far (>35m) + 1 near/mid slot overflow
 
     # 150ms digit latch vs instant risk color update
@@ -148,11 +150,66 @@ def test_pyside6_main_window_cockpit_shortcuts_canvas_drag_and_paused_rerender()
         sdir = Path(tmp) / "sounds"
         cfg_mgr = ADASConfigManager(yaml_path=ypath, debounce_s=0.05)
         aud = AudioAlertWorker(sounds_dir=sdir, enabled=True, player_override=lambda _k, _p: None)
-        win = MainWindow(config_manager=cfg_mgr, pipeline=None, start_cockpit=False, audio_worker=aud)
+        local_i18n = I18nManager(initial_lang="en")
+        win = MainWindow(config_manager=cfg_mgr, pipeline=None, start_cockpit=False, audio_worker=aud, i18n=local_i18n)
         win.show()
         app.processEvents()
 
         try:
+            # Verify hover/pressed/disabled QSS selectors & idle transport button state
+            for qss_sel in ("#StartBtn:hover", "#StartBtn:pressed", "#StartBtn:disabled", "#StopBtn:hover", "#StopBtn:pressed", "#StopBtn:disabled"):
+                assert qss_sel in DARK_AUTOMOTIVE_QSS
+            assert win.btn_start.isEnabled() is True
+            assert win.btn_pause.isEnabled() is False
+            assert win.btn_stop.isEnabled() is False
+            assert win.btn_start.cursor().shape() == Qt.CursorShape.PointingHandCursor
+
+            # Verify default language is English ('en') + hot-switch to Vietnamese ('vi') + zero '&' mnemonic bug
+            assert win.i18n.language == "en"
+            assert win.right_sidebar.tabText(0) == "Source"
+            assert win.right_sidebar.tabText(3) == "Safety"
+            assert win.panel_calib.btn_est_f.text() == "Est. f_u"
+
+            win.set_language("vi")
+            app.processEvents()
+            assert win.i18n.language == "vi"
+            assert cfg_mgr.get_snapshot().yaml_dict["hud_display"]["language"] == "vi"
+            assert win.right_sidebar.tabText(0) == "Nguồn"
+            assert win.right_sidebar.tabText(1) == "Cân chỉnh"
+            assert win.right_sidebar.tabText(3) == "An toàn"
+            assert win.panel_calib.btn_est_f.text() == "Tính f_u"
+            for grp in (
+                win.panel_calib.grp_ext,
+                win.panel_hud.grp_obj,
+                win.panel_hud.grp_lane,
+                win.panel_hud.grp_info,
+                win.panel_safety.grp_ldw,
+            ):
+                assert "&" not in grp.title()
+
+            # Verify plug-and-play extensibility for a 3rd locale JSON (e.g. Japanese 'ja')
+            ext_locales_dir = Path(tmp) / "ext_locales"
+            ext_locales_dir.mkdir(parents=True, exist_ok=True)
+            for jf in local_i18n.locales_dir.glob("*.json"):
+                (ext_locales_dir / jf.name).write_bytes(jf.read_bytes())
+            (ext_locales_dir / "ja.json").write_text(
+                json.dumps(
+                    {
+                        "_meta": {"code": "ja", "name": "日本語", "display": "JA — 日本語", "order": 3},
+                        "window": {"tab_source": "ソース"},
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            ext_mgr = I18nManager(locales_dir=ext_locales_dir, initial_lang="ja")
+            assert ext_mgr.available_codes() == ["en", "vi", "ja"]
+            assert ext_mgr.tr("window.tab_source") == "ソース"
+            assert ext_mgr.tr("window.btn_start") == "▶ START"  # Safe fallback to 'en'
+
+            win.set_language("en")
+            app.processEvents()
+
             frame = np.full((375, 1242, 3), 64, dtype=np.uint8)
             sample_res = FramePerceptionResult(
                 sequence="ui_seq",

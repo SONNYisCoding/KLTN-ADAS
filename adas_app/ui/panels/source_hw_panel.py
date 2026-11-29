@@ -1,7 +1,7 @@
 """
-`adas_app/ui/panels/source_hw_panel.py` — Tab 1 `[Nguồn]`: Input Source, GPU Backend & Latency Budget Chart
-===========================================================================================================
-Implements Section 5.2 (Tab 1) of `/KLTN-ADAS/reference/DAC_TA_UNG_DUNG_ADAS_WINDOWS_VA_NVIDIA_JETSON.md`.
+`adas_app/ui/panels/source_hw_panel.py` — Tab 1 `[Source / Nguồn]`: Input Source, GPU Backend & Latency Budget
+==============================================================================================================
+Implements Section 5.2 (Tab 1) with hot-swappable `I18nManager` localization (`retranslate_ui`).
 """
 
 from __future__ import annotations
@@ -27,6 +27,7 @@ from PySide6.QtWidgets import (
 
 from adas_app.core.config_manager import ADASConfigManager
 from adas_app.core.contracts import SourceConfig, TimingBreakdownRecord
+from adas_app.ui.i18n import I18nManager, get_i18n
 
 
 class LatencyBudgetBarWidget(QWidget):
@@ -41,8 +42,9 @@ class LatencyBudgetBarWidget(QWidget):
         ("fus", QColor("#F472B6")),
     )
 
-    def __init__(self, parent: Optional[QWidget] = None) -> None:
+    def __init__(self, i18n: Optional[I18nManager] = None, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
+        self.i18n = i18n or get_i18n()
         self.setFixedHeight(44)
         self._timings: Dict[str, float] = {k: 0.0 for k, _ in self._STAGE_COLORS}
         self._total_ms: float = 0.0
@@ -67,7 +69,7 @@ class LatencyBudgetBarWidget(QWidget):
         bar_h = 18.0
         max_scale_ms = max(45.0, self._total_ms * 1.10)
 
-        p.fillRect(QRectF(0, bar_y, w, bar_h), QColor("#0F141C"))
+        p.fillRect(QRectF(0, bar_y, w, bar_h), QColor("#0B1018"))
         x_cur = 0.0
         for key, col in self._STAGE_COLORS:
             val = max(0.0, self._timings.get(key, 0.0))
@@ -82,23 +84,30 @@ class LatencyBudgetBarWidget(QWidget):
         p.setPen(pen)
         p.drawLine(int(round(x_budget)), int(bar_y - 3), int(round(x_budget)), int(bar_y + bar_h + 3))
 
-        p.setPen(QColor("#94A3B8"))
+        txt_col = QColor("#4ADE80") if (0.0 < self._total_ms <= 35.0) else QColor("#CBD5E1")
+        p.setPen(txt_col)
         p.drawText(
             QRectF(2, bar_y + bar_h + 2, w - 4, 18),
             Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
-            f"Tổng AI: {self._total_ms:.1f} ms / Ngân sách 35.0 ms",
+            self.i18n.tr("source_panel.lat_bar_fmt", total=self._total_ms),
         )
         p.end()
 
 
 class SourceHardwarePanel(QWidget):
-    """Tab 1 `[Nguồn]`: Source selection, backend priority, and real-time latency budget chart."""
+    """Tab 1 `[Source / Nguồn]`: Source selection, backend priority, and real-time latency budget chart."""
 
     rebuild_engine_requested = Signal()
 
-    def __init__(self, config_manager: ADASConfigManager, parent: Optional[QWidget] = None) -> None:
+    def __init__(
+        self,
+        config_manager: ADASConfigManager,
+        i18n: Optional[I18nManager] = None,
+        parent: Optional[QWidget] = None,
+    ) -> None:
         super().__init__(parent)
         self.config_manager = config_manager
+        self.i18n = i18n or get_i18n()
         self._syncing = False
 
         root = QVBoxLayout(self)
@@ -106,81 +115,136 @@ class SourceHardwarePanel(QWidget):
         root.setSpacing(10)
 
         # Group 1: Input Source
-        grp_src = QGroupBox("NGUỒN HÌNH ẢNH ĐẦU VÀO")
-        src_form = QFormLayout(grp_src)
-        self.cmb_source_type = QComboBox()
-        self.cmb_source_type.addItem("USB Camera (UVC)", "USB_CAMERA")
-        self.cmb_source_type.addItem("Jetson CSI Camera (NVMM)", "CSI_CAMERA")
-        self.cmb_source_type.addItem("Tệp Video (.mp4 / .avi)", "VIDEO_FILE")
-        self.cmb_source_type.addItem("Thư mục ảnh / Chuỗi KITTI", "IMAGE_SEQUENCE")
-        src_form.addRow("Loại nguồn:", self.cmb_source_type)
+        self.grp_src = QGroupBox()
+        src_form = QFormLayout(self.grp_src)
+        src_form.setHorizontalSpacing(8)
+        src_form.setVerticalSpacing(8)
 
+        self.lbl_type = QLabel()
+        self.cmb_source_type = QComboBox()
+        self.cmb_source_type.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.cmb_source_type.setMinimumContentsLength(10)
+        self.cmb_source_type.setCursor(Qt.CursorShape.PointingHandCursor)
+        for code in ("USB_CAMERA", "CSI_CAMERA", "VIDEO_FILE", "IMAGE_SEQUENCE"):
+            self.cmb_source_type.addItem(code, code)
+        src_form.addRow(self.lbl_type, self.cmb_source_type)
+
+        self.lbl_uri = QLabel()
         uri_row = QHBoxLayout()
+        uri_row.setSpacing(6)
         self.edt_uri = QLineEdit("0")
-        self.btn_browse = QPushButton("Duyệt...")
+        self.btn_browse = QPushButton()
+        self.btn_browse.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_browse.clicked.connect(self._on_browse)
         uri_row.addWidget(self.edt_uri, 1)
         uri_row.addWidget(self.btn_browse)
-        src_form.addRow("Thiết bị / Đường dẫn:", uri_row)
+        src_form.addRow(self.lbl_uri, uri_row)
 
+        self.lbl_res = QLabel()
         res_row = QHBoxLayout()
+        res_row.setSpacing(6)
         self.spn_w = QSpinBox()
         self.spn_w.setRange(320, 3840)
         self.spn_w.setValue(1280)
         self.spn_h = QSpinBox()
         self.spn_h.setRange(240, 2160)
         self.spn_h.setValue(720)
-        res_row.addWidget(self.spn_w)
-        res_row.addWidget(QLabel("x"))
-        res_row.addWidget(self.spn_h)
-        src_form.addRow("Độ phân giải yêu cầu:", res_row)
+        res_row.addWidget(self.spn_w, 1)
+        res_row.addWidget(QLabel("×"))
+        res_row.addWidget(self.spn_h, 1)
+        src_form.addRow(self.lbl_res, res_row)
 
-        self.chk_realtime = QCheckBox("Phát đúng tốc độ thực (FPS gốc)")
+        self.chk_realtime = QCheckBox()
+        self.chk_realtime.setCursor(Qt.CursorShape.PointingHandCursor)
         self.chk_realtime.setChecked(True)
-        self.chk_loop = QCheckBox("Tự động lặp lại khi hết video")
+        self.chk_loop = QCheckBox()
+        self.chk_loop.setCursor(Qt.CursorShape.PointingHandCursor)
         self.chk_loop.setChecked(False)
         src_form.addRow(self.chk_realtime)
         src_form.addRow(self.chk_loop)
-        root.addWidget(grp_src)
+        root.addWidget(self.grp_src)
 
         # Group 2: Inference Acceleration Backend
-        grp_be = QGroupBox("HẬU CẦN TĂNG TỐC GPU")
-        be_layout = QVBoxLayout(grp_be)
+        self.grp_be = QGroupBox()
+        be_layout = QVBoxLayout(self.grp_be)
+        be_layout.setSpacing(8)
         self.cmb_backend = QComboBox()
-        self.cmb_backend.addItem("Tự động tối ưu (TRT -> CUDA -> DirectML)", "AUTO")
-        self.cmb_backend.addItem("Ưu tiên TensorRT (.engine)", "tensorrt")
-        self.cmb_backend.addItem("Ưu tiên ONNX Runtime CUDA (HEURISTIC)", "onnx_cuda")
-        self.cmb_backend.addItem("Ưu tiên ONNX DirectML (DirectX 12)", "onnx_directml")
+        self.cmb_backend.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.cmb_backend.setMinimumContentsLength(12)
+        self.cmb_backend.setCursor(Qt.CursorShape.PointingHandCursor)
+        for bcode in ("AUTO", "tensorrt", "onnx_cuda", "onnx_directml"):
+            self.cmb_backend.addItem(bcode, bcode)
         self.cmb_backend.currentIndexChanged.connect(self._on_backend_changed)
         be_layout.addWidget(self.cmb_backend)
 
-        self.btn_rebuild = QPushButton("Kiểm tra / Biên dịch lại Engine")
+        self.btn_rebuild = QPushButton()
+        self.btn_rebuild.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_rebuild.clicked.connect(self.rebuild_engine_requested.emit)
         be_layout.addWidget(self.btn_rebuild)
-        root.addWidget(grp_be)
+        root.addWidget(self.grp_be)
 
         # Group 3: Latency Breakdown
-        grp_lat = QGroupBox("PHÂN RÃ ĐỘ TRỄ THỜI GIAN THỰC")
-        lat_layout = QVBoxLayout(grp_lat)
-        self.latency_bar = LatencyBudgetBarWidget()
+        self.grp_lat = QGroupBox()
+        lat_layout = QVBoxLayout(self.grp_lat)
+        lat_layout.setSpacing(6)
+        self.latency_bar = LatencyBudgetBarWidget(i18n=self.i18n)
         self.lbl_stage_detail = QLabel("Det: 0.0 | ByT: 0.0 | Dep: 0.0 | TTC: 0.0 | Lan: 0.0 | Fus: 0.0 ms")
         self.lbl_stage_detail.setWordWrap(True)
         self.lbl_stage_detail.setStyleSheet("font-family: Consolas, monospace; font-size: 11px; color: #CBD5E1;")
         lat_layout.addWidget(self.latency_bar)
         lat_layout.addWidget(self.lbl_stage_detail)
-        root.addWidget(grp_lat)
+        root.addWidget(self.grp_lat)
 
         root.addStretch(1)
+        self.retranslate_ui()
+
+    def retranslate_ui(self) -> None:
+        tr = self.i18n.tr
+        self.grp_src.setTitle(tr("source_panel.grp_input"))
+        self.lbl_type.setText(tr("source_panel.lbl_type"))
+        src_labels = {
+            "USB_CAMERA": tr("source_panel.src_usb"),
+            "CSI_CAMERA": tr("source_panel.src_csi"),
+            "VIDEO_FILE": tr("source_panel.src_video"),
+            "IMAGE_SEQUENCE": tr("source_panel.src_seq"),
+        }
+        for i in range(self.cmb_source_type.count()):
+            code = str(self.cmb_source_type.itemData(i))
+            if code in src_labels:
+                self.cmb_source_type.setItemText(i, src_labels[code])
+
+        self.lbl_uri.setText(tr("source_panel.lbl_uri"))
+        self.btn_browse.setText(tr("source_panel.btn_browse"))
+        self.lbl_res.setText(tr("source_panel.lbl_res"))
+        self.chk_realtime.setText(tr("source_panel.chk_realtime"))
+        self.chk_realtime.setToolTip(tr("source_panel.chk_realtime_tip"))
+        self.chk_loop.setText(tr("source_panel.chk_loop"))
+
+        self.grp_be.setTitle(tr("source_panel.grp_backend"))
+        be_labels = {
+            "AUTO": tr("source_panel.be_auto"),
+            "tensorrt": tr("source_panel.be_trt"),
+            "onnx_cuda": tr("source_panel.be_cuda"),
+            "onnx_directml": tr("source_panel.be_dml"),
+        }
+        for i in range(self.cmb_backend.count()):
+            bcode = str(self.cmb_backend.itemData(i))
+            if bcode in be_labels:
+                self.cmb_backend.setItemText(i, be_labels[bcode])
+
+        self.btn_rebuild.setText(tr("source_panel.btn_rebuild"))
+        self.grp_lat.setTitle(tr("source_panel.grp_latency"))
+        self.latency_bar.update()
 
     def _on_browse(self) -> None:
         stype = self.cmb_source_type.currentData()
         if stype == "IMAGE_SEQUENCE":
-            folder = QFileDialog.getExistingDirectory(self, "Chọn thư mục chuỗi ảnh")
+            folder = QFileDialog.getExistingDirectory(self, self.i18n.tr("source_panel.dlg_folder"))
             if folder:
                 self.edt_uri.setText(folder)
         elif stype == "VIDEO_FILE":
             fpath, _ = QFileDialog.getOpenFileName(
-                self, "Chọn tệp video", "", "Video Files (*.mp4 *.avi *.mkv *.mov);;All Files (*)"
+                self, self.i18n.tr("source_panel.dlg_video"), "", "Video Files (*.mp4 *.avi *.mkv *.mov);;All Files (*)"
             )
             if fpath:
                 self.edt_uri.setText(fpath)

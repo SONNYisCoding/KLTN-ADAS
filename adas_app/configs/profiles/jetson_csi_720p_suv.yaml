@@ -55,6 +55,7 @@ safety_iso_thresholds:
   profile_gpu_sync: false
 
 hud_display:
+  language: "en"
   preset_mode: "DRIVER_MINIMAL"
   layers:
     show_physical_lane_1: false

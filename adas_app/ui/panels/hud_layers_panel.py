@@ -1,15 +1,14 @@
 """
 `adas_app/ui/panels/hud_layers_panel.py` — Tab 3 `[HUD]`: 4 Presets & Independent In-Lane / Out-of-Lane Switches
 ================================================================================================================
-Implements Section 5.2 (Tab 3) & Section 5.4 of:
-`/KLTN-ADAS/reference/DAC_TA_UNG_DUNG_ADAS_WINDOWS_VA_NVIDIA_JETSON.md`
+Implements Section 5.2 (Tab 3) & Section 5.4 with hot-swappable `I18nManager` localization (`retranslate_ui`).
 """
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Tuple
 
-from PySide6.QtCore import Signal
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -24,6 +23,7 @@ from PySide6.QtWidgets import (
 
 from adas_app.core.adas_config_hud import HUD_PRESET_TABLE, _deep_merge
 from adas_app.core.config_manager import ADASConfigManager
+from adas_app.ui.i18n import I18nManager, get_i18n
 
 
 class HUDLayersPanel(QWidget):
@@ -31,80 +31,128 @@ class HUDLayersPanel(QWidget):
 
     hud_changed = Signal()
 
-    def __init__(self, config_manager: ADASConfigManager, parent: Optional[QWidget] = None) -> None:
+    def __init__(
+        self,
+        config_manager: ADASConfigManager,
+        i18n: Optional[I18nManager] = None,
+        parent: Optional[QWidget] = None,
+    ) -> None:
         super().__init__(parent)
         self.config_manager = config_manager
+        self.i18n = i18n or get_i18n()
         self._syncing = False
         self._checkboxes: Dict[str, QCheckBox] = {}
+        self._chk_i18n_keys: Dict[str, Tuple[str, Optional[str]]] = {}
 
         root = QVBoxLayout(self)
         root.setContentsMargins(10, 10, 10, 10)
         root.setSpacing(8)
 
         # 1. 4 Quick Preset Buttons
-        grp_pre = QGroupBox("4 CHẾ ĐỘ HIỂN THỊ NHANH (PHÍM 1..4)")
-        grid_p = QGridLayout(grp_pre)
+        self.grp_pre = QGroupBox()
+        grid_p = QGridLayout(self.grp_pre)
+        grid_p.setSpacing(6)
         self._preset_btns: Dict[str, QPushButton] = {}
         presets = [
-            ("DRIVER_MINIMAL", "1. Tối giản"),
-            ("ADAS_STANDARD", "2. Tiêu chuẩn"),
-            ("ENGINEERING_FULL", "3. Kỹ thuật đầy đủ"),
-            ("CUSTOM", "4. Tùy chỉnh"),
+            ("DRIVER_MINIMAL", "hud_panel.btn_p1"),
+            ("ADAS_STANDARD", "hud_panel.btn_p2"),
+            ("ENGINEERING_FULL", "hud_panel.btn_p3"),
+            ("CUSTOM", "hud_panel.btn_p4"),
         ]
-        for idx, (p_key, label) in enumerate(presets):
-            btn = QPushButton(label)
+        self._preset_i18n_keys: Dict[str, str] = {}
+        for idx, (p_key, i18n_k) in enumerate(presets):
+            btn = QPushButton()
             btn.setCheckable(True)
+            btn.setCursor(Qt.CursorShape.PointingHandCursor)
             btn.clicked.connect(lambda _c=False, k=p_key: self.apply_preset(k))
             self._preset_btns[p_key] = btn
+            self._preset_i18n_keys[p_key] = i18n_k
             grid_p.addWidget(btn, idx // 2, idx % 2)
-        root.addWidget(grp_pre)
+        root.addWidget(self.grp_pre)
 
         # 2. Independent In-Lane [EGO] vs Out-of-Lane [OUT] & 8-Row Stack Group
-        grp_obj = QGroupBox("KHOẢNG CÁCH 3D & CỘT MỤC TIÊU (E / O / T)")
-        obj_lay = QVBoxLayout(grp_obj)
-        self._add_toggle(obj_lay, "show_in_lane_objects_dist", "Object Trong làn [EGO] + TTC màu ISO (Phím E)")
-        self._add_toggle(obj_lay, "show_out_of_lane_objects_dist", "Object Ngoài làn [OUT] cảnh giới sườn (Phím O)")
-        self._add_toggle(obj_lay, "show_right_target_stack", "Cột danh sách mục tiêu động <= 8 dòng (Phím T)")
+        self.grp_obj = QGroupBox()
+        obj_lay = QVBoxLayout(self.grp_obj)
+        obj_lay.setSpacing(6)
+        self._add_toggle(obj_lay, "show_in_lane_objects_dist", "hud_panel.chk_ego", "hud_panel.chk_ego_tip")
+        self._add_toggle(obj_lay, "show_out_of_lane_objects_dist", "hud_panel.chk_out", "hud_panel.chk_out_tip")
+        self._add_toggle(obj_lay, "show_right_target_stack", "hud_panel.chk_stack", "hud_panel.chk_stack_tip")
 
         sort_row = QHBoxLayout()
-        sort_row.addWidget(QLabel("Thứ tự cột:"))
+        sort_row.setSpacing(6)
+        self.lbl_sort = QLabel()
+        sort_row.addWidget(self.lbl_sort)
         self.cmb_sort = QComboBox()
-        self.cmb_sort.addItem("Ghim Lead EGO + Gần -> Xa", "PIN_LEAD_THEN_NEAR_TO_FAR")
-        self.cmb_sort.addItem("Gần -> Xa", "NEAR_TO_FAR")
-        self.cmb_sort.addItem("Xa -> Gần", "FAR_TO_NEAR")
+        self.cmb_sort.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.cmb_sort.setMinimumContentsLength(10)
+        self.cmb_sort.setCursor(Qt.CursorShape.PointingHandCursor)
+        for scode in ("PIN_LEAD_THEN_NEAR_TO_FAR", "NEAR_TO_FAR", "FAR_TO_NEAR"):
+            self.cmb_sort.addItem(scode, scode)
         self.cmb_sort.currentIndexChanged.connect(self._on_sort_changed)
         sort_row.addWidget(self.cmb_sort, 1)
         obj_lay.addLayout(sort_row)
-        root.addWidget(grp_obj)
+        root.addWidget(self.grp_obj)
 
         # 3. Lane & Corridor Layers
-        grp_lane = QGroupBox("VẠCH LÀN & THẢM HÀNH LANG CLOTHOID")
-        lane_lay = QVBoxLayout(grp_lane)
-        self._add_toggle(lane_lay, "show_physical_lane_1", "Vạch vật lý trái (Lane 1)")
-        self._add_toggle(lane_lay, "show_physical_lane_2", "Vạch vật lý phải (Lane 2)")
-        self._add_toggle(lane_lay, "show_virtual_lane_2", "Biên ảo độ sâu (Virtual Lane 2)")
-        self._add_toggle(lane_lay, "show_ego_corridor_fill", "Tô nền thảm hành lang an toàn")
-        self._add_toggle(lane_lay, "show_ego_corridor_borders", "Đường biên an toàn L / R")
-        self._add_toggle(lane_lay, "show_clothoid_centerline", "Đường tâm quỹ đạo Clothoid")
-        root.addWidget(grp_lane)
+        self.grp_lane = QGroupBox()
+        lane_lay = QVBoxLayout(self.grp_lane)
+        lane_lay.setSpacing(6)
+        self._add_toggle(lane_lay, "show_physical_lane_1", "hud_panel.chk_l1")
+        self._add_toggle(lane_lay, "show_physical_lane_2", "hud_panel.chk_l2")
+        self._add_toggle(lane_lay, "show_virtual_lane_2", "hud_panel.chk_vl2")
+        self._add_toggle(lane_lay, "show_ego_corridor_fill", "hud_panel.chk_fill")
+        self._add_toggle(lane_lay, "show_ego_corridor_borders", "hud_panel.chk_borders")
+        self._add_toggle(lane_lay, "show_clothoid_centerline", "hud_panel.chk_center")
+        root.addWidget(self.grp_lane)
 
         # 4. Telemetry & Audio Warnings
-        grp_info = QGroupBox("THÔNG TIN & CẢNH BÁO ISO")
-        info_lay = QVBoxLayout(grp_info)
-        self._add_toggle(info_lay, "show_top_telemetry_banner", "Banner kỹ thuật 2 tầng trên đỉnh")
-        self._add_toggle(info_lay, "show_kinematics_overlay", "Hộp tốc độ & bán kính cua gọn")
-        self._add_toggle(info_lay, "show_iso_warning_badges", "Huy hiệu cảnh báo [FCW | LDW]")
-        self._add_toggle(info_lay, "enable_audio_alerts", "Âm thanh cảnh báo khẩn cấp (Phím M)")
-        root.addWidget(grp_info)
+        self.grp_info = QGroupBox()
+        info_lay = QVBoxLayout(self.grp_info)
+        info_lay.setSpacing(6)
+        self._add_toggle(info_lay, "show_top_telemetry_banner", "hud_panel.chk_banner")
+        self._add_toggle(info_lay, "show_kinematics_overlay", "hud_panel.chk_kin")
+        self._add_toggle(info_lay, "show_iso_warning_badges", "hud_panel.chk_badges")
+        self._add_toggle(info_lay, "enable_audio_alerts", "hud_panel.chk_audio")
+        root.addWidget(self.grp_info)
 
         root.addStretch(1)
+        self.retranslate_ui()
         self.sync_from_yaml(self.config_manager.get_snapshot().yaml_dict)
 
-    def _add_toggle(self, layout: QVBoxLayout, key: str, label: str) -> None:
-        chk = QCheckBox(label)
+    def _add_toggle(self, layout: QVBoxLayout, key: str, label_i18n: str, tip_i18n: Optional[str] = None) -> None:
+        chk = QCheckBox()
+        chk.setCursor(Qt.CursorShape.PointingHandCursor)
         chk.toggled.connect(lambda val, k=key: self._on_layer_toggled(k, val))
         self._checkboxes[key] = chk
+        self._chk_i18n_keys[key] = (label_i18n, tip_i18n)
         layout.addWidget(chk)
+
+    def retranslate_ui(self) -> None:
+        tr = self.i18n.tr
+        self.grp_pre.setTitle(tr("hud_panel.grp_presets"))
+        for p_key, btn in self._preset_btns.items():
+            btn.setText(tr(self._preset_i18n_keys[p_key]))
+
+        self.grp_obj.setTitle(tr("hud_panel.grp_objects"))
+        self.grp_lane.setTitle(tr("hud_panel.grp_lanes"))
+        self.grp_info.setTitle(tr("hud_panel.grp_info"))
+
+        for key, chk in self._checkboxes.items():
+            lbl_k, tip_k = self._chk_i18n_keys[key]
+            chk.setText(tr(lbl_k))
+            if tip_k:
+                chk.setToolTip(tr(tip_k))
+
+        self.lbl_sort.setText(tr("hud_panel.lbl_sort"))
+        sort_labels = {
+            "PIN_LEAD_THEN_NEAR_TO_FAR": tr("hud_panel.sort_pin"),
+            "NEAR_TO_FAR": tr("hud_panel.sort_near"),
+            "FAR_TO_NEAR": tr("hud_panel.sort_far"),
+        }
+        for i in range(self.cmb_sort.count()):
+            scode = str(self.cmb_sort.itemData(i))
+            if scode in sort_labels:
+                self.cmb_sort.setItemText(i, sort_labels[scode])
 
     def apply_preset(self, preset_mode: str) -> None:
         if preset_mode == "CUSTOM":

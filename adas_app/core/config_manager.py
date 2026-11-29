@@ -218,6 +218,12 @@ def validate_and_clamp_adas_yaml(raw_cfg: Dict[str, Any]) -> Tuple[Dict[str, Any
 
     # 5. hud_display
     hud = cfg["hud_display"]
+    raw_lang = str(hud.get("language", "en") or "en").strip().lower()
+    if not (2 <= len(raw_lang) <= 12 and all(ch.isalnum() or ch in ("-", "_") for ch in raw_lang)):
+        notes.append(f"hud_display.language: invalid '{raw_lang}' -> reset to 'en'")
+        raw_lang = "en"
+    hud["language"] = raw_lang
+
     preset = str(hud.get("preset_mode", "ENGINEERING_FULL")).upper()
     if preset not in VALID_HUD_PRESETS:
         notes.append(f"hud_display.preset_mode: invalid '{preset}' -> reset to ENGINEERING_FULL")
