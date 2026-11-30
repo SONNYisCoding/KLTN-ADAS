@@ -45,12 +45,12 @@
 </tr>
 <tr>
 <td style="text-align: right;"><strong>Mã đồ án tốt nghiệp</strong></td>
-<td style="text-align: left;">FA26AI50 (AIP491)</td>
+<td style="text-align: left;">FA26AI50</td>
 </tr>
 </tbody>
 </table>
 
-> \- Hà Nội, 12/2026 -
+> \- TP. Hồ Chí Minh, 12/2026 -
 
 <!-- pagebreak -->
 
@@ -187,7 +187,8 @@ Chúng em cũng trân trọng ghi nhận cộng đồng nghiên cứu mã nguồ
 
 # Danh mục Hình
 
-- **Hình 4.1**: Kiến trúc Master Pipeline Cộng hưởng Tách rời (`1 -> 3 -> 2 -> 4`, `synergistic_v3`)
+- **Hình 3.1**: So sánh SOTA cấp hệ thống giữa các kiến trúc ADAS thị giác tích hợp
+- **Hình 4.1**: Kiến trúc Master Pipeline Cộng hưởng Tách rời (`1 -> 3 -> 2 -> 4`, `v5.4`)
 - **Hình 5.1**: Hộp thoại khởi tạo động cơ khởi động nguội & làm nóng Warmup x10 (`adas_app v1.0.0`)
 - **Hình 5.2**: Chế độ Desktop Split-View — Nguồn đầu vào, GPU Backend & Ngân sách độ trễ 6 công đoạn (Tab `Source`)
 - **Hình 5.3**: Điều khiển nhận thức trực tiếp & Bảng xếp hàng mục tiêu ISO 8 dòng thống nhất trên HUD
@@ -195,7 +196,20 @@ Chúng em cũng trân trọng ghi nhận cộng đồng nghiên cứu mã nguồ
 - **Hình 5.5**: Điều khiển các chế độ HUD & Công tắc bật/tắt độc lập `[EGO]` / `[OUT]` (Tab `HUD`)
 - **Hình 5.6**: Cấu hình ngưỡng an toàn ISO 15623 / ISO 17361 có khóa biên an toàn (Tab `Safety`)
 - **Hình 5.7**: Chế độ Buồng lái Toàn màn hình (`F11`) kèm thanh điều khiển cảm ứng phía dưới
-- **Hình 6.1**: Biểu đồ phân rã độ trễ thời gian thực theo từng công đoạn trên 834 khung hình KITTI (`Pipeline_test_v5.4`, NVIDIA Tesla T4)
+- **Hình 6.1**: Đường cong hội tụ huấn luyện `YOLOv10s` 100 Epochs trên BDD100K (10 lớp)
+- **Hình 6.2**: Đường cong Precision-Recall (`BoxPR`) 10 lớp của `YOLOv10s` trên tập kiểm định BDD100K
+- **Hình 6.3**: Ma trận nhầm lẫn chuẩn hóa 10 lớp của `YOLOv10s` trên BDD100K
+- **Hình 6.4**: Đường biên Pareto phát hiện vật thể đa thế hệ YOLO (`mAP` vs. Độ trễ suy luận)
+- **Hình 6.5**: Thí nghiệm Ablation `track_low_thresh` của ByteTrack trên 834 khung hình KITTI
+- **Hình 6.6**: Chỉ số F1 của `UFLDv2 ResNet-18` trên 9 kịch bản lái xe CULane
+- **Hình 6.7**: Biểu đồ đánh đổi Pareto phát hiện làn đường (Độ chính xác `F1` vs. Tốc độ GPU)
+- **Hình 6.8**: Kiểm chứng chéo độ sâu `Depth Anything V2 Metric ViT-S` với LiDAR Velodyne 64 tia
+- **Hình 6.9**: Phân tích độ chính xác vận tốc tiếp cận và TTC của bộ lọc `1D Adaptive Kalman`
+- **Hình 6.10**: Ma trận đánh đổi 12 tổ hợp Bộ ước lượng Độ sâu × TTC
+- **Hình 6.11**: Dòng thời gian rủi ro va chạm & TTC chuẩn ISO 15623 liên tục trên KITTI Tracking
+- **Hình 6.12**: Biểu đồ phân rã độ trễ thời gian thực theo từng công đoạn trên 834 khung hình KITTI (`Pipeline_test_v5.4`, Tesla T4)
+- **Hình 6.13**: Kiểm chứng trực quan thoát cua của `ClothoidDepthVOEngine v5.1` (`Seq 0001`, Khung `0242`)
+- **Hình 6.14**: Thư viện các ca lỗi định tính (Che khuất gần, Chói đèn ban đêm, Vật thể nhỏ cự ly xa)
 
 <!-- pagebreak -->
 
@@ -410,6 +424,10 @@ Bốn tiến bộ kỹ thuật thực tiễn trực tiếp giúp hệ thống c�
 | **DECADE** [20] | 2024 | Gắn Detector (Pose + Dist DNN) | Det + Khoảng cách ô tô | Không (chỉ BBox) | Phụ thuộc NMS | *Công bố*: KITTI Car `MAE = 1.38 m` | Thiếu phát hiện làn; rủi ro báo động giả FCW cao trên đường cong và làn bên. |
 | **FA26AI50 Master `v5.4` (Đề xuất)** | **2026** | **Cộng hưởng Tách rời (`YOLOv10s + ByteTrack + DA-V2 + UFLDv2 + Clothoid v5.1`)** | **Lane + Det + MOT + Độ sâu mét dày đặc + Clothoid + FCW/LDW** | **Có (`0.5–80 m`)** | **Không NMS (`Det P95 = 3.67 ms`)** | ***Thực đo (T4, 834f)*: `27.24 ms` (`36.71 FPS`), `P95 = 32.92 ms`, `1.70 GB VRAM`** | Cần biên dịch `.engine` một lần cho từng GPU & hiệu chuẩn ngoại camera (giảm nhẹ nhờ Auto-FOE). |
 
+![So sánh SOTA cấp hệ thống giữa các kiến trúc ADAS](./media/fig_sota_01_system_comparison.png)
+
+*Hình 3.1: So sánh SOTA cấp hệ thống giữa các kiến trúc ADAS thị giác tích hợp.*
+
 **Bảng 3.2**: Tóm tắt đối sánh và lựa chọn mô hình lõi theo từng phân hệ.
 
 | Phân hệ | Các ứng viên đã đánh giá | Mô hình lõi được chọn | Luận chứng định lượng chính |
@@ -466,31 +484,11 @@ Nghiên cứu được định hướng xoay quanh bốn câu hỏi nghiên cứ
 
 ## 3. Lựa chọn và kỹ thuật đặc trưng
 
-Thay vì ghép nối thụ động đầu ra thô của các mạng nơ-ron, Master Pipeline áp dụng kỹ thuật đặc trưng 3D gắn vật lý theo **Luồng Cộng hưởng 4 công đoạn nghiêm ngặt (`1 -> 3 -> 2 -> 4`, `synergistic_v3`)**:
+Thay vì ghép nối thụ động đầu ra thô của các mạng nơ-ron, Master Pipeline áp dụng kỹ thuật đặc trưng 3D gắn vật lý theo **Luồng Cộng hưởng 4 công đoạn nghiêm ngặt (`1 -> 3 -> 2 -> 4`, `synergistic_v3`)**, minh họa tại Hình 4.1:
 
-```text
-                        +---------------------------------------------------+
-                        |  Khung hình RGB Đơn mục (t) + Ma trận Camera K    |
-                        +---------+-------------------+-------------------+
-                                  |                   |                   |
-                                  v                   v                   v
-                    [1. Phát hiện & MOT]    [3. Độ sâu mét]      [2. Làn đường]
-                     YOLOv10s (No-NMS)       DA-V2 ViT-S (518)    UFLDv2-R18
-                     StandaloneByteTrack     LiDAR OLS (a, b)     Neo lai H/C
-                     (low_thresh = 0.30)     ROI 20% + Kalman     Lane 1, Lane 2
-                                  |                   |                   |
-                                  +---------+---------+---------+---------+
-                                            |                   |
-                                            v                   v
-                   +-------------------------------------------------------------+
-                   | 4. Hợp nhất 3D Cộng hưởng (ClothoidDepthVOEngine v5.1)      |
-                   |  (a) KLT VO có mặt nạ vật thể + Độ sâu -> v_ego, omega, Pha |
-                   |  (b) Hình học mặt đường 3D có mặt nạ -> Free-Space, Lề VL2  |
-                   |  (c) Hành lang Clothoid 5 làn + Bộ làm mượt nhận thức pha   |
-                   |  (d) Cổng lọc hành lang làn xe -> ISO 15623 FCW / 17361 LDW |
-                   +-------------------------------------------------------------+
-```
-*Hình 4.1: Kiến trúc Master Pipeline Cộng hưởng Tách rời (`1 -> 3 -> 2 -> 4`, `synergistic_v3`).*
+![Kiến trúc Master Pipeline Cộng hưởng Tách rời](./media/fig_arch_01_master_pipeline.png)
+
+*Hình 4.1: Kiến trúc Master Pipeline Cộng hưởng Tách rời (`1 -> 3 -> 2 -> 4`, `v5.4`).*
 
 ### 3.1 Các công thức toán học cốt lõi
 
@@ -723,7 +721,23 @@ Bốn kiến trúc YOLO hiện đại được huấn luyện trong cùng điề
 | `YOLO11s` | `9.4` | `21.5` | `18.28` | `53.57` | `30.22` | `74.02` | `48.36` | `10.83` | `14.08` (`71.0 FPS`) |
 | **`YOLOv10s` (Được chọn)** | **`7.2`** | **`21.6`** | **`15.76`** | **`53.52`** | **`30.22`** | **`74.02`** | **`48.38`** | **`9.31`** | **`12.38` (`80.8 FPS`)** |
 
-**Phân tích**: `YOLOv10s` đạt độ chính xác gần như tương đương `YOLOv8s` (`53.52%` so với `53.99%` `mAP50`, `30.22%` so với `30.40%` `mAP50-95`) trong khi giảm **`35.7%`** số tham số (`7.2M` so với `11.2M`), giảm **`24.5%`** chi phí tính toán (`21.6` so với `28.6` GFLOPs) và giảm **`11.9%`** độ trễ phát hiện độc lập (`9.31 ms` so với `10.57 ms`) nhờ đầu dự đoán gán nhãn kép không cần NMS.
+**Phân tích**: `YOLOv10s` đạt độ chính xác gần như tương đương `YOLOv8s` (`53.52%` so với `53.99%` `mAP50`, `30.22%` so với `30.40%` `mAP50-95`) trong khi giảm **`35.7%`** số tham số (`7.2M` so với `11.2M`), giảm **`24.5%`** chi phí tính toán (`21.6` so với `28.6` GFLOPs) và giảm **`11.9%`** độ trễ phát hiện độc lập (`9.31 ms` so với `10.57 ms`) nhờ đầu dự đoán gán nhãn kép không cần NMS. Các Hình 6.1–6.4 trực quan hóa quá trình hội tụ 100 epochs, đường cong Precision-Recall, ma trận nhầm lẫn chuẩn hóa và đường biên Pareto đa thế hệ.
+
+![Đường cong hội tụ huấn luyện YOLOv10s 100 Epochs](./media/fig_sub1_01_yolov10s_training.png)
+
+*Hình 6.1: Đường cong hội tụ huấn luyện `YOLOv10s` 100 Epochs trên BDD100K (10 lớp).*
+
+![Đường cong Precision-Recall 10 lớp YOLOv10s](./media/fig_sub1_02_yolov10s_pr_curve.png)
+
+*Hình 6.2: Đường cong Precision-Recall (`BoxPR`) 10 lớp của `YOLOv10s` trên tập kiểm định BDD100K.*
+
+![Ma trận nhầm lẫn chuẩn hóa 10 lớp YOLOv10s](./media/fig_sub1_03_confusion_matrix.png)
+
+*Hình 6.3: Ma trận nhầm lẫn chuẩn hóa 10 lớp của `YOLOv10s` trên BDD100K.*
+
+![Đường biên Pareto phát hiện vật thể đa thế hệ YOLO](./media/fig_sub1_04_detection_pareto.png)
+
+*Hình 6.4: Đường biên Pareto phát hiện vật thể đa thế hệ YOLO (`mAP` vs. Độ trễ suy luận).*
 
 Tiếp theo, cả bốn bộ phát hiện được ghép với ByteTrack trên toàn bộ 834 khung hình KITTI, sau đó thực hiện thực nghiệm ablation tham số `track_low_thresh` trên mô hình `YOLOv10s` được chọn.
 
@@ -738,7 +752,11 @@ Tiếp theo, cả bốn bộ phát hiện được ghép với ByteTrack trên t
 | **Ablation (`YOLOv10s`)** | `track_low_thresh = 0.20` | `358` | `7,856` | `75` | `2.86` | `60.92` | `0.78` | `12.33` (`81.1 FPS`) |
 | **Ablation (`YOLOv10s`)** | **`track_low_thresh = 0.30` (Tối ưu)** | **`348`** | **`7,745`** | **`73`** | **`3.41`** | **`61.22`** | **`1.02`** | **`12.23` (`81.8 FPS`)** |
 
-*Ghi chú phương pháp luận*: Vì `YOLOv10s` được huấn luyện trên 10 lớp đô thị BDD100K (bao gồm biển báo, đèn giao thông, người lái xe máy) trong khi nhãn chuẩn KITTI Tracking chỉ gán cho 2 lớp `Car` và `Pedestrian`, các phát hiện hợp lệ thuộc 8 lớp còn lại bị bộ chấm KITTI thô tính là dương tính giả trong `MOTA`/`HOTA`. Điểm mấu chốt là `YOLOv10s` tại `track_low_thresh = 0.30` đạt số lần đổi ID thấp nhất (`73`, giảm `33.6%` so với `110` của `YOLO11s` và giảm `11.0%` so với `82` của `YOLOv8s`), đồng thời vượt trội cả hai ngưỡng `0.10` và `0.20` trên mọi chỉ số (`MOTA`, `IDF1`, `HOTA` và độ trễ).
+*Ghi chú phương pháp luận*: Vì `YOLOv10s` được huấn luyện trên 10 lớp đô thị BDD100K (bao gồm biển báo, đèn giao thông, người lái xe máy) trong khi nhãn chuẩn KITTI Tracking chỉ gán cho 2 lớp `Car` và `Pedestrian`, các phát hiện hợp lệ thuộc 8 lớp còn lại bị bộ chấm KITTI thô tính là dương tính giả trong `MOTA`/`HOTA`. Điểm mấu chốt là `YOLOv10s` tại `track_low_thresh = 0.30` đạt số lần đổi ID thấp nhất (`73`, giảm `33.6%` so với `110` của `YOLO11s` và giảm `11.0%` so với `82` của `YOLOv8s`), đồng thời vượt trội cả hai ngưỡng `0.10` và `0.20` trên mọi chỉ số (`MOTA`, `IDF1`, `HOTA` và độ trễ), như minh họa tại Hình 6.5.
+
+![Thí nghiệm Ablation track_low_thresh của ByteTrack](./media/fig_sub1_05_bytetrack_ablation.png)
+
+*Hình 6.5: Thí nghiệm Ablation `track_low_thresh` của ByteTrack trên 834 khung hình KITTI.*
 
 ### 1.2 Phân hệ 2: Phát hiện làn đường neo lai và LDW
 
@@ -752,6 +770,14 @@ Tiếp theo, cả bốn bộ phát hiện được ghép với ByteTrack trên t
 | **Độ lệch ngang TB đoạn thẳng KITTI** | `0.12 m` | `<= 0.35 m` | Đánh giá độc lập 834f đoạn thẳng |
 | **Giảm độ giật B-Spline + EMA** | Giảm **`71.4%`** | `>= 50%` | Chi phí CPU tăng thêm: `+0.08 ms` |
 
+![Chỉ số F1 của UFLDv2-R18 trên 9 kịch bản CULane](./media/fig_sub2_01_culane_scenarios.png)
+
+*Hình 6.6: Chỉ số F1 của `UFLDv2 ResNet-18` trên 9 kịch bản lái xe CULane.*
+
+![Biểu đồ đánh đổi Pareto phát hiện làn đường](./media/fig_sub2_02_lane_pareto.png)
+
+*Hình 6.7: Biểu đồ đánh đổi Pareto phát hiện làn đường (Độ chính xác `F1` vs. Tốc độ GPU).*
+
 ### 1.3 Phân hệ 3: Độ sâu mét đơn mục và TTC hiệu chuẩn theo LiDAR
 
 **Bảng 6.4**: Kết quả độ sâu đơn mục & độ chính xác TTC hiệu chuẩn theo LiDAR (Phân hệ 3 — `Depth Anything V2 Metric ViT-S`, `24.8M`).
@@ -764,6 +790,22 @@ Tiếp theo, cả bốn bộ phát hiện được ghép với ByteTrack trên t
 | **KITTI Depth 1,000 ảnh độc lập** | $\delta_1$ / $\delta_2$ / $\delta_3$ | `71.21%` / `90.04%` / `95.23%` | Thứ tự cấu trúc độ sâu rất mạnh |
 | **KITTI 834f (Hiệu chuẩn LiDAR 64 tia)** | `MAE_Z` / `RMSE_Z` / `AbsRel` | **`0.671 m`** / **`1.229 m`** / **`2.35%`** | OLS $\alpha = 0.997823$, $\beta = 0.059170$ |
 | **KITTI 834f (1D Kalman + Optical Looming)** | `MAE_vz` / `MAE_TTC` | **`0.30 m/s`** / **`0.05 s`** | Đạt độ chính xác thời gian chuẩn ISO 15623 |
+
+![Kiểm chứng chéo độ sâu DA-V2 với LiDAR 64 tia](./media/fig_sub3_01_lidar_crossval.png)
+
+*Hình 6.8: Kiểm chứng chéo độ sâu `Depth Anything V2 Metric ViT-S` với LiDAR Velodyne 64 tia.*
+
+![Phân tích độ chính xác vận tốc tiếp cận và TTC](./media/fig_sub3_02_ttc_velocity.png)
+
+*Hình 6.9: Phân tích độ chính xác vận tốc tiếp cận và TTC của bộ lọc `1D Adaptive Kalman`.*
+
+![Ma trận đánh đổi 12 tổ hợp Độ sâu x TTC](./media/fig_sub3_03_ttc_matrix.png)
+
+*Hình 6.10: Ma trận đánh đổi 12 tổ hợp Bộ ước lượng Độ sâu × TTC.*
+
+![Dòng thời gian rủi ro va chạm chuẩn ISO 15623](./media/fig_sub3_04_risk_timeline.png)
+
+*Hình 6.11: Dòng thời gian rủi ro va chạm & TTC chuẩn ISO 15623 liên tục trên KITTI Tracking.*
 
 ### 1.4 Master Integrated Pipeline `v5.4`: Cổng Tối ưu hóa và Hiệu năng Toàn tuyến Thời gian thực
 
@@ -779,7 +821,7 @@ Trước khi chạy replay tích hợp đủ 834 khung hình (`run_id: master_ca
 
 *Nhận định quan trọng*: Cổng Tốc độ tự động đã ngăn chặn bẫy hồi quy "ép tất cả sang ONNX một cách mù quáng"—do `UFLDv2-R18` dùng tích chập ResNet-18 rất nhẹ cùng đầu lưới neo đặc thù có chi phí điều phối ONNX Runtime lớn hơn PyTorch FP16 trên Tesla T4, việc giữ `pytorch_fp16` giúp tiết kiệm **`3.62 ms/khung hình`**.
 
-Chạy cấu hình dị thể đã được tuyển chọn trên 100% tập 834 khung hình KITTI (`Pipeline_test_v5.4`) thu được bảng phân rã độ trễ toàn tuyến tại Bảng 6.6 và Hình 6.1.
+Chạy cấu hình dị thể đã được tuyển chọn trên 100% tập 834 khung hình KITTI (`Pipeline_test_v5.4`) thu được bảng phân rã độ trễ toàn tuyến tại Bảng 6.6 và Hình 6.12.
 
 **Bảng 6.6**: Phân rã độ trễ thời gian thực theo từng công đoạn của Master Pipeline `v5.4` (`Pipeline_test_v5.4`, 834 Frames, NVIDIA Tesla T4).
 
@@ -796,7 +838,7 @@ Chạy cấu hình dị thể đã được tuyển chọn trên 100% tập 834 
 
 ![Biểu đồ phân rã độ trễ Pipeline v5.4](./media/fig_exp_01_latency_v54.png)
 
-*Hình 6.1: Biểu đồ phân rã độ trễ thời gian thực theo từng công đoạn trên 834 khung hình KITTI (`Pipeline_test_v5.4`, NVIDIA Tesla T4).*
+*Hình 6.12: Biểu đồ phân rã độ trễ thời gian thực theo từng công đoạn trên 834 khung hình KITTI (`Pipeline_test_v5.4`, Tesla T4).*
 
 Trên toàn bộ 834 khung hình, lõi quyết định chuẩn ISO 15623 / 17361 ghi nhận **`0` cảnh báo FCW Critical**, **`24` khung hình FCW Caution**, **`22` khung hình LDW Warning**, **`441` khung hình LDW Standby** (tự động tạm ẩn khi xe đi chậm hoặc qua đoạn không vạch), **`353` khung hình Giao lộ mở**, **`114` khung hình Hành lang hẹp**, và độ lệch ngang tuyệt đối trung bình tổng thể đạt **`0.62 m`**.
 
@@ -822,6 +864,10 @@ Trên toàn bộ 834 khung hình, lõi quyết định chuẩn ISO 15623 / 17361
 | **G5 / G6** | Độ phủ không gian trống / Thời gian TB Clothoid VO | **`97.1%` / `5.571 ms`** | `>= 95% / <= 10 ms` | **PASS** |
 | **MASTER** | **`UNIFIED MASTER ALL_PASS (H1–H5 + G1–G6 + SAFETY)`** | **`True`** | **`True`** | **ALL PASS** |
 
+![Kiểm chứng trực quan thoát cua Clothoid v5.1](./media/fig_exp_02_clothoid_curve_exit.jpg)
+
+*Hình 6.13: Kiểm chứng trực quan thoát cua của `ClothoidDepthVOEngine v5.1` (`Seq 0001`, Khung `0242`, `G4 = 0`, `H5 = 4.4 px`).*
+
 ### 1.6 Phân tích Ca lỗi và Kịch bản Biên
 
 Soi trực quan trung thực các chuỗi chuyển tiếp liên tiếp trên 834 khung hình KITTI chỉ ra 4 tình huống biên còn tồn tại:
@@ -829,6 +875,10 @@ Soi trực quan trung thực các chuỗi chuyển tiếp liên tiếp trên 834
 2. **Vật thể nhỏ ở cự ly xa (`< 32 x 32 px`)**: Ngoài khoảng cách `55–60 m`, người đi bộ và ô tô chiếm rất ít pixel ở độ phân giải đầu vào `640 x 640`, làm tăng độ rung hộp giới hạn và nhiễu độ sâu (được giảm nhẹ nhờ cổng `H4` ở cự ly `> 40 m` và cắt viền ROI `20%`).
 3. **Giao lộ rộng không vạch kẻ (`353` khung hình)**: Tại các ngã tư rộng không sơn vạch kẻ và thưa vỉa hè, `LDW` chủ động chuyển về `Standby` (`441` khung hình) thay vì bịa đặt vạch làn ảo.
 4. **Chói nắng tương phản mạnh / Bóng cây rậm**: Biến thiên phơi sáng đột ngột trên đại lộ rợp bóng cây (`Seq 0000`) đôi lúc làm giảm độ tin cậy tức thời của `UFLDv2`, được bộ làm mượt `B-Spline + EMA` hấp thụ trừ khi thời gian che khuất vượt quá `0.5 s`.
+
+![Thư viện các ca lỗi định tính](./media/fig_exp_03_failure_gallery.jpg)
+
+*Hình 6.14: Thư viện các ca lỗi định tính (Che khuất gần, Chói đèn ban đêm, Vật thể nhỏ cự ly xa).*
 
 ## 2. Thảo luận
 
@@ -979,6 +1029,7 @@ Mọi khung hình xuất từ `PerceptionWorkerThread` đều tuân thủ hợp 
 ```
 
 Tệp cấu hình vận hành (`adas_config.yaml`) được tổ chức thành **6 khối nguyên tử**:
+
 1. `input_source`: Đường dẫn camera/video/thư mục ảnh, FPS mục tiêu, chu kỳ tự kết nối lại và cờ GStreamer CSI.
 2. `inference`: Thứ tự ưu tiên backend (`auto`, `tensorrt`, `cuda`, `directml`, `cpu`), đường dẫn mô hình và cờ `Warmup x10`.
 3. `calibration`: Tiêu cự camera ($f_x, f_y$), chiều cao lắp đặt, góc ngẩng, `horizon_y`, `hood_y` và cờ `auto_foe_enabled`.

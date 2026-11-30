@@ -45,12 +45,12 @@
 </tr>
 <tr>
 <td style="text-align: right;"><strong>Capstone Project Code</strong></td>
-<td style="text-align: left;">FA26AI50 (AIP491)</td>
+<td style="text-align: left;">FA26AI50</td>
 </tr>
 </tbody>
 </table>
 
-> \- Hanoi, 12/2026 -
+> \- HoChiMinh, 12/2026 -
 
 <!-- pagebreak -->
 
@@ -187,7 +187,8 @@ We also acknowledge the open-source research communities behind BDD100K, CULane,
 
 # List of Figures
 
-- **Figure 4.1**: Decoupled Synergistic Master Pipeline Architecture (`1 -> 3 -> 2 -> 4`, `synergistic_v3`)
+- **Figure 3.1**: System-Level SOTA Comparison of Integrated Vision ADAS Architectures
+- **Figure 4.1**: Decoupled Synergistic Master Pipeline Architecture (`1 -> 3 -> 2 -> 4`, `v5.4`)
 - **Figure 5.1**: Cold-Start Engine Initialization & Warmup x10 Dialog (`adas_app v1.0.0`)
 - **Figure 5.2**: Desktop Split-View — Input Source, GPU Backend & 6-Stage Latency Budget (`Source` Tab)
 - **Figure 5.3**: Live Perception Running/Paused Controls & Unified 8-Row ISO Target Stack HUD
@@ -195,7 +196,20 @@ We also acknowledge the open-source research communities behind BDD100K, CULane,
 - **Figure 5.5**: Multi-Preset HUD Controls & Independent `[EGO]` / `[OUT]` Switches (`HUD` Tab)
 - **Figure 5.6**: Clamped ISO 15623 / ISO 17361 Safety Threshold Configuration (`Safety` Tab)
 - **Figure 5.7**: In-Vehicle Fullscreen Cockpit Mode (`F11`) with Touch-Friendly Bottom Bar
-- **Figure 6.1**: Real-Time Per-Stage Latency Breakdown Across 834 KITTI Frames (`Pipeline_test_v5.4`, NVIDIA Tesla T4)
+- **Figure 6.1**: `YOLOv10s` 100-Epoch Training Convergence Curves on BDD100K (10 Classes)
+- **Figure 6.2**: `YOLOv10s` 10-Class Precision-Recall (`BoxPR`) Curve on BDD100K Validation Split
+- **Figure 6.3**: `YOLOv10s` Normalized 10-Class Confusion Matrix on BDD100K
+- **Figure 6.4**: Multi-Generation YOLO Detection Pareto Frontier (`mAP` vs. Inference Latency)
+- **Figure 6.5**: ByteTrack `track_low_thresh` Ablation Across 834 KITTI Frames
+- **Figure 6.6**: `UFLDv2 ResNet-18` F1-Measure Across 9 CULane Driving Scenarios
+- **Figure 6.7**: Lane Detection Pareto Trade-Off (`F1` Accuracy vs. GPU Speed)
+- **Figure 6.8**: 64-Beam Velodyne LiDAR Cross-Validation of `Depth Anything V2 Metric ViT-S`
+- **Figure 6.9**: Closing Velocity and `1D Adaptive Kalman` TTC Accuracy Analysis
+- **Figure 6.10**: 12-Combination Depth × TTC Estimator Trade-Off Matrix
+- **Figure 6.11**: Continuous ISO 15623 Collision Risk & TTC Timeline on KITTI Tracking
+- **Figure 6.12**: Real-Time Per-Stage Latency Breakdown Across 834 KITTI Frames (`Pipeline_test_v5.4`, Tesla T4)
+- **Figure 6.13**: Visual Verification of `ClothoidDepthVOEngine v5.1` Curve-Exit Unwind (`Seq 0001`, Frame `0242`)
+- **Figure 6.14**: Qualitative Failure Cases Gallery (Occlusion, Nighttime Glare, Distant Small Objects)
 
 <!-- pagebreak -->
 
@@ -410,6 +424,10 @@ Four practical engineering advances directly enable our real-time system:
 | **DECADE** [20] | 2024 | Detector-Coupled (Pose + Dist DNN) | Det + Car Distance | No (BBox only) | NMS-dependent | *Published*: KITTI Car `MAE = 1.38 m` | No lane detection; high false FCW risk on curves and adjacent lanes. |
 | **FA26AI50 Master `v5.4` (Proposed)** | **2026** | **Decoupled Synergistic (`YOLOv10s + ByteTrack + DA-V2 + UFLDv2 + Clothoid v5.1`)** | **Lane + Det + MOT + Dense Metric Depth + Clothoid + FCW/LDW** | **Yes (`0.5–80 m`)** | **NMS-Free (`Det P95 = 3.67 ms`)** | ***Measured (T4, 834f)*: `27.24 ms` (`36.71 FPS`), `P95 = 32.92 ms`, `1.70 GB VRAM`** | Requires one-time per-GPU engine build & camera extrinsics calibration (mitigated by Auto-FOE). |
 
+![System-Level SOTA Comparison of Integrated Vision ADAS Architectures](./media/fig_sota_01_system_comparison.png)
+
+*Figure 3.1: System-Level SOTA Comparison of Integrated Vision ADAS Architectures.*
+
 **Table 3.2**: Subsystem-Level Baseline and SOTA Model Selection Summary.
 
 | Subsystem | Evaluated Candidates | Selected Core Model | Key Quantitative Justification |
@@ -466,31 +484,11 @@ To avoid single-dataset overfitting and guarantee independent validation of ever
 
 ## 3. Feature Selection and Engineering
 
-Rather than concatenating raw neural outputs naively, the Master Pipeline applies physics-informed 3D feature engineering in a strict **4-Stage Synergistic Flow (`1 -> 3 -> 2 -> 4`, `synergistic_v3`)**:
+Rather than concatenating raw neural outputs naively, the Master Pipeline applies physics-informed 3D feature engineering in a strict **4-Stage Synergistic Flow (`1 -> 3 -> 2 -> 4`, `synergistic_v3`)**, illustrated in Figure 4.1:
 
-```text
-                        +---------------------------------------------------+
-                        |  Monocular RGB Frame (t) + Calibrated Camera K    |
-                        +---------+-------------------+-------------------+
-                                  |                   |                   |
-                                  v                   v                   v
-                    [1. Detection & MOT]     [3. Metric Depth]     [2. Lane Det]
-                     YOLOv10s (NMS-free)      DA-V2 ViT-S (518)     UFLDv2-R18
-                     StandaloneByteTrack      LiDAR OLS (a, b)     Hybrid Anchors
-                     (low_thresh = 0.30)      ROI 20% + Kalman      Lane 1, Lane 2
-                                  |                   |                   |
-                                  +---------+---------+---------+---------+
-                                            |                   |
-                                            v                   v
-                   +-------------------------------------------------------------+
-                   | 4. Synergistic 3D Fusion (ClothoidDepthVOEngine v5.1)       |
-                   |  (a) Object-Masked KLT VO + Depth -> v_ego, omega, Phase    |
-                   |  (b) Object-Masked 3D Road Geometry -> Free-Space, VL2 Curb |
-                   |  (c) 5-Lane Clothoid Corridor + Phase-Aware Smoother        |
-                   |  (d) Strict Ego-Corridor Gating -> ISO 15623 FCW / 17361 LDW|
-                   +-------------------------------------------------------------+
-```
-*Figure 4.1: Decoupled Synergistic Master Pipeline Architecture (`1 -> 3 -> 2 -> 4`, `synergistic_v3`).*
+![Decoupled Synergistic Master Pipeline Architecture](./media/fig_arch_01_master_pipeline.png)
+
+*Figure 4.1: Decoupled Synergistic Master Pipeline Architecture (`1 -> 3 -> 2 -> 4`, `v5.4`).*
 
 ### 3.1 Core Mathematical Formulations
 
@@ -724,7 +722,23 @@ Four modern YOLO architectures were trained under identical hyperparameters (`10
 | `YOLO11s` | `9.4` | `21.5` | `18.28` | `53.57` | `30.22` | `74.02` | `48.36` | `10.83` | `14.08` (`71.0 FPS`) |
 | **`YOLOv10s` (Selected)** | **`7.2`** | **`21.6`** | **`15.76`** | **`53.52`** | **`30.22`** | **`74.02`** | **`48.38`** | **`9.31`** | **`12.38` (`80.8 FPS`)** |
 
-**Analysis**: `YOLOv10s` delivers nearly identical detection accuracy to `YOLOv8s` (`53.52%` vs. `53.99%` `mAP50`, `30.22%` vs. `30.40%` `mAP50-95`) while reducing parameter count by **`35.7%`** (`7.2M` vs. `11.2M`), computational cost by **`24.5%`** (`21.6` vs. `28.6` GFLOPs), and standalone detection latency by **`11.9%`** (`9.31 ms` vs. `10.57 ms`) due to its NMS-free consistent dual-assignment head.
+**Analysis**: `YOLOv10s` delivers nearly identical detection accuracy to `YOLOv8s` (`53.52%` vs. `53.99%` `mAP50`, `30.22%` vs. `30.40%` `mAP50-95`) while reducing parameter count by **`35.7%`** (`7.2M` vs. `11.2M`), computational cost by **`24.5%`** (`21.6` vs. `28.6` GFLOPs), and standalone detection latency by **`11.9%`** (`9.31 ms` vs. `10.57 ms`) due to its NMS-free consistent dual-assignment head. Figures 6.1–6.4 visualize the 100-epoch training convergence, per-class Precision-Recall curves, normalized confusion matrix, and multi-generation Pareto frontier.
+
+![YOLOv10s 100-Epoch Training Convergence](./media/fig_sub1_01_yolov10s_training.png)
+
+*Figure 6.1: `YOLOv10s` 100-Epoch Training Convergence Curves on BDD100K (10 Classes).*
+
+![YOLOv10s 10-Class Precision-Recall Curve](./media/fig_sub1_02_yolov10s_pr_curve.png)
+
+*Figure 6.2: `YOLOv10s` 10-Class Precision-Recall (`BoxPR`) Curve on BDD100K Validation Split.*
+
+![YOLOv10s Normalized Confusion Matrix](./media/fig_sub1_03_confusion_matrix.png)
+
+*Figure 6.3: `YOLOv10s` Normalized 10-Class Confusion Matrix on BDD100K.*
+
+![Multi-Generation YOLO Pareto Frontier](./media/fig_sub1_04_detection_pareto.png)
+
+*Figure 6.4: Multi-Generation YOLO Detection Pareto Frontier (`mAP` vs. Inference Latency).*
 
 Next, all four detectors were paired with ByteTrack across all 834 KITTI frames, followed by a controlled ablation of `track_low_thresh` on the selected `YOLOv10s` detector.
 
@@ -739,7 +753,11 @@ Next, all four detectors were paired with ByteTrack across all 834 KITTI frames,
 | **Ablation (`YOLOv10s`)** | `track_low_thresh = 0.20` | `358` | `7,856` | `75` | `2.86` | `60.92` | `0.78` | `12.33` (`81.1 FPS`) |
 | **Ablation (`YOLOv10s`)** | **`track_low_thresh = 0.30` (Optimal)** | **`348`** | **`7,745`** | **`73`** | **`3.41`** | **`61.22`** | **`1.02`** | **`12.23` (`81.8 FPS`)** |
 
-*Methodological Note*: Because `YOLOv10s` is trained on 10 urban BDD100K classes (including traffic signs, traffic lights, and riders) while standard KITTI Tracking ground truth annotates only `Car` and `Pedestrian`, valid detections of extra urban classes are penalized as unmatched false positives in raw `MOTA`/`HOTA` calculation. Crucially, `YOLOv10s` at `track_low_thresh = 0.30` achieves the lowest `ID Switches` (`73`, a `33.6%` reduction vs. `YOLO11s`'s `110` and `11.0%` reduction vs. `YOLOv8s`'s `82`) and strictly dominates both `0.10` and `0.20` across every tracking metric (`MOTA`, `IDF1`, `HOTA`, and latency).
+*Methodological Note*: Because `YOLOv10s` is trained on 10 urban BDD100K classes (including traffic signs, traffic lights, and riders) while standard KITTI Tracking ground truth annotates only `Car` and `Pedestrian`, valid detections of extra urban classes are penalized as unmatched false positives in raw `MOTA`/`HOTA` calculation. Crucially, `YOLOv10s` at `track_low_thresh = 0.30` achieves the lowest `ID Switches` (`73`, a `33.6%` reduction vs. `YOLO11s`'s `110` and `11.0%` reduction vs. `YOLOv8s`'s `82`) and strictly dominates both `0.10` and `0.20` across every tracking metric (`MOTA`, `IDF1`, `HOTA`, and latency), as plotted in Figure 6.5.
+
+![ByteTrack track_low_thresh Ablation](./media/fig_sub1_05_bytetrack_ablation.png)
+
+*Figure 6.5: ByteTrack `track_low_thresh` Ablation Across 834 KITTI Frames.*
 
 ### 1.2 Subsystem 2: Hybrid-Anchor Lane Detection and LDW
 
@@ -753,6 +771,14 @@ Next, all four detectors were paired with ByteTrack across all 834 KITTI frames,
 | **KITTI Straight Mean Abs Offset** | `0.12 m` | `<= 0.35 m` | Standalone 834f straight segments |
 | **B-Spline + EMA Jitter Reduction** | **`71.4%`** reduction | `>= 50%` | Added CPU overhead: `+0.08 ms` |
 
+![UFLDv2-R18 F1-Measure Across 9 CULane Scenarios](./media/fig_sub2_01_culane_scenarios.png)
+
+*Figure 6.6: `UFLDv2 ResNet-18` F1-Measure Across 9 CULane Driving Scenarios.*
+
+![Lane Detection Pareto Trade-Off](./media/fig_sub2_02_lane_pareto.png)
+
+*Figure 6.7: Lane Detection Pareto Trade-Off (`F1` Accuracy vs. GPU Speed).*
+
 ### 1.3 Subsystem 3: Monocular Metric Depth and LiDAR-Calibrated TTC
 
 **Table 6.4**: Subsystem 3 Monocular Depth & LiDAR-Calibrated TTC Accuracy Benchmark (`Depth Anything V2 Metric ViT-S`, `24.8M`).
@@ -765,6 +791,22 @@ Next, all four detectors were paired with ByteTrack across all 834 KITTI frames,
 | **KITTI Depth 1,000-Image Standalone** | $\delta_1$ / $\delta_2$ / $\delta_3$ | `71.21%` / `90.04%` / `95.23%` | Strong structural ordinal depth |
 | **KITTI 834f (LiDAR 64-Beam Calibrated)** | `MAE_Z` / `RMSE_Z` / `AbsRel` | **`0.671 m`** / **`1.229 m`** / **`2.35%`** | OLS $\alpha = 0.997823$, $\beta = 0.059170$ |
 | **KITTI 834f (1D Kalman + Optical Looming)** | `MAE_vz` / `MAE_TTC` | **`0.30 m/s`** / **`0.05 s`** | Meets ISO 15623 timing precision |
+
+![64-Beam LiDAR Cross-Validation of DA-V2 ViT-S](./media/fig_sub3_01_lidar_crossval.png)
+
+*Figure 6.8: 64-Beam Velodyne LiDAR Cross-Validation of `Depth Anything V2 Metric ViT-S`.*
+
+![Closing Velocity and 1D Adaptive Kalman TTC Accuracy](./media/fig_sub3_02_ttc_velocity.png)
+
+*Figure 6.9: Closing Velocity and `1D Adaptive Kalman` TTC Accuracy Analysis.*
+
+![12-Combination Depth x TTC Estimator Trade-Off Matrix](./media/fig_sub3_03_ttc_matrix.png)
+
+*Figure 6.10: 12-Combination Depth × TTC Estimator Trade-Off Matrix.*
+
+![Continuous ISO 15623 Collision Risk Timeline](./media/fig_sub3_04_risk_timeline.png)
+
+*Figure 6.11: Continuous ISO 15623 Collision Risk & TTC Timeline on KITTI Tracking.*
 
 ### 1.4 Master Integrated Pipeline `v5.4`: Optimization Gates and End-to-End Real-Time Performance
 
@@ -780,7 +822,7 @@ Before executing the full 834-frame integrated replay (`run_id: master_case_4_20
 
 *Key Insight*: The automated Speed Gate prevented a blind "ONNX-everything" regression—because `UFLDv2-R18` uses lightweight ResNet-18 convolutions with a custom anchor grid head whose ONNX Runtime dispatch overhead exceeded PyTorch FP16 on Tesla T4, keeping `pytorch_fp16` saved `3.62 ms/frame`.
 
-Running the promoted heterogeneous configuration across 100% of the 834-frame KITTI benchmark (`Pipeline_test_v5.4`) yielded the end-to-end latency breakdown shown in Table 6.6 and Figure 6.1.
+Running the promoted heterogeneous configuration across 100% of the 834-frame KITTI benchmark (`Pipeline_test_v5.4`) yielded the end-to-end latency breakdown shown in Table 6.6 and Figure 6.12.
 
 **Table 6.6**: Master Pipeline `v5.4` Per-Stage Real-Time Latency Breakdown (`Pipeline_test_v5.4`, 834 Frames, NVIDIA Tesla T4).
 
@@ -797,7 +839,7 @@ Running the promoted heterogeneous configuration across 100% of the 834-frame KI
 
 ![Per-Stage Latency Breakdown Pipeline v5.4](./media/fig_exp_01_latency_v54.png)
 
-*Figure 6.1: Real-Time Per-Stage Latency Breakdown Across 834 KITTI Frames (`Pipeline_test_v5.4`, NVIDIA Tesla T4).*
+*Figure 6.12: Real-Time Per-Stage Latency Breakdown Across 834 KITTI Frames (`Pipeline_test_v5.4`, Tesla T4).*
 
 Across the 834 frames, the integrated ISO 15623 / 17361 decision engine logged **`0` FCW Critical** alerts, **`24` FCW Caution** frames, **`22` LDW Warning** frames, **`441` LDW Standby** frames (automatic suppression during low-speed/unmarked segments), **`353` Intersection Open** frames, **`114` Narrow Corridor** frames, and an overall mean absolute lateral offset of **`0.62 m`**.
 
@@ -823,6 +865,10 @@ To prove that high frame rates did not come at the expense of temporal instabili
 | **G5 / G6** | Free-Space Coverage / Clothoid VO Mean Time | **`97.1%` / `5.571 ms`** | `>= 95% / <= 10 ms` | **PASS** |
 | **MASTER** | **`UNIFIED MASTER ALL_PASS (H1–H5 + G1–G6 + SAFETY)`** | **`True`** | **`True`** | **ALL PASS** |
 
+![Visual Verification of Clothoid Curve-Exit Unwind](./media/fig_exp_02_clothoid_curve_exit.jpg)
+
+*Figure 6.13: Visual Verification of `ClothoidDepthVOEngine v5.1` Curve-Exit Unwind (`Seq 0001`, Frame `0242`, `G4 = 0`, `H5 = 4.4 px`).*
+
 ### 1.6 Failure Cases and Edge-Scenario Analysis
 
 Honest qualitative inspection of sequential transitions across the 834 KITTI frames identified four residual edge cases:
@@ -830,6 +876,10 @@ Honest qualitative inspection of sequential transitions across the 834 KITTI fra
 2. **Distant Small Objects (`< 32 x 32 px`)**: Beyond `55–60 m`, pedestrians and distant sedans occupy very few pixels at `640 x 640` input resolution, increasing bounding-box jitter and metric depth noise (mitigated by `H4` far-field gating `> 40 m` and `20%` ROI inset).
 3. **Unstructured Wide Intersections (`353` frames)**: In wide multi-way intersections with zero painted markings and sparse side curbs, `LDW` must deliberately drop into `Standby` (`441` frames total) rather than hallucinating fake lane boundaries.
 4. **High-Contrast Solar Glare / Deep Tree Shadows**: Sudden exposure shifts in urban tree-lined avenues (`Seq 0000`) momentarily degrade `UFLDv2` confidence, which the `B-Spline + EMA` temporal smoother absorbs unless occlusion exceeds `0.5 s`.
+
+![Qualitative Failure Cases Gallery](./media/fig_exp_03_failure_gallery.jpg)
+
+*Figure 6.14: Qualitative Failure Cases Gallery (Occlusion, Nighttime Glare, Distant Small Objects).*
 
 ## 2. Discussion
 
@@ -942,7 +992,7 @@ To enforce strict reproducibility and zero-mock scientific integrity across all 
 | **Subsystem 3 Metric Depth** | `depth_anything_v2_metric_vkitti_vits.pth` | `94.63 MB` | `9203e538...` (`MAE_Z = 0.671 m`, `MAE_TTC = 0.05 s`) |
 | **Master Pipeline `v5.4`** | `master_case_4_20261129T073527Z` | `834` KITTI frames | `mean = 27.24 ms`, `P95 = 32.92 ms`, `VRAM = 1736.88 MB` |
 | **11-Gate Kinodynamic Oracle** | `offline_replay_benchmark.py` (`v5.4`) | `834` KITTI frames | `UNIFIED MASTER ALL_PASS = True` (`H1–H5`, `G1–G6`, `SAFETY`) |
-| **UI Replay Videos (Mức 2)** | `render_ui_replay_video.py` | `834` frames (`Desktop` & `Cockpit`) | Verified offscreen PySide6 MP4 renders (`EN`, `--no-vl2`) |
+| **UI Replay Videos (Level 2)** | `render_ui_replay_video.py` | `834` frames (`Desktop` & `Cockpit`) | Verified offscreen PySide6 MP4 renders (`EN`, `--no-vl2`) |
 | **CI & Automated Test Suite** | `.github/workflows/ci.yml` | `28` `pytest` cases + `audit_adas_rules.py` | `28/28 PASSED`, audit exit code `0` (`PASS`) |
 
 ## Appendix B: `FrameRecord Contract v1.0.0` Schema & 6-Block YAML Configuration
@@ -980,6 +1030,7 @@ Every frame produced by `PerceptionWorkerThread` conforms to the immutable `Fram
 ```
 
 The runtime configuration file (`adas_config.yaml`) is organized into **6 atomic blocks**:
+
 1. `input_source`: Camera/video/folder path, target FPS, reconnect interval, and GStreamer CSI toggle.
 2. `inference`: Backend routing priority (`auto`, `tensorrt`, `cuda`, `directml`, `cpu`), model paths, and `Warmup x10` toggle.
 3. `calibration`: Camera focal length ($f_x, f_y$), mounting height, pitch, `horizon_y`, `hood_y`, and `auto_foe_enabled`.
