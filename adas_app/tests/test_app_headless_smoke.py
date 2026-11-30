@@ -261,6 +261,8 @@ def test_long_horizon_ttl_memory_stability_and_deploy_artifacts(
         deploy_dir / "requirements_jetson.txt",
         deploy_dir / "setup_windows.ps1",
         deploy_dir / "build_windows_exe.ps1",
+        deploy_dir / "package_release.py",
+        deploy_dir / "package_release.ps1",
         deploy_dir / "setup_jetson.sh",
         deploy_dir / "jetson_max_perf.sh",
         deploy_dir / "kltn-adas.service",
@@ -287,7 +289,7 @@ def test_long_horizon_ttl_memory_stability_and_deploy_artifacts(
 
     # Validate Windows PowerShell scripts via official PowerShell AST parser if running on Windows
     if sys.platform == "win32":
-        for ps1 in (deploy_dir / "setup_windows.ps1", deploy_dir / "build_windows_exe.ps1"):
+        for ps1 in (deploy_dir / "setup_windows.ps1", deploy_dir / "build_windows_exe.ps1", deploy_dir / "package_release.ps1"):
             ps_cmd = (
                 f"$tokens = $null; $errors = $null; "
                 f"[void][System.Management.Automation.Language.Parser]::ParseFile('{ps1}', [ref]$tokens, [ref]$errors); "
@@ -300,3 +302,59 @@ def test_long_horizon_ttl_memory_stability_and_deploy_artifacts(
                 timeout=15,
             )
             assert proc.returncode == 0, f"PowerShell syntax error in {ps1.name}: {proc.stderr}"
+
+
+def test_multi_target_release_packager_jetson_and_windows_staging(tmp_path: Path) -> None:
+    import tarfile
+
+    from adas_app.deploy.package_release import build_jetson_bundle, stage_windows_external_bundle
+
+    # 1. Build clean Jetson Orin Nano POSIX .tar.gz bundle (code + docs + configs, no 456MB weights for fast test)
+    tar_path = build_jetson_bundle(out_releases_dir=tmp_path / "releases", include_models=False)
+    assert tar_path.is_file() and tar_path.stat().st_size > 200_000
+
+    with tarfile.open(tar_path, "r:gz") as tf:
+        names = tf.getnames()
+        prefix = f"KLTN_ADAS_v{adas_app.__version__}_jetson_aarch64/adas_app"
+        assert f"{prefix}/main.py" in names
+        assert f"{prefix}/docs/user_guide.md" in names
+        assert f"{prefix}/docs/user_guide_vn.md" in names
+        assert f"{prefix}/RELEASE_MANIFEST.json" in names
+        # Ensure tests, caches, and Windows .ps1 scripts are excluded from Jetson archive
+        assert not any("/tests/" in n or "__pycache__" in n or n.endswith(".ps1") for n in names)
+
+        # Verify POSIX 0755 executable bits & pure LF line endings on setup_jetson.sh
+        setup_info = tf.getmember(f"{prefix}/deploy/setup_jetson.sh")
+        assert (setup_info.mode & 0o755) == 0o755
+        raw_sh = tf.extractfile(setup_info).read()  # type: ignore[union-attr]
+        assert b"\r\n" not in raw_sh
+        assert b"KLTN-ADAS.desktop" in raw_sh
+
+    # 2. Stage both Windows editions ('win-dml' vs 'win-rtx') and verify external layout + backend priority
+    for target, expected_first_be in (("win-dml", "onnx_directml"), ("win-rtx", "tensorrt")):
+        bdir = tmp_path / f"bundle_{target}"
+        manifest = stage_windows_external_bundle(bdir, target=target, include_models=False)
+        assert manifest["release_target"] == target
+        assert (bdir / "Launch_Desktop.bat").is_file()
+        assert (bdir / "Launch_Cockpit_Fullscreen.bat").is_file()
+        assert (bdir / "Create_Desktop_Shortcuts.ps1").is_file()
+        assert (bdir / "docs" / "user_guide.md").is_file()
+        assert (bdir / "docs" / "user_guide_vn.md").is_file()
+
+        staged_yaml = yaml.safe_load((bdir / "configs" / "adas_default_config.yaml").read_text(encoding="utf-8"))
+        assert staged_yaml["inference_acceleration"]["backend_priority"][0] == expected_first_be
+
+        if sys.platform == "win32":
+            shortcut_ps1 = bdir / "Create_Desktop_Shortcuts.ps1"
+            ps_cmd = (
+                f"$tokens = $null; $errors = $null; "
+                f"[void][System.Management.Automation.Language.Parser]::ParseFile('{shortcut_ps1}', [ref]$tokens, [ref]$errors); "
+                f"if ($errors.Count -gt 0) {{ Write-Error ($errors | Out-String); exit 1 }}"
+            )
+            proc = subprocess.run(
+                ["powershell", "-NoProfile", "-NonInteractive", "-Command", ps_cmd],
+                capture_output=True,
+                text=True,
+                timeout=15,
+            )
+            assert proc.returncode == 0, f"PowerShell syntax error in generated shortcut script: {proc.stderr}"

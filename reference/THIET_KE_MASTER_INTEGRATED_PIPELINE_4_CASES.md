@@ -6694,3 +6694,202 @@ for f_p in files_to_pack:
 
 print("\n🎉 [CELL 8 SUCCESS] HOÀN TẤT TOÀN BỘ MASTER INTEGRATED PIPELINE V3.0!")
 ```
+
+---
+
+### CELL 8A (CELL 9): Xuất Video Giao Diện UI/UX `adas_app` Từ Dataset `kltn-adas-render-ui-replay-video` & Đóng Gói Deliverables (Thay Thế CELL 8)
+
+> **Mục đích**: Dùng **thay thế trực tiếp cho CELL 8** ngay sau khi chạy xong CELL 7 khi muốn xuất luôn video mang toàn bộ giao diện **UI/UX `adas_app`** (`Desktop Split-View` `1440 x 840` và/hoặc `Cockpit Fullscreen` `1440 x 840`) từ tệp `pipeline_replay_frames.jsonl` (834 khung hình thật) trước khi nén gói deliverables cuối cùng.
+> **Yêu cầu Dataset đầu vào bổ sung**: Gắn Kaggle Dataset **`kltn-adas-render-ui-replay-video`** (chứa `render_ui_replay_video.py` và gói `adas_app/`). Khi chọn `--mode desktop` hoặc `--mode cockpit`, cần bật **Internet = ON** (nếu container Kaggle chưa cài sẵn `PySide6`).
+
+```python
+# ==============================================================================
+# CELL 8A (CELL 9): XUẤT VIDEO UI/UX ADAS_APP & ĐÓNG GÓI DELIVERABLES (THAY CELL 8)
+# ==============================================================================
+import json
+import os
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+
+print("=" * 90)
+print(f"🎬 [CELL 8A / CELL 9] XUẤT VIDEO UI/UX ADAS_APP & ĐÓNG GÓI — {ACTIVE_CASE}")
+print("=" * 90)
+
+# 1. Cấu hình tùy chọn xuất video UI/UX (chỉnh trực tiếp các cờ tại đây)
+UI_RENDER_MODES = ["desktop", "cockpit"]     # Chọn 1 hoặc nhiều: ["desktop"], ["cockpit"], ["hud"]
+UI_LANG = "en"                               # "en" (Tiếng Anh mặc định) | "vi" (Tiếng Việt)
+UI_PRESET = "ENGINEERING_FULL"               # "DRIVER_MINIMAL" | "ADAS_STANDARD" | "ENGINEERING_FULL"
+UI_NO_FLAGS = ["--no-vl2"]                   # Hỗ trợ: --no-lane1, --no-lane2, --no-vl2, --no-label, --no-out, --no-ego, --no-stack, --no-corridor, --no-banner
+UI_FPS = 10.0                                # KITTI Tracking nguyên bản = 10.0 FPS
+UI_WIDTH, UI_HEIGHT = 1440, 840              # Độ phân giải cửa sổ Desktop / Cockpit
+UI_ACTIVE_TAB = 0                            # 0=Source (biểu đồ độ trễ 6 tầng), 1=Calib, 2=HUD, 3=Safety
+INSTALL_PYSIDE6_IF_MISSING = True            # Tự cài PySide6 + font TrueType khi chạy chế độ desktop/cockpit trên Kaggle
+
+# 2. Định tuyến O(1) Script `render_ui_replay_video.py` từ Dataset `kltn-adas-render-ui-replay-video`
+RENDER_DS_CANDIDATES = [
+    Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-render-ui-replay-video"),
+    Path("/kaggle/input/kltn-adas-render-ui-replay-video"),
+    Path("/kaggle/working/KLTN-ADAS"),
+    Path("."),
+]
+
+RENDER_SCRIPT_PATH = None
+for ds_root in RENDER_DS_CANDIDATES:
+    for rel_cand in (
+        "render_ui_replay_video.py",
+        "scripts/render_ui_replay_video.py",
+        "kltn-adas-render-ui-replay-video/render_ui_replay_video.py",
+        "kltn-adas-render-ui-replay-video/scripts/render_ui_replay_video.py",
+    ):
+        cand_p = ds_root / rel_cand
+        if cand_p.is_file():
+            RENDER_SCRIPT_PATH = cand_p.resolve()
+            break
+    if RENDER_SCRIPT_PATH is not None:
+        break
+
+if RENDER_SCRIPT_PATH is None:
+    raise FileNotFoundError(
+        "[CELL 8A FAIL-FAST] Không tìm thấy `render_ui_replay_video.py`! "
+        "Vui lòng gắn Dataset `kltn-adas-render-ui-replay-video` vào Notebook Kaggle."
+    )
+
+# Tìm thư mục gốc chứa gói `adas_app/` để đưa vào PYTHONPATH
+ADAS_APP_PARENT_CANDIDATES = [
+    RENDER_SCRIPT_PATH.parent,
+    RENDER_SCRIPT_PATH.parent.parent,
+    Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-render-ui-replay-video"),
+    Path("/kaggle/input/kltn-adas-render-ui-replay-video"),
+    Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-source-bundle"),
+    Path("/kaggle/input/kltn-adas-source-bundle"),
+    Path("/kaggle/working/KLTN-ADAS"),
+    Path("/kaggle/working"),
+    Path("."),
+]
+ADAS_APP_PARENT = next((p.resolve() for p in ADAS_APP_PARENT_CANDIDATES if (p / "adas_app" / "__init__.py").is_file()), None)
+if ADAS_APP_PARENT is None:
+    raise FileNotFoundError(
+        "[CELL 8A FAIL-FAST] Không tìm thấy thư mục gói `adas_app/` trong `kltn-adas-render-ui-replay-video` "
+        "hoặc `kltn-adas-source-bundle`!"
+    )
+
+# 3. Xác định O(1) tệp JSONL và thư mục ảnh KITTI `image_02`
+REPLAY_JSONL_PATH = RUN_DIR / "pipeline_replay_frames.jsonl"
+if not REPLAY_JSONL_PATH.is_file():
+    raise FileNotFoundError(f"[CELL 8A FAIL-FAST] Thiếu tệp nhật ký replay: {REPLAY_JSONL_PATH}")
+
+KITTI_IMG_ROOT_RESOLVED = None
+with open(REPLAY_JSONL_PATH, "r", encoding="utf-8") as _jf:
+    for _ln in _jf:
+        if _ln.strip():
+            _first_rec = json.loads(_ln)
+            _img_p_str = _first_rec.get("image_path")
+            if _img_p_str:
+                _cand_img_root = Path(_img_p_str).parent.parent
+                if _cand_img_root.is_dir():
+                    KITTI_IMG_ROOT_RESOLVED = _cand_img_root.resolve()
+            break
+
+if KITTI_IMG_ROOT_RESOLVED is None:
+    for _k_cand in (
+        Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-integration-data/training/image_02"),
+        Path("/kaggle/input/kltn-adas-integration-data/training/image_02"),
+        Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-integration-data/canonical/Integration/kitti_tracking/image_02"),
+        Path("/kaggle/input/kltn-adas-integration-data/canonical/Integration/kitti_tracking/image_02"),
+    ):
+        if _k_cand.is_dir():
+            KITTI_IMG_ROOT_RESOLVED = _k_cand.resolve()
+            break
+
+if KITTI_IMG_ROOT_RESOLVED is None:
+    raise FileNotFoundError("[CELL 8A FAIL-FAST] Không xác định được thư mục ảnh gốc KITTI `image_02`!")
+
+print(f"  • Script render   : {RENDER_SCRIPT_PATH}")
+print(f"  • Gói adas_app    : {ADAS_APP_PARENT / 'adas_app'}")
+print(f"  • Tệp JSONL       : {REPLAY_JSONL_PATH}")
+print(f"  • Thư mục ảnh     : {KITTI_IMG_ROOT_RESOLVED}")
+
+# 4. Chuẩn bị môi trường Qt6 Offscreen + Font TrueType (chỉ khi xuất chế độ desktop hoặc cockpit)
+needs_qt = any(m.lower() in ("desktop", "cockpit") for m in UI_RENDER_MODES)
+if needs_qt and INSTALL_PYSIDE6_IF_MISSING:
+    try:
+        import PySide6  # noqa: F401
+        print("  • PySide6         : Đã cài đặt sẵn.")
+    except ImportError:
+        print("  • PySide6         : Chưa có — đang cài đặt thư viện đồ họa nền & PySide6...")
+        if sys.platform.startswith("linux"):
+            subprocess.run(
+                "apt-get update -qq && apt-get install -y -qq libegl1 libxkbcommon0 fonts-dejavu-core",
+                shell=True,
+                check=False,
+            )
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "PySide6"], check=True)
+
+# 5. Thực thi xuất video UI/UX `adas_app` cho từng chế độ đã chọn (100% khung hình, Zero Slicing)
+env_ui = os.environ.copy()
+env_ui["QT_QPA_PLATFORM"] = "offscreen"
+env_ui["PYTHONPATH"] = f"{ADAS_APP_PARENT}{os.pathsep}{env_ui.get('PYTHONPATH', '')}".strip(os.pathsep)
+
+backend_tag = f"trt_t4_{ACTIVE_CASE.lower()}" if "ACTIVE_CASE" in globals() else "onnx_trt_t4"
+rendered_ui_videos = []
+
+if not DRY_RUN:
+    for r_mode in UI_RENDER_MODES:
+        out_mp4 = RUN_DIR / "visualizations" / f"adas_app_{r_mode.lower()}_{ACTIVE_CASE.lower()}_{UI_LANG.lower()}.mp4"
+        cmd = [
+            sys.executable,
+            str(RENDER_SCRIPT_PATH),
+            "--jsonl", str(REPLAY_JSONL_PATH),
+            "--kitti-dir", str(KITTI_IMG_ROOT_RESOLVED),
+            "--out-mp4", str(out_mp4),
+            "--mode", r_mode.lower(),
+            "--lang", UI_LANG,
+            "--preset", UI_PRESET,
+            "--fps", str(UI_FPS),
+            "--width", str(UI_WIDTH),
+            "--height", str(UI_HEIGHT),
+            "--tab", str(UI_ACTIVE_TAB),
+            "--backend-label", backend_tag,
+            *UI_NO_FLAGS,
+        ]
+        print(f"\n[CELL 8A] Đang render chế độ '{r_mode.upper()}' -> {out_mp4.name} ...")
+        subprocess.run(cmd, env=env_ui, check=True)
+        if not out_mp4.is_file() or out_mp4.stat().st_size == 0:
+            raise RuntimeError(f"[CELL 8A FAIL-FAST] Xuất video thất bại hoặc tệp rỗng: {out_mp4}")
+        rendered_ui_videos.append(out_mp4)
+else:
+    print("[CELL 8A ℹ️] Chế độ DRY_RUN = True: Bỏ qua render video 834 khung hình.")
+
+# 6. Cập nhật niêm phong SHA256SUMS.txt bổ sung các video UI/UX mới xuất
+SHA_PATH = RUN_DIR / "SHA256SUMS.txt"
+if rendered_ui_videos and SHA_PATH.is_file() and "calculate_sha256" in globals():
+    with open(SHA_PATH, "a", encoding="utf-8") as _sf:
+        for _vp in rendered_ui_videos:
+            _rel = _vp.relative_to(RUN_DIR).as_posix()
+            _sf.write(f"{calculate_sha256(_vp)}  {_rel}\n")
+    print(f"  • Đã bổ sung mã băm SHA-256 cho {len(rendered_ui_videos)} video UI/UX vào {SHA_PATH.name}")
+
+# 7. Đóng gói toàn bộ Deliverables (thay thế hoàn toàn CELL 8)
+ZIP_PATH = WORKSPACE / f"artifacts_master_{ACTIVE_CASE.lower()}_ui.zip"
+files_to_pack = sorted([p for p in RUN_DIR.rglob("*") if p.is_file()])
+
+if not files_to_pack:
+    raise RuntimeError(f"[CELL 8A FAIL-FAST] Thư mục {RUN_DIR} không có tệp kết quả nào để đóng gói!")
+
+with zipfile.ZipFile(ZIP_PATH, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+    for f_p in files_to_pack:
+        arcname = f_p.relative_to(RUN_DIR).as_posix()
+        zf.write(f_p, arcname=arcname)
+
+print(f"\n[CELL 8A] Đã đóng gói {len(files_to_pack)} tệp vào: {ZIP_PATH.resolve()}")
+print(f"[CELL 8A] Tổng dung lượng gói nén: {ZIP_PATH.stat().st_size / (1024 ** 2):.2f} MB\n")
+print("📋 Bảng kiểm kê tệp trong gói nghiệm thu (kèm Video UI/UX adas_app):")
+for f_p in files_to_pack:
+    rel = f_p.relative_to(RUN_DIR).as_posix()
+    sz_kb = f_p.stat().st_size / 1024.0
+    print(f"  • {rel:<60} ({sz_kb:8.1f} KB)")
+
+print("\n🎉 [CELL 8A / CELL 9 SUCCESS] HOÀN TẤT XUẤT VIDEO UI/UX ADAS_APP & ĐÓNG GÓI DELIVERABLES!")
+```

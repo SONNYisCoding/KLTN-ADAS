@@ -13,7 +13,8 @@ param(
     [ValidateSet("auto", "nvidia", "igpu")]
     [string]$Profile = "auto",
     [string]$PythonExe = "python",
-    [string]$VenvName = ".venv"
+    [string]$VenvName = ".venv",
+    [bool]$CreateDesktopShortcuts = $true
 )
 
 $ErrorActionPreference = "Stop"
@@ -93,6 +94,33 @@ try {
     & $VenvPy -c "import adas_app; from adas_app.inference.trt_engine_builder import detect_host_hardware_profile; from adas_app.inference.onnx_exporter import verify_onnx_sha256sums; print('[Hardware Profile]', detect_host_hardware_profile()); sums = adas_app.ONNX_DIR / 'SHA256SUMS.txt'; print('[ONNX SHA256 Verified]', verify_onnx_sha256sums(sums) if sums.is_file() else 'No SHA256SUMS.txt staged yet')"
 } finally {
     Pop-Location
+}
+
+if ($CreateDesktopShortcuts) {
+    try {
+        $VenvPyw = Join-Path $VenvDir "Scripts\pythonw.exe"
+        $RunnerExe = if (Test-Path $VenvPyw) { $VenvPyw } else { $VenvPy }
+        $DesktopDir = [Environment]::GetFolderPath("Desktop")
+        if ($DesktopDir -and (Test-Path $DesktopDir)) {
+            $Wsh = New-Object -ComObject WScript.Shell
+            $S1 = $Wsh.CreateShortcut((Join-Path $DesktopDir "KLTN-ADAS.lnk"))
+            $S1.TargetPath = $RunnerExe
+            $S1.Arguments = "-m adas_app.main"
+            $S1.WorkingDirectory = $RepoParent
+            $S1.Description = "KLTN-ADAS Real-Time Vision Collision & Lane Warning"
+            $S1.Save()
+
+            $S2 = $Wsh.CreateShortcut((Join-Path $DesktopDir "KLTN-ADAS Cockpit.lnk"))
+            $S2.TargetPath = $RunnerExe
+            $S2.Arguments = "-m adas_app.main --cockpit"
+            $S2.WorkingDirectory = $RepoParent
+            $S2.Description = "KLTN-ADAS In-Vehicle Fullscreen Cockpit Mode"
+            $S2.Save()
+            Write-Host "[Desktop Shortcuts] Created 'KLTN-ADAS' & 'KLTN-ADAS Cockpit' on Desktop." -ForegroundColor Green
+        }
+    } catch {
+        Write-Host "[Desktop Shortcuts] Skipped shortcut creation ($($_.Exception.Message))." -ForegroundColor Yellow
+    }
 }
 
 Write-Host ""

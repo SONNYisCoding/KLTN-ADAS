@@ -1,0 +1,41 @@
+# ==============================================================================
+# KLTN-ADAS — Cross-Platform Development, Testing & Release Build Dependencies
+# ==============================================================================
+# Option 1 (Universal Windows / Linux): Lightweight, hardware-agnostic baseline.
+# Installs everything required to develop `adas_app`, run all 28 `pytest` suites,
+# run 834-frame KITTI replay verification, run `scripts/audit_adas_rules.py`,
+# and build standalone Windows/Jetson release bundles (`package_release.py`).
+#
+# Quick start after `git clone`:
+#   1. python -m venv .venv
+#   2. .venv\Scripts\activate   (Windows)  |  source .venv/bin/activate   (Linux)
+#   3. pip install -r requirements.txt
+#   4. Place the 3 portable v5.4 `.onnx` weights inside `adas_app/models/exported_onnx/`
+#   5. Verify: `python -m pytest adas_app/tests/ -v` & `python scripts/audit_adas_rules.py`
+#
+# GPU Acceleration Upgrade Notes (ONNX Runtime packages are mutually exclusive):
+#   - Windows NVIDIA RTX (CUDA / TensorRT):
+#       pip uninstall -y onnxruntime && pip install -r adas_app/deploy/requirements_win_nvidia.txt
+#   - Windows DirectX 12 (GTX 950M / Intel Iris Xe / AMD Radeon):
+#       pip uninstall -y onnxruntime && pip install -r adas_app/deploy/requirements_win_igpu.txt
+#   - NVIDIA Jetson Orin Nano (JetPack 5.x / 6.x — Linux aarch64):
+#       Do NOT use this file on Jetson; run `bash ./adas_app/deploy/setup_jetson.sh`
+#       so JetPack's native `tensorrt` and `cv2 (GStreamer + NVMM)` remain intact.
+
+# --- Core Computer Vision, Geometry & Configuration ---
+numpy>=1.26.0
+opencv-python>=4.9.0
+Pillow>=10.0.0
+PyYAML>=6.0.1
+
+# --- Desktop & Cockpit GUI (Qt6) ---
+PySide6>=6.6.0
+
+# --- Portable Inference Runtime (CPU default; swap per GPU notes above) ---
+onnxruntime>=1.19.0
+onnx>=1.16.0
+lapx>=0.5.9
+
+# --- Automated Testing & Standalone Release Packaging ---
+pytest>=8.0.0
+pyinstaller>=6.0.0

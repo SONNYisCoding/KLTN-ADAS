@@ -25,11 +25,11 @@ else
     echo "[Jetson Probe] Notice: /proc/device-tree/model not found (non-Jetson Linux host)."
 fi
 
-echo "[1/4] Creating virtual environment with --system-site-packages at ${VENV_DIR} ..."
+echo "[1/5] Creating virtual environment with --system-site-packages at ${VENV_DIR} ..."
 python3 -m venv "${VENV_DIR}" --system-site-packages
 
 VENV_PY="${VENV_DIR}/bin/python3"
-echo "[2/4] Upgrading pip & installing lightweight user-space packages ..."
+echo "[2/5] Upgrading pip & installing lightweight user-space packages ..."
 "${VENV_PY}" -m pip install --upgrade pip wheel
 "${VENV_PY}" -m pip install -r "${DEPLOY_DIR}/requirements_jetson.txt"
 
@@ -39,7 +39,7 @@ if "${VENV_PY}" -m pip list --local | grep -E "^opencv-(python|contrib-python)" 
     "${VENV_PY}" -m pip uninstall -y opencv-python opencv-contrib-python opencv-python-headless || true
 fi
 
-echo "[3/4] Verifying inherited JetPack OpenCV GStreamer & TensorRT bindings ..."
+echo "[3/5] Verifying inherited JetPack OpenCV GStreamer & TensorRT bindings ..."
 PYTHONPATH="${REPO_PARENT}:${PYTHONPATH:-}" "${VENV_PY}" - <<'PYEOF'
 import cv2
 import adas_app
@@ -51,8 +51,67 @@ print(f"[OpenCV] version={cv2.__version__} | GStreamer_enabled={has_gst}")
 print(f"[Hardware Profile] {detect_host_hardware_profile()}")
 PYEOF
 
-echo "[4/4] Marking Jetson helper scripts executable ..."
+echo "[4/5] Marking Jetson helper scripts executable ..."
 chmod +x "${DEPLOY_DIR}/jetson_max_perf.sh"
+
+echo "[5/5] Creating Ubuntu Desktop & Application Menu shortcuts ..."
+LAUNCHER_SH="${APP_ROOT}/launch_jetson_cockpit.sh"
+cat > "${LAUNCHER_SH}" <<EOF
+#!/usr/bin/env bash
+export PYTHONPATH="${REPO_PARENT}:\${PYTHONPATH:-}"
+exec "${VENV_PY}" -m adas_app.main --cockpit --config "${APP_ROOT}/configs/profiles/jetson_csi_720p_suv.yaml" "\$@"
+EOF
+chmod +x "${LAUNCHER_SH}"
+
+LAUNCHER_DESK_SH="${APP_ROOT}/launch_jetson_desktop.sh"
+cat > "${LAUNCHER_DESK_SH}" <<EOF
+#!/usr/bin/env bash
+export PYTHONPATH="${REPO_PARENT}:\${PYTHONPATH:-}"
+exec "${VENV_PY}" -m adas_app.main "\$@"
+EOF
+chmod +x "${LAUNCHER_DESK_SH}"
+
+APPS_DIR="${HOME}/.local/share/applications"
+mkdir -p "${APPS_DIR}"
+
+DESKTOP_ENTRY_MAIN="${APPS_DIR}/kltn-adas.desktop"
+cat > "${DESKTOP_ENTRY_MAIN}" <<EOF
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=KLTN-ADAS Desktop
+Comment=Only-Vision Real-Time Collision & Lane Warning System
+Exec=${LAUNCHER_DESK_SH}
+Path=${REPO_PARENT}
+Terminal=false
+Categories=Science;Engineering;Utility;
+EOF
+chmod +x "${DESKTOP_ENTRY_MAIN}"
+
+DESKTOP_ENTRY_COCKPIT="${APPS_DIR}/kltn-adas-cockpit.desktop"
+cat > "${DESKTOP_ENTRY_COCKPIT}" <<EOF
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=KLTN-ADAS Cockpit
+Comment=In-Vehicle Fullscreen Cockpit Mode (Jetson Orin Nano)
+Exec=${LAUNCHER_SH}
+Path=${REPO_PARENT}
+Terminal=false
+Categories=Science;Engineering;Utility;
+EOF
+chmod +x "${DESKTOP_ENTRY_COCKPIT}"
+
+if [[ -d "${HOME}/Desktop" ]]; then
+    cp -f "${DESKTOP_ENTRY_MAIN}" "${HOME}/Desktop/KLTN-ADAS.desktop"
+    cp -f "${DESKTOP_ENTRY_COCKPIT}" "${HOME}/Desktop/KLTN-ADAS-Cockpit.desktop"
+    chmod +x "${HOME}/Desktop/KLTN-ADAS.desktop" "${HOME}/Desktop/KLTN-ADAS-Cockpit.desktop"
+    if command -v gio >/dev/null 2>&1; then
+        gio set "${HOME}/Desktop/KLTN-ADAS.desktop" metadata::trusted true 2>/dev/null || true
+        gio set "${HOME}/Desktop/KLTN-ADAS-Cockpit.desktop" metadata::trusted true 2>/dev/null || true
+    fi
+    echo "[Desktop Shortcuts] Created KLTN-ADAS.desktop & KLTN-ADAS-Cockpit.desktop on ~/Desktop"
+fi
 
 echo ""
 echo "Jetson setup complete!"

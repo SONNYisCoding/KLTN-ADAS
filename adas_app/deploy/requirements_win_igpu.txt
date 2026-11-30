@@ -5,6 +5,7 @@
 PySide6>=6.6.0
 numpy>=1.26.0
 opencv-python>=4.9.0
+Pillow>=10.0.0
 PyYAML>=6.0.1
 lapx>=0.5.9
 onnx>=1.16.0

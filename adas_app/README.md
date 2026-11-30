@@ -62,11 +62,24 @@ powershell -ExecutionPolicy Bypass -File .\adas_app\deploy\setup_windows.ps1
 .\adas_app\.venv\Scripts\python.exe -m adas_app.main --headless --source <thu_muc_anh_hoac_video> --hud-preset ADAS_STANDARD --out-mp4 .\adas_app\recordings\demo_hud.mp4
 ```
 
-### 3.3. Đóng gói tệp thực thi độc lập `KLTN_ADAS.exe`
+### 3.3. Xuất Gói Phát Hành Đa Phiên Bản (`win-dml`, `win-rtx`, `jetson-bundle`)
+Sử dụng kịch bản đóng gói tổng hợp `package_release.py` (hoặc `package_release.ps1`) để chọn phiên bản xuất bản phẩm phù hợp từng phần cứng:
+
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\adas_app\deploy\build_windows_exe.ps1
+# Mở menu tương tác chọn phiên bản đóng gói (1: win-dml, 2: win-rtx, 3: jetson-bundle)
+python .\adas_app\deploy\package_release.py
+
+# Hoặc truyền cờ trực tiếp:
+# 1) Gói Windows x64 phổ quát DirectX 12 (.exe + .zip cho GTX 950M / Intel / AMD)
+python .\adas_app\deploy\package_release.py --target win-dml
+
+# 2) Gói Windows x64 hiệu năng cao NVIDIA RTX (.exe + .zip kèm CUDA/TensorRT)
+python .\adas_app\deploy\package_release.py --target win-rtx
+
+# 3) Gói triển khai sạch chuẩn Linux aarch64 (.tar.gz) cho NVIDIA Jetson Orin Nano
+python .\adas_app\deploy\package_release.py --target jetson-bundle
 ```
-Bản phân phối xuất ra tại `adas_app/dist/KLTN_ADAS/KLTN_ADAS.exe` giữ nguyên các thư mục `configs/`, `models/exported_onnx/`, `models/engine_cache/` và `recordings/` nằm bên ngoài cạnh tệp `.exe` để chỉnh sửa `.yaml` trực tiếp không cần đóng gói lại.
+Các gói xuất ra nằm tại `adas_app/releases/`, giữ nguyên các thư mục `configs/`, `docs/`, `models/exported_onnx/`, `models/engine_cache/` và `recordings/` nằm bên ngoài cạnh tệp `KLTN_ADAS.exe` (kèm kịch bản `Create_Desktop_Shortcuts.ps1` tạo biểu tượng ngoài màn hình Desktop).
 
 ---
 

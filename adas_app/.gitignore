@@ -4,9 +4,13 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 
-# Local virtual environments
+# Local virtual environments & release build outputs
 .venv/
 venv/
+.build_venvs/
+dist/
+build_pyinstaller/
+releases/
 
 # Large model weights, compiled TensorRT engines & live recordings (keep .gitkeep)
 models/exported_onnx/*.onnx

@@ -1,0 +1,40 @@
+name: KLTN-ADAS Continuous Integration (CI)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  unit-tests-and-static-audit:
+    runs-on: ubuntu-latest
+    env:
+      QT_QPA_PLATFORM: offscreen
+      QT_QPA_FONTDIR: /usr/share/fonts/truetype/dejavu
+
+    steps:
+      - name: Checkout KLTN-ADAS Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: "pip"
+
+      - name: Install Linux Qt6 & OpenCV Headless System Dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libgl1 libglib2.0-0 libegl1 libxkbcommon0 fonts-dejavu-core
+
+      - name: Install Project Python Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Deterministic Static Rule Auditor (AGENTS.md)
+        run: python scripts/audit_adas_rules.py
+
+      - name: Run Automated Unit & Integration Test Suite (adas_app/tests/)
+        run: python -m pytest adas_app/tests/ -v
