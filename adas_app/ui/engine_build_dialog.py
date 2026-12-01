@@ -100,10 +100,15 @@ class EngineBuildDialog(QDialog):
         hw = detect_host_hardware_profile()
         snap = config_manager.get_snapshot()
         prof_name = snap.yaml_dict.get("profile_name", "custom")
-        hw_desc = (
-            f"{hw.get('jetson_model') or hw.get('os', '').upper()} "
-            f"(SM: {hw.get('gpu_sm_arch', 'cpu')} | ORT: {hw.get('ort_version', 'N/A')})"
-        )
+        sm_arch = str(hw.get("gpu_sm_arch", "cpu"))
+        gpu_label = str(hw.get("jetson_model") or hw.get("primary_gpu_name") or hw.get("os", "").upper())
+        if sm_arch != "cpu":
+            accel_tag = f"SM: {sm_arch}"
+        elif hw.get("has_ort_directml"):
+            accel_tag = "DirectX12 DML"
+        else:
+            accel_tag = "CPU"
+        hw_desc = f"{gpu_label} ({accel_tag} | ORT: {hw.get('ort_version', 'N/A')})"
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(20, 18, 20, 18)

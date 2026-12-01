@@ -296,9 +296,134 @@ def run_headless_kitti_834_fusion_replay(
         pipeline.close()
 
 
+def run_gpu_init_diagnostics(config_path: Optional[Path], out_log_path: Path) -> int:
+    """Probe DXGI/CUDA/NVML/nvidia-smi hardware, initialize all 3 ADAS runners, run 1-frame smoke inference,
+    and write a deterministic diagnostic report to both stdout and `out_log_path` (works even in GUI `.exe`)."""
+    from adas_app.inference.trt_engine_builder import detect_host_hardware_profile
+    from adas_app.io.hardware_monitor import HardwareMonitor, _find_nvidia_smi_binary
+
+    lines: List[str] = []
+
+    def _emit(msg: str = "") -> None:
+        lines.append(msg)
+        try:
+            print(msg)
+        except Exception:
+            pass
+
+    _emit("=" * 84)
+    _emit("KLTN-ADAS GPU & BACKEND INITIALIZATION DIAGNOSTIC REPORT")
+    _emit("=" * 84)
+    _emit(f"Executable          : {sys.executable}")
+    _emit(f"App Root            : {adas_app.APP_ROOT}")
+    _emit(f"ONNX Directory      : {adas_app.ONNX_DIR}")
+    _emit(f"Engine Cache Dir    : {adas_app.ENGINE_CACHE_DIR}")
+
+    hw = detect_host_hardware_profile()
+    smi_bin = _find_nvidia_smi_binary()
+    hw_mon = HardwareMonitor(poll_interval_s=1.0)
+    snap_hw = hw_mon.sample_once()
+
+    _emit("-" * 84)
+    _emit("[1] HOST HARDWARE & RUNTIME PROVIDERS")
+    _emit(f"  OS / Arch         : {hw.get('os')} / {hw.get('arch')}")
+    _emit(f"  Primary GPU Name  : {hw.get('primary_gpu_name') or '(none)'}")
+    _emit(f"  CUDA SM Arch      : {hw.get('gpu_sm_arch')} (has_cuda_runtime={hw.get('has_cuda_runtime')}, has_torch_cuda={hw.get('has_torch_cuda')})")
+    _emit(f"  ONNX Runtime Ver  : {hw.get('ort_version') or 'MISSING'}")
+    _emit(f"  ORT Providers     : {hw.get('ort_providers')}")
+    _emit(f"  DirectML Probe IDs: {hw.get('dml_device_order')}")
+    _emit(f"  nvidia-smi Path   : {smi_bin or 'NOT FOUND'}")
+    _emit(
+        f"  Telemetry Sample  : gpu='{snap_hw.gpu_name}' | vram={snap_hw.gpu_vram_used_mb:.1f}/{snap_hw.gpu_vram_total_mb:.1f} MB "
+        f"| temp={snap_hw.gpu_temp_c:.1f} C | util={snap_hw.gpu_util_pct:.1f}%"
+    )
+
+    dxgi_list = hw.get("dxgi_gpus", [])
+    _emit(f"  DXGI Adapters ({len(dxgi_list)}) :")
+    if dxgi_list:
+        for g in dxgi_list:
+            role = "DISCRETE (dGPU)" if g.get("is_discrete") else "INTEGRATED (iGPU)"
+            _emit(
+                f"    • device_id={g['device_id']} | {g['name']} | vendor={g['vendor_id']} "
+                f"| VRAM={g['vram_total_mb']:.0f} MB | shared={g['shared_mb']:.0f} MB | {role}"
+            )
+    else:
+        _emit("    • (No physical DXGI adapters enumerated)")
+
+    _emit("-" * 84)
+    _emit("[2] 3-SUBSYSTEM PIPELINE INITIALIZATION & 1-FRAME SMOKE TEST")
+    rc = 0
+    cfg_mgr = ADASConfigManager(yaml_path=config_path or (adas_app.CONFIGS_DIR / "adas_default_config.yaml"))
+    pipeline: Optional[ADASPerceptionPipeline] = None
+    try:
+        t0 = time.perf_counter()
+        pipeline = ADASPerceptionPipeline(
+            config_manager=cfg_mgr,
+            fusion_only=False,
+            on_build_progress=lambda step_msg: _emit(f"  [Build] {step_msg}"),
+        )
+        init_s = time.perf_counter() - t0
+        _emit(f"  Init Duration     : {init_s:.2f} s")
+        _emit(f"  Active Backends   : {pipeline.active_backends}")
+        for r_key, r_obj in (("det", pipeline.det_runner), ("depth", pipeline.dep_runner), ("lane", pipeline.lan_runner)):
+            prov = getattr(r_obj, "active_provider", type(r_obj).__name__)
+            dml_id = getattr(r_obj, "dml_device_id", None)
+            onnx_p = getattr(r_obj, "onnx_path", None)
+            extra = f", dml_device_id={dml_id}" if prov == "DmlExecutionProvider" else ""
+            _emit(f"    • {r_key:<5}: provider={prov}{extra} | model={Path(onnx_p).name if onnx_p else 'N/A'}")
+
+        _emit("  Router Notes / Fallback Trace:")
+        if pipeline.notes:
+            for nt in pipeline.notes:
+                _emit(f"    - {nt}")
+        else:
+            _emit("    - (No fallback warnings; primary backend succeeded cleanly)")
+
+        # Run 1 deterministic synthetic frame end-to-end
+        rng = np.random.default_rng(17)
+        synth_bgr = rng.integers(40, 200, size=(375, 1242, 3), dtype=np.uint8)
+        pkt = RawFramePacket(
+            frame_id=0,
+            sequence_name="diag",
+            timestamp_s=0.0,
+            frame_bgr=synth_bgr,
+        )
+        res = pipeline.process_frame(pkt)
+        tm = res.timing_ms
+        _emit(
+            f"  1-Frame Smoke Pass: active_backend='{res.active_backend}' | total_ai={tm.total_ai:.2f} ms "
+            f"(det={tm.det:.2f}, dep={tm.dep:.2f}, lan={tm.lan:.2f}, fus={tm.fus:.2f})"
+        )
+    except Exception as exc:
+        rc = 1
+        _emit(f"  [ERROR] Pipeline diagnostic failed: {type(exc).__name__}: {exc}")
+    finally:
+        if pipeline is not None:
+            pipeline.close()
+        else:
+            cfg_mgr.close()
+
+    _emit("=" * 84)
+    out_log_path.parent.mkdir(parents=True, exist_ok=True)
+    out_log_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    _emit(f"Saved diagnostic log -> {out_log_path}")
+    return rc
+
+
 def build_arg_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description="KLTN-ADAS Real-Time Application (Windows x64 & NVIDIA Jetson)")
     ap.add_argument("--headless", action="store_true", help="Run in headless CLI mode without launching Qt GUI")
+    ap.add_argument(
+        "--diagnose-gpu",
+        action="store_true",
+        help="Probe DXGI/CUDA/DirectML GPUs, test 3 ONNX runners, and write gpu_init_diagnostic.log",
+    )
+    ap.add_argument(
+        "--diag-out",
+        type=str,
+        default=str(adas_app.RECORDINGS_DIR / "gpu_init_diagnostic.log"),
+        help="Output log path for --diagnose-gpu",
+    )
     ap.add_argument("--cockpit", action="store_true", help="Launch GUI directly in In-Vehicle Fullscreen Cockpit mode")
     ap.add_argument("--mjpeg-port", type=int, default=0, help="Optional MJPEG HTTP server port in --headless mode (e.g. 8080)")
     ap.add_argument("--mjpeg-host", type=str, default="127.0.0.1", help="Bind host for --mjpeg-port (use 0.0.0.0 on LAN)")
@@ -333,6 +458,9 @@ def build_arg_parser() -> argparse.ArgumentParser:
 def main(argv: Optional[List[str]] = None) -> int:
     args = build_arg_parser().parse_args(argv)
     cfg_path = Path(args.config) if args.config else None
+
+    if args.diagnose_gpu:
+        return run_gpu_init_diagnostics(cfg_path, Path(args.diag_out))
 
     if args.headless:
         if args.verify_kitti_replay:

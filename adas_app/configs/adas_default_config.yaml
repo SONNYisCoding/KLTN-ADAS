@@ -4,8 +4,8 @@ camera_hardware:
   img_w: 1242
   img_h: 375
   fps_nominal: 10.0
-  f_u_px: 766.8711
-  f_v_px: 766.8711
+  f_u_px: 721.5377
+  f_v_px: 721.5377
   c_u_px: 609.5593
   c_v_px: 172.854
   depth_focal_ref_px: 721.5377
@@ -53,10 +53,10 @@ safety_iso_thresholds:
   intersection_width_thresh_m: 12.0
   lead_guide_min_z_m: 5.0
   lead_guide_max_z_m: 45.0
-  profile_gpu_sync: true
+  profile_gpu_sync: false
 hud_display:
   language: en
-  preset_mode: ENGINEERING_FULL
+  preset_mode: CUSTOM
   layers:
     show_physical_lane_1: true
     show_physical_lane_2: true
@@ -80,9 +80,10 @@ hud_display:
     enable_audio_alerts: true
 inference_acceleration:
   backend_priority:
-  - onnx_directml
   - tensorrt
   - onnx_cuda
+  - onnx_directml
+  - pytorch_fp16
   precision_mode: fp16_mixed
   trt_workspace_mb: 1024
   trt_max_gemm_out_dim: 32768

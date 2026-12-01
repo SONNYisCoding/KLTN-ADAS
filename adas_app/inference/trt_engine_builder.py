@@ -18,7 +18,7 @@ import ctypes
 import ctypes.util
 import platform
 from pathlib import Path
-from typing import Any, Callable, Dict, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import numpy as np
 
@@ -250,6 +250,110 @@ def get_cuda_vram_usage_mb() -> Tuple[float, float]:
     return 0.0, 0.0
 
 
+def enumerate_dxgi_gpus() -> List[Dict[str, Any]]:
+    """Enumerate physical Windows DirectX (`DXGI 1.1`) hardware adapters in exact `DmlExecutionProvider` ordinal order.
+    Filters out `DXGI_ADAPTER_FLAG_SOFTWARE` (`Microsoft Basic Render Driver`) and reports discrete vs integrated GPUs."""
+    if platform.system().lower() != "windows" or not hasattr(ctypes, "windll"):
+        return []
+    try:
+        from ctypes import wintypes
+
+        class _LUID(ctypes.Structure):
+            _fields_ = [("LowPart", wintypes.DWORD), ("HighPart", wintypes.LONG)]
+
+        class _DXGI_ADAPTER_DESC1(ctypes.Structure):
+            _fields_ = [
+                ("Description", wintypes.WCHAR * 128),
+                ("VendorId", wintypes.UINT),
+                ("DeviceId", wintypes.UINT),
+                ("SubSysId", wintypes.UINT),
+                ("Revision", wintypes.UINT),
+                ("DedicatedVideoMemory", ctypes.c_size_t),
+                ("DedicatedSystemMemory", ctypes.c_size_t),
+                ("SharedSystemMemory", ctypes.c_size_t),
+                ("AdapterLuid", _LUID),
+                ("Flags", wintypes.UINT),
+            ]
+
+        class _GUID(ctypes.Structure):
+            _fields_ = [
+                ("Data1", wintypes.DWORD),
+                ("Data2", wintypes.WORD),
+                ("Data3", wintypes.WORD),
+                ("Data4", ctypes.c_ubyte * 8),
+            ]
+
+        # IID_IDXGIFactory1 = {770aae78-f26f-4dba-a829-253c83d1b387}
+        iid_factory1 = _GUID(
+            0x770AAE78,
+            0xF26F,
+            0x4DBA,
+            (ctypes.c_ubyte * 8)(0xA8, 0x29, 0x25, 0x3C, 0x83, 0xD1, 0xB3, 0x87),
+        )
+        dxgi = ctypes.windll.dxgi  # type: ignore[attr-defined]
+        factory = ctypes.c_void_p()
+        if dxgi.CreateDXGIFactory1(ctypes.byref(iid_factory1), ctypes.byref(factory)) != 0 or not factory.value:
+            return []
+
+        vtbl = ctypes.cast(ctypes.cast(factory, ctypes.POINTER(ctypes.c_void_p))[0], ctypes.POINTER(ctypes.c_void_p))
+        enum_adapters1 = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, wintypes.UINT, ctypes.POINTER(ctypes.c_void_p))(vtbl[12])
+        release_factory = ctypes.WINFUNCTYPE(wintypes.ULONG, ctypes.c_void_p)(vtbl[2])
+
+        gpus: List[Dict[str, Any]] = []
+        try:
+            idx = 0
+            while idx < 16:
+                adapter = ctypes.c_void_p()
+                if enum_adapters1(factory, idx, ctypes.byref(adapter)) != 0 or not adapter.value:
+                    break
+                avtbl = ctypes.cast(ctypes.cast(adapter, ctypes.POINTER(ctypes.c_void_p))[0], ctypes.POINTER(ctypes.c_void_p))
+                get_desc1 = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(_DXGI_ADAPTER_DESC1))(avtbl[10])
+                release_adapter = ctypes.WINFUNCTYPE(wintypes.ULONG, ctypes.c_void_p)(avtbl[2])
+                try:
+                    desc = _DXGI_ADAPTER_DESC1()
+                    if get_desc1(adapter, ctypes.byref(desc)) == 0:
+                        flags = int(desc.Flags)
+                        name_str = str(desc.Description).strip()
+                        is_software = (flags & 0x2) != 0 or int(desc.VendorId) == 0x1414
+                        if not is_software and name_str:
+                            vram_mb = round(float(desc.DedicatedVideoMemory) / (1024.0 * 1024.0), 1)
+                            shared_mb = round(float(desc.SharedSystemMemory) / (1024.0 * 1024.0), 1)
+                            vendor_id = int(desc.VendorId)
+                            is_discrete = vendor_id in (0x10DE, 0x1002) or vram_mb >= 1024.0
+                            gpus.append(
+                                {
+                                    "device_id": idx,
+                                    "name": name_str,
+                                    "vendor_id": f"0x{vendor_id:04x}",
+                                    "vram_total_mb": vram_mb,
+                                    "shared_mb": shared_mb,
+                                    "is_discrete": is_discrete,
+                                }
+                            )
+                finally:
+                    release_adapter(adapter)
+                idx += 1
+        finally:
+            release_factory(factory)
+        return gpus
+    except Exception:
+        return []
+
+
+def preferred_dml_device_ids(dxgi_gpus: Optional[List[Dict[str, Any]]] = None) -> List[int]:
+    """Return DirectML `device_id` probe order prioritizing discrete NVIDIA/AMD GPUs (e.g. Optimus `device_id=1` GTX 950M)
+    ahead of older integrated Intel GPUs (`device_id=0`)."""
+    gpus = dxgi_gpus if dxgi_gpus is not None else enumerate_dxgi_gpus()
+    if not gpus:
+        return [0, 1]
+    ranked = sorted(
+        gpus,
+        key=lambda g: (1 if g.get("is_discrete") else 0, float(g.get("vram_total_mb", 0.0)), -int(g.get("device_id", 0))),
+        reverse=True,
+    )
+    return [int(g["device_id"]) for g in ranked]
+
+
 def detect_host_hardware_profile() -> Dict[str, Any]:
     """Structured cross-platform hardware & inference runtime profile for Windows x64 and NVIDIA Jetson."""
     ort_providers = list(ort.get_available_providers()) if ort is not None else []
@@ -258,11 +362,30 @@ def detect_host_hardware_profile() -> Dict[str, Any]:
     has_torch_cuda = bool(torch is not None and torch.cuda.is_available())
     has_cuda = has_torch_cuda or _CUDART.available or ("CUDAExecutionProvider" in ort_providers)
     used_mb, total_mb = get_cuda_vram_usage_mb()
+    dxgi_gpus = enumerate_dxgi_gpus()
+    dml_order = preferred_dml_device_ids(dxgi_gpus)
+
+    primary_gpu_name = jetson_model or ""
+    if not primary_gpu_name and has_torch_cuda and torch is not None:
+        try:
+            primary_gpu_name = str(torch.cuda.get_device_name(0))
+        except Exception:
+            primary_gpu_name = ""
+    if not primary_gpu_name and dxgi_gpus:
+        best_id = dml_order[0] if dml_order else int(dxgi_gpus[0]["device_id"])
+        best_gpu = next((g for g in dxgi_gpus if int(g["device_id"]) == best_id), dxgi_gpus[0])
+        primary_gpu_name = str(best_gpu.get("name", ""))
+        if total_mb <= 0.0:
+            total_mb = float(best_gpu.get("vram_total_mb", 0.0))
+
     return {
         "os": platform.system().lower(),
         "arch": platform.machine().lower(),
         "is_jetson": jetson_model is not None,
         "jetson_model": jetson_model or "",
+        "primary_gpu_name": primary_gpu_name,
+        "dxgi_gpus": dxgi_gpus,
+        "dml_device_order": dml_order,
         "gpu_sm_arch": sm_arch,
         "has_cuda_runtime": has_cuda,
         "has_torch_cuda": has_torch_cuda,
@@ -545,6 +668,8 @@ __all__ = [
     "detect_host_hardware_profile",
     "detect_jetson_board_model",
     "detect_trt_version_tag",
+    "enumerate_dxgi_gpus",
     "get_cuda_vram_usage_mb",
     "get_trt_shared_logger",
+    "preferred_dml_device_ids",
 ]

@@ -46,8 +46,10 @@ from adas_app.inference.trt_engine_builder import (
     detect_host_hardware_profile,
     detect_jetson_board_model,
     detect_trt_version_tag,
+    enumerate_dxgi_gpus,
     get_cuda_vram_usage_mb,
     get_trt_shared_logger,
+    preferred_dml_device_ids,
 )
 
 try:
@@ -255,12 +257,14 @@ class ONNXRuntimeRunner:
         provider_priority: Sequence[str] = ("CUDAExecutionProvider", "DmlExecutionProvider", "CPUExecutionProvider"),
         conv_algo_search: str = "HEURISTIC",
         intra_op_threads: int = 0,
+        dml_device_id: int = 0,
     ) -> None:
         if ort is None:
             raise RuntimeError("onnxruntime is not installed.")
         self.onnx_path = Path(onnx_path)
         if not self.onnx_path.is_file():
             raise FileNotFoundError(f"ONNX model not found: {self.onnx_path}")
+        self.dml_device_id = int(dml_device_id)
 
         avail = set(ort.get_available_providers())
         chosen: List[Any] = []
@@ -278,7 +282,7 @@ class ONNXRuntimeRunner:
                     )
                 )
             elif p == "DmlExecutionProvider" and p in avail:
-                chosen.append(("DmlExecutionProvider", {"device_id": 0}))
+                chosen.append(("DmlExecutionProvider", {"device_id": self.dml_device_id}))
                 wants_dml = True
             elif p in avail:
                 chosen.append(p)
@@ -466,16 +470,76 @@ class UnifiedInferenceBackend:
             elif cand == "onnx_directml":
                 if not hw["has_ort_directml"]:
                     continue
-                try:
-                    runner = ONNXRuntimeRunner(
-                        onnx_path,
-                        ("DmlExecutionProvider", "CPUExecutionProvider"),
-                        conv_algo_search=conv_algo,
-                    )
-                    if runner.active_provider == "DmlExecutionProvider":
-                        return runner, "onnx_directml"
-                except Exception as exc:
-                    _note(f"ORT-DirectML fallback ({model_id}): {type(exc).__name__}: {exc}")
+                dxgi_map = {int(g["device_id"]): str(g.get("name", f"DXGI#{g['device_id']}")) for g in hw.get("dxgi_gpus", [])}
+                if "dml_device_id" in cfg and cfg["dml_device_id"] is not None:
+                    dml_dev_ids = [int(cfg["dml_device_id"])]
+                else:
+                    dml_dev_ids = list(hw.get("dml_device_order") or [0, 1])
+
+                def _smoke_verify_dml(r_cand: ONNXRuntimeRunner) -> bool:
+                    in_sh = [
+                        int(d) if isinstance(d, int) and d > 0 else (1 if idx == 0 else (3 if idx == 1 else int(input_hw[idx - 2])))
+                        for idx, d in enumerate(r_cand.in_shape)
+                    ]
+                    if len(in_sh) != 4:
+                        in_sh = [1, 3, int(input_hw[0]), int(input_hw[1])]
+                    out_chk = r_cand.infer(np.zeros(tuple(in_sh), dtype=np.float32))
+                    return bool(out_chk.size > 0 and np.isfinite(out_chk).all())
+
+                dml_fp32_cached: Optional[Path] = None
+                for dev_id in dml_dev_ids:
+                    dev_label = dxgi_map.get(dev_id, f"DXGI#{dev_id}")
+                    need_fp32_retry = False
+                    try:
+                        runner = ONNXRuntimeRunner(
+                            onnx_path,
+                            ("DmlExecutionProvider", "CPUExecutionProvider"),
+                            conv_algo_search=conv_algo,
+                            dml_device_id=dev_id,
+                        )
+                        if runner.active_provider == "DmlExecutionProvider":
+                            if _smoke_verify_dml(runner):
+                                _note(f"ORT-DirectML active ({model_id}): device_id={dev_id} ({dev_label}) [Mixed-FP16]")
+                                return runner, "onnx_directml"
+                            need_fp32_retry = True
+                            _note(f"ORT-DirectML Mixed-FP16 non-finite output on device_id={dev_id} ({dev_label}); retrying FP32")
+                        else:
+                            # D3D12 device creation itself failed on dev_id (e.g. DXGI_ERROR_UNSUPPORTED 0x887A0004 on DX11 iGPU);
+                            # promoting weights to FP32 cannot enable D3D12 on this adapter, so advance to next device_id immediately.
+                            _note(
+                                f"ORT-DirectML unsupported on device_id={dev_id} ({dev_label}): "
+                                f"D3D12 feature level rejected -> {runner.active_provider}"
+                            )
+                    except Exception as exc:
+                        err_s = str(exc)
+                        if "887A0004" not in err_s.upper():
+                            need_fp32_retry = True
+                        _note(f"ORT-DirectML Mixed-FP16 error ({model_id}, device_id={dev_id} {dev_label}): {type(exc).__name__}: {exc}")
+
+                    if not need_fp32_retry:
+                        continue
+
+                    # Fallback for legacy Maxwell GM107 (GTX 950M FL 11_0) / older DX12 GPUs lacking native FP16 shaders:
+                    # losslessly upcast Mixed-FP16 ONNX graph to cached FP32 ONNX and retry DirectML on this device.
+                    try:
+                        if dml_fp32_cached is None:
+                            fp32_target = c_dir / f"{onnx_path.stem}_dml_fp32.onnx"
+                            if fp32_target.is_file() and fp32_target.stat().st_size > 1024:
+                                dml_fp32_cached = fp32_target
+                            else:
+                                dml_fp32_cached = upcast_onnx_mixed_fp16_to_fp32(onnx_path, fp32_target)
+                        if dml_fp32_cached is not None and dml_fp32_cached.is_file():
+                            runner_fp32 = ONNXRuntimeRunner(
+                                dml_fp32_cached,
+                                ("DmlExecutionProvider", "CPUExecutionProvider"),
+                                conv_algo_search=conv_algo,
+                                dml_device_id=dev_id,
+                            )
+                            if runner_fp32.active_provider == "DmlExecutionProvider" and _smoke_verify_dml(runner_fp32):
+                                _note(f"ORT-DirectML active ({model_id}): device_id={dev_id} ({dev_label}) [FP32-promoted]")
+                                return runner_fp32, "onnx_directml"
+                    except Exception as exc_fp32:
+                        _note(f"ORT-DirectML FP32 fallback ({model_id}, device_id={dev_id} {dev_label}): {type(exc_fp32).__name__}: {exc_fp32}")
 
             elif cand == "onnx_cpu":
                 if ort is None:
@@ -550,6 +614,7 @@ __all__ = [
     "detect_host_hardware_profile",
     "detect_jetson_board_model",
     "detect_trt_version_tag",
+    "enumerate_dxgi_gpus",
     "export_torch_module_to_onnx",
     "export_yolov10_one2one_onnx",
     "get_cuda_vram_usage_mb",
@@ -557,6 +622,7 @@ __all__ = [
     "inspect_onnx_io_contract",
     "measure_runner_latency_ms",
     "onnx_exceeds_trt_gemm_guard",
+    "preferred_dml_device_ids",
     "preprocess_imagenet_nchw",
     "preprocess_yolo_letterbox_nchw",
     "sha256_full",

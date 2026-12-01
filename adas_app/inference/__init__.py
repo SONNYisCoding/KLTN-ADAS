@@ -39,8 +39,10 @@ from adas_app.inference.trt_engine_builder import (
     detect_host_hardware_profile,
     detect_jetson_board_model,
     detect_trt_version_tag,
+    enumerate_dxgi_gpus,
     get_cuda_vram_usage_mb,
     get_trt_shared_logger,
+    preferred_dml_device_ids,
 )
 
 __all__ = [
@@ -61,6 +63,7 @@ __all__ = [
     "detect_host_hardware_profile",
     "detect_jetson_board_model",
     "detect_trt_version_tag",
+    "enumerate_dxgi_gpus",
     "export_torch_module_to_onnx",
     "export_yolov10_one2one_onnx",
     "get_cuda_vram_usage_mb",
@@ -68,6 +71,7 @@ __all__ = [
     "inspect_onnx_io_contract",
     "measure_runner_latency_ms",
     "onnx_exceeds_trt_gemm_guard",
+    "preferred_dml_device_ids",
     "preprocess_imagenet_nchw",
     "preprocess_yolo_letterbox_nchw",
     "sha256_full",

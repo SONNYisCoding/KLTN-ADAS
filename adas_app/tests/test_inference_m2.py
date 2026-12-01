@@ -154,9 +154,20 @@ def test_depth_numerical_parity_gate_and_engine_cache_naming() -> None:
 
 
 def test_hardware_probe_and_no_scripts_leakage() -> None:
+    from adas_app.inference import preferred_dml_device_ids
+
     hw = detect_host_hardware_profile()
     assert hw["os"] in ("windows", "linux", "darwin")
     assert isinstance(hw["ort_providers"], list)
+    assert isinstance(hw["dxgi_gpus"], list)
+    assert isinstance(hw["dml_device_order"], list) and len(hw["dml_device_order"]) >= 1
+
+    # Verify NVIDIA Optimus ranking: discrete GTX 950M at device_id=1 must precede Intel iGPU at device_id=0
+    optimus_mock = [
+        {"device_id": 0, "name": "Intel(R) HD Graphics 530", "vendor_id": "0x8086", "vram_total_mb": 128.0, "is_discrete": False},
+        {"device_id": 1, "name": "NVIDIA GeForce GTX 950M", "vendor_id": "0x10de", "vram_total_mb": 2048.0, "is_discrete": True},
+    ]
+    assert preferred_dml_device_ids(optimus_mock) == [1, 0]
 
     # Ensure importing adas_app.inference never pulls modules from ../scripts/
     leaked = [

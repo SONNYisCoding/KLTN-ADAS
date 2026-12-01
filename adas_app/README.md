@@ -60,7 +60,12 @@ powershell -ExecutionPolicy Bypass -File .\adas_app\deploy\setup_windows.ps1
 
 # Chế độ dòng lệnh không giao diện (--headless) xuất video HUD & JSONL
 .\adas_app\.venv\Scripts\python.exe -m adas_app.main --headless --source <thu_muc_anh_hoac_video> --hud-preset ADAS_STANDARD --out-mp4 .\adas_app\recordings\demo_hud.mp4
+
+# Chẩn đoán nhanh GPU DirectML / CUDA & xuất báo cáo khởi tạo 3 mô hình (GTX 950M / Optimus / RTX)
+.\adas_app\.venv\Scripts\python.exe -m adas_app.main --diagnose-gpu
 ```
+
+> Xem hướng dẫn chi tiết kiểm tra log khởi tạo trên laptop NVIDIA Optimus / GTX 950M tại `adas_app/docs/HUONG_DAN_KIEM_TRA_GPU_GTX950M.md`.
 
 ### 3.3. Xuất Gói Phát Hành Đa Phiên Bản (`win-dml`, `win-rtx`, `jetson-bundle`)
 Sử dụng kịch bản đóng gói tổng hợp `package_release.py` (hoặc `package_release.ps1`) để chọn phiên bản xuất bản phẩm phù hợp từng phần cứng:

@@ -24,7 +24,12 @@ import time
 from pathlib import Path
 from typing import List, Optional, Tuple
 
-from adas_app.inference.trt_engine_builder import detect_jetson_board_model, get_cuda_vram_usage_mb
+from adas_app.inference.trt_engine_builder import (
+    detect_jetson_board_model,
+    enumerate_dxgi_gpus,
+    get_cuda_vram_usage_mb,
+    preferred_dml_device_ids,
+)
 
 try:
     import pynvml as _pynvml
@@ -161,6 +166,24 @@ def _find_nvidia_smi_binary() -> Optional[str]:
                 cand = Path(base).joinpath(*rel_parts)
                 if cand.is_file():
                     return str(cand)
+        # Legacy Optimus / Windows Update DCH drivers place nvidia-smi.exe inside DriverStore\FileRepository\nv*
+        sys_root = os.environ.get("SystemRoot")
+        if sys_root:
+            repo_dir = Path(sys_root) / "System32" / "DriverStore" / "FileRepository"
+            if repo_dir.is_dir():
+                try:
+                    nv_smis = [
+                        p
+                        for d in repo_dir.glob("nv*")
+                        if d.is_dir()
+                        for p in (d / "nvidia-smi.exe",)
+                        if p.is_file()
+                    ]
+                    if nv_smis:
+                        nv_smis.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+                        return str(nv_smis[0])
+                except Exception:
+                    pass
     return None
 
 
@@ -173,6 +196,15 @@ class HardwareMonitor:
         self._nvidia_smi = _find_nvidia_smi_binary()
         self._nvml_handle: object = None
         self._init_nvml()
+        self._dxgi_primary_name: str = ""
+        self._dxgi_primary_vram_mb: float = 0.0
+        dxgi_gpus = enumerate_dxgi_gpus()
+        if dxgi_gpus:
+            dml_order = preferred_dml_device_ids(dxgi_gpus)
+            best_id = dml_order[0] if dml_order else int(dxgi_gpus[0]["device_id"])
+            best_gpu = next((g for g in dxgi_gpus if int(g["device_id"]) == best_id), dxgi_gpus[0])
+            self._dxgi_primary_name = str(best_gpu.get("name", ""))
+            self._dxgi_primary_vram_mb = float(best_gpu.get("vram_total_mb", 0.0))
 
         self._stop_event = threading.Event()
         self._latest: HardwareStatusSnapshot = self.sample_once()
@@ -256,6 +288,11 @@ class HardwareMonitor:
                         util_pct = float(cols[5]) if cols[5].replace(".", "", 1).isdigit() else 0.0
             except Exception:
                 pass
+
+        if not gpu_name and self._dxgi_primary_name:
+            gpu_name = self._dxgi_primary_name
+        if vram_tot <= 0.0 and self._dxgi_primary_vram_mb > 0.0:
+            vram_tot = self._dxgi_primary_vram_mb
 
         snap = HardwareStatusSnapshot(
             timestamp_s=now_s,
