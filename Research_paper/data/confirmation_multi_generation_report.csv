@@ -1,0 +1,5 @@
+Model,Run Key,Head Mechanism,Seed,Total Epochs,Best Epoch,mAP50 (%),mAP50-95 (%),Precision (%),Recall (%),Val Box Loss,Status
+YOLOv10n,yolov10n_confirm_seed17,NMS-free Dual Head,17,100,99,46.53,25.72,68.07,42.81,1.83278,Fully Converged (100 Epochs)
+YOLOv8s,yolov8s_confirm_seed17,One-to-Many C2f (NMS),17,100,94,53.99,30.4,74.15,48.67,1.29352,Fully Converged (100 Epochs)
+YOLO11s,yolo11s_confirm_seed17,One-to-Many C3k2 (NMS),17,100,91,53.57,30.22,74.02,48.36,1.29837,Fully Converged (100 Epochs)
+YOLOv10s,yolov10s_confirm_seed17,NMS-free Dual Head,17,100,90,53.52,30.22,74.02,48.38,1.74971,Fully Converged (100 Epochs)

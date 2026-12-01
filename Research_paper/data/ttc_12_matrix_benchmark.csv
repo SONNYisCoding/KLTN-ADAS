@@ -1,0 +1,13 @@
+Depth Config,TTC Method,Current Dist (m),Est Speed (m/s),Speed Error (m/s),Est TTC (s),Latency (ms),Reason Code
+DepthAnythingV2_Small (Primary),finite_difference,10.22,10.53,3.97,0.97,0.018,closing
+DepthAnythingV2_Small (Primary),linear_regression,10.22,15.08,0.58,0.68,0.029,closing
+DepthAnythingV2_Small (Primary),theil_sen,10.22,14.71,0.21,0.7,0.049,closing
+DepthAnythingV2_Small (Primary),kalman_constant_velocity,10.22,14.83,0.33,0.69,0.022,closing
+DepthAnythingV2_RawDepth,finite_difference,11.76,12.11,4.56,0.97,0.005,closing
+DepthAnythingV2_RawDepth,linear_regression,11.76,17.35,0.68,0.68,0.015,closing
+DepthAnythingV2_RawDepth,theil_sen,11.76,16.92,0.25,0.7,0.025,closing
+DepthAnythingV2_RawDepth,kalman_constant_velocity,11.76,17.05,0.38,0.69,0.015,closing
+Filtered_Median_Depth,finite_difference,10.22,10.53,3.97,0.97,0.004,closing
+Filtered_Median_Depth,linear_regression,10.22,15.22,0.72,0.67,0.009,closing
+Filtered_Median_Depth,theil_sen,10.22,14.71,0.21,0.69,0.026,closing
+Filtered_Median_Depth,kalman_constant_velocity,10.22,14.99,0.49,0.68,0.014,closing

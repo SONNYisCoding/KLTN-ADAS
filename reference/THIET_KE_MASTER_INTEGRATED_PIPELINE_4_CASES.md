@@ -182,7 +182,9 @@ print("=" * 90)
 # ------------------------------------------------------------------------------
 DRY_RUN = False
 ACTIVE_CASE = "CASE_4"  # Lựa chọn: "CASE_1", "CASE_2", "CASE_3", "CASE_4"
-ACTIVE_SEQUENCES = ["0000", "0001", "0002"]  # Trọn vẹn 3 chuỗi KITTI Tracking (834 frames)
+ACTIVE_SEQUENCES = ["0000", "0001", "0002", "0018", "0020"]  # 5 chuỗi KITTI Tracking (đô thị + cao tốc đủ vạch làn)
+USE_ACCEL_BACKEND = True    # True: chạy tăng tốc TensorRT/ONNX FP16 (~37 FPS); False: ép chạy thuần pytorch_fp16 (đối chứng)
+EXPORT_ONNX_MODELS = False  # False: nạp sẵn 3 tệp .onnx từ `kltn-adas-onnx-models` (không export lại); True: tự export mới nếu thiếu
 
 CASE_MATRIX = {
     "CASE_1": {
@@ -237,11 +239,12 @@ RUN_DIR = WORKSPACE / f"run_{ACTIVE_CASE.lower()}"
 RUN_DIR.mkdir(parents=True, exist_ok=True)
 (RUN_DIR / "visualizations").mkdir(exist_ok=True)
 (RUN_DIR / "logs").mkdir(exist_ok=True)
-(RUN_DIR / "exported_onnx").mkdir(exist_ok=True)
+if EXPORT_ONNX_MODELS:
+    (RUN_DIR / "exported_onnx").mkdir(exist_ok=True)
 (WORKSPACE / "engine_cache").mkdir(exist_ok=True)
 
-# Kiểm tra / cài đặt gói tăng tốc ONNX & TensorRT trên GPU Kaggle (ưu tiên wheel offline nếu gắn kèm, dự phòng PyPI)
-if (not DRY_RUN) and os.path.exists("/kaggle") and torch.cuda.is_available():
+# Kiểm tra / cài đặt gói tăng tốc ONNX & TensorRT trên GPU Kaggle (chỉ khi bật USE_ACCEL_BACKEND hoặc EXPORT_ONNX_MODELS)
+if (not DRY_RUN) and (USE_ACCEL_BACKEND or EXPORT_ONNX_MODELS) and os.path.exists("/kaggle") and torch.cuda.is_available():
     _wheel_dirs = [p for p in Path("/kaggle/input").glob("*wheel*") if p.is_dir()] if Path("/kaggle/input").exists() else []
     for _pkg_imp, _pip_cands in [
         ("onnx", ["onnx"]),
@@ -451,6 +454,8 @@ DEFAULT_ADAS_YAML = {
         "trt_workspace_mb": 1024,
         "trt_max_gemm_out_dim": 32768,
         "ort_conv_algo_search": "HEURISTIC",
+        "use_accel_backend": bool(USE_ACCEL_BACKEND),
+        "export_onnx_models": bool(EXPORT_ONNX_MODELS),
         "onnx_export_dir": "exported_onnx",
         "engine_cache_dir": "engine_cache",
         "enable_single_upload_gpu": True,
@@ -581,7 +586,7 @@ if torch.cuda.is_available():
     print(f"[CELL 1] GPU Model: {torch.cuda.get_device_name(0)} | VRAM: {torch.cuda.get_device_properties(0).total_memory / (1024**2):.1f} MB")
 print(f"[CELL 1] Kịch bản: {ACTIVE_CASE} — {CURRENT_CONFIG['desc']}")
 print(f"[CELL 1] Cấu hình: Det={CURRENT_CONFIG['det']} | Depth={CURRENT_CONFIG['depth']} | Lane={CURRENT_CONFIG['lane']} | Fusion={CURRENT_CONFIG['fusion_mode']}")
-print(f"[CELL 1] Thư mục kết quả: {RUN_DIR.resolve()} | DRY_RUN = {DRY_RUN}")
+print(f"[CELL 1] Thư mục kết quả: {RUN_DIR.resolve()} | DRY_RUN = {DRY_RUN} | USE_ACCEL_BACKEND = {USE_ACCEL_BACKEND} | EXPORT_ONNX_MODELS = {EXPORT_ONNX_MODELS}")
 ```
 
 ---
@@ -677,14 +682,53 @@ CORE_DATASETS_CHECK = {
     "kltn-adas-source-bundle": [
         Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-source-bundle"),
         Path("/kaggle/input/kltn-adas-source-bundle")
+    ],
+    "kltn-adas-onnx-models": [
+        Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-onnx-models"),
+        Path("/kaggle/input/kltn-adas-onnx-models")
     ]
 }
 
-print("\n[CELL 2] Trạng thái 5 Datasets đầu vào cốt lõi:")
+def resolve_prebuilt_onnx(filename):
+    """Tra cứu O(1) tệp .onnx dựng sẵn từ Dataset `kltn-adas-onnx-models` (hoặc kho dự phòng)."""
+    cand_paths = [
+        Path(f"/kaggle/input/datasets/sonnyiscoding/kltn-adas-onnx-models/{filename}"),
+        Path(f"/kaggle/input/datasets/sonnyiscoding/kltn-adas-onnx-models/exported_onnx/{filename}"),
+        Path(f"/kaggle/input/datasets/sonnyiscoding/kltn-adas-onnx-models/kltn-adas-onnx-models/{filename}"),
+        Path(f"/kaggle/input/kltn-adas-onnx-models/{filename}"),
+        Path(f"/kaggle/input/kltn-adas-onnx-models/exported_onnx/{filename}"),
+        Path(f"/kaggle/input/datasets/sonnyiscoding/kltn-adas-trained-artifacts/exported_onnx/{filename}"),
+        Path(f"/kaggle/input/kltn-adas-trained-artifacts/exported_onnx/{filename}"),
+        RUN_DIR / "exported_onnx" / filename,
+        Path(f"./adas_app/models/exported_onnx/{filename}"),
+        Path(f"./exported_onnx/{filename}"),
+    ]
+    for p in cand_paths:
+        try:
+            if p.is_file() and p.stat().st_size > 1024:
+                return p.resolve()
+        except Exception:
+            pass
+    return None
+
+print("\n[CELL 2] Trạng thái 6 Datasets đầu vào cốt lõi:")
 for ds_name, ds_cands in CORE_DATASETS_CHECK.items():
     found_dir = next((p for p in ds_cands if p.exists()), None)
     status = f"✅ SẴN SÀNG ({found_dir})" if found_dir else "ℹ️ CHƯA GẮN"
     print(f"  • {ds_name:<36}: {status}")
+
+if USE_ACCEL_BACKEND:
+    _det_onnx_n = f"yolov10s_{CURRENT_CONFIG['det']}_{int(ADAS_CONFIG['tracking'].get('imgsz', 640))}.onnx"
+    _lan_onnx_n = "ufldv2_culane_r18_320x1600.onnx"
+    _dep_onnx_n = "depth_anything_v2_vits_154x518.onnx"
+    print("\n[CELL 2] Trạng thái 3 tệp ONNX dựng sẵn (USE_ACCEL_BACKEND = True):")
+    for _tag, _fn in (("DET", _det_onnx_n), ("LANE", _lan_onnx_n), ("DEPTH", _dep_onnx_n)):
+        _p = resolve_prebuilt_onnx(_fn)
+        if _p is not None:
+            print(f"  • {_tag:<6}: ✅ NẠP SẴN {_p.name} ({_p.stat().st_size / (1024**2):.2f} MB) <- {_p.parent}")
+        else:
+            _fb = "sẽ tự export mới (EXPORT_ONNX_MODELS=True)" if EXPORT_ONNX_MODELS else "chạy pytorch_fp16 (EXPORT_ONNX_MODELS=False)"
+            print(f"  • {_tag:<6}: ℹ️ Chưa có {_fn} dựng sẵn -> {_fb}")
 
 # 2. Kiểm tra tính toàn vẹn tệp trọng số cho kịch bản hiện tại
 all_weights_found = True
@@ -1433,43 +1477,52 @@ class DetectionTrackingAdapter(BaseSubsystemAdapter):
             self.class_names = dict(self.model.names)
             accel = ADAS_CONFIG.get("acceleration", {})
             imgsz = int(ADAS_CONFIG["tracking"].get("imgsz", 640))
-            if str(self.device).startswith("cuda") and torch.cuda.is_available():
-                onnx_dir = RUN_DIR / str(accel.get("onnx_export_dir", "exported_onnx"))
-                onnx_dir.mkdir(parents=True, exist_ok=True)
-                target_onnx = onnx_dir / f"yolov10s_{self.mode}_{imgsz}.onnx"
-                if not target_onnx.is_file():
-                    tmp_exp_dir = WORKSPACE / "tmp_yolo_export"
-                    try:
-                        import shutil
-                        tmp_exp_dir.mkdir(parents=True, exist_ok=True)
-                        tmp_pt = tmp_exp_dir / det_path.name
-                        shutil.copy2(str(det_path), str(tmp_pt))
-                        exp_model = YOLO(str(tmp_pt))
-                        # Bắt buộc bật nhánh one2one Zero-NMS (khắc phục _end2end=False lưu trong best.pt xuất nhầm (1,14,8400))
-                        head_m = exp_model.model.model[-1]
-                        if hasattr(head_m, "end2end"):
-                            head_m.end2end = True
-                        if hasattr(head_m, "_end2end"):
-                            head_m._end2end = True
-                        exp_fp32 = Path(exp_model.export(format="onnx", imgsz=imgsz, opset=17, simplify=False, dynamic=False, nms=False))
-                        del exp_model
-                        if _onnx_mod is not None and exp_fp32.is_file():
-                            om = _onnx_mod.load(str(exp_fp32), load_external_data=False)
-                            out_dims = [[int(d.dim_value or 0) for d in o.type.tensor_type.shape.dim] for o in om.graph.output]
-                            if not out_dims or out_dims[0] != [1, 300, 6]:
-                                raise RuntimeError(f"Shape đầu ra YOLOv10 ONNX {out_dims} không khớp hợp đồng one2one [[1, 300, 6]]!")
-                        # Chuyển sang Mixed-FP16 kiểu mạnh (13.95 MB) cho TensorRT 11.5 STRONGLY_TYPED & ORT-CUDA
-                        conv_fp16 = convert_onnx_fp32_to_mixed_fp16(exp_fp32, target_onnx)
-                        if conv_fp16 is None and exp_fp32.is_file():
-                            shutil.copy2(str(exp_fp32), str(target_onnx))
-                        if target_onnx.is_file():
-                            print(f"  [ONNX Export ✅] Đã xuất {target_onnx.name} ({target_onnx.stat().st_size / (1024**2):.2f} MB, shape=[1,300,6])")
-                    except Exception as exc:
-                        print(f"  [DetAdapter ⚠️] Bỏ qua xuất ONNX ({type(exc).__name__}: {exc}), chạy nhánh PyTorch.")
-                    finally:
-                        import shutil as _sh
-                        _sh.rmtree(tmp_exp_dir, ignore_errors=True)
-                if target_onnx.is_file():
+            if str(self.device).startswith("cuda") and torch.cuda.is_available() and bool(accel.get("use_accel_backend", True)):
+                onnx_name = f"yolov10s_{self.mode}_{imgsz}.onnx"
+                prebuilt_onnx = resolve_prebuilt_onnx(onnx_name) if "resolve_prebuilt_onnx" in globals() else None
+                if prebuilt_onnx is not None:
+                    target_onnx = prebuilt_onnx
+                    print(f"  [ONNX Prebuilt ✅] Đã nạp sẵn {target_onnx.name} ({target_onnx.stat().st_size / (1024**2):.2f} MB) từ {target_onnx.parent}")
+                elif bool(accel.get("export_onnx_models", False)):
+                    onnx_dir = RUN_DIR / str(accel.get("onnx_export_dir", "exported_onnx"))
+                    onnx_dir.mkdir(parents=True, exist_ok=True)
+                    target_onnx = onnx_dir / onnx_name
+                    if not target_onnx.is_file():
+                        tmp_exp_dir = WORKSPACE / "tmp_yolo_export"
+                        try:
+                            import shutil
+                            tmp_exp_dir.mkdir(parents=True, exist_ok=True)
+                            tmp_pt = tmp_exp_dir / det_path.name
+                            shutil.copy2(str(det_path), str(tmp_pt))
+                            exp_model = YOLO(str(tmp_pt))
+                            # Bắt buộc bật nhánh one2one Zero-NMS (khắc phục _end2end=False lưu trong best.pt xuất nhầm (1,14,8400))
+                            head_m = exp_model.model.model[-1]
+                            if hasattr(head_m, "end2end"):
+                                head_m.end2end = True
+                            if hasattr(head_m, "_end2end"):
+                                head_m._end2end = True
+                            exp_fp32 = Path(exp_model.export(format="onnx", imgsz=imgsz, opset=17, simplify=False, dynamic=False, nms=False))
+                            del exp_model
+                            if _onnx_mod is not None and exp_fp32.is_file():
+                                om = _onnx_mod.load(str(exp_fp32), load_external_data=False)
+                                out_dims = [[int(d.dim_value or 0) for d in o.type.tensor_type.shape.dim] for o in om.graph.output]
+                                if not out_dims or out_dims[0] != [1, 300, 6]:
+                                    raise RuntimeError(f"Shape đầu ra YOLOv10 ONNX {out_dims} không khớp hợp đồng one2one [[1, 300, 6]]!")
+                            # Chuyển sang Mixed-FP16 kiểu mạnh (13.95 MB) cho TensorRT 11.5 STRONGLY_TYPED & ORT-CUDA
+                            conv_fp16 = convert_onnx_fp32_to_mixed_fp16(exp_fp32, target_onnx)
+                            if conv_fp16 is None and exp_fp32.is_file():
+                                shutil.copy2(str(exp_fp32), str(target_onnx))
+                            if target_onnx.is_file():
+                                print(f"  [ONNX Export ✅] Đã xuất {target_onnx.name} ({target_onnx.stat().st_size / (1024**2):.2f} MB, shape=[1,300,6])")
+                        except Exception as exc:
+                            print(f"  [DetAdapter ⚠️] Bỏ qua xuất ONNX ({type(exc).__name__}: {exc}), chạy nhánh PyTorch.")
+                        finally:
+                            import shutil as _sh
+                            _sh.rmtree(tmp_exp_dir, ignore_errors=True)
+                else:
+                    target_onnx = None
+                    print(f"  [DetAdapter ℹ️] Không thấy {onnx_name} dựng sẵn & EXPORT_ONNX_MODELS=False -> chạy pytorch_fp16.")
+                if target_onnx is not None and target_onnx.is_file():
                     self.onnx_path = target_onnx
                     cand_r, cand_b = UnifiedInferenceBackend.build_runner(
                         f"yolov10s_{self.mode}", target_onnx, (imgsz, imgsz), accel,
@@ -3138,12 +3191,23 @@ class LaneDetectionAdapter(BaseSubsystemAdapter):
                 del raw_lane_m
                 torch.cuda.empty_cache()
 
-                onnx_dir = RUN_DIR / str(accel.get("onnx_export_dir", "exported_onnx"))
-                target_onnx = onnx_dir / "ufldv2_culane_r18_320x1600.onnx"
+                exp_p = None
                 dummy_in = torch.zeros(1, 3, 320, 1600, device=self.device, dtype=torch.float32)
-                exp_p = export_torch_module_to_onnx(self.lane_model, dummy_in, target_onnx, "input", "logits", 17)
+                if bool(accel.get("use_accel_backend", True)):
+                    onnx_name = "ufldv2_culane_r18_320x1600.onnx"
+                    prebuilt_onnx = resolve_prebuilt_onnx(onnx_name) if "resolve_prebuilt_onnx" in globals() else None
+                    if prebuilt_onnx is not None:
+                        exp_p = prebuilt_onnx
+                        print(f"  [ONNX Prebuilt ✅] Đã nạp sẵn {exp_p.name} ({exp_p.stat().st_size / (1024**2):.2f} MB) từ {exp_p.parent}")
+                    elif bool(accel.get("export_onnx_models", False)):
+                        onnx_dir = RUN_DIR / str(accel.get("onnx_export_dir", "exported_onnx"))
+                        target_onnx = onnx_dir / onnx_name
+                        exp_p = export_torch_module_to_onnx(self.lane_model, dummy_in, target_onnx, "input", "logits", 17)
+                        if exp_p is not None:
+                            print(f"  [ONNX Export ✅] Đã xuất {exp_p.name} ({exp_p.stat().st_size / (1024**2):.2f} MB, Mixed-FP16)")
+                    else:
+                        print(f"  [LaneAdapter ℹ️] Không thấy {onnx_name} dựng sẵn & EXPORT_ONNX_MODELS=False -> chạy pytorch_fp16.")
                 if exp_p is not None:
-                    print(f"  [ONNX Export ✅] Đã xuất {exp_p.name} ({exp_p.stat().st_size / (1024**2):.2f} MB, Mixed-FP16)")
                     self.onnx_path = exp_p
                     cand_r, cand_b = UnifiedInferenceBackend.build_runner(
                         "ufldv2_culane_r18", exp_p, (320, 1600), accel,
@@ -3277,24 +3341,33 @@ class DepthTTCAdapter(BaseSubsystemAdapter):
             # Giữ trọng số FP32 + AMP Mixed-Precision FP16 (giữ LayerNorm/Softmax ở FP32 -> tránh xung đột ép kiểu kép & tràn FP16 > 65504)
             self.depth_model = self.depth_model.to(device=self.device).eval()
             accel = ADAS_CONFIG.get("acceleration", {})
-            if use_fp16:
+            if use_fp16 and bool(accel.get("use_accel_backend", True)):
                 y_top = max(0, int(accel.get("depth_top_crop_y_px", 0)))
                 y_bot = min(CAMERA_IMG_H, int(ADAS_CONFIG["image"].get("hood_cutoff_y_px", CAMERA_IMG_H)))
                 h_eff = max(14, y_bot - y_top)
                 new_h = max(14, int(round(h_eff * (518.0 / max(h_eff, CAMERA_IMG_W)) / 14.0)) * 14)
                 cache_dir = WORKSPACE / str(accel.get("engine_cache_dir", "engine_cache"))
-                onnx_dir = RUN_DIR / str(accel.get("onnx_export_dir", "exported_onnx"))
-                fp32_cache_onnx = cache_dir / f"depth_anything_v2_vits_{new_h}x518_fp32_ref.onnx"
-                target_onnx = onnx_dir / f"depth_anything_v2_vits_{new_h}x518.onnx"
-                dummy_in = torch.zeros(1, 3, new_h, 518, device=self.device, dtype=torch.float32)
-                exp_fp32 = export_torch_module_to_onnx(self.depth_model, dummy_in, fp32_cache_onnx, "pixel_values", "predicted_depth", 17)
+                onnx_name = f"depth_anything_v2_vits_{new_h}x518.onnx"
+                prebuilt_onnx = resolve_prebuilt_onnx(onnx_name) if "resolve_prebuilt_onnx" in globals() else None
+                exp_fp32 = None
                 exp_p = None
-                if exp_fp32 is not None:
-                    # Xuất tệp di động Mixed-FP16 (48.32 MB): chạy 6.97ms trên ORT-CUDA HEURISTIC (MAE=0.0206m, không lỗi cuDNN 9 44x148);
-                    # đồng thời giữ fp32_cache_onnx cho nhánh TensorRT Native (11.15ms, MAE=0.0253m trên Jetson/TRT không trôi RefineNet).
-                    exp_p = convert_onnx_fp32_to_mixed_fp16(exp_fp32, target_onnx) or exp_fp32
-                    if target_onnx.is_file():
-                        print(f"  [ONNX Export ✅] Đã xuất {target_onnx.name} ({target_onnx.stat().st_size / (1024**2):.2f} MB, Mixed-FP16)")
+                if prebuilt_onnx is not None:
+                    exp_p = prebuilt_onnx
+                    print(f"  [ONNX Prebuilt ✅] Đã nạp sẵn {exp_p.name} ({exp_p.stat().st_size / (1024**2):.2f} MB) từ {exp_p.parent}")
+                elif bool(accel.get("export_onnx_models", False)):
+                    onnx_dir = RUN_DIR / str(accel.get("onnx_export_dir", "exported_onnx"))
+                    fp32_cache_onnx = cache_dir / f"depth_anything_v2_vits_{new_h}x518_fp32_ref.onnx"
+                    target_onnx = onnx_dir / onnx_name
+                    dummy_in = torch.zeros(1, 3, new_h, 518, device=self.device, dtype=torch.float32)
+                    exp_fp32 = export_torch_module_to_onnx(self.depth_model, dummy_in, fp32_cache_onnx, "pixel_values", "predicted_depth", 17)
+                    if exp_fp32 is not None:
+                        # Xuất tệp di động Mixed-FP16 (48.32 MB): chạy 6.97ms trên ORT-CUDA HEURISTIC (MAE=0.0206m, không lỗi cuDNN 9 44x148);
+                        # đồng thời giữ fp32_cache_onnx cho nhánh TensorRT Native (11.15ms, MAE=0.0253m trên Jetson/TRT không trôi RefineNet).
+                        exp_p = convert_onnx_fp32_to_mixed_fp16(exp_fp32, target_onnx) or exp_fp32
+                        if target_onnx.is_file():
+                            print(f"  [ONNX Export ✅] Đã xuất {target_onnx.name} ({target_onnx.stat().st_size / (1024**2):.2f} MB, Mixed-FP16)")
+                else:
+                    print(f"  [DepthAdapter ℹ️] Không thấy {onnx_name} dựng sẵn & EXPORT_ONNX_MODELS=False -> chạy pytorch_fp16.")
                 if exp_p is not None:
                     self.onnx_path = exp_p
                     # Theo kết quả thực nghiệm K0.4: ưu tiên onnx_cuda HEURISTIC (6.97ms, MAE=0.0206m) -> tensorrt FP32 (11.15ms, MAE=0.0253m) -> directml -> pytorch
@@ -6756,7 +6829,7 @@ if RENDER_SCRIPT_PATH is None:
         "Vui lòng gắn Dataset `kltn-adas-render-ui-replay-video` vào Notebook Kaggle."
     )
 
-# Tìm thư mục gốc chứa gói `adas_app/` để đưa vào PYTHONPATH
+# Tìm thư mục gốc chứa gói `adas_app/` để đưa vào PYTHONPATH (hỗ trợ cả thư mục lồng nhau & tệp .zip)
 ADAS_APP_PARENT_CANDIDATES = [
     RENDER_SCRIPT_PATH.parent,
     RENDER_SCRIPT_PATH.parent.parent,
@@ -6769,10 +6842,45 @@ ADAS_APP_PARENT_CANDIDATES = [
     Path("."),
 ]
 ADAS_APP_PARENT = next((p.resolve() for p in ADAS_APP_PARENT_CANDIDATES if (p / "adas_app" / "__init__.py").is_file()), None)
+
 if ADAS_APP_PARENT is None:
+    # Tìm đệ quy trong các dataset ứng viên (phòng trường hợp Kaggle giải nén lồng thêm 1 cấp thư mục)
+    for _ds_root in ADAS_APP_PARENT_CANDIDATES[:6]:
+        if _ds_root.is_dir():
+            _found_init = next(_ds_root.rglob("adas_app/__init__.py"), None)
+            if _found_init is not None:
+                ADAS_APP_PARENT = _found_init.parent.parent.resolve()
+                break
+
+if ADAS_APP_PARENT is None:
+    # Tự động giải nén nếu người dùng tải `adas_app.zip` hoặc bundle `.zip` vào dataset
+    _extract_root = WORKSPACE / "adas_app_runtime"
+    for _ds_root in ADAS_APP_PARENT_CANDIDATES[:4]:
+        if not _ds_root.is_dir():
+            continue
+        for _zp in sorted(_ds_root.rglob("*.zip")):
+            try:
+                with zipfile.ZipFile(_zp, "r") as _zf:
+                    if any("adas_app/__init__.py" in _n.replace("\\", "/") for _n in _zf.namelist()):
+                        _extract_root.mkdir(parents=True, exist_ok=True)
+                        _zf.extractall(_extract_root)
+                        _found_init = next(_extract_root.rglob("adas_app/__init__.py"), None)
+                        if _found_init is not None:
+                            ADAS_APP_PARENT = _found_init.parent.parent.resolve()
+                            print(f"  • Đã tự động giải nén gói `adas_app/` từ: {_zp.name}")
+                            break
+            except zipfile.BadZipFile:
+                continue
+        if ADAS_APP_PARENT is not None:
+            break
+
+if ADAS_APP_PARENT is None:
+    _seen = sorted(p.name for p in RENDER_SCRIPT_PATH.parent.iterdir())[:20] if RENDER_SCRIPT_PATH.parent.is_dir() else []
     raise FileNotFoundError(
         "[CELL 8A FAIL-FAST] Không tìm thấy thư mục gói `adas_app/` trong `kltn-adas-render-ui-replay-video` "
-        "hoặc `kltn-adas-source-bundle`!"
+        f"hoặc `kltn-adas-source-bundle`! Các tệp hiện có cạnh script render: {_seen}. "
+        "Vui lòng tải gói `kltn-adas-render-ui-replay-video.zip` (gồm `render_ui_replay_video.py` + thư mục `adas_app/`) "
+        "lên phiên bản mới của Dataset `kltn-adas-render-ui-replay-video` trên Kaggle."
     )
 
 # 3. Xác định O(1) tệp JSONL và thư mục ảnh KITTI `image_02`

@@ -1,0 +1,14 @@
+{
+  "benchmark_name": "KITTI_Quantitative_Depth_TTC_Benchmark",
+  "total_evaluated_pairs": 4294,
+  "mae_z_meters": 0.671,
+  "rmse_z_meters": 1.229,
+  "abs_rel": 0.0235,
+  "inlier_ratio_percent": 99.95,
+  "mae_velocity_mps": 0.3,
+  "mae_ttc_seconds": 0.05,
+  "pitch_compensation": "Dynamic VP Cosine Scaling",
+  "multi_zone_partitioning": "Near (<15m) / Mid (15-40m) / Far (>40m)",
+  "optical_looming_cross_validation": "Theil-Sen Area Derivative Validation",
+  "dod_compliance": "PASSED"
+}

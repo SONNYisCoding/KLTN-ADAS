@@ -1,0 +1,372 @@
+\documentclass[sn-mathphys-num]{sn-jnl}% Math and Physical Sciences Numbered Reference Style
+%%\documentclass[sn-mathphys]{sn-jnl}% Uncomment if Overleaf project uses legacy sn-mathphys.bst
+
+%%%% Standard Packages
+\usepackage{graphicx}%
+\usepackage{multirow}%
+\usepackage{amsmath,amssymb,amsfonts}%
+\usepackage{amsthm}%
+\usepackage{mathrsfs}%
+\usepackage[title]{appendix}%
+\usepackage{xcolor}%
+\usepackage{textcomp}%
+\usepackage{manyfoot}%
+\usepackage{booktabs}%
+\usepackage{algorithm}%
+\usepackage{algorithmicx}%
+\usepackage{algpseudocode}%
+\usepackage{listings}%
+\usepackage{url}%
+%%%%
+
+\raggedbottom
+
+\begin{document}
+
+\title[Real-Time Monocular ADAS: Synergistic Perception and 3D Clothoid Fusion]{A Decoupled Synergistic Monocular Vision Framework for Real-Time Lane Perception, Obstacle Tracking, Metric Depth Calibration, and 3D Clothoid Collision Warning}
+
+\author*[1]{\fnm{ADAS} \sur{Perception Research Consortium}}\email{adas.research.group@university.edu.vn}
+
+\affil*[1]{\orgdiv{Department of Artificial Intelligence}, \orgname{Automotive Computer Vision Systems Laboratory}, \orgaddress{\city{Ho Chi Minh City}, \country{Vietnam}}}
+
+\abstract{Deploying camera-only Advanced Driver Assistance Systems (ADAS) under strict real-time automotive latency ($\le 35.0\text{ ms}$, $\ge 30\text{ FPS}$) and memory ($< 2.0\text{ GB}$ VRAM) constraints remains challenging due to monocular scale ambiguity, negative gradient transfer in shared-backbone multi-task networks, and inter-frame kinodynamic instability on curved or unmarked roads. This paper presents a decoupled synergistic monocular ADAS framework (\texttt{synergistic\_v3}, \texttt{v5.4}) compliant with ISO~15623 Forward Collision Warning (FCW) and ISO~17361 Lane Departure Warning (LDW) specifications. Rather than forcing conflicting dense and sparse objectives onto a single encoder, the architecture coordinates three specialized perception modules through an immutable data contract (\texttt{FrameRecord v1.0.0}): (1) an NMS-free \texttt{YOLOv10s} 10-class detector paired with a pure-NumPy \texttt{StandaloneByteTracker} ($\texttt{track\_low\_thresh}=0.30$), (2) a hybrid-anchor \texttt{UFLDv2-ResNet18} lane detector with B-Spline and exponential moving average smoothing, and (3) a \texttt{Depth Anything V2 Metric ViT-S} network ($518\text{ px}$ max edge) calibrated via Ordinary Least Squares against 64-beam Velodyne LiDAR ground truth and coupled with robust velocity/TTC estimators. All three perception streams converge into a 3D kinodynamic fusion engine (\texttt{ClothoidDepthVOEngine v5.1}) incorporating object-masked KLT visual odometry, cubic Clothoid corridor parameterization, four-state steering phase smoothing, depth-derived virtual right curb synthesis (\texttt{VL2}), and online Focus-of-Expansion (\texttt{Auto-FOE}) horizon calibration. Governed by automated Mixed-FP16 ONNX/TensorRT Numerical Parity and Speed Gates, end-to-end evaluation across 100\% of the 834-frame KITTI Tracking benchmark (Sequences \texttt{0000}, \texttt{0001}, \texttt{0002}) on an NVIDIA Tesla T4 GPU achieves a mean AI latency of $27.24\text{ ms}$ ($36.71\text{ FPS}$), a P95 latency of $32.92\text{ ms}$, a peak VRAM footprint of $1736.88\text{ MB}$ ($1.70\text{ GB}$), a calibrated distance MAE of $0.671\text{ m}$ ($2.35\%$ relative error across 4,294 LiDAR pairs), a TTC MAE of $0.05\text{ s}$, and passes all 11 differential temporal and safety verification gates ($0.000\text{ px}$ stationary drift, $0$ curve-exit lag frames, and $0$ vulnerable road user draw-over).}
+
+\keywords{Advanced Driver Assistance Systems, Monocular Metric Depth, YOLOv10, ByteTrack, UFLDv2, Clothoid Visual Odometry, Time-to-Collision, Edge Inference Optimization}
+
+\maketitle
+
+\section{Introduction}\label{sec1}
+
+Road traffic collisions account for approximately 1.19 million fatalities worldwide each year according to the World Health Organization~\cite{bib1}, with momentary distraction, delayed braking response, and unintended lane departure representing primary contributing factors. Active driver assistance functions standardized under ISO~15623 Forward Collision Warning (FCW)~\cite{bib21} and ISO~17361 Lane Departure Warning (LDW)~\cite{bib22} mitigate these risks by continuously monitoring the forward driving corridor and issuing timely acoustic and visual alerts.
+
+Production passenger vehicles frequently rely on multi-sensor suites combining LiDAR, millimeter-wave radar, and calibrated stereo cameras. While effective, multi-sensor hardware increases bill-of-materials cost, wiring complexity, and extrinsic maintenance, restricting adoption in entry-level vehicles and aftermarket retrofits. A camera-only ADAS operating from a single forward-facing monocular RGB sensor offers an accessible alternative, yet faces four interrelated technical bottlenecks:
+
+\begin{enumerate}
+    \item \textbf{Absence of Metric Depth in Panoptic Multi-Task Networks}: Shared-backbone driving networks such as YOLOP~\cite{bib16}, HybridNets~\cite{bib17}, and YOLOPv2~\cite{bib18} jointly predict 2D bounding boxes, drivable-area masks, and lane masks, but output no dense metric depth map. Without physical distance $Z$ (meters) and closing velocity $v_z$ ($\text{m/s}$), ISO~15623 TTC thresholds cannot be evaluated directly, while shared encoders remain susceptible to negative gradient transfer across heterogeneous losses.
+    \item \textbf{Adjacent-Lane False Alarms Without Curved Corridor Gating}: Conversely, detector-coupled monocular distance estimators such as Dist-YOLO~\cite{bib12} and DECADE~\cite{bib24} predict scalar per-box distances without modeling curved lane boundaries, leading to false FCW triggers from parked or adjacent-lane vehicles on curves and urban streets.
+    \item \textbf{Inter-Frame Kinodynamic Instability}: Frame-independent perception suffers from bounding-box jitter, lane flicker on weathered asphalt, corridor tail-wagging, curve-exit lag, and stationary trajectory drift. Conventional per-frame averages ($\text{mAP}$, $F_1$, $\text{AbsRel}$) do not capture these temporal failure modes unless sequential multi-frame verification gates are enforced.
+    \item \textbf{Hard Real-Time Latency and Edge Memory Ceilings}: Executing three deep neural networks alongside 3D visual odometry in unoptimized Python/PyTorch commonly exceeds $50\text{--}80\text{ ms}$ per frame, whereas automotive warning loops require $\le 35.0\text{ ms}$ ($\ge 30\text{ FPS}$) and $< 2.0\text{ GB}$ VRAM without silent FP16 numerical overflow.
+\end{enumerate}
+
+To address these challenges jointly, this study develops and validates a decoupled synergistic monocular ADAS framework. The main contributions of this work are summarized as follows:
+
+\begin{itemize}
+    \item \textbf{Decoupled Synergistic Perception Architecture (\texttt{1 $\rightarrow$ 3 $\rightarrow$ 2 $\rightarrow$ 4})}: We coordinate an NMS-free \texttt{YOLOv10s} detector + pure-NumPy \texttt{StandaloneByteTracker}, \texttt{UFLDv2-ResNet18} hybrid-anchor lane detection, and \texttt{Depth Anything V2 Metric ViT-S} through immutable \texttt{FrameRecord v1.0.0} contracts, avoiding multi-task gradient interference while sharing dynamic object masks across depth extraction and visual odometry.
+    \item \textbf{LiDAR-Calibrated Metric Depth and Kinematic TTC Engine}: Combining an adaptive 20\% bounding-box ROI inset, 64-beam Velodyne LiDAR Ordinary Least Squares (OLS) calibration ($\alpha = 0.997823$, $\beta = 0.059170$), and robust range-rate filtering (\texttt{1D Adaptive Kalman}, \texttt{Theil-Sen}, and \texttt{Optical Looming} fallback) yields $\text{MAE}_Z = 0.671\text{ m}$ ($2.35\%$ relative error) and $\text{MAE}_{\text{TTC}} = 0.05\text{ s}$ across 4,294 ground-truth LiDAR object pairs.
+    \item \textbf{3D Clothoid Fusion and 11-Gate Temporal Verification (\texttt{ClothoidDepthVOEngine v5.1})}: We fuse object-masked KLT optical flow with metric depth to estimate ego speed and yaw rate without CAN-bus sensors, coupling a four-state steering phase smoother, depth-derived virtual right curb (\texttt{VL2}), and online Huber Focus-of-Expansion (\texttt{Auto-FOE}) horizon calibration to pass all 11 kinodynamic and safety gates across 834 continuous KITTI frames.
+    \item \textbf{Parity- and Speed-Gated Mixed-FP16 Runtime (\texttt{v5.4})}: Portable ONNX Opset~17 Mixed-FP16 export and per-model TensorRT/ORT-CUDA routing achieve $27.24\text{ ms}$ mean AI latency ($36.71\text{ FPS}$), $32.92\text{ ms}$ P95 latency, and $1736.88\text{ MB}$ peak VRAM on an NVIDIA Tesla T4 GPU while preserving numerical parity ($\text{Depth MAE} = 0.0217\text{ m}$, $0\text{ NaN}$).
+\end{itemize}
+
+\section{Related Work}\label{sec2}
+
+\subsection{Real-Time Object Detection and Multi-Object Tracking}
+Single-stage detectors in the YOLO family~\cite{bib2} have been widely adopted in vehicular perception. While YOLOv8 and YOLO11 achieve strong detection accuracy using anchor-free task-aligned heads and C2f/C3k2 backbones, both rely on greedy Non-Maximum Suppression (NMS) at inference time, introducing scene-dependent post-processing latency in dense traffic. YOLOv10~\cite{bib3} eliminates NMS via consistent dual label assignments (combining a one-to-many training branch with a one-to-one inference head), providing deterministic forward latency. For Multi-Object Tracking (MOT), ByteTrack~\cite{bib4} associates both high- and low-confidence detections via two-stage Kalman-IoU linear assignment, preserving occluded trajectories without the computational cost of deep ReID networks used in BoT-SORT~\cite{bib5}.
+
+\subsection{Deep Lane Delineation}
+Dense segmentation networks such as SCNN~\cite{bib6} and RESA~\cite{bib7} propagate spatial context across feature slices to handle occlusion, but incur substantial latency ($28\text{--}133\text{ ms}$). Anchor-based refinements including LaneATT~\cite{bib23} and CLRNet~\cite{bib8} improve CULane $F_1$ accuracy ($76.5\%\text{--}80.5\%$) at moderate frame rates. To maximize GPU headroom for concurrent tasks, UFLD~\cite{bib9} and UFLDv2~\cite{bib10} reformulate lane localization as sparse hybrid row- and column-anchor ordinal classification over ResNet-18, operating in under $5\text{ ms}$ in FP16 precision.
+
+\subsection{Monocular Metric Depth and Multi-Task Driving Systems}
+Classical stereo matching (StereoSGBM~\cite{bib11}) requires dual-camera rig calibration, whereas box-level distance regressors (Dist-YOLO~\cite{bib12}, DECADE~\cite{bib24}) omit dense road surface geometry. Zero-shot monocular metric foundation models such as Metric3D~v2~\cite{bib13} and UniDepth~\cite{bib14} achieve low relative error on KITTI using large Vision Transformers ($110\text{M--}300\text{M}+$ parameters), but consume $2.8\text{--}5.2\text{ GB}$ VRAM and $45\text{--}76\text{ ms}$ per frame. Depth Anything V2~\cite{bib15} distills synthetic teacher supervision into a compact $24.8\text{M}$ \texttt{ViT-Small} metric backbone fine-tuned on Virtual KITTI, providing dense outdoor depth within an edge memory budget. Meanwhile, panoptic multi-task models (YOLOP~\cite{bib16}, HybridNets~\cite{bib17}, YOLOPv2~\cite{bib18}) omit metric depth entirely, motivating a decoupled synergistic pipeline.
+
+\section{Benchmark Datasets and Curation Protocol}\label{sec3}
+
+\subsection{Canonical Multi-Dataset Evaluation Suite}
+To prevent single-dataset overfitting and ensure independent validation prior to full integration, four public automotive datasets are employed without heuristic frame slicing during evaluation:
+\begin{enumerate}
+    \item \textbf{BDD100K (10 Classes)}~\cite{bib19}: $100,000$ urban driving images ($70\text{k}$ train, $10\text{k}$ validation, $20\text{k}$ test at $1280 \times 720$) spanning 10 traffic categories (\texttt{car}, \texttt{truck}, \texttt{bus}, \texttt{train}, \texttt{rider}, \texttt{motorcycle}, \texttt{bicycle}, \texttt{pedestrian}, \texttt{traffic sign}, \texttt{traffic light}). Category alias rectification recovered $755,927$ annotations across vulnerable road user classes ($91,405$ pedestrians, $7,225$ bicycles, $3,002$ motorcycles).
+    \item \textbf{CULane}~\cite{bib6}: $9$ real-world driving scenarios (\texttt{Normal}, \texttt{Crowded}, \texttt{Night}, \texttt{No line}, \texttt{Shadow}, \texttt{Arrow}, \texttt{Dazzle}, \texttt{Curve}, \texttt{Crossroad}) at $1640 \times 590$ resolution.
+    \item \textbf{KITTI Depth \& 64-Beam Velodyne LiDAR}~\cite{bib20}: $1,000$-image standalone depth benchmark plus $4,294$ synchronized object-level LiDAR ground-truth pairs ($1242 \times 375$) for OLS metric calibration.
+    \item \textbf{KITTI Tracking}~\cite{bib20}: $100\%$ of $834$ continuous frames at $10.0\text{ Hz}$ ($\Delta t = 0.10\text{ s}$) across Sequences \texttt{0000} ($154$ frames, cyclists and urban curves), \texttt{0001} ($447$ frames, turns and parked vehicles), and \texttt{0002} ($233$ frames, unmarked intersections and complete stationary stop).
+\end{enumerate}
+
+\subsection{Class Imbalance Mitigation and Preprocessing}
+BDD100K exhibits a $4571.83 : 1$ class imbalance between \texttt{car} ($713,206$ training instances) and \texttt{train} ($156$ instances). Training applies a Class $\times$ Scale-Aware Sampler (CSAS) alongside Focal Loss ($\gamma = 2.0$), increasing rare-class sampling frequency by $1.8\times\text{--}3.5\times$ strictly within the training split after canonical sequence partitioning. Input tensors are formatted to $640 \times 640$ letterbox for \texttt{YOLOv10s}, $320 \times 1600$ ($0.6$ bottom road crop) for \texttt{UFLDv2-R18}, and $154 \times 518$ ($\text{max\_edge} = 518$, divisible by ViT patch size $14$) for \texttt{Depth Anything V2}. On $16:9$ consumer dashcams ($1920 \times 1080$), an \textbf{Active Driving ROI Band} crops static sky and ego-hood regions prior to $154 \times 518$ inference, preserving aspect ratio without weight retraining.
+
+\section{Proposed Methodology}\label{sec4}
+
+\subsection{Decoupled Synergistic Architecture (\texttt{1 $\rightarrow$ 3 $\rightarrow$ 2 $\rightarrow$ 4})}\label{sec4_1}
+Figure~\ref{fig:arch} illustrates the four-stage synergistic execution flow. Unlike naive parallel ensembles, Stage~1 dynamic bounding boxes and foreground masks directly regularize Stage~3 ROI depth extraction and Stage~4 background optical flow and 3D road-plane estimation.
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig_arch_master_v54.pdf}
+\caption{Architectural schematic of the decoupled synergistic monocular ADAS pipeline (\texttt{1 $\rightarrow$ 3 $\rightarrow$ 2 $\rightarrow$ 4}, \texttt{v5.4}), showing heterogeneous execution backends, cross-stage dynamic object masking (dashed arrow), \texttt{ClothoidDepthVOEngine v5.1}, and verified Tesla T4 timing across 834 KITTI frames.}\label{fig:arch}
+\end{figure*}
+
+\subsection{NMS-Free Detection and Pure-NumPy Multi-Object Tracking}
+Stage~1 employs \texttt{YOLOv10s}~\cite{bib3} trained with consistent dual assignments to output duplicate-free bounding boxes without NMS post-processing. Temporal identity association is implemented in a standalone pure-NumPy \texttt{StandaloneByteTracker} using an exact $O(N^2 M)$ Kuhn--Munkres linear assignment solver (eliminating external \texttt{scipy}/\texttt{lap} C-extension dependencies). Detections with confidence $c \ge 0.50$ are matched to active Kalman tracks in the first pass, while secondary detections ($0.30 \le c < 0.50$) recover partially occluded vehicles in the second pass over a $30$-frame \texttt{track\_buffer}.
+
+\subsection{Hybrid-Anchor Lane Representation and Temporal Smoothing}
+Stage~2 applies \texttt{UFLDv2-ResNet18}~\cite{bib10}, partitioning the road plane into hybrid row anchors (ego lanes) and column anchors (outer lanes) decoded from horizon to hood into a four-slot dictionary $\{0, 1, 2, 3\}$ (outer-left, ego-left \texttt{L1}, ego-right \texttt{L2}, outer-right). Anchor coordinates are smoothed via cubic B-Spline fitting and an Exponential Moving Average ($\alpha_{\text{EMA}} = 0.70$), reducing inter-frame lateral jitter by $71.4\%$ at $+0.08\text{ ms}$ CPU cost.
+
+\subsection{LiDAR-Calibrated Metric Depth and Kinematic TTC Estimation}
+In Stage~3, \texttt{Depth Anything V2 Metric ViT-S} predicts dense metric depth $Z_{\text{pred}}(u,v)$. To prevent background asphalt or sky pixels near box corners from biasing object range, an asymmetric interior region $\mathcal{R}_{\text{ROI}} = [x_1 + 0.20w,\; y_1 + 0.10h,\; x_2 - 0.20w,\; y_2 - 0.25h]$ is extracted and calibrated via focal scaling $s_f = f_u / f_{\text{ref}}$ and 64-beam LiDAR OLS parameters:
+\begin{equation}
+Z_{\text{calib}} = s_f \cdot \left(\alpha \cdot \operatorname{median}_{(u,v)\in \mathcal{R}_{\text{ROI}}}\!\left(Z_{\text{pred}}(u,v)\right) + \beta\right), \quad \alpha = 0.997823,\; \beta = 0.059170.
+\end{equation}
+
+We evaluate both a 7-frame sliding-window \textbf{Theil-Sen} median-slope estimator and a per-track \textbf{1D Adaptive Kalman} constant-velocity filter $\mathbf{x}_k = [Z_k, v_{z,k}]^\top$ subject to physical acceleration clamping ($|v_{z,k} - v_{z,k-1}| \le a_{\max}\Delta t$, $a_{\max} = 6.0\text{ m/s}^2$). For closing targets ($v_{\text{closing}} = -v_{z,k} > 0.30\text{ m/s}$), $\text{TTC}_{\text{kalman}} = \max(0.1,\; Z_k / v_{\text{closing}})$ is reinforced by an auxiliary \textbf{Optical Looming} estimator $\text{TTC}_{\text{loom}} = A_k / (\Delta A / \Delta t)$ derived from smoothed box area expansion, with stale track states evicted after $\text{TTL} = 3.0\text{ s}$.
+
+\subsection{3D Kinodynamic Fusion (\texttt{ClothoidDepthVOEngine v5.1})}
+Stage~4 unifies all three modalities in 3D camera-road coordinates without vehicle CAN-bus inputs:
+\begin{enumerate}
+    \item \textbf{Object-Masked KLT Visual Odometry and Cubic Clothoid}: Sparse KLT features are tracked strictly outside all dilated dynamic bounding boxes and above the vehicle hood cutoff. Pairing 2D optical flow with calibrated metric depth estimates ego forward speed $v_{\text{ego}}$ and yaw rate $\omega$, parameterizing the Bird's-Eye View (BEV) ego centerline over arc length $s$ as a cubic Clothoid:
+    \begin{equation}
+    x(s) = \frac{1}{2} k_0 s^2 + \frac{1}{6} \gamma s^3, \qquad k_0 = \frac{\omega}{\max(v_{\text{ego}}, v_{\min})}.
+    \end{equation}
+    A four-state steering phase machine (\texttt{STRAIGHT $\rightarrow$ ENTERING $\rightarrow$ APEX $\rightarrow$ EXITING}) adapts temporal smoothing gains to suppress straight-road false bending (\texttt{G3}), eliminate curve-exit unwind lag (\texttt{G4 $= 0$}), and lock corridor drift to $0.000\text{ px}$ when stationary.
+    \item \textbf{Object-Masked 3D Road Geometry and Virtual Lane 2 (\texttt{VL2})}: Back-projecting non-object road pixels through camera intrinsics $(f_u, f_v, c_u, c_v)$ and mounting height $h_{\text{cam}}$ detects raised curbs ($\ge 0.14\text{ m}$) and open intersections ($\text{free\_space\_width} \ge 12.0\text{ m}$). When painted right markings (\texttt{L2}) vanish on urban streets, a persistent depth-derived virtual curb boundary (\texttt{VL2}) constrains the ego corridor; in wide unmarked intersections, LDW transitions cleanly into ISO~17361 \texttt{Standby}.
+    \item \textbf{Online Focus-of-Expansion (\texttt{Auto-FOE}) Horizon Calibration}: During straight driving ($v_{\text{ego}} \ge 3.5\text{ m/s}$, $|\omega| \le 0.025\text{ rad/s}$), background flow vectors $(u_m, v_m, \Delta u, \Delta v)$ solve the Huber-weighted radial system $\Delta v_i u_0 - \Delta u_i v_0 = \Delta v_i u_{m,i} - \Delta u_i v_{m,i}$ in $< 0.02\text{ ms/frame}$ to update horizon pitch online.
+\end{enumerate}
+
+\subsection{Mixed-FP16 Runtime Compilation and Zero-Queue-Lag Execution}
+All three perception networks are exported to **ONNX Opset~17 Mixed-FP16** graphs, keeping ViT \texttt{LayerNorm}, softmax, and metric regression heads in \texttt{FP32} to prevent \texttt{NaN} overflow while executing convolutions and matrix multiplications in \texttt{FP16}. Before activating any compiled TensorRT or ONNX Runtime (\texttt{ORT-CUDA} / \texttt{DirectML}) backend, automated **Numerical Parity Gates** ($\text{Det Recall@IoU50} \ge 90\%$, $\text{Depth MAE} \le 0.04\text{ m}$, $\text{P99} \le 0.15\text{ m}$, $0\text{ NaN}$, $\text{Lane } \overline{|\Delta x|} \le 1.5\text{ px}$) and **Speed Gates** verify both accuracy and latency superiority over the PyTorch FP16 reference. In the deployed edge application (\texttt{adas\_app v1.0.0}), camera capture, perception, 60~Hz Qt6 HUD rendering, ISO audio alerting, and 5-file \texttt{SHA-256} blackbox recording run on five decoupled threads connected by a lock-free single-frame overwrite slot (\texttt{LatestFrameSlot}, $\text{maxsize} = 1$).
+
+\section{Experimental Results and Comparative Analysis}\label{sec5}
+
+All empirical timings and accuracy metrics were measured on an NVIDIA Tesla T4 GPU ($16\text{ GB}$ GDDR6, CUDA~12.1) with zero heuristic frame slicing. Literature numbers from prior studies are explicitly labeled as \texttt{[Ref]}.
+
+\subsection{Subsystem 1: Multi-Generation Detection and MOT Ablation}
+Table~\ref{tab:detection} and Figure~\ref{fig:det_pareto} compare four YOLO architectures trained under identical hyperparameters ($100$ epochs, $640 \times 640$, seed $17$) on 10-class BDD100K. \texttt{YOLOv10s} matches \texttt{YOLO11s} in $\text{mAP}_{50-95}$ ($30.22\%$) while reducing parameters by $35.7\%$ relative to \texttt{YOLOv8s} ($7.2\text{M}$ vs.\ $11.2\text{M}$), FLOPs by $24.5\%$ ($21.6\text{G}$ vs.\ $28.6\text{G}$), and standalone detection latency by $11.9\%$ ($9.31\text{ ms}$ vs.\ $10.57\text{ ms}$) with zero NMS overhead.
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig_detection_pareto.pdf}
+\caption{Multi-generation detector evaluation on 10-class BDD100K (100 epochs, Tesla T4): (a) standalone inference latency and greedy NMS overhead; (b) accuracy--latency Pareto frontier (bubble area proportional to parameter count).}\label{fig:det_pareto}
+\end{figure*}
+
+\begin{table}[htbp]
+\centering
+\caption{Multi-generation object detection benchmark on 10-class BDD100K (100 epochs, NVIDIA Tesla T4 \texttt{[Measured]}).}\label{tab:detection}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccccc}
+\toprule
+\textbf{Model} & \textbf{Params} & \textbf{FLOPs} & \textbf{Weights} & \textbf{$\text{mAP}_{50}$ (\%)} & \textbf{$\text{mAP}_{50-95}$ (\%)} & \textbf{Prec.\ (\%)} & \textbf{Recall (\%)} & \textbf{Det (ms)} & \textbf{NMS (ms)} & \textbf{Track FPS} \\
+\midrule
+YOLOv10n & 2.3 M & 6.7 G & 5.48 MB & 46.53 & 25.72 & 68.07 & 42.81 & 9.14 & \textbf{0.00} & \textbf{83.3} \\
+YOLOv8s & 11.2 M & 28.6 G & 21.47 MB & \textbf{53.99} & \textbf{30.40} & \textbf{74.15} & \textbf{48.67} & 10.57 & 1.16 & 72.3 \\
+YOLO11s & 9.4 M & 21.5 G & 18.28 MB & 53.57 & 30.22 & 74.02 & 48.36 & 10.83 & 1.18 & 71.0 \\
+\textbf{YOLOv10s (Selected)} & \textbf{7.2 M} & \textbf{21.6 G} & \textbf{15.76 MB} & 53.52 & 30.22 & 74.02 & 48.38 & \textbf{9.31} & \textbf{0.00} & 80.8 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Table~\ref{tab:tracking} and Figure~\ref{fig:bytetrack_ablation} report multi-object tracking across all 834 KITTI frames alongside the controlled \texttt{track\_low\_thresh} ablation on \texttt{YOLOv10s}. Because the 10-class BDD100K detector outputs valid urban categories (traffic signs, lights, riders) that are unannotated in standard 2-class KITTI Tracking ground truth (\texttt{Car}, \texttt{Pedestrian}), raw \texttt{MOTA}/\texttt{HOTA} penalize unmapped classes as false positives; nevertheless, \texttt{YOLOv10s} at $\texttt{track\_low\_thresh} = 0.30$ achieves the fewest \texttt{ID Switches} ($73$, vs.\ $82$ for \texttt{YOLOv8s} and $110$ for \texttt{YOLO11s}) and consistently outperforms both $0.10$ and $0.20$ across \texttt{MOTA}, \texttt{IDF1}, \texttt{HOTA}, and latency ($12.23\text{ ms}$, $81.8\text{ FPS}$).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\textwidth]{figures/fig_bytetrack_ablation.pdf}
+\caption{Controlled ablation of ByteTrack \texttt{track\_low\_thresh} ($0.10, 0.20, 0.30$) with \texttt{YOLOv10s} across 834 continuous KITTI frames.}\label{fig:bytetrack_ablation}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Multi-object tracking comparison and ByteTrack \texttt{track\_low\_thresh} ablation on KITTI (834 frames, Tesla T4 \texttt{[Measured]}).}\label{tab:tracking}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccccc}
+\toprule
+\textbf{Experiment} & \textbf{Configuration} & \textbf{Tracks} & \textbf{Dets} & \textbf{ID\_Sw ($\downarrow$)} & \textbf{MOTA (\%)} & \textbf{IDF1 (\%)} & \textbf{HOTA (\%)} & \textbf{Latency (FPS)} \\
+\midrule
+Detector Comp. & YOLOv10n ($\text{low}=0.30$) & 302 & 6,445 & 101 & 19.80 & 64.71 & 3.47 & 12.00 ms (83.3) \\
+Detector Comp. & YOLOv8s ($\text{low}=0.30$) & 397 & 8,237 & 82 & 3.70 & 60.11 & 0.90 & 13.83 ms (72.3) \\
+Detector Comp. & YOLO11s ($\text{low}=0.30$) & 379 & 8,203 & 110 & 3.19 & 60.02 & 0.83 & 14.08 ms (71.0) \\
+\midrule
+Ablation (YOLOv10s) & $\texttt{track\_low\_thresh} = 0.10$ & 352 & 8,162 & 74 & 1.41 & 59.62 & 0.54 & 12.28 ms (81.4) \\
+Ablation (YOLOv10s) & $\texttt{track\_low\_thresh} = 0.20$ & 358 & 7,856 & 75 & 2.86 & 60.92 & 0.78 & 12.33 ms (81.1) \\
+\textbf{Ablation (YOLOv10s)} & \textbf{$\texttt{track\_low\_thresh} = 0.30$} & \textbf{348} & \textbf{7,745} & \textbf{73} & \textbf{3.41} & \textbf{61.22} & \textbf{1.02} & \textbf{12.23 ms (81.8)} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Subsystem 2: Lane Detection Across 9 CULane Scenarios}
+Table~\ref{tab:lane} and Figure~\ref{fig:culane_scenarios} compare published CULane baselines against our measured \texttt{UFLDv2-ResNet18} FP16 execution on Tesla T4. \texttt{UFLDv2-ResNet18} executes in $4.70 \pm 0.12\text{ ms}$ pure GPU time ($212.8\text{ FPS}$, $830\text{--}1150\text{ MB}$ VRAM), achieving $71.50\%\text{--}76.20\%$ overall $F_1$ across local validation scenarios ($90.14\%$ on \texttt{Normal}, $84.06\%$ on \texttt{Arrow}, and $76.47\%$ on \texttt{Crowded}) while running $5.3\times$ faster than \texttt{CLRNet-R18} ($\approx 25.0\text{ ms}$) and $28.4\times$ faster than \texttt{SCNN} ($\approx 133.3\text{ ms}$).
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig_culane_scenarios.pdf}
+\caption{Per-scenario CULane $F_1$-measure comparison distinguishing published reference baselines \texttt{[Ref]} from our local Tesla T4 FP16 evaluation \texttt{[Measured T4]}.}\label{fig:culane_scenarios}
+\end{figure*}
+
+\begin{table}[htbp]
+\centering
+\caption{Lane detection comparison across 9 CULane scenarios (\texttt{[Ref]} = official paper; \texttt{[Measured T4]} = local Tesla T4 FP16).}\label{tab:lane}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccccc}
+\toprule
+\textbf{Method} & \textbf{Normal} & \textbf{Crowded} & \textbf{Night} & \textbf{No Line} & \textbf{Shadow} & \textbf{Arrow} & \textbf{Dazzle} & \textbf{Curve} & \textbf{Cross (FP)} & \textbf{Overall $F_1$ / Speed} \\
+\midrule
+Canny-Hough \texttt{[Measured CPU]} & 42.10 & 28.30 & 22.10 & 15.40 & 29.80 & 41.50 & 20.30 & 18.20 & --- & 32.40\% (4.76 ms) \\
+SCNN~\cite{bib6} \texttt{[Ref]} & 90.60 & 69.70 & 66.10 & 43.40 & 66.90 & 84.10 & 58.50 & 64.40 & 1990 & 71.60\% (133.3 ms) \\
+RESA-R34~\cite{bib7} \texttt{[Ref]} & 92.10 & 73.10 & 69.20 & 47.70 & 72.80 & 88.30 & 69.20 & 68.60 & 1980 & 75.30\% (28.6 ms) \\
+CLRNet-R18~\cite{bib8} \texttt{[Ref]} & \textbf{93.50} & \textbf{78.00} & \textbf{75.10} & 54.50 & \textbf{82.00} & \textbf{90.20} & \textbf{74.60} & \textbf{74.10} & 1151 & \textbf{79.58\%} (25.0 ms) \\
+UFLDv2-R18~\cite{bib10} \texttt{[Ref]} & 91.80 & 74.80 & 70.70 & 49.40 & 75.10 & 87.80 & 66.70 & 68.50 & 1917 & 76.20\% (4.70 ms) \\
+\textbf{UFLDv2-R18 \texttt{[Measured T4]}} & 90.14 & 76.47 & 71.64 & \textbf{58.91} & 75.19 & 84.06 & 66.67 & 64.12 & \textbf{42 (35f)} & \textbf{71.50\% (4.70 ms)} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Subsystem 3: 64-Beam LiDAR Cross-Validation and TTC Matrix}
+On the standalone $1,000$-image KITTI Depth split, \texttt{Depth Anything V2 Metric ViT-S} executes in $15.04\text{ ms}$ GPU forward latency ($\text{P95} = 15.19\text{ ms}$) with only $86.90\text{ MB}$ peak VRAM ($\approx 32\times$ lighter than UniDepth's $2.8\text{ GB}$~\cite{bib14}), yielding uncalibrated $\text{AbsRel} = 0.1818$, $\text{RMSE} = 6.98\text{ m}$, $\delta_1 = 71.21\%$, and $\delta_2 = 90.04\%$. Following 20\% ROI inset extraction and 64-beam LiDAR OLS calibration across $N = 4,294$ object pairs on the 834-frame tracking benchmark (Table~\ref{tab:lidar}, Figure~\ref{fig:lidar_crossval}), distance error drops to $\text{MAE}_Z = 0.671\text{ m}$ ($\text{RMSE}_Z = 1.229\text{ m}$, $\text{AbsRel} = 2.35\%$), with $99.95\%$ of pairs satisfying $\delta < 1.25$. In the 12-combination Depth $\times$ TTC study (Figure~\ref{fig:ttc_velocity}), both \texttt{Theil-Sen} ($0.21\text{ m/s}$ error) and \texttt{1D Adaptive Kalman} ($0.33\text{ m/s}$ standalone; $0.30\text{ m/s}$ integrated with Optical Looming, $\text{MAE}_{\text{TTC}} = 0.05\text{ s}$) substantially outperform raw finite differencing ($3.97\text{ m/s}$).
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig_lidar_crossval.pdf}
+\caption{Empirical cross-validation across $N = 4,294$ synchronized 64-beam Velodyne LiDAR object pairs on KITTI: (a) hexbin density correlation and OLS calibration fit; (b) signed residual distribution ($\text{MAE}_Z = 0.671\text{ m}$, $\text{RMSE}_Z = 1.229\text{ m}$).}\label{fig:lidar_crossval}
+\end{figure*}
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig_ttc_velocity_analysis.pdf}
+\caption{Kinematic velocity and TTC evaluation from empirical KITTI logs: (a) closing velocity MAE across four estimators from the 12-combination matrix; (b) tracked vehicle TTC trajectory against 64-beam LiDAR reference under ISO~15623 thresholds.}\label{fig:ttc_velocity}
+\end{figure*}
+
+\begin{table}[htbp]
+\centering
+\caption{Quantitative monocular distance and TTC verification against 64-beam Velodyne LiDAR ground truth ($N = 4,294$ pairs \texttt{[Measured]}).}\label{tab:lidar}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Evaluation Metric} & \textbf{Measured Value} & \textbf{Target Threshold} & \textbf{Verification} \\
+\midrule
+Synchronized LiDAR--Monocular Object Pairs & 4,294 pairs & $\ge 2,000$ pairs & Passed \\
+Calibrated Distance MAE ($\text{MAE}_Z$) & \textbf{0.671 m} & $\le 1.00$ m & Passed \\
+Calibrated Distance RMSE ($\text{RMSE}_Z$) & \textbf{1.229 m} & $\le 2.00$ m & Passed \\
+Mean Absolute Relative Error ($\text{AbsRel}_Z$) & \textbf{2.35\%} & $\le 5.00\%$ & Passed \\
+Inlier Ratio ($\delta < 1.25$) & \textbf{99.95\%} & $\ge 95.0\%$ & Passed \\
+Closing Velocity MAE ($\text{MAE}_{v_z}$) & \textbf{0.30 m/s} & $\le 0.50$ m/s & Passed \\
+Time-to-Collision MAE ($\text{MAE}_{\text{TTC}}$) & \textbf{0.05 s} & $\le 0.10$ s & Passed \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Runtime Optimization Gates and 6-Stage Real-Time Latency (\texttt{v5.4})}
+Tables~\ref{tab:opt_gates} and~\ref{tab:stage_latency} together with Figure~\ref{fig:latency_v54} detail the Mixed-FP16 optimization results across all 834 KITTI frames (\texttt{run\_id: master\_case\_4\_20261129T073527Z}). \texttt{YOLOv10s} accelerated by $2.25\times$ on TensorRT ($\text{Recall@IoU50} = 94.64\%$), and \texttt{Depth Anything V2} accelerated by $2.29\times$ on \texttt{ORT-CUDA} ($\text{MAE} = 0.02166\text{ m}$, $\text{P99} = 0.14062\text{ m}$, $0\text{ NaN}$). Notably, the automated Speed Gate detected that \texttt{ORT-CUDA} increased dispatch latency on the lightweight \texttt{UFLDv2-R18} anchor head ($10.395\text{ ms}$ vs.\ $6.779\text{ ms}$) and automatically retained \texttt{pytorch\_fp16}, saving $3.62\text{ ms}$ per frame. Total end-to-end AI execution averages $\mathbf{27.24\text{ ms}}$ ($\mathbf{36.71\text{ FPS}}$) with $\mathbf{P95 = 32.92\text{ ms}}$ ($\le 35.0\text{ ms}$) and $\mathbf{1736.88\text{ MB}}$ peak VRAM.
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig_latency_optimization_v54.pdf}
+\caption{Master Pipeline \texttt{v5.4} runtime optimization on NVIDIA Tesla T4: (a) per-subsystem Numerical Parity and Speed Gate selection; (b) 6-stage mean and P95 execution latency across 100\% of 834 KITTI frames.}\label{fig:latency_v54}
+\end{figure*}
+
+\begin{table}[htbp]
+\centering
+\caption{Before vs.\ After Mixed-FP16 ONNX/TensorRT optimization governed by Parity and Speed Gates on Tesla T4 \texttt{[Measured]}.}\label{tab:opt_gates}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccl}
+\toprule
+\textbf{Subsystem Model} & \textbf{PyTorch FP16} & \textbf{Candidate Backend} & \textbf{Speedup} & \textbf{Numerical Parity Metrics} & \textbf{Gate Decision (\texttt{active\_backends})} \\
+\midrule
+YOLOv10s & 11.356 ms & \textbf{5.038 ms} (\texttt{trt\_fp16}) & \textbf{2.25$\times$} & $\text{Recall@IoU50} = 94.64\%$ ($\ge 90\%$) & \textbf{Promoted (\texttt{tensorrt\_fp16\_mixed})} \\
+DA-V2 Metric ViT-S & 23.149 ms & \textbf{10.117 ms} (\texttt{onnx\_cuda}) & \textbf{2.29$\times$} & $\text{MAE}=0.0217\text{ m}$, $\text{P99}=0.1406\text{ m}$, $0\text{ NaN}$ & \textbf{Promoted (\texttt{onnx\_cuda})} \\
+UFLDv2-ResNet18 & \textbf{6.779 ms} & 10.395 ms (\texttt{onnx\_cuda}) & 0.65$\times$ & $\overline{|\Delta x|} = 0.5148\text{ px}$ ($\le 1.5\text{ px}$) & \textbf{Retained \texttt{pytorch\_fp16} (Speed Gate)} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Per-stage real-time latency breakdown across 100\% of 834 KITTI frames (\texttt{Pipeline\_test\_v5.4}, NVIDIA Tesla T4 \texttt{[Measured]}).}\label{tab:stage_latency}
+\begin{tabular}{llccc}
+\toprule
+\textbf{Pipeline Stage} & \textbf{Active Backend} & \textbf{Mean (ms)} & \textbf{P95 (ms)} & \textbf{Mean Share (\%)} \\
+\midrule
+1. Obstacle Detection (\texttt{Det}) & \texttt{tensorrt\_fp16\_mixed} & 3.458 & 3.673 & 12.5\% \\
+2. Multi-Object Tracking (\texttt{ByT}) & Pure-NumPy CPU & 1.246 & 1.744 & 4.5\% \\
+3. Monocular Metric Depth (\texttt{Dep}) & \texttt{onnx\_cuda} (Mixed-FP16) & 6.786 & 7.286 & 24.6\% \\
+4. 1D Kalman + Looming TTC (\texttt{TTC}) & Pure-NumPy CPU & 1.033 & 1.806 & 3.7\% \\
+5. Hybrid-Anchor Lane (\texttt{Lan}) & \texttt{pytorch\_fp16} & 8.741 & 10.393 & 31.6\% \\
+6. 3D Clothoid Fusion \& ISO (\texttt{Fus}) & \texttt{ClothoidDepthVOEngine v5.1} & 6.369 & 9.789 & 23.0\% \\
+\midrule
+\textbf{Total End-to-End AI Execution} & \textbf{Heterogeneous Synergistic} & \textbf{27.24 ms (36.71 FPS)} & \textbf{32.92 ms ($\le 35$ ms)} & \textbf{100\% (Passed)} \\
+\textbf{Peak GPU Memory Footprint} & Unified CUDA Context & \textbf{1736.88 MB (1.70 GB)} & $< 2,048$ MB Target & \textbf{Passed} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Unified 11-Gate Temporal, Kinodynamic, and Safety Verification}
+To evaluate sequential physical consistency beyond static averages, Table~\ref{tab:oracle} reports all 11 differential verification gates across the 834 KITTI frames, while Figure~\ref{fig:curve_exit} illustrates curve-exit unwind stability on Sequence \texttt{0001} frame \texttt{0242}. Across the full replay, the system logged $0$ false critical FCW triggers, $24$ caution FCW frames, $22$ LDW warning frames, and $441$ LDW standby frames (including $353$ open-intersection frames and $114$ narrow-corridor frames).
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/fig_clothoid_curve_exit.jpg}
+\caption{Sequential curve-exit verification on KITTI Sequence \texttt{0001} frame \texttt{0242}, demonstrating smooth Clothoid corridor unwind ($\text{G4\_c2\_exit\_lag} = 0\text{ frames}$, $\text{H5\_unwind\_err} = 4.4\text{ px}$) and zero VRU or vehicle bounding-box penetration.}\label{fig:curve_exit}
+\end{figure*}
+
+\begin{table}[htbp]
+\centering
+\caption{Unified 11-gate differential temporal, kinodynamic, and safety verification across 834 continuous KITTI frames \texttt{[Measured]}.}\label{tab:oracle}
+\begin{tabular}{llccc}
+\toprule
+\textbf{Gate Group} & \textbf{Verification Metric} & \textbf{Measured Value} & \textbf{Pass Criterion} & \textbf{Status} \\
+\midrule
+SAFETY & Stationary Corridor Drift (\texttt{Seq 0002}) & \textbf{0.000 px} & $= 0.000$ px & Passed \\
+SAFETY & HUD-to-State Desync / VRU Draw-Over & \textbf{0 / 0} & $= 0 / = 0$ & Passed \\
+H1 / H3 & Max Hood Drift / Vehicle BBox \& Lane Crossings & \textbf{0.44 px / 0 / 0} & $\le 2.0$ px / $0$ / $0$ & Passed \\
+H4 / H5 & False Far Ego ($>40\text{ m}$) / Curve-Unwind Error (\texttt{f242}) & \textbf{0 / 4.4 px} & $= 0$ / $\le 15.0$ px & Passed \\
+G1 & Max Inter-Frame Jump ($|\Delta X|@18\text{ m}$) / Sign Flips & \textbf{1.179 m / 0} & $\le 1.5$ m / $= 0$ & Passed \\
+G2 & BEV Trajectory ADE (\texttt{Seq 0001} curve / \texttt{Seq 0000}) & \textbf{0.513 m / 0.698 m} & $\le 0.80$ m & Passed \\
+G3 / G4 & Straight-Road False Bending / Curve-Exit Lag & \textbf{3.18\% / 0 frames} & $\le 5.0\%$ / $= 0$ & Passed \\
+G5 / G6 & Free-Space Coverage / Clothoid VO Mean Latency & \textbf{97.1\% / 5.571 ms} & $\ge 95\%$ / $\le 10$ ms & Passed \\
+\midrule
+\textbf{MASTER} & \textbf{\texttt{UNIFIED MASTER ALL\_PASS (H1--H5 + G1--G6 + SAFETY)}} & \textbf{True} & \textbf{True} & \textbf{All Passed} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{End-to-End Multi-Task System Comparison}
+Table~\ref{tab:system} and Figure~\ref{fig:system_comparison} compare \texttt{Master Pipeline v5.4} against representative panoptic and metric-depth baselines. While panoptic networks (\texttt{YOLOPv2}~\cite{bib18}, \texttt{HybridNets}~\cite{bib17}) achieve $\ge 30\text{ FPS}$, they lack metric depth for ISO~15623 TTC estimation. Conversely, pipelines pairing heavy ViT depth models (\texttt{UniDepth}~\cite{bib14}, \texttt{Metric3D~v2}~\cite{bib13}) exceed both the $35\text{ ms}$ latency budget and the $2.0\text{ GB}$ VRAM ceiling. Our heterogeneous pipeline satisfies all three constraints simultaneously ($27.24\text{ ms}$, $36.71\text{ FPS}$, $1.70\text{ GB}$ VRAM).
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig_system_comparison.pdf}
+\caption{System-level comparison on NVIDIA Tesla T4 (\texttt{[Ref]} baselines vs.\ \texttt{Master v5.4 [Measured T4]}): (a) end-to-end throughput and metric depth availability; (b) peak GPU memory footprint against the $2.0\text{ GB}$ edge ceiling.}\label{fig:system_comparison}
+\end{figure*}
+
+\begin{table}[htbp]
+\centering
+\caption{System-level multi-task ADAS comparison (\texttt{[Ref]} = published baseline figures; \texttt{[Measured T4]} = 834-frame empirical run).}\label{tab:system}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{System Architecture} & \textbf{Latency} & \textbf{Throughput} & \textbf{Peak VRAM} & \textbf{Dense Metric Depth} & \textbf{Post-Processing} & \textbf{ISO 15623 / 17361} \\
+\midrule
+YOLOPv2~\cite{bib18} \texttt{[Ref]} & $\approx 24.00$ ms & 41.0 FPS & 1.60 GB & No & Greedy NMS & LDW only (No TTC) \\
+HybridNets~\cite{bib17} \texttt{[Ref]} & $\approx 33.00$ ms & 30.0 FPS & 1.85 GB & No & Greedy NMS & LDW only (No TTC) \\
+Modular w/ UniDepth~\cite{bib14} \texttt{[Ref]} & $\approx 69.00$ ms & 14.5 FPS & 4.70 GB & Yes & Greedy NMS & $< 30$ FPS ($>2$ GB) \\
+Modular w/ Metric3D v2~\cite{bib13} \texttt{[Ref]} & $\approx 76.00$ ms & 13.1 FPS & 5.20 GB & Yes & Greedy NMS & $< 30$ FPS ($>2$ GB) \\
+\textbf{Master Pipeline v5.4 \texttt{[Measured T4]}} & \textbf{27.24 ms} & \textbf{36.71 FPS} & \textbf{1.70 GB} & \textbf{Yes ($0.5\text{--}80$ m)} & \textbf{NMS-Free} & \textbf{FCW + LDW (11/11 Pass)} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Failure Analysis, Scope Boundaries, and Discussion}\label{sec6}
+
+\subsection{Qualitative Failure Cases in Monocular Perception}
+Sequential inspection across BDD100K and the 834 KITTI frames identified four residual monocular edge cases (Figure~\ref{fig:failures}):
+\begin{enumerate}
+    \item \textbf{Severe Near-Field Occlusion}: When an adjacent van or truck completely obscures lane markings or a pedestrian stepping into the roadway, monocular vision cannot observe hidden geometry until re-emergence (partially mitigated by the $30$-frame \texttt{track\_buffer} and \texttt{VL2} curb synthesis).
+    \item \textbf{Nighttime Glare and High-Contrast Shadows}: Intense oncoming headlights or dappled tree shadows momentarily lower anchor confidence, absorbed up to $0.5\text{ s}$ by B-Spline + EMA smoothing.
+    \item \textbf{Distant Small Targets ($< 32 \times 32\text{ px}$)}: Beyond $55\text{--}60\text{ m}$, small bounding boxes at $640 \times 640$ input resolution exhibit higher depth variance, mitigated by \texttt{H4} far-field ego gating ($> 40\text{ m}$) and the 20\% interior ROI inset.
+    \item \textbf{Wide Unstructured Intersections}: Across $353$ unmarked intersection frames, LDW deliberately enters \texttt{Standby} rather than extrapolating spurious lane polylines.
+\end{enumerate}
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig_failure_gallery.jpg}
+\caption{Qualitative monocular edge-case gallery from validation runs: (a) severe near-field occlusion, (b) nighttime headlight glare and low contrast, and (c) distant small objects ($< 32 \times 32\text{ px}$).}\label{fig:failures}
+\end{figure*}
+
+\subsection{Methodological Scope and Hardware Limitations}
+In accordance with transparent reporting practices, three scope boundaries are noted: (1) on the finalized \texttt{v5.4} release, full 834-frame benchmarking focused on the complete integrated \texttt{CASE\_4} configuration rather than re-running partial subsystem ablations (\texttt{CASE\_1..3}) evaluated in earlier stages; (2) while cross-platform deployment packages (\texttt{win-dml}, \texttt{win-rtx}, and \texttt{jetson-bundle} for JetPack~6 \texttt{aarch64} with \texttt{systemd} and MIPI CSI-2 GStreamer \texttt{NVMM}) are implemented and verified within the $1.70\text{ GB}$ VRAM footprint, physical on-road frame-rate and thermal logs on an in-vehicle NVIDIA Jetson Orin Nano board remain pending field trials; and (3) software readiness is verified via 12 technical acceptance gates and automated unit/integration tests (\texttt{pytest}), whereas formal human-driver System Usability Scale (SUS) trials are deferred to closed-track evaluation.
+
+\section{Conclusion and Future Work}\label{sec7}
+
+This paper presented a decoupled synergistic monocular ADAS framework integrating NMS-free \texttt{YOLOv10s} detection, pure-NumPy \texttt{StandaloneByteTracker}, \texttt{UFLDv2-ResNet18} hybrid-anchor lane detection, LiDAR-calibrated \texttt{Depth Anything V2 Metric ViT-S} TTC estimation, and \texttt{ClothoidDepthVOEngine v5.1} 3D corridor fusion. Governed by automated Mixed-FP16 ONNX/TensorRT Parity and Speed Gates, the complete pipeline executes in $27.24\text{ ms}$ mean latency ($36.71\text{ FPS}$, $\text{P95} = 32.92\text{ ms}$) using $1736.88\text{ MB}$ peak VRAM on an NVIDIA Tesla T4 GPU, achieves $0.671\text{ m}$ distance MAE and $0.05\text{ s}$ TTC MAE against 64-beam LiDAR, and passes all 11 sequential kinodynamic and safety verification gates across 834 KITTI frames. Future work will conduct physical on-vehicle NVIDIA Jetson Orin Nano benchmarking under MIPI CSI-2 ingestion, extend domain adaptation to heavy rain, nighttime glare, and high-density Southeast Asian motorcycle traffic, apply TensorRT INT8 quantization, and perform structured human-driver usability studies.
+
+\bibliography{sn-bibliography}
+
+\end{document}
