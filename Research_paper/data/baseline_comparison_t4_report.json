@@ -1,0 +1,477 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-04T08:34:57Z",
+  "hardware": {
+    "gpu_name": "Tesla T4",
+    "gpu_total_vram_mb": 14911.69,
+    "pytorch": "2.11.0+cu130",
+    "cuda": "13.0",
+    "onnxruntime": "1.32.0"
+  },
+  "dataset_scope": {
+    "eval_scope": "FULL_21SEQ",
+    "sequences": 21,
+    "sequence_ids": [
+      "0000",
+      "0001",
+      "0002",
+      "0003",
+      "0004",
+      "0005",
+      "0006",
+      "0007",
+      "0008",
+      "0009",
+      "0010",
+      "0011",
+      "0012",
+      "0013",
+      "0014",
+      "0015",
+      "0016",
+      "0017",
+      "0018",
+      "0019",
+      "0020"
+    ],
+    "total_frames": 8008,
+    "dry_run": false,
+    "seed": 17,
+    "warmup_frames": 25,
+    "input_hw": [
+      384,
+      640
+    ]
+  },
+  "weights_sha256": {
+    "yolopv2.pt": "f2a8c8374203ae3e67ff9c184e931f763957de92a993b23269e4e721627f1f8c",
+    "hybridnets.pth": "b11271048773051c54a3adbc2586fe2b395f9feb72c641a4fb45ce1761c2678e",
+    "yolopx_epoch-195.pth": "52e989dc3d15c9e4ee78be217f338e05f04821ade250bfce0a723a8b8633de58",
+    "depth_anything_v2_vits_154x518.onnx": "17d8c82d9fc1cb9d123e3817ea5f40d8aa67624b236dfbd2cbe7ac4a2d8de1fd"
+  },
+  "scenario_a_native_2d": {
+    "yolopv2_fp16": {
+      "label": "YOLOPv2 (FP16)",
+      "precision_mode": "fp16_half",
+      "frames_evaluated": 8008,
+      "preprocess_ms": 1.78,
+      "forward_ms": 11.03,
+      "postprocess_ms": 2.97,
+      "mean_ms": 15.78,
+      "p95_ms": 16.75,
+      "fps": 63.36,
+      "peak_vram_mb": 130.17,
+      "process_peak_vram_mb": 334.88,
+      "total_detections": 53443
+    },
+    "hybridnets_fp16": {
+      "label": "HybridNets (FP16)",
+      "precision_mode": "fp16_half",
+      "frames_evaluated": 8008,
+      "preprocess_ms": 2.02,
+      "forward_ms": 71.67,
+      "postprocess_ms": 2.35,
+      "mean_ms": 76.04,
+      "p95_ms": 80.3,
+      "fps": 13.15,
+      "peak_vram_mb": 94.28,
+      "process_peak_vram_mb": 270.88,
+      "total_detections": 62542
+    },
+    "yolopx_fp16": {
+      "label": "YOLOPX (FP16, Q1 2024)",
+      "precision_mode": "fp16_half",
+      "frames_evaluated": 8008,
+      "preprocess_ms": 1.89,
+      "forward_ms": 16.02,
+      "postprocess_ms": 1.96,
+      "mean_ms": 19.88,
+      "p95_ms": 21.39,
+      "fps": 50.31,
+      "peak_vram_mb": 119.99,
+      "process_peak_vram_mb": 292.88,
+      "total_detections": 102002
+    }
+  },
+  "scenario_b_augmented_adas": {
+    "yolopv2_plus_dav2": {
+      "det_seg_ms": 15.99,
+      "depth_ort_ms": 7.66,
+      "track_ttc_gate_ms": 1.45,
+      "mean_ai_ms": 25.09,
+      "p95_ai_ms": 26.86,
+      "fps": 39.85,
+      "torch_peak_vram_mb": 130.17,
+      "peak_vram_mb": 476.88,
+      "car_only_mot": {
+        "GT": 30601,
+        "TP": 24610,
+        "FP": 9046,
+        "FN": 5991,
+        "ID_Sw": 305,
+        "MOTA_pct": 49.86,
+        "MOTP_IoU_pct": 76.5,
+        "IDF1_pct": 72.01,
+        "HOTA_pct": 60.18,
+        "DetA_pct": 62.07,
+        "AssA_pct": 58.35,
+        "Precision_pct": 73.12,
+        "Recall_pct": 80.42
+      },
+      "pedestrian_mot": {
+        "GT": 11470,
+        "TP": 0,
+        "FP": 0,
+        "FN": 11470,
+        "ID_Sw": 0,
+        "MOTA_pct": 0.0,
+        "MOTP_IoU_pct": 0.0,
+        "IDF1_pct": 0.0,
+        "HOTA_pct": 0.0,
+        "DetA_pct": 0.0,
+        "AssA_pct": 0.0,
+        "Precision_pct": 0.0,
+        "Recall_pct": 0.0
+      },
+      "official_2class_mot": {
+        "GT": 42071,
+        "TP": 24610,
+        "FP": 9046,
+        "FN": 17461,
+        "ID_Sw": 305,
+        "MOTA_pct": 36.27,
+        "MOTP_IoU_pct": 76.5,
+        "IDF1_pct": 61.1,
+        "HOTA_pct": 46.68,
+        "DetA_pct": 48.14,
+        "AssA_pct": 45.26,
+        "Precision_pct": 73.12,
+        "Recall_pct": 58.5
+      },
+      "pedestrian_recall_pct": 0.0,
+      "fcw_3d_gt": {
+        "live_high_precision": {
+          "caution": {
+            "TP": 60,
+            "FP": 331,
+            "FN": 609,
+            "TN": 7008,
+            "Precision_pct": 15.35,
+            "Recall_pct": 8.97,
+            "F1_pct": 11.32,
+            "Specificity_pct": 95.49
+          },
+          "critical": {
+            "TP": 0,
+            "FP": 130,
+            "FN": 19,
+            "TN": 7859,
+            "Precision_pct": 0.0,
+            "Recall_pct": 0.0,
+            "F1_pct": 0.0,
+            "Specificity_pct": 98.37
+          }
+        },
+        "vkitti_calibrated_balanced": {
+          "caution": {
+            "TP": 132,
+            "FP": 707,
+            "FN": 537,
+            "TN": 6632,
+            "Precision_pct": 15.73,
+            "Recall_pct": 19.73,
+            "F1_pct": 17.51,
+            "Specificity_pct": 90.37
+          },
+          "critical": {
+            "TP": 0,
+            "FP": 134,
+            "FN": 19,
+            "TN": 7855,
+            "Precision_pct": 0.0,
+            "Recall_pct": 0.0,
+            "F1_pct": 0.0,
+            "Specificity_pct": 98.32
+          }
+        }
+      },
+      "adj_lane_suppression": {
+        "gt_total_adjacent_vehicles": 10162,
+        "matched_close_adjacent_targets": 4635,
+        "dist_only_false_alerts": 1993,
+        "drivable_2d_gated_false_alerts": 135,
+        "suppression_rate_pct": 93.23
+      }
+    },
+    "hybridnets_plus_dav2": {
+      "det_seg_ms": 79.84,
+      "depth_ort_ms": 10.32,
+      "track_ttc_gate_ms": 1.68,
+      "mean_ai_ms": 91.84,
+      "p95_ai_ms": 97.93,
+      "fps": 10.89,
+      "torch_peak_vram_mb": 94.28,
+      "peak_vram_mb": 412.88,
+      "car_only_mot": {
+        "GT": 30601,
+        "TP": 20115,
+        "FP": 4947,
+        "FN": 10486,
+        "ID_Sw": 212,
+        "MOTA_pct": 48.87,
+        "MOTP_IoU_pct": 77.1,
+        "IDF1_pct": 68.29,
+        "HOTA_pct": 55.0,
+        "DetA_pct": 56.59,
+        "AssA_pct": 53.46,
+        "Precision_pct": 80.26,
+        "Recall_pct": 65.73
+      },
+      "pedestrian_mot": {
+        "GT": 11470,
+        "TP": 0,
+        "FP": 0,
+        "FN": 11470,
+        "ID_Sw": 0,
+        "MOTA_pct": 0.0,
+        "MOTP_IoU_pct": 0.0,
+        "IDF1_pct": 0.0,
+        "HOTA_pct": 0.0,
+        "DetA_pct": 0.0,
+        "AssA_pct": 0.0,
+        "Precision_pct": 0.0,
+        "Recall_pct": 0.0
+      },
+      "official_2class_mot": {
+        "GT": 42071,
+        "TP": 20115,
+        "FP": 4947,
+        "FN": 21956,
+        "ID_Sw": 212,
+        "MOTA_pct": 35.55,
+        "MOTP_IoU_pct": 77.1,
+        "IDF1_pct": 56.62,
+        "HOTA_pct": 41.58,
+        "DetA_pct": 42.78,
+        "AssA_pct": 40.42,
+        "Precision_pct": 80.26,
+        "Recall_pct": 47.81
+      },
+      "pedestrian_recall_pct": 0.0,
+      "fcw_3d_gt": {
+        "live_high_precision": {
+          "caution": {
+            "TP": 40,
+            "FP": 149,
+            "FN": 629,
+            "TN": 7190,
+            "Precision_pct": 21.16,
+            "Recall_pct": 5.98,
+            "F1_pct": 9.32,
+            "Specificity_pct": 97.97
+          },
+          "critical": {
+            "TP": 0,
+            "FP": 75,
+            "FN": 19,
+            "TN": 7914,
+            "Precision_pct": 0.0,
+            "Recall_pct": 0.0,
+            "F1_pct": 0.0,
+            "Specificity_pct": 99.06
+          }
+        },
+        "vkitti_calibrated_balanced": {
+          "caution": {
+            "TP": 101,
+            "FP": 359,
+            "FN": 568,
+            "TN": 6980,
+            "Precision_pct": 21.96,
+            "Recall_pct": 15.1,
+            "F1_pct": 17.89,
+            "Specificity_pct": 95.11
+          },
+          "critical": {
+            "TP": 0,
+            "FP": 76,
+            "FN": 19,
+            "TN": 7913,
+            "Precision_pct": 0.0,
+            "Recall_pct": 0.0,
+            "F1_pct": 0.0,
+            "Specificity_pct": 99.05
+          }
+        }
+      },
+      "adj_lane_suppression": {
+        "gt_total_adjacent_vehicles": 10162,
+        "matched_close_adjacent_targets": 4631,
+        "dist_only_false_alerts": 1949,
+        "drivable_2d_gated_false_alerts": 39,
+        "suppression_rate_pct": 98.0
+      }
+    },
+    "yolopx_plus_dav2": {
+      "det_seg_ms": 20.7,
+      "depth_ort_ms": 7.43,
+      "track_ttc_gate_ms": 1.57,
+      "mean_ai_ms": 29.69,
+      "p95_ai_ms": 32.23,
+      "fps": 33.68,
+      "torch_peak_vram_mb": 119.99,
+      "peak_vram_mb": 434.88,
+      "car_only_mot": {
+        "GT": 30601,
+        "TP": 25031,
+        "FP": 13795,
+        "FN": 5570,
+        "ID_Sw": 346,
+        "MOTA_pct": 35.59,
+        "MOTP_IoU_pct": 76.56,
+        "IDF1_pct": 67.76,
+        "HOTA_pct": 54.66,
+        "DetA_pct": 56.38,
+        "AssA_pct": 52.98,
+        "Precision_pct": 64.47,
+        "Recall_pct": 81.8
+      },
+      "pedestrian_mot": {
+        "GT": 11470,
+        "TP": 0,
+        "FP": 0,
+        "FN": 11470,
+        "ID_Sw": 0,
+        "MOTA_pct": 0.0,
+        "MOTP_IoU_pct": 0.0,
+        "IDF1_pct": 0.0,
+        "HOTA_pct": 0.0,
+        "DetA_pct": 0.0,
+        "AssA_pct": 0.0,
+        "Precision_pct": 0.0,
+        "Recall_pct": 0.0
+      },
+      "official_2class_mot": {
+        "GT": 42071,
+        "TP": 25031,
+        "FP": 13795,
+        "FN": 17040,
+        "ID_Sw": 346,
+        "MOTA_pct": 25.88,
+        "MOTP_IoU_pct": 76.56,
+        "IDF1_pct": 58.16,
+        "HOTA_pct": 43.43,
+        "DetA_pct": 44.81,
+        "AssA_pct": 42.11,
+        "Precision_pct": 64.47,
+        "Recall_pct": 59.5
+      },
+      "pedestrian_recall_pct": 0.0,
+      "fcw_3d_gt": {
+        "live_high_precision": {
+          "caution": {
+            "TP": 74,
+            "FP": 313,
+            "FN": 595,
+            "TN": 7026,
+            "Precision_pct": 19.12,
+            "Recall_pct": 11.06,
+            "F1_pct": 14.02,
+            "Specificity_pct": 95.74
+          },
+          "critical": {
+            "TP": 0,
+            "FP": 130,
+            "FN": 19,
+            "TN": 7859,
+            "Precision_pct": 0.0,
+            "Recall_pct": 0.0,
+            "F1_pct": 0.0,
+            "Specificity_pct": 98.37
+          }
+        },
+        "vkitti_calibrated_balanced": {
+          "caution": {
+            "TP": 150,
+            "FP": 660,
+            "FN": 519,
+            "TN": 6679,
+            "Precision_pct": 18.52,
+            "Recall_pct": 22.42,
+            "F1_pct": 20.28,
+            "Specificity_pct": 91.01
+          },
+          "critical": {
+            "TP": 0,
+            "FP": 134,
+            "FN": 19,
+            "TN": 7855,
+            "Precision_pct": 0.0,
+            "Recall_pct": 0.0,
+            "F1_pct": 0.0,
+            "Specificity_pct": 98.32
+          }
+        }
+      },
+      "adj_lane_suppression": {
+        "gt_total_adjacent_vehicles": 10162,
+        "matched_close_adjacent_targets": 4652,
+        "dist_only_false_alerts": 2000,
+        "drivable_2d_gated_false_alerts": 132,
+        "suppression_rate_pct": 93.4
+      }
+    }
+  },
+  "proposed_v6_reference": {
+    "system": "MonoClothoid-ADAS (Proposed, Clothoid 3D)",
+    "hardware_device": "Tesla T4",
+    "total_frames": 8008,
+    "mean_ai_ms": 25.98,
+    "p95_ai_ms": 29.52,
+    "fps": 38.5,
+    "peak_vram_mb": 1738.88,
+    "car_only_mot": {
+      "GT": 30601,
+      "TP": 22688,
+      "FP": 4480,
+      "FN": 7913,
+      "ID_Sw": 285,
+      "MOTA_pct": 58.57,
+      "MOTP_IoU_pct": 77.0,
+      "IDF1_pct": 74.41,
+      "HOTA_pct": 62.95,
+      "DetA_pct": 64.67,
+      "AssA_pct": 61.27,
+      "Precision_pct": 83.51,
+      "Recall_pct": 74.14
+    },
+    "pedestrian_recall_pct": 55.08,
+    "official_2class_mota_pct": 53.75,
+    "fcw_balanced": {
+      "TP": 389,
+      "FP": 121,
+      "FN": 280,
+      "TN": 7218,
+      "Precision_pct": 76.27,
+      "Recall_pct": 58.15,
+      "F1_pct": 65.99,
+      "Specificity_pct": 98.35
+    },
+    "fcw_high_precision": {
+      "TP": 233,
+      "FP": 35,
+      "FN": 436,
+      "TN": 7304,
+      "Precision_pct": 86.94,
+      "Recall_pct": 34.83,
+      "F1_pct": 49.73,
+      "Specificity_pct": 99.52
+    },
+    "adj_lane_suppression": {
+      "total_close_adjacent_targets": 7590,
+      "dist_only_false_alerts": 2905,
+      "clothoid_gated_false_alerts": 37,
+      "suppression_rate_pct": 98.73
+    }
+  }
+}

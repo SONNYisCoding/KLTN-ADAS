@@ -1,3 +1,3 @@
 model_name,evaluation_type,sample_count,mean_latency_ms,fps,peak_vram_mb,line_iou_f1,status
-UFLD-ResNet18 (FP16),Chạy thực nghiệm GPU T4,40,4.99,200.3,830.9,73.12 (Paper Ref),Đo đạc thực tế 100% (Hardware Benchmarked)
-Canny-ROI-Hough,Chạy thực nghiệm CPU/OpenCV,30,7.94,126.0,0.0,32.40 (Paper Ref),Đo đạc thực tế 100% (Hardware Benchmarked)
+UFLD-ResNet18 (FP16),Measured on Tesla T4 GPU,40,4.99,200.3,830.9,73.12 (Paper Ref),100% Empirically Measured (Hardware Benchmarked)
+Canny-ROI-Hough,Measured on CPU (OpenCV),30,7.94,126.0,0.0,32.40 (Paper Ref),100% Empirically Measured (Hardware Benchmarked)

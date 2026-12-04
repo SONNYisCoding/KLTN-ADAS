@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0.0",
-  "pipeline_version": "master_integrated_v5.4_k0_verified_onnx_trt",
+  "pipeline_version": "monoclothoid_adas_verified_onnx_trt",
   "run_id": "master_case_4_20261203T083004Z",
   "timestamp_utc": "2026-12-03T08:30:04.221204+00:00",
   "active_case": "CASE_4",
-  "case_description": "Hệ Thống Đề Xuất Toàn Diện (1 -> 3 -> 2 -> 4 Synergistic Master v3.0)",
-  "fusion_mode": "synergistic_v3",
+  "case_description": "MonoClothoid-ADAS Decoupled Cross-Regularized 3D Clothoid Architecture (1 -> 3 -> 2 -> 4)",
+  "fusion_mode": "clothoid_3d_decoupled",
   "active_backends": {
     "det": "tensorrt_fp16_mixed",
     "depth": "onnx_cuda",
@@ -80,17 +80,17 @@
   "mean_ai_fps": 38.5,
   "model_provenance": {
     "det": {
-      "path": "/kaggle/input/datasets/sonnyiscoding/kltn-adas-trained-artifacts/yolov10s_confirm_seed17/weights/best.pt",
+      "path": "<DATASET_ROOT>/trained_artifacts/yolov10s_confirm_seed17/weights/best.pt",
       "size_mb": 15.76,
       "sha256": "ec10d544b9d3d16a27ae48d50abd51736880a21b5bf0b04ddabe0115016e00d6"
     },
     "depth": {
-      "path": "/kaggle/input/datasets/sonnyiscoding/kltn-adas-baseline-models/kltn-adas-baseline-models/depth_anything_v2_metric_vkitti_vits.pth",
+      "path": "<DATASET_ROOT>/baseline_models/depth_anything_v2_metric_vkitti_vits.pth",
       "size_mb": 94.63,
       "sha256": "9203e538d35255c90dda4b7fedb47ff33fe725497bcca3b1e53b3a65ee63f0cb"
     },
     "lane": {
-      "path": "/kaggle/input/datasets/sonnyiscoding/kltn-adas-baseline-models/kltn-adas-baseline-models/culane_res18.pth",
+      "path": "<DATASET_ROOT>/baseline_models/culane_res18.pth",
       "size_mb": 787.03,
       "sha256": "956616371ee758551c455d28c1c8a9732b39d7fbd85bc70b9869424a5121f967"
     }

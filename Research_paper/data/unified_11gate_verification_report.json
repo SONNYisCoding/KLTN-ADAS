@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0.0",
+  "benchmark_id": "monoclothoid_adas_unified_11gate_oracle",
+  "sequences_evaluated": [
+    "0000",
+    "0001",
+    "0002"
+  ],
+  "total_frames": 834,
+  "safety_invariants": {
+    "seq_0002_stationary_corridor_drift_px": 0.0,
+    "hud_to_state_desync_frames": 0,
+    "vru_draw_over_frames": 0
+  },
+  "differential_guardrails_h1_h5": {
+    "H1_max_hood_drift_px": 0.44,
+    "H1_mean_anchor_pts": 48.7,
+    "H2_0000_dx280_mean_p95_max_px": [
+      1.93,
+      6.0,
+      13.0
+    ],
+    "H2_0001_dx280_mean_p95_max_px": [
+      1.01,
+      3.0,
+      15.0
+    ],
+    "H2_0002_dx240_mean_p95_max_px": [
+      0.43,
+      2.0,
+      7.0
+    ],
+    "H3_asym_lr_frames": 0,
+    "H3_veh_bbox_penetrations": 0,
+    "H3_phys_lane_crossings": 0,
+    "H4_false_ego_far_gt40m": 0,
+    "H4_false_ego_outside_lanes": 0,
+    "H5_seq0001_f242_curve_unwind_err_px": 4.4,
+    "H_ALL_PASS": true
+  },
+  "clothoid_kinodynamic_gates_g1_g6": {
+    "G1_max_dx18_m": 1.179,
+    "G1_p99_dx18_m": 1.175,
+    "G1_sign_flips": 0,
+    "G2_seq0001_curve_bev_ade_m": 0.513,
+    "G2_seq0000_bev_ade_m": 0.698,
+    "G3_straight_false_bending_pct": 3.18,
+    "G3_straight_false_bending_counts": "16/503",
+    "G4_curve_exit_lag_frames": 0,
+    "G5_free_space_coverage_pct": 97.1,
+    "G6_t4_host_clothoid_vo_mean_ms": 5.571,
+    "G6_local_cpu_reverify_vo_mean_ms": 5.092,
+    "G_ALL_PASS": true
+  },
+  "overall_gates_passed": 11,
+  "overall_gates_total": 11,
+  "all_passed": true
+}

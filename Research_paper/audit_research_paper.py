@@ -374,6 +374,16 @@ def check_g03_layout_profile_floats_and_equations(tex_text: str, profile: str, i
                     )
                 )
 
+    # 4. Ensure floats are flushed (\clearpage or \FloatBarrier) before References so figures never drift into bibliography
+    if not re.search(r"(?:\\clearpage|\\FloatBarrier)[\s\S]{0,60}(?:\\bibliography\{|\\begin\{thebibliography\})", tex_text):
+        issues.append(
+            AuditIssue(
+                "G03_FLOAT_BARRIER",
+                "FAIL",
+                "tex (before bibliography)",
+                "Missing `\\clearpage` (or `\\FloatBarrier`) before References — late figures (e.g. Fig. 10) can drift inside the bibliography!",
+            )
+        )
     # 3. Display equation width check for narrow 2-column layout
     if profile == "2col":
         eq_pat = re.compile(r"\\begin\{(equation\*?|align\*?)\}(.*?)\\end\{\1\}", re.DOTALL)
@@ -450,7 +460,7 @@ def _verify_doi_online(doi: str) -> Tuple[bool, str]:
         if clean_doi.lower().startswith("10.48550/arxiv.")
         else f"https://api.crossref.org/works/{clean_doi}"
     )
-    req = urllib.request.Request(primary_url, headers={"User-Agent": "KLTN-ADAS-PaperAuditor/2.0"})
+    req = urllib.request.Request(primary_url, headers={"User-Agent": "MonoClothoid-ADAS-PaperAuditor/2.0"})
     try:
         with urllib.request.urlopen(req, timeout=8) as resp:
             if resp.status == 200:
@@ -463,7 +473,7 @@ def _verify_doi_online(doi: str) -> Tuple[bool, str]:
 
     # Fallback to global DOI Handle Resolver if DataCite/Crossref rate-limits (503/timeout)
     handle_url = f"https://doi.org/api/handles/{clean_doi}"
-    req_h = urllib.request.Request(handle_url, headers={"User-Agent": "KLTN-ADAS-PaperAuditor/2.0"})
+    req_h = urllib.request.Request(handle_url, headers={"User-Agent": "MonoClothoid-ADAS-PaperAuditor/2.0"})
     try:
         with urllib.request.urlopen(req_h, timeout=8) as resp_h:
             payload = json.loads(resp_h.read().decode("utf-8", errors="ignore"))
@@ -861,6 +871,63 @@ def check_g15_empirical_data_consistency(tex_text: str, base_dir: Path, issues: 
             )
         )
 
+    # 5. Table 9 (`tab:oracle`) must trace 1-to-1 to `data/unified_11gate_verification_report.json`
+    oracle_p = base_dir / "data" / "unified_11gate_verification_report.json"
+    if not oracle_p.is_file():
+        issues.append(AuditIssue("G15_EMPIRICAL_CONSISTENCY", "FAIL", "data/unified_11gate_verification_report.json", "Missing Table 9 JSON report."))
+    else:
+        orc = json.loads(oracle_p.read_text(encoding="utf-8"))
+        m_t9 = re.search(r"\\label\{tab:oracle\}(.*?)\\end\{table\*?\}", tex_text, re.DOTALL)
+        t9_body = m_t9.group(1) if m_t9 else ""
+        for tok in [
+            f"{orc['differential_guardrails_h1_h5']['H1_max_hood_drift_px']:.2f}",
+            f"{orc['differential_guardrails_h1_h5']['H5_seq0001_f242_curve_unwind_err_px']:.1f}",
+            f"{orc['clothoid_kinodynamic_gates_g1_g6']['G1_max_dx18_m']:.3f}",
+            f"{orc['clothoid_kinodynamic_gates_g1_g6']['G2_seq0001_curve_bev_ade_m']:.3f}",
+            f"{orc['clothoid_kinodynamic_gates_g1_g6']['G2_seq0000_bev_ade_m']:.3f}",
+            f"{orc['clothoid_kinodynamic_gates_g1_g6']['G3_straight_false_bending_pct']:.2f}",
+            f"{orc['clothoid_kinodynamic_gates_g1_g6']['G5_free_space_coverage_pct']:.1f}",
+            f"{orc['clothoid_kinodynamic_gates_g1_g6']['G6_t4_host_clothoid_vo_mean_ms']:.3f}",
+        ]:
+            if tok not in t9_body:
+                issues.append(AuditIssue("G15_EMPIRICAL_CONSISTENCY", "FAIL", "tex (Table 9)", f"Table 9 missing `{tok}`."))
+
+    # 6. Table 10 (`tab:system`) must trace 1-to-1 to `data/baseline_comparison_t4_report.json`
+    base_p = base_dir / "data" / "baseline_comparison_t4_report.json"
+    if not base_p.is_file():
+        issues.append(AuditIssue("G15_EMPIRICAL_CONSISTENCY", "FAIL", "data/baseline_comparison_t4_report.json", "Missing Table 10 JSON report."))
+    else:
+        brep = json.loads(base_p.read_text(encoding="utf-8"))
+        sa, sb = brep["scenario_a_native_2d"], brep["scenario_b_augmented_adas"]
+        m_t10 = re.search(r"\\label\{tab:system\}(.*?)\\end\{table\*?\}", tex_text, re.DOTALL)
+        t10_body = m_t10.group(1) if m_t10 else ""
+        if re.search(r"YOLOPv2.*?\[Ref\]|HybridNets.*?\[Ref\]", t10_body):
+            issues.append(AuditIssue("G15_EMPIRICAL_CONSISTENCY", "FAIL", "tex (Table 10)", "Stale [Ref] on YOLOPv2/HybridNets in Table 10."))
+        for tok in [
+            f"{sa['yolopv2_fp16']['mean_ms']:.2f}",
+            f"{sa['hybridnets_fp16']['mean_ms']:.2f}",
+            f"{sa['yolopx_fp16']['mean_ms']:.2f}",
+            f"{sb['yolopv2_plus_dav2']['mean_ai_ms']:.2f}",
+            f"{sb['hybridnets_plus_dav2']['mean_ai_ms']:.2f}",
+            f"{sb['yolopx_plus_dav2']['mean_ai_ms']:.2f}",
+            f"{sb['yolopv2_plus_dav2']['fcw_3d_gt']['vkitti_calibrated_balanced']['caution']['F1_pct']:.2f}",
+            f"{sb['hybridnets_plus_dav2']['fcw_3d_gt']['vkitti_calibrated_balanced']['caution']['F1_pct']:.2f}",
+            f"{sb['yolopx_plus_dav2']['fcw_3d_gt']['vkitti_calibrated_balanced']['caution']['F1_pct']:.2f}",
+            f"{brep['proposed_v6_reference']['fcw_balanced']['F1_pct']:.2f}",
+        ]:
+            if tok not in t10_body:
+                issues.append(AuditIssue("G15_EMPIRICAL_CONSISTENCY", "FAIL", "tex (Table 10)", f"Table 10 missing `{tok}`."))
+
+    # 7. Double-blind & language hygiene check across `data/`
+    data_dir = base_dir / "data"
+    if data_dir.is_dir():
+        leak_pat = re.compile(r"sonnyiscoding|\bkltn\b|kltn[-_]adas|[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]", re.IGNORECASE)
+        for df in sorted(data_dir.iterdir()):
+            if df.is_file() and df.suffix.lower() in (".json", ".csv", ".md", ".txt"):
+                m_lk = leak_pat.search(df.read_text(encoding="utf-8", errors="ignore"))
+                if m_lk:
+                    issues.append(AuditIssue("G15_DATA_HYGIENE", "FAIL", f"data/{df.name}", f"Leaked token `{m_lk.group(0)}`."))
+
 
 # ---------------------------------------------------------------------------
 # G14: Cross-Variant Pure Scientific Parity (`1col` vs `2col` Data Lock)
@@ -882,6 +949,7 @@ def _extract_scientific_core(uncommented_text: str) -> str:
     core = re.sub(r"\\(?:begin|end)\{(?:table|figure)\*?\}(?:\[[^\]]*\])?", "", core)
     core = re.sub(r"\\(?:begin|end)\{aligned\}", "", core)
     core = re.sub(r"\\allowbreak", "", core)
+    core = re.sub(r"\\clearpage", "", core)
     return core
 
 
@@ -970,7 +1038,7 @@ def run_audit(tex_path: Path, bib_path: Path, profile: str = "auto", verify_doi:
 def _print_report(rep: AuditReport) -> None:
     prof_desc = "1-Column Springer Nature (`1col`)" if rep.profile == "1col" else "2-Column IEEE/Academic (`2col`)"
     print("=" * 86)
-    print("KLTN-ADAS RESEARCH PAPER PRE-SUBMISSION AUDITOR (DECOUPLED 1COL / 2COL PROFILES)")
+    print("MONOCLOTHOID-ADAS RESEARCH PAPER PRE-SUBMISSION AUDITOR (DECOUPLED 1COL / 2COL PROFILES)")
     print(f"  Manuscript     : {Path(rep.tex_path).name}")
     print(f"  Layout Profile : {prof_desc}")
     print(f"  BibTeX Source  : {Path(rep.bib_path).name}")
@@ -994,7 +1062,7 @@ def _print_report(rep: AuditReport) -> None:
 
 def main(argv: Optional[List[str]] = None) -> int:
     repo_paper_dir = Path(__file__).resolve().parent
-    ap = argparse.ArgumentParser(description="KLTN-ADAS Research Paper Layout-Aware Pre-Submission Auditor")
+    ap = argparse.ArgumentParser(description="MonoClothoid-ADAS Research Paper Layout-Aware Pre-Submission Auditor")
     ap.add_argument("--tex", type=str, default=str(repo_paper_dir / "sn-article.tex"), help="Target LaTeX file")
     ap.add_argument("--bib", type=str, default=str(repo_paper_dir / "sn-bibliography.bib"), help="Target BibTeX file")
     ap.add_argument("--profile", choices=["auto", "1col", "2col"], default="auto", help="Layout profile (`auto` detects from \\documentclass)")

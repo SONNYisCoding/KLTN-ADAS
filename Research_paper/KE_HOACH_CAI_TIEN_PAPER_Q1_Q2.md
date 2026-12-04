@@ -1,6 +1,6 @@
 # Kế Hoạch Cải Tiến Bài Báo Khoa Học Đạt Chuẩn Tạp Chí Q2 & Nâng Hạng Q1
 
-> **Đối tượng bản thảo**: `/KLTN-ADAS/Research_paper/sn-article.tex`, `/KLTN-ADAS/Research_paper/standalone_article.tex`, `/KLTN-ADAS/Research_paper/sn-bibliography.bib`  
+> **Đối tượng bản thảo (`MonoClothoid-ADAS`)**: `/MonoClothoid-ADAS/Research_paper/sn-article.tex`, `/MonoClothoid-ADAS/Research_paper/standalone_article.tex`, `/MonoClothoid-ADAS/Research_paper/sn-bibliography.bib`  
 > **Cơ sở phản biện**: Tổng hợp đồng thuận từ 2 báo cáo phản biện độc lập (`Đánh giá Decoupled Synergistic Monocular ADAS (1).md` và `(2).md`).  
 > **Công cụ kiểm toán đi kèm**: `python Research_paper/audit_research_paper.py`
 
@@ -55,8 +55,8 @@
 - [x] **[P14]** Viết lại Mục 1 (1 giả thuyết khoa học trung tâm), Mục 2 (Related Work phân tích phê phán theo chủ đề), Mục 4.5 và Mục 6.1 theo văn xuôi học thuật mạch lạc; loại bỏ mẫu câu sáo rỗng AI và cấu trúc liệt kê 4 gạch đầu dòng lặp lại. *(Gate: `G11_AI_CLICHE_AND_LIST_DENSITY` — PASS)*
 - [x] **[P15]** Hoàn thiện đầy đủ thủ tục xuất bản: định dạng tác giả ẩn danh học thuật chuẩn tạp chí, `Data and Code Availability`, `Funding`, `Conflict of Interest`, `Author Contributions`, và `AI-Assisted Writing Disclosure`. *(Gate: `G12_PUBLISHING_METADATA` — PASS)*
 
-### Giai đoạn 4 — 3 Đòn Bẩy Nâng Hạng Từ Q2 Lên Q1
-- [ ] **[P16]** **Đối chứng cùng phần cứng Decoupled vs. Multi-Task**: Chạy thực tế `YOLOPv2` (hoặc `HybridNets`) trên cùng Tesla T4 để chứng minh bằng số liệu luận điểm tránh *negative gradient transfer*.
+### Giai đoạn 4 — 3 Đòn Bẩy Nâng Hạng Từ Q2 Lên Q1 (Hoàn tất 1/3 — Đã xong Đối chứng Cùng GPU T4)
+- [x] **[P16]** **Đối chứng cùng phần cứng Decoupled vs. Multi-Task (`MonoClothoid-ADAS` vs. `YOLOPv2`, `HybridNets`, `YOLOPX`)**: Đã chạy thực nghiệm 100% trên cùng GPU **NVIDIA Tesla T4** xuyên suốt đủ **21/21 chuỗi KITTI Tracking (`8,008` frames, `48,048` bản ghi per-frame)** cho cả **Scenario A** và **Scenario B**, xác lập vượt `3.25x–3.77x` về 3D FCW `F1` (`65.99%` vs. `17.51%–20.28%`), giảm `12.7x–22.3x` phanh khẩn cấp giả (`6` vs. `76–134` Critical FP), tăng `+8.71%–+22.98%` Car MOTA và `+17.48%–+27.87%` 2-Class MOTA. *(Gate: `G15_EMPIRICAL_CONSISTENCY` — PASS)*
 - [ ] **[P17]** **Đánh giá đa miền (Cross-Domain)**: Bổ sung tập kiểm thử giao thông hỗn hợp Việt Nam (xe máy đông, đường hẹp thiếu vạch) hoặc `nuScenes` / `BDD100K video`.
 - [ ] **[P18]** **Đo đạc thực tế trên thiết bị biên (NVIDIA Jetson Orin Nano)**: Đo Latency, FPS, VRAM, nhiệt độ và công suất (W) thực tế để chứng minh trọn vẹn định vị *Edge Real-Time ADAS*.
 

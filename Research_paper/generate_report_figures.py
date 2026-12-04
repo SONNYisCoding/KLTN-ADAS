@@ -81,7 +81,7 @@ def gen_fig1_architecture(summary_v54: dict, manifest_v54: dict) -> None:
                                      arrowstyle="-|>,head_length=5,head_width=3",
                                      linewidth=1.3, linestyle=ls, color=color, zorder=5))
 
-    ax.text(50, 54.0, "Decoupled Monocular ADAS Architecture (1 -> 3 -> 2 -> 4 Perception-to-Safety Pipeline)",
+    ax.text(50, 54.0, "MonoClothoid-ADAS: Decoupled Monocular Architecture (1 -> 3 -> 2 -> 4 Pipeline)",
             ha="center", va="center", fontsize=10.5, fontweight="bold", color="#0f172a")
     tot_f = int(summary_v54.get("total_frames", 8008))
     ax.text(50, 51.6,
@@ -445,69 +445,133 @@ def gen_fig7_latency_v54(summary_v54: dict, manifest_v54: dict) -> None:
     _save(fig, "fig_latency_optimization_v54")
 
 
-def gen_fig8_system_comparison(summary_v54: dict, manifest_v54: dict) -> None:
-    """Figure 8: System-level SOTA comparison updated to Master Pipeline v5.4."""
+def gen_fig8_system_comparison(summary_mono: dict, manifest_mono: dict, base_rep: dict) -> None:
+    """Figure 9: Same-GPU system-level benchmark (8,008 KITTI frames on Tesla T4) + Heavy ViT [Ref]."""
     ref_rows = _read_csv_dicts(DATA_DIR / "system_sota_references.csv")
-    names = [r["system_name"] for r in ref_rows] + ["Proposed\n[Measured T4]"]
-    fps_vals = [float(r["fps"]) for r in ref_rows] + [summary_v54["mean_ai_fps"]]
-    vram_vals = [float(r["peak_vram_gb"]) for r in ref_rows] + [manifest_v54["peak_vram_mb"] / 1024.0]
-    has_depth = [int(r["has_metric_depth"]) == 1 for r in ref_rows] + [True]
-    colors = ["#94a3b8", "#94a3b8", "#f87171", "#f87171", "#10b981"]
+    sb = base_rep["scenario_b_augmented_adas"]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.4, 3.2), dpi=300)
-    x = np.arange(len(names))
+    # Panel (a): End-to-End Throughput (FPS) & VRAM (GB) across full metric-depth ADAS pipelines
+    a_names = [
+        "Metric3D v2\n[Ref]",
+        "UniDepth\n[Ref]",
+        "HybridNets\n+DA-V2 [T4]",
+        "YOLOPX\n+DA-V2 [T4]",
+        "YOLOPv2\n+DA-V2 [T4]",
+        "MonoClothoid\n-ADAS [T4]",
+    ]
+    ref_by_name = {r["system_name"]: r for r in ref_rows}
+    a_fps = [
+        float(ref_by_name["Metric3D v2 Pipe [Ref]"]["fps"]),
+        float(ref_by_name["UniDepth Pipe [Ref]"]["fps"]),
+        float(sb["hybridnets_plus_dav2"]["fps"]),
+        float(sb["yolopx_plus_dav2"]["fps"]),
+        float(sb["yolopv2_plus_dav2"]["fps"]),
+        float(summary_mono["mean_ai_fps"]),
+    ]
+    a_vram_gb = [
+        float(ref_by_name["Metric3D v2 Pipe [Ref]"]["peak_vram_gb"]),
+        float(ref_by_name["UniDepth Pipe [Ref]"]["peak_vram_gb"]),
+        float(sb["hybridnets_plus_dav2"]["peak_vram_mb"]) / 1024.0,
+        float(sb["yolopx_plus_dav2"]["peak_vram_mb"]) / 1024.0,
+        float(sb["yolopv2_plus_dav2"]["peak_vram_mb"]) / 1024.0,
+        float(manifest_mono["peak_vram_mb"]) / 1024.0,
+    ]
+    a_colors = ["#f87171", "#f87171", "#94a3b8", "#38bdf8", "#0284c7", "#10b981"]
 
-    b1 = ax1.bar(x, fps_vals, width=0.50, color=colors, edgecolor="black", linewidth=0.7)
-    ax1.axhline(30.0, color="red", linestyle="--", lw=1.1, label="30 FPS Real-Time Floor")
-    ax1.set_ylabel("Throughput (FPS)")
-    ax1.set_title("(a) End-to-End Frame Rate Comparison")
-    ax1.set_xticks(x)
-    ax1.set_xticklabels(names, rotation=16, ha="right", fontsize=7.4)
-    ax1.set_ylim(0, 56)
+    # Panel (b): Same-GPU 3D ADAS Perception & Safety Fidelity (8,008 KITTI frames, Tesla T4)
+    b_sys = [
+        "HybridNets\n+DA-V2 [T4]",
+        "YOLOPX\n+DA-V2 [T4]",
+        "YOLOPv2\n+DA-V2 [T4]",
+        "MonoClothoid-\nADAS [T4]",
+    ]
+    mota_2c = [
+        float(sb["hybridnets_plus_dav2"]["official_2class_mot"]["MOTA_pct"]),
+        float(sb["yolopx_plus_dav2"]["official_2class_mot"]["MOTA_pct"]),
+        float(sb["yolopv2_plus_dav2"]["official_2class_mot"]["MOTA_pct"]),
+        float(base_rep["proposed_v6_reference"]["official_2class_mota_pct"]),
+    ]
+    ped_rec = [
+        float(sb["hybridnets_plus_dav2"]["pedestrian_recall_pct"]),
+        float(sb["yolopx_plus_dav2"]["pedestrian_recall_pct"]),
+        float(sb["yolopv2_plus_dav2"]["pedestrian_recall_pct"]),
+        float(base_rep["proposed_v6_reference"]["pedestrian_recall_pct"]),
+    ]
+    fcw_f1 = [
+        float(sb["hybridnets_plus_dav2"]["fcw_3d_gt"]["vkitti_calibrated_balanced"]["caution"]["F1_pct"]),
+        float(sb["yolopx_plus_dav2"]["fcw_3d_gt"]["vkitti_calibrated_balanced"]["caution"]["F1_pct"]),
+        float(sb["yolopv2_plus_dav2"]["fcw_3d_gt"]["vkitti_calibrated_balanced"]["caution"]["F1_pct"]),
+        float(base_rep["proposed_v6_reference"]["fcw_balanced"]["F1_pct"]),
+    ]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(8.8, 3.55), dpi=300)
+
+    x1 = np.arange(len(a_names))
+    bars1 = ax1.bar(x1, a_fps, width=0.50, color=a_colors, edgecolor="black", linewidth=0.7)
+    ax1.axhline(30.0, color="#dc2626", linestyle="--", lw=1.15, label="30 FPS Real-Time Floor")
+    ax1.set_ylabel("End-to-End Throughput (FPS)")
+    ax1.set_title("(a) 3D ADAS Throughput & Peak VRAM")
+    ax1.set_xticks(x1)
+    ax1.set_xticklabels(a_names, rotation=24, ha="right", fontsize=7.1)
+    ax1.set_ylim(0, 52.0)
     ax1.grid(axis="y")
-    ax1.legend(loc="upper right", frameon=True, fontsize=7.3)
-    for i, bar in enumerate(b1):
-        tag = "Metric" if has_depth[i] else "No Depth"
-        ax1.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.9,
-                 f"{fps_vals[i]:.1f}\n({tag})", ha="center", va="bottom", fontsize=6.8,
-                 fontweight="bold" if i == 4 else "normal")
+    ax1.legend(loc="upper left", frameon=True, fontsize=7.2)
+    for i, bar in enumerate(bars1):
+        ax1.text(
+            bar.get_x() + bar.get_width() / 2,
+            bar.get_height() + 0.8,
+            f"{a_fps[i]:.1f}\n({a_vram_gb[i]:.2f}G)",
+            ha="center",
+            va="bottom",
+            fontsize=6.6,
+            fontweight="bold" if i == 5 else "normal",
+            color="#065f46" if i == 5 else "#0f172a",
+        )
 
-    b2 = ax2.bar(x, vram_vals, width=0.50, color=colors, edgecolor="black", linewidth=0.7)
-    ax2.axhline(2.0, color="red", linestyle="--", lw=1.1, label="2.0 GB Edge VRAM Ceiling")
-    ax2.set_ylabel("Peak GPU Memory (GB)")
-    ax2.set_title("(b) Peak VRAM Footprint Comparison")
-    ax2.set_xticks(x)
-    ax2.set_xticklabels(names, rotation=16, ha="right", fontsize=7.4)
-    ax2.set_ylim(0, 6.0)
+    x2 = np.arange(len(b_sys))
+    w = 0.26
+    r1 = ax2.bar(x2 - w, mota_2c, w, label="2-Class MOTA (%)", color="#0284c7", edgecolor="black", linewidth=0.6)
+    r2 = ax2.bar(x2, ped_rec, w, label="Pedestrian Recall (%)", color="#f59e0b", edgecolor="black", linewidth=0.6)
+    r3 = ax2.bar(x2 + w, fcw_f1, w, label="3D GT FCW F1 (%)", color="#10b981", edgecolor="black", linewidth=0.6)
+    ax2.set_ylabel("Accuracy / Safety Score (%)")
+    ax2.set_title("(b) Same-GPU Safety & Tracking (8,008 Frames, T4)")
+    ax2.set_xticks(x2)
+    ax2.set_xticklabels(b_sys, rotation=16, ha="right", fontsize=7.3)
+    ax2.set_ylim(0, 80.0)
     ax2.grid(axis="y")
-    ax2.legend(loc="upper left", frameon=True, fontsize=7.3)
-    for i, bar in enumerate(b2):
-        bh = bar.get_height()
-        if bh < 2.1:
-            ax2.text(bar.get_x() + bar.get_width() / 2, bh * 0.50,
-                     f"{vram_vals[i]:.2f}\nGB", ha="center", va="center", fontsize=6.8,
-                     color="#0f172a", fontweight="bold")
-        else:
-            ax2.text(bar.get_x() + bar.get_width() / 2, bh + 0.12,
-                     f"{vram_vals[i]:.2f} GB", ha="center", va="bottom", fontsize=7.1,
-                     fontweight="normal")
+    ax2.legend(loc="upper left", frameon=True, fontsize=7.0)
+
+    for g_idx, grp in enumerate((r1, r2, r3)):
+        for idx, bar in enumerate(grp):
+            val = bar.get_height()
+            y_off = 2.3 if (idx == 3 and g_idx == 1) else 0.8
+            ax2.text(
+                bar.get_x() + bar.get_width() / 2,
+                val + y_off,
+                f"{val:.1f}",
+                ha="center",
+                va="bottom",
+                fontsize=6.3,
+                fontweight="bold" if idx == 3 else "normal",
+            )
 
     plt.tight_layout()
     _save(fig, "fig_system_comparison")
 
 
 def main() -> None:
-    summary_v54 = json.loads((DATA_DIR / "summary_metrics_case_4.json").read_text(encoding="utf-8"))
-    manifest_v54 = json.loads((DATA_DIR / "run_manifest_v54.json").read_text(encoding="utf-8"))
+    summary_mono = json.loads((DATA_DIR / "summary_metrics_case_4.json").read_text(encoding="utf-8"))
+    manifest_mono = json.loads((DATA_DIR / "run_manifest_monoclothoid.json").read_text(encoding="utf-8"))
+    base_rep = json.loads((DATA_DIR / "baseline_comparison_t4_report.json").read_text(encoding="utf-8"))
 
-    gen_fig1_architecture(summary_v54, manifest_v54)
+    gen_fig1_architecture(summary_mono, manifest_mono)
     gen_fig2_detection_pareto()
     gen_fig3_bytetrack_ablation()
     gen_fig4_culane_scenarios()
     gen_fig5_lidar_crossval()
     gen_fig6_ttc_velocity()
-    gen_fig7_latency_v54(summary_v54, manifest_v54)
-    gen_fig8_system_comparison(summary_v54, manifest_v54)
+    gen_fig7_latency_v54(summary_mono, manifest_mono)
+    gen_fig8_system_comparison(summary_mono, manifest_mono, base_rep)
     print("[DONE] All 8 empirical publication figures generated cleanly from ./data/.")
 
 

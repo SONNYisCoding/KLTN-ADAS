@@ -16,18 +16,17 @@ This package maintains **two strictly decoupled layout standards** sharing the e
   2. Set Main Document to `standalone_article.tex` (`pdfLaTeX`) and click **Recompile**.
 
 ## Option C: Official Springer Nature Template Submission (`sn-article.tex`)
-- **Profile**: `1col` (`\documentclass[sn-mathphys-num]{sn-jnl}`)
-- **Note**: Requires Springer Nature's `sn-jnl.cls` and `sn-mathphys-num.bst` (not hosted on CTAN).
+- **Profile**: `1col` (`\documentclass[pdflatex,sn-mathphys-num]{sn-jnl}`)
+- **Note**: Both `sn-jnl.cls` and `sn-mathphys-num.bst` are bundled directly inside `springer_nature_overleaf_package.zip` for immediate out-of-the-box compilation on Overleaf.
 - **How to Compile on Overleaf**:
-  1. Open Overleaf's official **Springer Nature LaTeX Template** (**New Project → Templates → Springer Nature**), which already includes `sn-jnl.cls` and `sn-mathphys-num.bst`.
-  2. Upload and overwrite `sn-article.tex`, `sn-bibliography.bib`, and the `figures/` directory from this archive.
-  3. Set Main Document to `sn-article.tex` (`pdfLaTeX`) and click **Recompile**.
+  1. Upload `springer_nature_overleaf_package.zip` directly as a new Overleaf project (or upload into Overleaf's official Springer Nature template).
+  2. Set Main Document to `sn-article.tex` (`pdfLaTeX`) and click **Recompile**.
 
 ---
 
 ## Pre-Submission Quality & Cross-Variant Parity Audit
 
-Run `Research_paper/audit_research_paper.py` from `/KLTN-ADAS` before uploading to Overleaf:
+Run `Research_paper/audit_research_paper.py` from `/MonoClothoid-ADAS` before uploading to Overleaf:
 
 ```powershell
 # 1. Recommended: Audit BOTH 1-col and 2-col profiles + Cross-Variant Scientific Parity (G14)

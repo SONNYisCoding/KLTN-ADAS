@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0.0",
+  "benchmark_id": "monoclothoid_adas_same_gpu_baselines_t4",
+  "generated_at_utc": "2026-12-04T08:34:57Z",
+  "dry_run": false,
+  "hardware": {
+    "gpu_name": "Tesla T4",
+    "gpu_total_vram_mb": 14911.69,
+    "pytorch": "2.11.0+cu130",
+    "cuda": "13.0",
+    "onnxruntime": "1.32.0"
+  },
+  "dataset_scope": {
+    "eval_scope": "FULL_21SEQ",
+    "sequences": 21,
+    "sequence_ids": [
+      "0000",
+      "0001",
+      "0002",
+      "0003",
+      "0004",
+      "0005",
+      "0006",
+      "0007",
+      "0008",
+      "0009",
+      "0010",
+      "0011",
+      "0012",
+      "0013",
+      "0014",
+      "0015",
+      "0016",
+      "0017",
+      "0018",
+      "0019",
+      "0020"
+    ],
+    "total_frames": 8008,
+    "dry_run": false,
+    "seed": 17,
+    "warmup_frames": 25,
+    "input_hw": [
+      384,
+      640
+    ]
+  },
+  "input_weights_sha256": {
+    "yolopv2.pt": "f2a8c8374203ae3e67ff9c184e931f763957de92a993b23269e4e721627f1f8c",
+    "hybridnets.pth": "b11271048773051c54a3adbc2586fe2b395f9feb72c641a4fb45ce1761c2678e",
+    "yolopx_epoch-195.pth": "52e989dc3d15c9e4ee78be217f338e05f04821ade250bfce0a723a8b8633de58",
+    "depth_anything_v2_vits_154x518.onnx": "17d8c82d9fc1cb9d123e3817ea5f40d8aa67624b236dfbd2cbe7ac4a2d8de1fd"
+  }
+}

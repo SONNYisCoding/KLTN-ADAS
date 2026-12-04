@@ -23,6 +23,9 @@
 		},
 		{
 			"path": "../KLTN_ADAS_TRACKING_KITTI"
+		},
+		{
+			"path": "../KLTN_ADAS_BASELINE_T4"
 		}
 	],
 	"settings": {}

@@ -1,5 +1,5 @@
 model_name,paper_reference,backbone,f1_overall,reported_fps,estimated_latency_ms,note
-SCNN,Pan et al. (CVPR 2018),VGG-16,71.6,7.5,133.3,Tham chiếu bài báo gốc; nhóm không có checkpoint để chạy lại
-RESA-ResNet34,Zheng et al. (AAAI 2021),ResNet-34,75.3,35.0,28.6,Tham chiếu bài báo gốc; nhóm không có checkpoint để chạy lại
-LaneATT-ResNet18,Tabelini et al. (CVPR 2021),ResNet-18,76.5,142.0,7.04,Tham chiếu bài báo gốc; nhóm không có checkpoint để chạy lại
-CLRNet-ResNet18,Zheng et al. (CVPR 2022),ResNet-18,79.58,40.0,25.0,Tham chiếu bài báo gốc; nhóm không có checkpoint để chạy lại
+SCNN,Pan et al. (AAAI 2018),VGG-16,71.6,7.5,133.3,Published paper reference; official checkpoint not locally re-run
+RESA-ResNet34,Zheng et al. (AAAI 2021),ResNet-34,75.3,35.0,28.6,Published paper reference; official checkpoint not locally re-run
+LaneATT-ResNet18,Tabelini et al. (CVPR 2021),ResNet-18,76.5,142.0,7.04,Published paper reference; official checkpoint not locally re-run
+CLRNet-ResNet18,Zheng et al. (CVPR 2022),ResNet-18,79.58,40.0,25.0,Published paper reference; official checkpoint not locally re-run

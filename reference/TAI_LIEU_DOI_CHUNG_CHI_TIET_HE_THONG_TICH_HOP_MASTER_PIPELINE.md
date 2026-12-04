@@ -259,6 +259,30 @@ Kiểm chứng chéo độc lập đầu ra `pipeline_replay_frames.jsonl` (834 
 2. **Phân hệ 2 (Lane Detection & LDW)**: `UFLDv2 ResNet-18` đạt $4.70 \pm 0.12\text{ ms}$ ($212.8\text{ FPS}$) suy luận GPU thuần và $8.856\text{ ms}$ ($P_{95} = 10.283\text{ ms}$) trong vòng lặp tích hợp 21 chuỗi (tự động giữ `pytorch_fp16` qua Speed Gate, nhanh hơn $3.12\text{ ms}$ so với `onnx_cuda`), giảm rung vạch $71.4\%$ bằng B-Spline + EMA.
 3. **Phân hệ 3 (Monocular Depth & TTC Engine)**: Ở độ phân giải chuẩn `518 px` cạnh ngắn (`4,294` cặp LiDAR), mô hình đạt $MAE_Z = 0.671\text{ m}$ ($AbsRel = 2.35\%$) và $15.04\text{ ms}$. Trong đường ống thời gian thực nén `154 × 518` (`6.897 ms` ORT-CUDA), kiểm chứng không rò rỉ dữ liệu (`Fit 5 VKITTI -> Test 16 Strict-OOD`) đạt $MAE_Z = \mathbf{1.439\text{ m}}$ ($1.5–15\text{ m}$) và $\mathbf{2.417\text{ m}}$ ($1.5–25\text{ m}$); kết hợp `1D Adaptive Kalman` và `Optical Looming` ($TTC = 2A/(dA/dt)$).
 
+### 7.5. Đối Chứng Trực Tiếp Đồng GPU NVIDIA Tesla T4 Với 3 Hệ Đa Nhiệm Chính Thống (`YOLOPv2`, `HybridNets`, `YOLOPX` — 21/21 Chuỗi, `8,008` Khung)
+- **Nguồn chứng thực niêm phong (`v1.0`, `SHA256SUMS.txt` khớp 100%)**: `/KLTN-ADAS/notebooks/benchmark_yolopv2_hybridnets_t4.ipynb` thực thi trên cùng **NVIDIA Tesla T4 (`16 GB`)**, đủ `48,048` bản ghi khung hình (`6` lượt × `8,008` khung, `0` NaN/Inf, tổng thời gian chạy `2,502 s`), khớp tuyệt đối tập nhãn Oracle (`Car GT = 30,601`, `Pedestrian GT = 11,470`, `FCW Caution GT = 669`, `FCW Critical GT = 19`).
+- **Tên định danh hệ thống đề xuất cho bài báo Q1/Q2**: **`MonoClothoid-ADAS`** (kiến trúc tách rời nhận thức đơn mục kết hợp động cơ hành lang `Clothoid 3D`).
+
+| Hệ thống (`[Measured T4]`, `8,008` khung) | Mean (`ms`) | P95 (`ms`) | FPS | VRAM (`MB`) | Car MOTA | 2-Class MOTA | Ped Rec | FCW-Bal F1 (`P / R`) | FCW Crit FP (`Spec%`) | Adj-Lane Sup% |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `YOLOPv2` (`FP16`) *[2D Only]* | `15.78` | `16.75` | `63.36` | `334.9` | — | — | `0.00%` | — | — | — |
+| `HybridNets` (`FP16`) *[2D Only]* | `76.04` | `80.30` | `13.15` | `270.9` | — | — | `0.00%` | — | — | — |
+| `YOLOPX` (`FP16`, *PR* Q1 2024) *[2D Only]* | `19.88` | `21.39` | `50.31` | `292.9` | — | — | `0.00%` | — | — | — |
+| **`YOLOPv2 + ByteTrack + DA-V2`** | **`25.09`** | **`26.86`** | **`39.85`** | `476.9` | `49.86%` | `36.27%` | `0.00%` | `17.51%` (`15.7% / 19.7%`) | `134` (`98.32%`) | `93.23%` (`135`) |
+| **`HybridNets + ByteTrack + DA-V2`** | `91.84` | `97.93` | `10.89` | **`412.9`** | `48.87%` | `35.55%` | `0.00%` | `17.89%` (`22.0% / 15.1%`) | `76` (`99.05%`) | `98.00%` (`39`) |
+| **`YOLOPX + ByteTrack + DA-V2`** | `29.69` | `32.23` | `33.68` | `434.9` | `35.59%` | `25.88%` | `0.00%` | `20.28%` (`18.5% / 22.4%`) | `134` (`98.32%`) | `93.40%` (`132`) |
+| **`MonoClothoid-ADAS` (Proposed, `Clothoid 3D`)** | `25.98` | `29.52` | `38.50` | `1,738.9` | **`58.57%`** | **`53.75%`** | **`55.08%`** | **`65.99%`** (`76.3% / 58.2%`) | **`6`** (`99.92%`) | **`98.73%`** (`37`) |
+
+- **Bốn ưu thế định lượng nổi bật**:
+  1. **An toàn FCW 3D vượt trội (`F1 = 65.99%` vs `17.51%–20.28%`, gấp `3.25×–3.77×`)**: Mặt nạ `Drivable Area 2D` tô gộp làn chủ + làn kề + làn ngược chiều, gây `359–707` cảnh báo Caution giả (`Precision` chỉ `15.7%–22.0%`) và **`76–134` cú phanh khẩn cấp giả (`CRITICAL_BRAKE FP`)** — gấp **`12.7×–22.3×`** so với chỉ **`6` lần** của `MonoClothoid-ADAS`.
+  2. **Chất lượng bám vết đa miền & bảo vệ VRU**: Vượt **`+8.7` đến `+23.0` điểm %** ở `Car MOTA` và **`+17.5` đến `+27.9` điểm %** ở `2-Class MOTA` (`Pedestrian Recall = 55.08%` so với `0.00%` ở cả 3 mạng panoptic).
+  3. **Hiệu năng thời gian thực 3D**: Nhanh hơn `YOLOPX + DA-V2` (`29.69 ms`, `+14.3% FPS`) và nhanh gấp **`3.5×`** `HybridNets + DA-V2` (`91.84 ms`) dù gánh đủ `Clothoid 3D + VO + UFLDv2 + Auto-FOE`.
+  4. **Lọc báo giả làn kế cận cao nhất (`98.73%`)** mà không hy sinh độ nhạy FCW (`58.15%` Recall vs `15.10%` của `HybridNets`).
+- **Ba đánh đổi kỹ thuật ghi nhận minh bạch**:
+  1. **Peak VRAM (`1,738.9 MB` vs `412.9–476.9 MB`)**: Cao hơn ~`3.6×` do duy trì đồng thời 3 runtime độc lập (`TensorRT + ORT-CUDA + PyTorch`), nhưng vẫn chỉ chiếm `11.7%` VRAM Tesla T4 (`16 GB`) và `21.7%` Jetson Orin Nano (`8 GB`).
+  2. **Chênh lệch độ trễ `+0.89 ms` so với `YOLOPv2 + DA-V2` (`25.98 ms` vs `25.09 ms`)**: Đánh đổi dưới `1 ms` để đạt `+8.7%` Car MOTA, `+55.1%` Pedestrian Recall, `+48.5%` FCW F1 và giảm **`22.3×`** phanh khẩn cấp giả.
+  3. **`Car Recall` đơn lớp thô**: `YOLOPX` (`81.80%`) và `YOLOPv2` (`80.42%`) có Recall thô cao hơn `74.14%` nhưng kéo theo lượng dương tính giả khổng lồ (`13,795` và `9,046` FP so với `4,480` FP của `MonoClothoid-ADAS`).
+
 ---
 
 ## 8. PHÂN TÍCH LAN TRUYỀN SAI SỐ NỐI TẦNG & CƠ CHẾ PHÒNG THỦ (DEFENSIVE FAILSAFE)
