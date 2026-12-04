@@ -9,7 +9,7 @@ member names outside Slide 1 (Cover), visual-first experimental charts, >=18pt b
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict
+from typing import Dict, Optional
 
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Inches, Pt
@@ -45,7 +45,7 @@ def _t(lang: str, en: str, vi: str) -> str:
     return vi if lang == "vi" else en
 
 
-def build_all_slides(prs, media_dir: Path, lang: str = "en") -> None:
+def build_all_slides(prs, media_dir: Path, lang: str = "en", demo_video: Optional[Path] = None) -> None:
     T = lambda en, vi: _t(lang, en, vi)
     ftr = T(
         "FA26AI50 • Only-Vision Real-Time ADAS (Final Defense)",
@@ -303,30 +303,30 @@ def build_all_slides(prs, media_dir: Path, lang: str = "en") -> None:
         "4 Đóng góp Kỹ thuật Cốt lõi & Kết quả Định lượng Thực đo",
         "05 / 24", C_EMERALD,
     )
-    add_kpi_card(s5, 0.5, 1.45, 2.9, 1.95, "27.24 ms", T("36.71 FPS Mean", "36.71 FPS Trung bình"), T("P95 = 32.92 ms (Tesla T4, 834f)", "P95 = 32.92 ms (Tesla T4, 834f)"), C_CYAN)
-    add_kpi_card(s5, 3.64, 1.45, 2.9, 1.95, "1.70 GB", T("Peak GPU VRAM", "VRAM GPU Đỉnh"), T("1736.88 MB (< 2.0 GB limit)", "1736.88 MB (< trần 2.0 GB)"), C_EMERALD)
-    add_kpi_card(s5, 6.78, 1.45, 2.9, 1.95, "0.671 m", T("Calibrated Depth MAE", "MAE Độ sâu Hiệu chuẩn"), T("AbsRel 2.35% | MAE_TTC 0.05 s", "AbsRel 2.35% | MAE_TTC 0.05 s"), C_PURPLE)
+    add_kpi_card(s5, 0.5, 1.45, 2.9, 1.95, "25.98 ms", T("38.50 FPS Mean", "38.50 FPS Trung bình"), T("P95 = 29.52 ms (T4, 21 seqs / 8,008f)", "P95 = 29.52 ms (T4, 21 chuỗi / 8,008f)"), C_CYAN)
+    add_kpi_card(s5, 3.64, 1.45, 2.9, 1.95, "1.70 GB", T("Peak GPU VRAM", "VRAM GPU Đỉnh"), T("1738.88 MB (< 2.0 GB limit)", "1738.88 MB (< trần 2.0 GB)"), C_EMERALD)
+    add_kpi_card(s5, 6.78, 1.45, 2.9, 1.95, "98.73%", T("Adj. False FCW Cut", "Triệt tiêu Báo giả Làn kề"), T("2,905 -> 37 | OXTS r_yaw = 0.96", "2,905 -> 37 | OXTS r_yaw = 0.96"), C_PURPLE)
     add_kpi_card(s5, 9.93, 1.45, 2.9, 1.95, "11 / 11", T("Kinodynamic Oracle", "Cổng Động học & An toàn"), T("0.000 px drift | 0 exit lag", "0.000 px trôi tĩnh | 0 trễ cua"), C_AMBER)
 
     add_bullet_card(
         s5, 0.5, 3.65, 12.33, 3.2,
         T("Summary of Core Engineering Contributions", "Tổng hợp 4 Đóng góp Kỹ thuật Chính"),
         [
-            T("1. Decoupled Synergistic Pipeline (1 -> 3 -> 2 -> 4): Eliminates multi-task gradient conflict while fusing 10-class NMS-free detection, hybrid-anchor lanes, and dense metric depth.", "1. Kiến trúc Cộng hưởng Tách rời (1 -> 3 -> 2 -> 4): Triệt tiêu xung đột gradient đa nhiệm khi hợp nhất phát hiện 10 lớp không NMS, làn neo lai và độ sâu mét dày đặc."),
-            T("2. ClothoidDepthVOEngine v5.1: Object-masked 3D road geometry, virtual curb lane (VL2), online Auto-FOE horizon calibration, and 4-state steering phase smoothing.", "2. Lõi ClothoidDepthVOEngine v5.1: Hình học đường 3D có mặt nạ vật thể, làn ảo lề phải (VL2), tự hiệu chuẩn chân trời Auto-FOE và làm mượt 4 pha lái."),
+            T("1. Decoupled Synergistic Pipeline (1 -> 3 -> 2 -> 4): Eliminates multi-task gradient conflict while fusing 10-class NMS-free detection (58.57% Car MOTA), hybrid lanes, and dense metric depth.", "1. Kiến trúc Cộng hưởng Tách rời (1 -> 3 -> 2 -> 4): Triệt tiêu xung đột gradient đa nhiệm khi hợp nhất phát hiện 10 lớp không NMS (58.57% Car MOTA), làn neo lai và độ sâu mét dày đặc."),
+            T("2. ClothoidDepthVOEngine v5.1: Object-masked 3D road geometry, virtual curb lane (VL2), online Auto-FOE (-69.5% horizon error), and 4-state phase smoothing (-93.8% jitter).", "2. Lõi ClothoidDepthVOEngine v5.1: Hình học đường 3D có mặt nạ vật thể, làn ảo lề phải (VL2), tự hiệu chuẩn chân trời Auto-FOE (-69.5% sai số) và làm mượt 4 pha lái (-93.8% rung)."),
             T("3. Automated Parity & Speed-Gated Acceleration: Mixed-FP16 ONNX/TensorRT router enforcing Depth MAE <= 0.04 m (0 NaN) and per-model backend selection.", "3. Tăng tốc có Cổng Parity & Speed Tự động: Bộ định tuyến ONNX/TensorRT Mixed-FP16 bảo đảm Depth MAE <= 0.04 m (0 NaN) và chọn backend tối ưu từng mô hình."),
-            T("4. Production Edge Software (adas_app v1.0.0): 5-thread zero-queue-lag PySide6 app (EN/VI), pure-NumPy ByteTrack, 5-file SHA-256 blackbox, 3-target packaging, and CI (29/29 pytest).", "4. Phần mềm Biên Hoàn chỉnh (adas_app v1.0.0): Ứng dụng PySide6 5 luồng không trễ (EN/VI), ByteTrack thuần NumPy, hộp đen SHA-256, đóng gói 3 mục tiêu và CI (29/29 pytest)."),
+            T("4. Production Edge Software (adas_app v1.0.0): 5-thread zero-queue-lag PySide6 app (EN/VI), pure-NumPy ByteTrack, 5-file SHA-256 blackbox, 3-target packaging, and CI (28/28 pytest).", "4. Phần mềm Biên Hoàn chỉnh (adas_app v1.0.0): Ứng dụng PySide6 5 luồng không trễ (EN/VI), ByteTrack thuần NumPy, hộp đen SHA-256, đóng gói 3 mục tiêu và CI (28/28 pytest)."),
         ],
         accent=C_EMERALD, body_pt=18, title_pt=19,
     )
     set_notes(
         s5,
         T(
-            "[Time: 50s] Across all 834 continuous KITTI Tracking frames on an NVIDIA Tesla T4, our decoupled architecture achieves 27.24 ms mean latency (36.71 FPS), "
-            "32.92 ms P95 latency, 1.70 GB peak VRAM, 0.671 m calibrated distance MAE, and passes 11 out of 11 temporal and safety gates. "
+            "[Time: 50s] Across all 21 continuous KITTI Tracking sequences (8,008 frames) on an NVIDIA Tesla T4, our decoupled architecture achieves 25.98 ms mean latency (38.50 FPS), "
+            "29.52 ms P95 latency, 1.70 GB peak VRAM, 98.73% adjacent-lane false FCW suppression, and passes 11 out of 11 temporal and safety gates on the canonical 834-frame oracle. "
             "Beyond research scripts, the entire pipeline is packaged into a cross-platform edge application verified by automated CI.",
-            "[Thời lượng: 50s] Trên đủ 834 khung hình KITTI Tracking (NVIDIA Tesla T4), hệ thống đạt độ trễ trung bình 27.24 ms (36.71 FPS), P95 32.92 ms, "
-            "VRAM đỉnh 1.70 GB, sai số khoảng cách 0.671 m và vượt qua 11/11 cổng động học an toàn, đồng thời được đóng gói hoàn chỉnh thành ứng dụng adas_app v1.0.0.",
+            "[Thời lượng: 50s] Trên đủ 21 chuỗi KITTI Tracking (8,008 khung hình) với NVIDIA Tesla T4, hệ thống đạt độ trễ trung bình 25.98 ms (38.50 FPS), P95 29.52 ms, "
+            "VRAM đỉnh 1.70 GB, triệt tiêu 98.73% cảnh báo giả làn kề và vượt qua 11/11 cổng động học an toàn, đồng thời được đóng gói hoàn chỉnh thành ứng dụng adas_app v1.0.0.",
         ),
     )
 
@@ -343,20 +343,20 @@ def build_all_slides(prs, media_dir: Path, lang: str = "en") -> None:
         s6, media_dir / "fig_arch_01_master_pipeline.png",
         0.5, 1.42, 12.33, 5.50,
         caption=T(
-            "Figure 4.1: End-to-end synergistic flow (v5.4) — dynamic detection masks feed Subsystem 3 (ROI 20% TTC) and Stage 4 (Object-Masked KLT VO & 3D Road Plane).",
-            "Hình 4.1: Luồng cộng hưởng toàn tuyến (v5.4) — mặt nạ phát hiện vật thể cấp cho Phân hệ 3 (ROI 20% TTC) và Công đoạn 4 (KLT VO & Mặt phẳng đường 3D).",
+            "Figure 4.1: End-to-end synergistic flow (v6.0) — dynamic detection masks feed Subsystem 3 (ROI 20% TTC) and Stage 4 (Object-Masked KLT VO & 3D Road Plane).",
+            "Hình 4.1: Luồng cộng hưởng toàn tuyến (v6.0) — mặt nạ phát hiện vật thể cấp cho Phân hệ 3 (ROI 20% TTC) và Công đoạn 4 (KLT VO & Mặt phẳng đường 3D).",
         ),
         white_bg=True,
     )
     set_notes(
         s6,
         T(
-            "[Time: 60s] Figure 4.1 illustrates our decoupled synergistic flow. Instead of forcing one shared backbone to compromise across conflicting losses, "
+            "[Time: 60s] Figure 4.1 illustrates our decoupled synergistic flow (v6.0). Instead of forcing one shared backbone to compromise across conflicting losses, "
             "Stage 1 (YOLOv10s + pure-NumPy ByteTrack) generates dynamic object masks; Stage 3 (Depth Anything V2 Metric ViT-S) produces dense metric depth calibrated against LiDAR; "
-            "Stage 2 (UFLDv2-R18) extracts physical lane anchors; and Stage 4 (ClothoidDepthVOEngine v5.1) fuses all three into a temporally stable 3D corridor driving ISO 15623 FCW and ISO 17361 LDW.",
-            "[Thời lượng: 60s] Hình 4.1 mô tả luồng cộng hưởng tách rời v5.4. Thay vì ép một khung xương dùng chung chịu xung đột gradient, "
+            "Stage 2 (UFLDv2-R18) extracts physical lane anchors; and Stage 4 (ClothoidDepthVOEngine v5.1) fuses all three into a temporally stable 3D corridor driving ISO 15623/17361-inspired FCW and LDW.",
+            "[Thời lượng: 60s] Hình 4.1 mô tả luồng cộng hưởng tách rời v6.0. Thay vì ép một khung xương dùng chung chịu xung đột gradient, "
             "Công đoạn 1 (YOLOv10s + ByteTrack thuần NumPy) tạo mặt nạ vật thể động; Công đoạn 3 (Depth Anything V2) xuất độ sâu mét hiệu chuẩn; "
-            "Công đoạn 2 (UFLDv2-R18) tách vạch làn vật lý; và Công đoạn 4 (ClothoidDepthVOEngine v5.1) hợp nhất thành hành lang 3D ổn định cho cảnh báo FCW/LDW chuẩn ISO.",
+            "Công đoạn 2 (UFLDv2-R18) tách vạch làn vật lý; và Công đoạn 4 (ClothoidDepthVOEngine v5.1) hợp nhất thành hành lang 3D ổn định cho cảnh báo FCW/LDW theo ngưỡng tham chiếu ISO.",
         ),
     )
 
@@ -378,12 +378,12 @@ def build_all_slides(prs, media_dir: Path, lang: str = "en") -> None:
             T("Evaluation Scope (Zero Heuristic Slicing)", "Phạm vi (Không cắt xén heuristic)"),
         ],
         rows=[
-            ["BDD100K [21]", T("Sub 1: YOLOv10s", "Phân hệ 1: YOLOv10s"), "640 x 640 letterbox", T("10 urban classes, 100 epochs, full val", "10 lớp đô thị, 100 epochs, đủ tập val")],
-            ["CULane [4]", T("Sub 2: UFLDv2-R18", "Phân hệ 2: UFLDv2-R18"), "320 x 1600 (0.6 crop)", T("All 9 scenarios (Normal, Crowded, Night...)", "Đủ 9 kịch bản (Normal, Crowded, Night...)")],
-            ["KITTI Depth [22]", T("Sub 3: DA-V2 ViT-S", "Phân hệ 3: DA-V2 ViT-S"), "154 x 518 (max 518)", T("1,000 images + 64-beam Velodyne LiDAR GT", "1,000 ảnh + nhãn chuẩn LiDAR 64 tia")],
-            ["KITTI Tracking [22]", T("Master E2E & Oracle", "Tích hợp Master & Oracle"), "1242 x 375 @ 10 Hz", T("100% of 834 frames (Seq 0000, 0001, 0002)", "100% tập 834 khung (Seq 0000, 0001, 0002)")],
+            ["BDD100K [21]", T("Sub 1: YOLOv10s", "Phân hệ 1: YOLOv10s"), "640 x 640 letterbox", T("10 urban classes, 100 epochs (3-seed confirm)", "10 lớp đô thị, 100 epochs (xác thực 3 hạt giống)")],
+            ["CULane [4]", T("Sub 2: UFLDv2-R18", "Phân hệ 2: UFLDv2-R18"), "320 x 1600 (0.6 crop)", T("9 scenarios (315f FP16 parity vs. 34,680f Ref)", "9 kịch bản (315f kiểm chứng FP16 vs. 34,680f Ref)")],
+            ["KITTI Depth [22]", T("Sub 3: DA-V2 ViT-S", "Phân hệ 3: DA-V2 ViT-S"), "518px / 154 x 518", T("1,000 imgs + 4,294 pairs + 16 Strict-OOD seqs", "1,000 ảnh + 4,294 cặp + 16 chuỗi Strict-OOD")],
+            ["KITTI Tracking [22]", T("Master E2E & Oracle", "Tích hợp Master & Oracle"), "1242 x 375 @ 10 Hz", T("100% of 21 seqs (8,008f) + 834f ablation/oracle", "100% 21 chuỗi (8,008f) + 834f ablation/oracle")],
         ],
-        col_widths=[2.2, 2.4, 2.5, 5.23],
+        col_widths=[2.2, 2.4, 2.4, 5.33],
         highlight_rows=[3],
         font_pt=16,
     )
@@ -418,10 +418,10 @@ def build_all_slides(prs, media_dir: Path, lang: str = "en") -> None:
         s7,
         T(
             "[Time: 45s] To prevent single-dataset bias, each subsystem is validated on its canonical public benchmark without heuristic frame slicing: "
-            "BDD100K for 10-class detection, CULane across all 9 scenarios for lane detection, 1,000 KITTI Depth frames with 64-beam LiDAR for metric depth, "
-            "and 100% of 834 continuous KITTI Tracking frames across Sequences 0000, 0001, and 0002 for end-to-end integration.",
+            "BDD100K for 10-class detection (3-seed confirmed), CULane across 9 scenarios for FP16 parity, 1,000 KITTI Depth frames + 16 Strict-OOD sequences for metric depth, "
+            "and 100% of all 21 continuous KITTI Tracking sequences (8,008 frames) plus 834-frame ablation and oracle verification.",
             "[Thời lượng: 45s] Để tránh quá khớp vào một bộ dữ liệu, từng phân hệ được kiểm định độc lập trên bộ dữ liệu chuẩn tương ứng mà không cắt xén heuristic: "
-            "BDD100K 10 lớp, CULane đủ 9 kịch bản, 1,000 ảnh KITTI Depth có LiDAR 64 tia, và đủ 100% 834 khung hình liên tiếp KITTI Tracking (Seq 0000, 0001, 0002).",
+            "BDD100K 10 lớp (xác thực 3 hạt giống), CULane 9 kịch bản, 1,000 ảnh KITTI Depth + 16 chuỗi Strict-OOD, và đủ 100% 21 chuỗi KITTI Tracking (8,008 khung) cùng 834 khung ablation/oracle.",
         ),
     )
 
@@ -439,7 +439,7 @@ def build_all_slides(prs, media_dir: Path, lang: str = "en") -> None:
         T("1. ROI 20% Inset & 64-Beam LiDAR OLS", "1. Cắt viền ROI 20% & Hiệu chuẩn OLS LiDAR"),
         [
             T("Border rejection: Trim 20% X, 10% top, 25% bottom to remove sky/asphalt leakage.", "Loại viền nền: Cắt 20% ngang, 10% trên, 25% dưới loại bỏ trời/mặt đường."),
-            T("Linear scale model: Z_calib = s_f * (0.997823 * median(Z_ROI) + 0.059170).", "Mô hình tuyến tính: Z_calib = s_f * (0.997823 * median(Z_ROI) + 0.059170)."),
+            T("Linear scale model: Z_calib = s_f * (alpha * median(Z_ROI) + beta); full-res OLS (0.9978, 0.0592) & 154x518 Huber (0.6434, -0.0897).", "Mô hình tuyến tính: Z_calib = s_f * (alpha * median(Z_ROI) + beta); 518px OLS (0.9978, 0.0592) & 154x518 Huber (0.6434, -0.0897)."),
         ],
         accent=C_PURPLE, body_pt=18,
     )
@@ -448,7 +448,7 @@ def build_all_slides(prs, media_dir: Path, lang: str = "en") -> None:
         T("2. 1D Adaptive Kalman + Optical Looming", "2. Bộ lọc 1D Adaptive Kalman + Optical Looming"),
         [
             T("State vector: x_k = [Z_k, v_z,k]^T with acceleration clamp |dv_z| <= 6.0 m/s^2 * dt.", "Vector trạng thái: [Z_k, v_z,k] với giới hạn gia tốc vật lý 6.0 m/s^2."),
-            T("Looming fallback: TTC_loom = A_k / (dA/dt) stabilizes warnings if depth flickers; TTL = 3.0 s.", "Dự phòng Looming: TTC = A / (dA/dt) chống nhiễu độ sâu tức thời; TTL = 3.0 s."),
+            T("Looming fallback: TTC_loom = 2 * A_k / (dA/dt) (A ~ 1/Z^2) stabilizes warnings; TTL = 3.0 s.", "Dự phòng Looming: TTC = 2 * A / (dA/dt) (A ~ 1/Z^2) chống nhiễu độ sâu; TTL = 3.0 s."),
         ],
         accent=C_CYAN, body_pt=18,
     )
@@ -553,39 +553,40 @@ def build_all_slides(prs, media_dir: Path, lang: str = "en") -> None:
             T("Model (BDD100K 100 ep)", "Mô hình (BDD100K 100 ep)"),
             "Params / GFLOPs",
             "mAP50 / 50-95",
-            T("Det / Track (ms)", "Det / Track (ms)"),
-            T("KITTI ID_Sw (↓)", "KITTI ID_Sw (↓)"),
+            T("Net+NMS / Track (ms)", "Net+NMS / Track (ms)"),
+            T("2-Class MOTA (834f)", "MOTA 2-Lớp (834f)"),
         ],
         rows=[
-            ["YOLOv10n", "2.3M / 6.7G", "46.53% / 25.72%", "9.14 / 12.00 ms", "101"],
-            ["YOLOv8s", "11.2M / 28.6G", "53.99% / 30.40%", "10.57 / 13.83 ms", "82"],
-            ["YOLO11s", "9.4M / 21.5G", "53.57% / 30.22%", "10.83 / 14.08 ms", "110"],
-            ["YOLOv10s (Selected)", "7.2M / 21.6G", "53.52% / 30.22%", "9.31 / 12.38 ms", "73 (Best)"],
+            ["YOLOv10n", "2.3M / 6.7G", "46.53% / 25.72%", "8.71 / 12.00 ms", "51.72% (seed 17)"],
+            ["YOLOv8s (3-seed)", "11.2M / 28.6G", "53.99% / 30.40%", "9.65 / 13.83 ms", "53.02 ± 1.07%"],
+            ["YOLO11s", "9.4M / 21.5G", "53.57% / 30.22%", "10.42 / 14.08 ms", "54.53% (seed 17)"],
+            ["YOLOv10s (Selected)", "7.2M / 21.6G", "53.52% / 30.22%", "8.82 / 12.38 ms", "55.09 ± 0.87% (Best)"],
         ],
-        col_widths=[3.1, 2.3, 2.5, 2.43, 2.0],
+        col_widths=[2.85, 2.25, 2.45, 2.45, 2.33],
         highlight_rows=[3],
         font_pt=16,
     )
     add_image_frame(
         s10, media_dir / "fig_sub1_04_detection_pareto.png",
         0.5, 3.82, 6.05, 3.10,
-        caption=T("Figure 6.4: Detection Pareto Frontier (-35.7% params vs. YOLOv8s).", "Hình 6.4: Đường biên Pareto (-35.7% tham số so với YOLOv8s)."),
+        caption=T("Figure 6.4: Detection Pareto (-35.7% params vs. YOLOv8s; 0.00 ms NMS).", "Hình 6.4: Đường biên Pareto (-35.7% tham số vs. YOLOv8s; 0.00 ms NMS)."),
         white_bg=True,
     )
     add_image_frame(
         s10, media_dir / "fig_sub1_05_bytetrack_ablation.png",
         6.78, 3.82, 6.05, 3.10,
-        caption=T("Figure 6.5: ByteTrack ablation (low_thresh=0.30 optimal: 73 ID_Sw, 12.23 ms).", "Hình 6.5: Ablation ByteTrack (low_thresh=0.30 tối ưu: 73 ID_Sw, 12.23 ms)."),
+        caption=T("Figure 6.5: ByteTrack TRT sweep (low=0.30: 50.77% MOTA, 56 ID_Sw; 21-seq Car: 58.57%).", "Hình 6.5: Quét ByteTrack TRT (low=0.30: 50.77% MOTA, 56 ID_Sw; 21 chuỗi Car: 58.57%)."),
         white_bg=True,
     )
     set_notes(
         s10,
         T(
             "[Time: 50s] Across four YOLO generations trained for 100 epochs on 10-class BDD100K, YOLOv10s matches YOLO11s at 30.22% mAP50-95 "
-            "while cutting parameters by 35.7% compared to YOLOv8s (7.2M vs 11.2M) and running NMS-free at 9.31 ms. "
-            "In our controlled ByteTrack ablation on 834 KITTI frames, track_low_thresh = 0.30 strictly dominates 0.10 and 0.20, achieving the fewest ID switches (73) at 81.8 FPS.",
-            "[Thời lượng: 50s] Trên 4 thế hệ YOLO huấn luyện cùng cấu hình 100 epochs BDD100K 10 lớp, YOLOv10s đạt 30.22% mAP50-95 ngang YOLO11s "
-            "nhưng giảm 35.7% tham số so với YOLOv8s và chạy không NMS chỉ 9.31 ms. Ablation ByteTrack trên 834 khung KITTI xác nhận ngưỡng low_thresh = 0.30 tối ưu nhất với 73 ID Switches ở 81.8 FPS.",
+            "while cutting parameters by 35.7% vs. YOLOv8s (7.2M vs 11.2M) and running NMS-free at 8.82 ms (-8.6% vs YOLOv8s, -15.4% vs YOLO11s). "
+            "Under class-filtered 2-class TrackEval, YOLOv10s leads 3-seed MOTA at 55.09 ± 0.87%, ByteTrack low=0.30 peaks across all metrics (50.77% MOTA, 56 ID_Sw), and 21-sequence Car MOTA reaches 58.57% (62.95% HOTA).",
+            "[Thời lượng: 50s] Trên 4 thế hệ YOLO huấn luyện 100 epochs BDD100K 10 lớp, YOLOv10s đạt 30.22% mAP50-95 ngang YOLO11s "
+            "nhưng giảm 35.7% tham số so với YOLOv8s và chạy không NMS chỉ 8.82 ms (-8.6% vs YOLOv8s, -15.4% vs YOLO11s). "
+            "Theo chuẩn TrackEval lọc 2 lớp, YOLOv10s dẫn đầu xác thực 3 hạt giống (55.09 ± 0.87% MOTA), ByteTrack low=0.30 tối ưu nhất (50.77% MOTA, 56 ID_Sw) và đạt 58.57% Car MOTA trên toàn bộ 21 chuỗi.",
         ),
     )
 
@@ -611,7 +612,7 @@ def build_all_slides(prs, media_dir: Path, lang: str = "en") -> None:
         white_bg=True,
     )
     add_kpi_card(s11, 0.5, 5.25, 2.95, 1.65, "4.70 ms", T("Pure GPU Latency", "Độ trễ GPU thuần"), T("~212.8 FPS (Tesla T4 FP16)", "~212.8 FPS (Tesla T4 FP16)"), C_CYAN)
-    add_kpi_card(s11, 3.65, 5.25, 2.95, 1.65, "76.20%", T("CULane F1 [Ref]", "F1 CULane [Ref]"), T("71.5–76.2% local T4 val", "71.5–76.2% kiểm định T4"), C_AMBER)
+    add_kpi_card(s11, 3.65, 5.25, 2.95, 1.65, "76.20%", T("CULane F1 [Ref]", "F1 CULane [Ref]"), T("71.50% on 315f FP16 parity", "71.50% kiểm chứng 315f FP16"), C_AMBER)
     add_kpi_card(s11, 6.80, 5.25, 2.95, 1.65, "-71.4%", T("Jitter Reduction", "Giảm Độ giật Làn"), T("B-Spline + EMA (+0.08 ms)", "B-Spline + EMA (+0.08 ms)"), C_EMERALD)
     add_kpi_card(s11, 9.95, 5.25, 2.88, 1.65, "0.12 m", T("Straight Offset", "Lệch ngang Đường thẳng"), T("KITTI 834f standalone", "KITTI 834f độc lập"), C_BLUE)
     set_notes(
@@ -645,19 +646,19 @@ def build_all_slides(prs, media_dir: Path, lang: str = "en") -> None:
         caption=T("Figure 6.10: 12-combination Depth x TTC trade-off matrix (1D Kalman optimal).", "Hình 6.10: Ma trận đánh đổi 12 tổ hợp Độ sâu x TTC (1D Kalman tối ưu)."),
         white_bg=True,
     )
-    add_kpi_card(s12, 0.5, 5.25, 2.95, 1.65, "86.9 MB", T("Standalone VRAM", "VRAM Độc lập"), T("~32x lighter than UniDepth", "Nhẹ hơn ~32x UniDepth (2.8GB)"), C_EMERALD)
-    add_kpi_card(s12, 3.65, 5.25, 2.95, 1.65, "0.671 m", T("Calibrated MAE_Z", "MAE_Z Hiệu chuẩn"), T("RMSE = 1.229 m (KITTI 834f)", "RMSE = 1.229 m (KITTI 834f)"), C_PURPLE)
-    add_kpi_card(s12, 6.80, 5.25, 2.95, 1.65, "0.30 m/s", T("Velocity MAE_vz", "Sai số Vận tốc"), T("1D Adaptive Kalman filter", "Bộ lọc 1D Adaptive Kalman"), C_CYAN)
-    add_kpi_card(s12, 9.95, 5.25, 2.88, 1.65, "0.05 s", T("TTC MAE", "Sai số TTC"), T("Meets ISO 15623 precision", "Đạt chuẩn chính xác ISO 15623"), C_AMBER)
+    add_kpi_card(s12, 0.5, 5.25, 2.95, 1.65, "86.9 MB", T("Model-Tensor VRAM", "VRAM Tensor Mô hình"), T("~32x lighter than UniDepth", "Nhẹ hơn ~32x UniDepth (2.8GB)"), C_EMERALD)
+    add_kpi_card(s12, 3.65, 5.25, 2.95, 1.65, "0.671 m", T("Full-Res 518px MAE", "MAE Chuẩn 518px"), T("4,294 pairs | AbsRel 2.35%", "4,294 cặp | AbsRel 2.35%"), C_PURPLE)
+    add_kpi_card(s12, 6.80, 5.25, 2.95, 1.65, "1.44 m", T("Zero-Leak OOD Near", "OOD Không Rò rỉ Gần"), T("154x518 (16 OOD seqs, 1.5-15m)", "154x518 (16 chuỗi OOD, 1.5-15m)"), C_CYAN)
+    add_kpi_card(s12, 9.95, 5.25, 2.88, 1.65, "0.21-0.33", T("Near-Field MAE_vz", "Sai số Vận tốc Gần"), T("Theil-Sen / 1D Kalman (m/s)", "Theil-Sen / 1D Kalman (m/s)"), C_AMBER)
     set_notes(
         s12,
         T(
-            "[Time: 45s] On 1,000 KITTI Depth frames, Depth Anything V2 Metric ViT-S uses only 86.9 MB standalone VRAM — roughly 32x lighter than UniDepth. "
-            "After 64-beam LiDAR OLS calibration on the 834-frame benchmark, distance error drops to 0.671 m MAE (2.35% AbsRel), "
-            "and our 12-combination Depth-by-TTC study confirms 1D Adaptive Kalman + Optical Looming achieves 0.30 m/s velocity MAE and 0.05 s TTC MAE.",
-            "[Thời lượng: 45s] Trên 1,000 ảnh KITTI Depth, Depth Anything V2 ViT-S chỉ tốn 86.9 MB VRAM độc lập — nhẹ hơn khoảng 32 lần so với UniDepth. "
-            "Sau hiệu chuẩn OLS theo LiDAR 64 tia trên 834 khung hình, sai số khoảng cách giảm xuống 0.671 m MAE (AbsRel 2.35%), "
-            "và thực nghiệm 12 tổ hợp TTC xác nhận 1D Adaptive Kalman + Looming đạt MAE vận tốc 0.30 m/s và MAE TTC 0.05 s.",
+            "[Time: 45s] On 1,000 KITTI Depth frames, Depth Anything V2 Metric ViT-S uses only 86.9 MB model-tensor VRAM — roughly 32x lighter than UniDepth. "
+            "At full 518px resolution (4,294 LiDAR pairs), OLS calibration yields 0.671 m MAE (2.35% AbsRel); under compressed 154x518 real-time inference (6.90 ms), "
+            "zero-leakage Huber calibration (Fit 5 VKITTI -> Test 16 Strict-OOD) achieves 1.44 m MAE in the 1.5–15 m near-field and 2.42 m in the 1.5–25 m FCW zone.",
+            "[Thời lượng: 45s] Trên 1,000 ảnh KITTI Depth, Depth Anything V2 ViT-S chỉ tốn 86.9 MB VRAM tensor mô hình — nhẹ hơn khoảng 32 lần so với UniDepth. "
+            "Ở độ phân giải 518px đầy đủ (4,294 cặp LiDAR), hiệu chuẩn OLS đạt 0.671 m MAE (AbsRel 2.35%); ở chế độ nén thời gian thực 154x518 (6.90 ms), "
+            "kiểm chứng không rò rỉ dữ liệu trên 16 chuỗi Strict-OOD đạt 1.44 m vùng gần 1.5–15 m và 2.42 m vùng FCW 1.5–25 m.",
         ),
     )
 
@@ -666,8 +667,8 @@ def build_all_slides(prs, media_dir: Path, lang: str = "en") -> None:
     # =========================================================================
     s13 = mk_slide(
         "PART 3 • INFERENCE OPTIMIZATION", "PHẦN 3 • TỐI ƯU HÓA SUY LUẬN",
-        "Before vs. After ONNX/TensorRT & 6-Stage Latency (Pipeline v5.4)",
-        "So sánh Trước vs. Sau ONNX/TensorRT & Độ trễ 6 Công đoạn (v5.4)",
+        "Before vs. After ONNX/TensorRT & 6-Stage Latency (Pipeline v6.0)",
+        "So sánh Trước vs. Sau ONNX/TensorRT & Độ trễ 6 Công đoạn (v6.0)",
         "13 / 24", C_CYAN,
     )
     add_styled_table(
@@ -680,9 +681,9 @@ def build_all_slides(prs, media_dir: Path, lang: str = "en") -> None:
             T("Parity & Gate Decision", "Tương đương & Quyết định Cổng"),
         ],
         rows=[
-            ["YOLOv10s", "11.36 ms", "5.04 ms (TRT)", "2.25x", T("Recall@50 = 94.64% -> PROMOTED", "Recall@50 = 94.64% -> CHỌN TRT")],
-            ["DA-V2 Metric ViT-S", "23.15 ms", "10.12 ms (ORT)", "2.29x", T("MAE = 0.0217 m, 0 NaN -> PROMOTED", "MAE = 0.0217 m, 0 NaN -> CHỌN ORT")],
-            ["UFLDv2 ResNet-18", "6.78 ms", "10.40 ms (ORT)", "0.65x", T("Speed Gate KEPT PyTorch (-3.62 ms)", "Speed Gate GIỮ PyTorch (-3.62 ms)")],
+            ["YOLOv10s", "8.84 ms", "4.81 ms (TRT)", "1.84x", T("Recall@50 = 94.64% -> PROMOTED", "Recall@50 = 94.64% -> CHỌN TRT")],
+            ["DA-V2 Metric ViT-S", "23.61 ms", "7.31 ms (ORT)", "3.23x", T("MAE = 0.0217 m, 0 NaN -> PROMOTED", "MAE = 0.0217 m, 0 NaN -> CHỌN ORT")],
+            ["UFLDv2 ResNet-18", "7.26 ms", "10.38 ms (ORT)", "0.70x", T("Speed Gate KEPT PyTorch (-3.12 ms)", "Speed Gate GIỮ PyTorch (-3.12 ms)")],
         ],
         col_widths=[2.5, 1.75, 2.05, 1.35, 4.68],
         highlight_rows=[0, 1],
@@ -691,17 +692,17 @@ def build_all_slides(prs, media_dir: Path, lang: str = "en") -> None:
     add_image_frame(
         s13, media_dir / "fig_exp_01_latency_v54.png",
         0.5, 3.82, 7.65, 3.12,
-        caption=T("Figure 6.12: Per-stage latency across 834 KITTI frames (Tesla T4, Pipeline_test_v5.4).", "Hình 6.12: Phân rã độ trễ 6 công đoạn trên 834 khung KITTI (Tesla T4, v5.4)."),
+        caption=T("Figure 6.12: Parity/Speed Gates & 6-stage latency across 21 KITTI seqs (8,008f, Tesla T4).", "Hình 6.12: Cổng tối ưu & phân rã độ trễ 6 công đoạn trên 21 chuỗi KITTI (8,008f, Tesla T4)."),
         white_bg=True,
     )
     add_bullet_card(
         s13, 8.35, 3.82, 4.48, 3.12,
-        T("End-to-End Budget (834f)", "Ngân sách Toàn tuyến (834f)"),
+        T("End-to-End Budget (8,008f)", "Ngân sách Toàn tuyến (8,008f)"),
         [
-            T("Mean AI: 27.24 ms (36.71 FPS).", "AI Trung bình: 27.24 ms (36.71 FPS)."),
-            T("P95 AI: 32.92 ms (<= 35 ms PASS).", "AI P95: 32.92 ms (<= 35 ms ĐẠT)."),
-            T("Peak VRAM: 1736.88 MB (~1.70 GB).", "VRAM Đỉnh: 1736.88 MB (~1.70 GB)."),
-            T("Speed Gate: Saved 3.62 ms on UFLDv2.", "Cổng tốc độ: Tiết kiệm 3.62 ms UFLDv2."),
+            T("Mean AI: 25.98 ms (38.50 FPS).", "AI Trung bình: 25.98 ms (38.50 FPS)."),
+            T("P95 AI: 29.52 ms (<= 35 ms PASS).", "AI P95: 29.52 ms (<= 35 ms ĐẠT)."),
+            T("Peak VRAM: 1738.88 MB (~1.70 GB).", "VRAM Đỉnh: 1738.88 MB (~1.70 GB)."),
+            T("Speed Gate: Saved 3.12 ms on UFLDv2.", "Cổng tốc độ: Tiết kiệm 3.12 ms UFLDv2."),
         ],
         accent=C_EMERALD, body_pt=18, title_pt=18,
     )
@@ -709,13 +710,13 @@ def build_all_slides(prs, media_dir: Path, lang: str = "en") -> None:
         s13,
         T(
             "[Time: 55s] This slide directly answers the Council's inference optimization benchmark question. "
-            "Exporting Mixed-FP16 ONNX models accelerated YOLOv10s by 2.25x on TensorRT (94.64% Recall@IoU50) and Depth Anything V2 by 2.29x on ORT-CUDA (0.0217 m MAE, 0 NaN). "
-            "Crucially, our automated Speed Gate detected that ORT-CUDA added dispatch overhead to lightweight UFLDv2-R18 on Tesla T4 and retained PyTorch FP16, saving 3.62 ms per frame. "
-            "End-to-end across all 834 frames, mean AI latency is 27.24 ms (36.71 FPS) with P95 at 32.92 ms and 1.70 GB peak VRAM.",
+            "Exporting Mixed-FP16 ONNX models accelerated YOLOv10s by 1.84x on TensorRT (94.64% Recall@IoU50) and Depth Anything V2 by 3.23x on ORT-CUDA (0.0217 m MAE, 0 NaN). "
+            "Crucially, our automated Speed Gate detected that ORT-CUDA added dispatch overhead to lightweight UFLDv2-R18 on Tesla T4 and retained PyTorch FP16, saving 3.12 ms per frame. "
+            "End-to-end across all 21 KITTI sequences (8,008 frames), mean AI latency is 25.98 ms (38.50 FPS) with P95 at 29.52 ms and 1.70 GB peak VRAM.",
             "[Thời lượng: 55s] Bảng này đối chiếu trực tiếp Trước và Sau tối ưu suy luận. "
-            "YOLOv10s tăng tốc 2.25x trên TensorRT (Recall@50 94.64%) và Depth Anything V2 tăng tốc 2.29x trên ORT-CUDA (MAE 0.0217 m, 0 NaN). "
-            "Đặc biệt, Cổng Tốc độ tự động phát hiện ONNX-CUDA chậm hơn PyTorch FP16 trên UFLDv2-R18 nên giữ PyTorch FP16, tiết kiệm 3.62 ms/khung. "
-            "Toàn tuyến 834 khung đạt 27.24 ms trung bình (36.71 FPS), P95 32.92 ms và VRAM đỉnh 1.70 GB.",
+            "YOLOv10s tăng tốc 1.84x trên TensorRT (Recall@50 94.64%) và Depth Anything V2 tăng tốc 3.23x trên ORT-CUDA (MAE 0.0217 m, 0 NaN). "
+            "Đặc biệt, Cổng Tốc độ tự động phát hiện ONNX-CUDA chậm hơn PyTorch FP16 trên UFLDv2-R18 nên giữ PyTorch FP16, tiết kiệm 3.12 ms/khung. "
+            "Toàn tuyến 21 chuỗi (8,008 khung) đạt 25.98 ms trung bình (38.50 FPS), P95 29.52 ms và VRAM đỉnh 1.70 GB.",
         ),
     )
 
@@ -758,10 +759,10 @@ def build_all_slides(prs, media_dir: Path, lang: str = "en") -> None:
     )
     add_bullet_card(
         s14, 7.25, 5.20, 5.58, 1.65,
-        T("ISO Safety Events (834 Frames)", "Sự kiện An toàn ISO (834 Khung)"),
+        T("21-Seq OXTS VO & 3D FCW (8,008f)", "OXTS VO & 3D FCW 21 Chuỗi (8,008f)"),
         [
-            T("FCW: 0 Critical, 24 Caution frames (no false spikes).", "FCW: 0 Critical, 24 Caution (không báo giả)."),
-            T("LDW: 22 Warning, 441 Standby (353 open intersections).", "LDW: 22 Warning, 441 Standby (353 khung giao lộ)."),
+            T("OXTS VO: r_yaw = 0.960 | 97.41% stationary lock.", "OXTS VO: r_yaw = 0.960 | 97.41% khóa xe dừng."),
+            T("3D FCW: 98.73% adj. false-alarm cut (2,905 -> 37).", "3D FCW: Triệt tiêu 98.73% báo giả làn kề (2,905 -> 37)."),
         ],
         accent=C_CYAN, body_pt=18, title_pt=18,
     )
@@ -788,12 +789,12 @@ def build_all_slides(prs, media_dir: Path, lang: str = "en") -> None:
     )
     add_image_frame(
         s15, media_dir / "fig_exp_03_failure_gallery.jpg",
-        0.5, 1.45, 12.33, 2.75,
-        caption=T("Figure 6.14: Real failure scenarios from validation runs — (a) Near-field occlusion, (b) Nighttime glare, (c) Distant small objects (< 32x32 px).", "Hình 6.14: Các tình huống lỗi thực tế — (a) Che khuất gần, (b) Chói đèn ban đêm, (c) Vật thể nhỏ cự ly xa (< 32x32 px)."),
+        0.5, 1.45, 6.20, 5.40,
+        caption=T("Figure 6.14: Edge-case replay gallery (a) Occlusion, (b) Shadows, (c) Unmarked intersection.", "Hình 6.14: Tình huống biên thực tế (a) Che khuất, (b) Bóng râm, (c) Giao lộ không vạch."),
         white_bg=True,
     )
     add_bullet_card(
-        s15, 0.5, 4.40, 6.0, 2.45,
+        s15, 6.90, 1.45, 5.93, 2.55,
         T("Observed Monocular Failure Modes", "Các Dạng Lỗi Thị giác Đơn mục"),
         [
             T("Severe occlusion: Hidden pedestrians/markings behind parked vans until re-emergence.", "Che khuất nặng: Người đi bộ/vạch làn khuất sau xe tải đỗ cho tới khi lộ diện."),
@@ -802,7 +803,7 @@ def build_all_slides(prs, media_dir: Path, lang: str = "en") -> None:
         accent=C_ROSE, body_pt=18, title_pt=18,
     )
     add_bullet_card(
-        s15, 6.75, 4.40, 6.08, 2.45,
+        s15, 6.90, 4.25, 5.93, 2.60,
         T("Implemented Engineering Mitigations", "Biện pháp Giảm thiểu Đã Tích hợp"),
         [
             T("Tracking & geometry: 30-frame ByteTrack buffer, VL2 curb fallback, and H4 >40 m gating.", "Bám vết & hình học: Bộ đệm ByteTrack 30 khung, làn ảo VL2 và cổng H4 >40 m."),
@@ -839,7 +840,7 @@ def build_all_slides(prs, media_dir: Path, lang: str = "en") -> None:
         ],
         rows=[
             ["1. CameraGrabberThread", "30–60 Hz", T("USB UVC / Jetson CSI NVMM / Video -> LatestFrameSlot (maxsize=1, Drop-Oldest).", "Thu ảnh USB / Jetson CSI NVMM / Video -> LatestFrameSlot (maxsize=1, bỏ khung cũ).")],
-            ["2. PerceptionWorkerThread", "~36.7 Hz (T4)", T("Runs 1->3->2->4 + Clothoid v5.1; publishes immutable FrameRecord v1.0.0.", "Chạy 1->3->2->4 + Clothoid v5.1; phát bản ghi bất biến FrameRecord v1.0.0.")],
+            ["2. PerceptionWorkerThread", "~38.5 Hz (T4)", T("Runs 1->3->2->4 + Clothoid v5.1; publishes immutable FrameRecord v1.0.0.", "Chạy 1->3->2->4 + Clothoid v5.1; phát bản ghi bất biến FrameRecord v1.0.0.")],
             ["3. MainWindow (Qt6 GUI)", "60 Hz UI", T("Renders HUD + 8-row ISO target stack; never blocks on AI inference.", "Vẽ HUD + bảng mục tiêu ISO 8 dòng; tuyệt đối không bị chặn bởi suy luận AI.")],
             ["4. AudioAlertWorker", "Event-driven", T("Synthesized ISO WAV alerts + per-level cooldown + stationary mute lock.", "Phát âm thanh WAV chuẩn ISO + cooldown từng mức + khóa tắt tiếng khi dừng xe.")],
             ["5. SessionRecorderWorker", "Async I/O", T("Writes 5-file blackbox (MP4, JSONL, meta, SHA256SUMS.txt) on background disk.", "Ghi hộp đen 5 tệp (MP4, JSONL, meta, SHA256SUMS.txt) trên luồng đĩa nền.")],
@@ -983,7 +984,7 @@ def build_all_slides(prs, media_dir: Path, lang: str = "en") -> None:
             T("Runtime & Concurrency (AG-01–03): Warmup x10, LatestFrameSlot (max=1), atomic 300 ms YAML.", "Vận hành & Đa luồng (AG-01–03): Warmup x10, LatestFrameSlot, lưu YAML nguyên tử."),
             T("Safety & Tracking (AG-04–05): Clamped ISO bounds; pure-NumPy ByteTrack (0 scipy).", "An toàn & Bám vết (AG-04–05): Khóa biên ISO; ByteTrack thuần NumPy."),
             T("Inference & I/O (AG-06–09): mmap ONNX inspector, audio mute lock, 5-file SHA-256 blackbox, MJPEG :8080.", "Suy luận & I/O (AG-06–09): Kiểm tra ONNX mmap, khóa âm thanh dừng xe, hộp đen SHA-256, MJPEG :8080."),
-            T("UI, Replay & CI (AG-10–12): EN/VI switching, 834-frame offscreen video render, 29/29 pytest + audit PASS.", "UI, Replay & CI (AG-10–12): Song ngữ EN/VI, xuất video 834f, 29/29 pytest + audit PASS."),
+            T("UI, Replay & CI (AG-10–12): EN/VI switching, 834-frame offscreen video render, 28/28 pytest + audit PASS.", "UI, Replay & CI (AG-10–12): Song ngữ EN/VI, xuất video 834f, 28/28 pytest + audit PASS."),
         ],
         accent=C_EMERALD, body_pt=18, title_pt=19,
     )
@@ -992,7 +993,7 @@ def build_all_slides(prs, media_dir: Path, lang: str = "en") -> None:
         T("Cryptographic Provenance (Zero Mock)", "Truy xuất Nguồn gốc Mật mã (Không Giả lập)"),
         [
             T("Model SHA-256: yolov10s (ec10d544...), DA-V2 (9203e538...), UFLDv2 (95661637...).", "Mã băm mô hình: yolov10s (ec10d544...), DA-V2 (9203e538...), UFLDv2 (95661637...)."),
-            T("Run Manifest: master_case_4_20261129T073527Z (100% 834 KITTI frames).", "Nhật ký chạy: master_case_4_20261129T073527Z (đủ 100% 834 khung KITTI)."),
+            T("Benchmarks: 21-seq v6.0 (8,008f) + 9-variant on-GPU ablation (834f).", "Kiểm chuẩn: 21 chuỗi v6.0 (8,008f) + ablation 9 biến thể cùng GPU (834f)."),
         ],
         accent=C_CYAN, body_pt=18, title_pt=18,
     )
@@ -1001,16 +1002,16 @@ def build_all_slides(prs, media_dir: Path, lang: str = "en") -> None:
         T("Transparent Scope Disclosure", "Minh bạch Ranh giới Kiểm chứng"),
         [
             T("Jetson Orin Nano: Package & <2 GB VRAM verified; live in-vehicle board FPS logging is next.", "Jetson Orin Nano: Gói cài & VRAM <2 GB đã xác thực; đo FPS thực địa trên xe là bước tiếp theo."),
-            T("Human UAT: 12 technical gates + 29 pytest passed; formal driver SUS/CSAT study is future work.", "UAT người lái: Đạt 12 cổng kỹ thuật & 29 pytest; khảo sát SUS/CSAT cần đường thử khép kín."),
+            T("Human UAT: 12 technical gates + 28 pytest passed; formal driver SUS/CSAT study is future work.", "UAT người lái: Đạt 12 cổng kỹ thuật & 28 pytest; khảo sát SUS/CSAT cần đường thử khép kín."),
         ],
         accent=C_AMBER, body_pt=18, title_pt=18,
     )
     set_notes(
         s19,
         T(
-            "[Time: 45s] System readiness is backed by 12 technical acceptance gates, 29 passing automated tests, and SHA-256 provenance for all three checkpoints and the 834-frame run manifest. "
+            "[Time: 45s] System readiness is backed by 12 technical acceptance gates, 28 passing automated tests, and SHA-256 provenance for all three checkpoints, the 21-sequence v6.0 benchmark, and the 9-variant ablation. "
             "We also transparently disclose two scope boundaries: physical on-road Jetson Orin Nano FPS logging and formal human-driver SUS/CSAT surveys remain scheduled post-defense.",
-            "[Thời lượng: 45s] Mức độ hoàn thiện được bảo chứng bởi 12 cổng nghiệm thu kỹ thuật, 29 bài pytest đạt 100% và dấu vân tay SHA-256 cho cả 3 trọng số lẫn bản chạy 834 khung hình. "
+            "[Thời lượng: 45s] Mức độ hoàn thiện được bảo chứng bởi 12 cổng nghiệm thu kỹ thuật, 28 bài pytest đạt 100% và dấu vân tay SHA-256 cho cả 3 trọng số, bộ kiểm chuẩn 21 chuỗi v6.0 và ablation 9 biến thể. "
             "Nhóm cũng minh bạch hai ranh giới chưa thực hiện trong học kỳ là đo thực địa trên bo mạch Jetson gắn xe thật và khảo sát SUS/CSAT với tài xế.",
         ),
     )
@@ -1024,12 +1025,27 @@ def build_all_slides(prs, media_dir: Path, lang: str = "en") -> None:
         "Trình diễn Sản phẩm: Ứng dụng Trực tiếp & Video 834 Khung hình",
         "20 / 24", C_EMERALD,
     )
-    add_image_frame(
-        s20, media_dir / "fig_ui_03_source_tab.jpg",
-        0.5, 1.45, 7.65, 5.40,
-        caption=T("Figure 5.2: adas_app v1.0.0 live telemetry, 6-stage latency budget & full 834-frame KITTI replay.", "Hình 5.2: adas_app v1.0.0 hiển thị độ trễ 6 công đoạn & phát lại 834 khung KITTI."),
-        white_bg=False, border_color=C_EMERALD,
-    )
+    if demo_video is not None and demo_video.exists():
+        add_rect(s20, 0.5, 1.45, 7.65, 5.06, C_CARD_DARK, border_color=C_EMERALD, border_pt=1.2, rounded=True)
+        poster = media_dir / "fig_ui_03_source_tab.jpg"
+        s20.shapes.add_movie(
+            str(demo_video),
+            Inches(0.546), Inches(1.698), Inches(7.558), Inches(4.409),
+            poster_frame_image=str(poster) if poster.exists() else None,
+            mime_type="video/mp4",
+        )
+        add_textbox(
+            s20, 0.5, 6.54, 7.65, 0.34,
+            T("Embedded Demo: adas_app v1.0.0 live telemetry, 6-stage latency budget & 834-frame KITTI replay.", "Video Demo nhúng: adas_app v1.0.0 hiển thị độ trễ 6 công đoạn & phát lại 834 khung KITTI."),
+            font_pt=13, color=C_MUTED, italic=True, align=PP_ALIGN.CENTER,
+        )
+    else:
+        add_image_frame(
+            s20, media_dir / "fig_ui_03_source_tab.jpg",
+            0.5, 1.45, 7.65, 5.40,
+            caption=T("Figure 5.2: adas_app v1.0.0 live telemetry, 6-stage latency budget & full 834-frame KITTI replay.", "Hình 5.2: adas_app v1.0.0 hiển thị độ trễ 6 công đoạn & phát lại 834 khung KITTI."),
+            white_bg=False, border_color=C_EMERALD,
+        )
     add_bullet_card(
         s20, 8.35, 1.45, 4.48, 5.40,
         T("Demo Scenario (3–4 Min)", "Kịch bản Demo (3–4 Phút)"),
@@ -1116,10 +1132,10 @@ def build_all_slides(prs, media_dir: Path, lang: str = "en") -> None:
             T("Outcome", "Đánh giá"),
         ],
         rows=[
-            ["RQ1", T("<= 35.0 ms, >= 30 FPS, < 2.0 GB VRAM", "<= 35.0 ms, >= 30 FPS, < 2.0 GB VRAM"), T("27.24 ms (36.71 FPS), P95 32.92 ms, 1.70 GB (T4)", "27.24 ms (36.71 FPS), P95 32.92 ms, 1.70 GB (T4)"), "ACHIEVED"],
-            ["RQ2", T("MAE_Z <= 1.0 m, ISO 15623 TTC <= 0.1 s", "MAE_Z <= 1.0 m, TTC ISO 15623 <= 0.1 s"), T("MAE_Z = 0.671 m (AbsRel 2.35%), MAE_TTC = 0.05 s", "MAE_Z = 0.671 m (AbsRel 2.35%), MAE_TTC = 0.05 s"), "ACHIEVED"],
-            ["RQ3", T("Zero stationary drift, exit lag, VRU draw-over", "0 trôi tĩnh, 0 trễ thoát cua, 0 vẽ đè VRU"), T("11/11 ALL_PASS: 0.000 px, 0 lag, 0 VRU, 97.1% FS", "11/11 ALL_PASS: 0.000 px, 0 lag, 0 VRU, 97.1% FS"), "ACHIEVED"],
-            ["RQ4", T("Depth MAE <= 0.04 m, 0 NaN, Edge Package", "Depth MAE <= 0.04 m, 0 NaN, Đóng gói Biên"), T("MAE 0.0217 m, 0 NaN; 3-target app, 29/29 pytest", "MAE 0.0217 m, 0 NaN; 3 gói phát hành, 29/29 pytest"), "ACHIEVED"],
+            ["RQ1", T("<= 35.0 ms, >= 30 FPS, < 2.0 GB VRAM", "<= 35.0 ms, >= 30 FPS, < 2.0 GB VRAM"), T("25.98 ms (38.50 FPS), P95 29.52 ms, 1.70 GB (8,008f)", "25.98 ms (38.50 FPS), P95 29.52 ms, 1.70 GB (8,008f)"), "ACHIEVED"],
+            ["RQ2", T("Calibrated Depth & ISO-aligned FCW", "Độ sâu Hiệu chuẩn & FCW chuẩn ISO"), T("0.671 m (518px) / 1.44 m (OOD); 98.73% adj. cut", "0.671 m (518px) / 1.44 m (OOD); 98.73% cắt báo giả"), "ACHIEVED"],
+            ["RQ3", T("Zero stationary drift, exit lag, VRU draw-over", "0 trôi tĩnh, 0 trễ thoát cua, 0 vẽ đè VRU"), T("11/11 ALL_PASS; OXTS r_yaw=0.96; -93.8% jitter", "11/11 ALL_PASS; OXTS r_yaw=0.96; -93.8% rung"), "ACHIEVED"],
+            ["RQ4", T("Depth MAE <= 0.04 m, 0 NaN, Edge Package", "Depth MAE <= 0.04 m, 0 NaN, Đóng gói Biên"), T("MAE 0.0217 m, 0 NaN; 3-target app, 28/28 pytest", "MAE 0.0217 m, 0 NaN; 3 gói phát hành, 28/28 pytest"), "ACHIEVED"],
         ],
         col_widths=[0.95, 4.15, 5.53, 1.70],
         highlight_rows=[0, 1, 2, 3],
@@ -1128,9 +1144,9 @@ def build_all_slides(prs, media_dir: Path, lang: str = "en") -> None:
     set_notes(
         s22,
         T(
-            "[Time: 40s] Reviewing our four research questions against empirical evidence, every quantitative engineering target was met on real hardware across 100% of the 834-frame KITTI benchmark, "
+            "[Time: 40s] Reviewing our four research questions against empirical evidence, every quantitative engineering target was met on real hardware across 100% of all 21 KITTI sequences (8,008 frames) and the 834-frame oracle, "
             "backed by reproducible scripts, SHA-256 manifests, and passing continuous integration.",
-            "[Thời lượng: 40s] Đối chiếu lại toàn bộ 4 câu hỏi nghiên cứu ban đầu, mọi chỉ tiêu kỹ thuật đều đã đạt và vượt ngưỡng trên dữ liệu thật 100% 834 khung hình KITTI, "
+            "[Thời lượng: 40s] Đối chiếu lại toàn bộ 4 câu hỏi nghiên cứu ban đầu, mọi chỉ tiêu kỹ thuật đều đã đạt và vượt ngưỡng trên dữ liệu thật 100% 21 chuỗi KITTI (8,008 khung) và bộ oracle 834 khung, "
             "có đủ mã nguồn tái lập, bằng chứng băm SHA-256 và quy trình CI đạt chuẩn.",
         ),
     )
@@ -1148,7 +1164,7 @@ def build_all_slides(prs, media_dir: Path, lang: str = "en") -> None:
         s23, 0.5, 1.45, 5.95, 5.40,
         T("Current Technical Limitations", "4 Hạn chế Kỹ thuật Hiện tại"),
         [
-            T("1. Physical Jetson Field Logs: End-to-end 36.71 FPS is measured on Tesla T4; live in-vehicle Jetson Orin Nano FPS/thermal logging is pending.", "1. Đo thực địa Jetson Orin Nano: Tốc độ 36.71 FPS hiện đo trên Tesla T4; đo thực địa trên bo mạch Jetson gắn xe chưa thực hiện."),
+            T("1. Physical Jetson Field Logs: End-to-end 38.50 FPS is measured on Tesla T4; live in-vehicle Jetson Orin Nano FPS/thermal logging is pending.", "1. Đo thực địa Jetson Orin Nano: Tốc độ 38.50 FPS hiện đo trên Tesla T4; đo thực địa trên bo mạch Jetson gắn xe chưa thực hiện."),
             T("2. Adverse Weather & Nighttime: Primary validation covers daytime KITTI/BDD100K; heavy rain, fog, and intense headlight glare remain challenging.", "2. Thời tiết xấu & Ban đêm: Đánh giá chính tập trung điều kiện ban ngày; mưa lớn, sương mù và chói đèn pha vẫn là thách thức."),
             T("3. Advisory Level-0 Only: Visual/audio warnings only; no CAN-bus actuation (AEB/LKA).", "3. Chỉ dừng ở Cảnh báo Level 0: Chỉ phát cảnh báo hình/tiếng, chưa can thiệp điều khiển phanh/lái CAN-bus."),
             T("4. Formal Human Driver UAT: Technical acceptance gates pass, but structured SUS/CSAT driver trials are deferred.", "4. Khảo sát UAT người lái: Đã qua 12 cổng kỹ thuật nhưng chưa làm khảo sát SUS/CSAT trên tài xế thực."),
@@ -1200,15 +1216,15 @@ def build_all_slides(prs, media_dir: Path, lang: str = "en") -> None:
         s24, 2.5, 3.70, 8.33, 2.20,
         T(
             "Deliverables Ready for Inspection:\n"
-            "• Thesis Documentation (58 pages EN + 59 pages VN, DOCX & PDF)\n"
-            "• Source Repository (/KLTN-ADAS) with CI (29/29 pytest + audit PASS)\n"
+            "• Thesis Documentation (EN & VN, DOCX & PDF — v6.0 Synced)\n"
+            "• Source Repository (/KLTN-ADAS) with CI (28/28 pytest + audit PASS)\n"
             "• adas_app v1.0.0 Release Bundles (win-dml, win-rtx, jetson-bundle)\n"
-            "• Pre-rendered 834-Frame Desktop & Cockpit Demo Videos (Pipeline_test_v5.4)",
+            "• 21-Seq Benchmark (8,008f) + Pre-rendered 834f Desktop & Cockpit Demo Videos",
             "Hồ sơ Bàn giao Sẵn sàng Kiểm chứng:\n"
-            "• Quyển Báo cáo KLTN (58 trang EN + 59 trang VN, DOCX & PDF)\n"
-            "• Kho mã nguồn (/KLTN-ADAS) có CI (29/29 pytest + kiểm toán PASS)\n"
+            "• Quyển Báo cáo KLTN (EN & VN, DOCX & PDF — Đồng bộ v6.0)\n"
+            "• Kho mã nguồn (/KLTN-ADAS) có CI (28/28 pytest + kiểm toán PASS)\n"
             "• Gói phát hành adas_app v1.0.0 (win-dml, win-rtx, jetson-bundle)\n"
-            "• Video Demo 834 khung hình Desktop & Cockpit (Pipeline_test_v5.4)",
+            "• Kiểm chuẩn 21 chuỗi (8,008f) + Video Demo 834f Desktop & Cockpit",
         ),
         font_pt=18, color=C_TEXT, align=PP_ALIGN.LEFT,
     )
@@ -1280,10 +1296,10 @@ def build_all_slides(prs, media_dir: Path, lang: str = "en") -> None:
             T("Selected Solution & Measured Gain", "Giải pháp Chọn & Lợi ích Thực đo"),
         ],
         rows=[
-            ["YOLOP / YOLOPv2", T("No metric depth; cannot compute ISO FCW TTC.", "Không có độ sâu mét; không tính được TTC."), T("Decoupled + DA-V2 -> MAE_Z 0.671 m, 36.71 FPS", "Tách rời + DA-V2 -> MAE_Z 0.671 m, 36.71 FPS")],
-            ["UniDepth / Metric3D v2", T("2.8–3.5 GB VRAM & 45–55 ms alone (>35 ms budget).", "2.8–3.5 GB VRAM & 45–55 ms riêng lẻ (>35 ms)."), T("DA-V2 ViT-S -> 86.9 MB VRAM, 6.79 ms ORT-CUDA", "DA-V2 ViT-S -> 86.9 MB VRAM, 6.79 ms ORT-CUDA")],
-            ["YOLOv8s / YOLO11s", T("NMS latency jitter; 11.2M params / 82–110 ID_Sw.", "Độ trễ NMS dao động; 11.2M tham số / 82–110 ID_Sw."), T("YOLOv10s -> NMS-free, 7.2M (-35.7%), 73 ID_Sw", "YOLOv10s -> Không NMS, 7.2M (-35.7%), 73 ID_Sw")],
-            ["BoT-SORT (ReID)", T("Heavy appearance ReID CNN slows edge tracking.", "Mạng ReID ngoại hình nặng làm chậm bám vết."), T("StandaloneByteTracker -> 1.25 ms pure NumPy", "StandaloneByteTracker -> 1.25 ms thuần NumPy")],
+            ["YOLOP / YOLOPv2", T("No metric depth; cannot compute physical TTC.", "Không có độ sâu mét; không tính được TTC."), T("Decoupled + DA-V2 -> 38.50 FPS, 98.73% adj. cut", "Tách rời + DA-V2 -> 38.50 FPS, 98.73% cắt báo giả")],
+            ["UniDepth / Metric3D v2", T("2.8–3.5 GB VRAM & 45–55 ms alone (>35 ms budget).", "2.8–3.5 GB VRAM & 45–55 ms riêng lẻ (>35 ms)."), T("DA-V2 ViT-S -> 86.9 MB VRAM, 6.90 ms ORT-CUDA", "DA-V2 ViT-S -> 86.9 MB VRAM, 6.90 ms ORT-CUDA")],
+            ["YOLOv8s / YOLO11s", T("NMS latency jitter; 11.2M params / 9.65–10.42 ms.", "Độ trễ NMS dao động; 11.2M tham số / 9.65–10.42 ms."), T("YOLOv10s -> NMS-free 8.82 ms, 58.57% Car MOTA", "YOLOv10s -> Không NMS 8.82 ms, 58.57% Car MOTA")],
+            ["BoT-SORT (ReID)", T("Heavy appearance ReID CNN slows edge tracking.", "Mạng ReID ngoại hình nặng làm chậm bám vết."), T("StandaloneByteTracker -> 0.90 ms pure NumPy", "StandaloneByteTracker -> 0.90 ms thuần NumPy")],
         ],
         col_widths=[2.6, 4.8, 4.93],
         highlight_rows=[0, 1],

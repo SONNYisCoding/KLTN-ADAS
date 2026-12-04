@@ -3,7 +3,7 @@
 > **Tài liệu Phương pháp luận Chuyên sâu & Bằng chứng Thực nghiệm**: Phân hệ Phát hiện & Bám vết Vật thể Thời gian thực thuộc Đề tài Khóa luận Tốt nghiệp *Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance*.  
 > **Phân hệ**: Phát hiện & Bám vết Vật thể Thời gian thực (Object Detection & Tracking)  
 > **Mô hình cốt lõi**: **YOLOv10s (NMS-free Dual Head)** kết hợp **ByteTrack**  
-> **Tập dữ liệu huấn luyện & đánh giá**: **BDD100K (10 classes)** & **KITTI Tracking Benchmark (834 frames)**  
+> **Tập dữ liệu huấn luyện & đánh giá**: **BDD100K (10 classes)** & **KITTI Tracking Benchmark (Toàn bộ 21/21 chuỗi / 8,008 frames & 3 chuỗi kinh điển 834 frames)**  
 > **Căn cứ phương pháp luận**: Tuân thủ hướng dẫn tại Đề cương [FA26AI50](/KLTN-ADAS/FA26AI50_Real-time%20Vision-Based%20Lane%20Detection,%20Object%20Detection,%20and%20Collision%20Warning%20System%20for%20Driver%20Assistance_Huynx23_trungnq46.md) và bản slide chuẩn [adas_review_1_presentation_en.html](/KLTN-ADAS/reference/adas_review_1_presentation_en.html).
 
 ---
@@ -41,10 +41,12 @@ Trong kiến trúc Master Pipeline của nhóm, tổng ngân sách thời gian x
 
 **Ngân sách & Đo đạc Thực tế Phân hệ 1 (YOLOv10s + ByteTrack trên GPU Tesla T4)**:
 
-$$T_{\text{subsystem}} = T_{\text{YOLOv10s}} + T_{\text{ByteTrack}} = 9.31\text{ ms} + 3.07\text{ ms} = \mathbf{12.38\text{ ms}} \implies \mathbf{80.8\text{ FPS}}$$
+$$T_{\text{subsystem (PyTorch FP16)}} = T_{\text{YOLOv10s}} + T_{\text{ByteTrack}} = 8.82\text{ ms} + 3.56\text{ ms} = \mathbf{12.38\text{ ms}} \implies \mathbf{80.8\text{ FPS}}$$
+
+*(Trong Master Pipeline `v6.0` tích hợp TensorRT FP16-Mixed và `StandaloneByteTracker` Pure-NumPy CPU chồng lấp trên toàn bộ 21 chuỗi KITTI: $T_{\text{Det}} = \mathbf{3.459\text{ ms}}$, $P_{95} = 3.748\text{ ms}$; $T_{\text{ByT}} = \mathbf{0.903\text{ ms}}$.)*
 
 - **Thách thức lớn nhất**: Thuật toán loại bỏ hộp dư Non-Maximum Suppression (NMS) truyền thống trên các dòng YOLOv5/v7/v8 có độ trễ **không xác định (Non-deterministic)**. Khi xe đi vào giao lộ đông đúc có hàng chục phương tiện, NMS có thể kéo dài từ 3 ms lên tới 18 – 25 ms, gây giật lag khung hình và phá vỡ chuẩn an toàn thời gian thực.
-- **Giải pháp cốt lõi đề xuất**: Lựa chọn **YOLOv10s với cơ chế NMS-free Dual Label Assignment** để triệt tiêu hoàn toàn chi phí NMS trong giai đoạn suy luận, bảo đảm độ trễ ổn định phẳng ở mức $\sim 9.31\text{ ms}$.
+- **Giải pháp cốt lõi đề xuất**: Lựa chọn **YOLOv10s với cơ chế NMS-free Dual Label Assignment** để triệt tiêu hoàn toàn chi phí NMS trong giai đoạn suy luận, bảo đảm độ trễ ổn định phẳng ở mức $\mathbf{8.82\text{ ms}}$ (PyTorch FP16) và $\mathbf{3.46\text{ ms}}$ (TensorRT FP16-Mixed).
 
 ---
 
@@ -134,11 +136,11 @@ Toàn bộ các mô hình đối chứng được thẩm định trên cùng t�
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │ • YOLOV10 (NMS-FREE):                                                                  │
 │   Ảnh Input ➔ Backbone/Head ➔ One-to-One Match ➔ Hộp đầu ra duy nhất                  │
-│   ✓ Ưu điểm: Độ trễ bất biến định kỳ (Deterministic = 9.98 ms), FPS phẳng lì 74+ FPS!  │
+│   ✓ Ưu điểm: Độ trễ tất định (8.82 ms PyTorch / 3.46 ms TRT), FPS phẳng 80.8+ FPS!    │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-Trong hệ thống cảnh báo va chạm giao thông khẩn cấp (FCW), một đợt giật lag (frame drop) kéo dài 50 ms ở vận tốc 80 km/h tương đương với việc xe di chuyển "mù" một quãng đường hơn **1.1 mét**. Cơ chế NMS-free của YOLOv10s loại bỏ hoàn toàn rủi ro này, đảm bảo tính tất định (determinism) cần thiết cho các hệ thống an toàn đạt chuẩn **ISO 15623**.
+Trong hệ thống cảnh báo va chạm giao thông khẩn cấp (FCW), một đợt giật lag (frame drop) kéo dài 50 ms ở vận tốc 80 km/h tương đương với việc xe di chuyển "mù" một quãng đường hơn **1.1 mét**. Cơ chế NMS-free của YOLOv10s loại bỏ hoàn toàn rủi ro này, đảm bảo tính tất định (determinism) phù hợp với các yêu cầu ngưỡng thời gian thực lấy cảm hứng từ **ISO 15623**.
 
 ---
 
@@ -152,14 +154,16 @@ Nghiên cứu triển khai kế hoạch thực nghiệm đối chứng đa thế
   4. **YOLOv10s**: Mô hình đề xuất cốt lõi (7.2M tham số) — Kiểm chứng ưu thế của Consistent Dual Assignments (NMS-free).
 - **Giao thức huấn luyện thống nhất (Fairness Protocol)**: Kích thước ảnh $640 \times 640$, huấn luyện trọn vẹn **100 epochs**, sử dụng cùng cấu hình siêu tham số và cùng bộ chia train/val chính thức của BDD100K.
 
-### 5.1. Bảng Kết Quả Thực Nghiệm Đối Chứng Đa Thế Hệ (100 Epochs trên Kaggle)
+### 5.1. Bảng Kết Quả Thực Nghiệm Đối Chứng Đa Thế Hệ (100 Epochs trên Kaggle — Tesla T4)
 
-| Mô hình thử nghiệm | Kiến trúc & Cơ chế gán nhãn | Số tham số (Params) | FLOPs (G) | Dung lượng (MB) | $mAP_{50}$ (%) | $mAP_{50-95}$ (%) | Precision (%) | Recall (%) | Best Epoch | Val Box Loss | Det Latency (ms) | NMS Overhead (ms) | Track Latency (ms) | FPS thực tế | Vai trò chiến lược |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **YOLOv10n** | Dual Assignments (NMS-Free) | 2.3 M | 6.7 G | 5.48 MB | 46.53% | 25.72% | 68.07% | 42.81% | 99 | 1.8328 | 9.14 ms | **1.16 ms** | 12.00 ms | **83.3 FPS** | Edge Nano Baseline (NMS-free, High-speed) |
-| **YOLOv8s** *(Baseline)* | One-to-Many (C2f Backbone) | 11.2 M | 28.6 G | 21.47 MB | **53.99%** | **30.40%** | 74.15% | 48.67% | 94 | 1.2935 | 10.57 ms | 1.16 ms | 13.83 ms | **72.3 FPS** | Industrial Predecessor (C2f, NMS) |
-| **YOLO11s** *(SOTA 2024)* | One-to-Many cải tiến (C3k2) | 9.4 M | 21.5 G | 18.28 MB | 53.57% | 30.22% | 74.02% | 48.36% | 91 | 1.2984 | 10.83 ms | 1.18 ms | 14.08 ms | **71.0 FPS** | Contemporary SOTA (C3k2, NMS) |
-| **YOLOv10s** *(Đề xuất)* | Dual Assignments (NMS-Free) | **7.2 M** | **21.6 G** | **15.76 MB** | 53.52% | **30.22%** | **74.02%** | **48.38%** | 90 | 1.7497 | **9.31 ms** | **1.17 ms** | **12.38 ms** | **80.8 FPS** | **Core Proposed Baseline (Balanced, NMS-free)** |
+| Mô hình thử nghiệm | Kiến trúc & Cơ chế gán nhãn | Số tham số (Params) | FLOPs (G) | Dung lượng (MB) | $mAP_{50}$ (%) | $mAP_{50-95}$ (%) | Precision (%) | Recall (%) | Best Epoch | Val Box Loss | Net Forward (ms) | NMS Overhead (ms) | Total Det (ms) | Track Latency (ms) | FPS thực tế | Vai trò chiến lược |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **YOLOv10n** | Dual Assignments (NMS-Free) | 2.3 M | 6.7 G | 5.48 MB | 46.53% | 25.72% | 68.07% | 42.81% | 99 | 1.8328 | 8.71 ms | **0.00 ms** | 8.71 ms | 12.00 ms | **83.3 FPS** | Edge Nano Baseline (NMS-free, High-speed) |
+| **YOLOv8s** *(Baseline)* | One-to-Many (C2f Backbone) | 11.2 M | 28.6 G | 21.47 MB | **53.99%** | **30.40%** | 74.15% | 48.67% | 94 | 1.2935 | 8.74 ms | 0.91 ms | 9.65 ms | 13.83 ms | **72.3 FPS** | Industrial Predecessor (C2f, NMS) |
+| **YOLO11s** *(SOTA 2024)* | One-to-Many cải tiến (C3k2) | 9.4 M | 21.5 G | 18.28 MB | 53.57% | 30.22% | 74.02% | 48.36% | 91 | 1.2984 | 9.49 ms | 0.93 ms | 10.42 ms | 14.08 ms | **71.0 FPS** | Contemporary SOTA (C3k2, NMS) |
+| **YOLOv10s** *(Đề xuất)* | Dual Assignments (NMS-Free) | **7.2 M** | **21.6 G** | **15.76 MB** | 53.52% | **30.22%** | **74.02%** | **48.38%** | 90 | 1.7497 | **8.82 ms** | **0.00 ms** | **8.82 ms** | **12.38 ms** | **80.8 FPS** | **Core Proposed Baseline (Balanced, NMS-free)** |
+
+*(Tổng độ trễ Detector `Total Det = Net Forward + NMS Overhead`: `YOLOv10s` đạt **$8.82\text{ ms}$**, nhanh hơn **$8.6\%$** so với `YOLOv8s` $9.65\text{ ms}$ và **$15.4\%$** so với `YOLO11s` $10.42\text{ ms}$ trên cùng GPU Tesla T4.)*
 
 ### 5.2. Xác Thực Đa Thế Hệ (confirmation_multi_generation)
 Biên bản đối soát kỹ thuật từ tệp nhật ký huấn luyện 100 epochs (`confirmation_multi_generation_report.csv` và `confirmation_multi_generation_report.md`):
@@ -198,26 +202,40 @@ Khi bóc tách chi tiết hiệu năng trên từng lớp đối tượng từ t
 | **BoT-SORT** | Kalman + ReID + Bù chuyển động camera | ~18 - 22 | ~50.0 ms | **65.0%** | **79.5%** | **Thấp** | **Loại**: Tốt nhất về độ chính xác nhưng độ trễ ~50 ms là không thể chấp nhận. |
 | **ByteTrack** | **Two-stage IoU Association + Kalman** | **> 60 FPS** | **~13.85 ms** | **61.2%** | **75.1%** | Vừa phải | **✓ SELECTED**: Đạt điểm cân bằng Pareto giữa độ trễ xử lý và độ chính xác bám vết. |
 
-### 7.2. Kết Quả Đo Đạc Thực Nghiệm Tự Thân trên KITTI Tracking (834 Frames)
-Đánh giá bám vết thực tế đối chiếu Ground Truth `label_02` (khớp IoU $\ge 0.5$) qua toàn bộ 3 chuỗi video (`0000`: 154f, `0001`: 447f, `0002`: 233f) trên GPU Tesla T4:
+### 7.2. Kết Quả Đo Đạc Thực Nghiệm Tự Thân trên KITTI Tracking (Chuẩn TrackEval Lọc 2 Lớp — `v6.0`)
+Đánh giá bám vết theo giao thức chuẩn KITTI TrackEval có lọc lớp (`Car + Van -> Car`, `Pedestrian`, loại trừ vùng `DontCare`, ngưỡng khớp `IoU >= 0.50`) trên GPU NVIDIA Tesla T4 (khắc phục sai lệch do đối chiếu không lọc lớp 10-class BDD100K với nhãn 2-class KITTI ở bản nháp sơ bộ):
 
-| Mô hình Detector | Thuật toán Tracker | Dữ liệu Đánh giá | MOTA (%) | IDF1 (%) | HOTA (%) | ID Switches | Detector Latency | Tracking Latency | Track FPS | Peak VRAM |
-| :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **YOLOv10n** | ByteTrack | KITTI (834 frames) | 19.80% | 64.71% | 3.47% | 101 lần | 9.14 ms | 12.00 ms | **83.3 FPS** | 65.05 MB |
-| **YOLOv8s** | ByteTrack | KITTI (834 frames) | 3.70% | 60.11% | 0.90% | 82 lần | 10.57 ms | 13.83 ms | **72.3 FPS** | 188.70 MB |
-| **YOLO11s** | ByteTrack | KITTI (834 frames) | 3.19% | 60.02% | 0.83% | 110 lần | 10.83 ms | 14.08 ms | **71.0 FPS** | 188.70 MB |
-| **YOLOv10s** *(Core)* | **ByteTrack** | **KITTI (834 frames)** | **3.41%** | **61.22%** | **1.02%** | **73 lần** | **9.31 ms** | **12.38 ms** | **80.8 FPS** | **207.50 MB** |
+#### (a) Đối chứng Đa Kiến Trúc & Xác Thực Đa Hạt Giống (`834` Khung — Sequences `0000`, `0001`, `0002`, PyTorch FP16)
 
-> **Nhận xét then chốt**: Mô hình hạt nhân **YOLOv10s kết hợp ByteTrack** đạt số lần nhảy nhầm ID thấp nhất (**73 lần**, thấp hơn đáng kể so với 110 lần của YOLO11s và 82 lần của YOLOv8s), chỉ số duy trì định danh IDF1 cao nhất trong nhóm Small (**$61.22\%$**), đồng thời duy trì tốc độ bám vết vượt trội **$80.8\text{ FPS}$**.
+| Mô hình Detector | Cấu hình Huấn luyện | Dữ liệu Đánh giá | MOTA (%) | IDF1 (%) | HOTA (%) | ID Switches | Det Latency (ms) |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **YOLOv10s** *(Zero-shot)* | Pre-trained COCO | KITTI (834f) | $43.97\%$ | $62.42\%$ | $47.67\%$ | $31$ | $8.82\text{ ms}$ |
+| **YOLOv10n** | BDD100K (`seed 17`) | KITTI (834f) | $51.72\%$ | $67.03\%$ | $54.52\%$ | $42$ | $8.71\text{ ms}$ |
+| **YOLO11s** | BDD100K (`seed 17`) | KITTI (834f) | $54.53\%$ | $71.82\%$ | $59.77\%$ | $41$ | $10.42\text{ ms}$ |
+| **YOLOv8s** *(3-Seed)* | BDD100K (`seeds 17, 29, 43`) | KITTI (834f) | $53.02 \pm 1.07\%$ | $71.46 \pm 0.81\%$ | $59.43 \pm 0.77\%$ | $53.7 \pm 2.5$ | $8.76 \pm 0.05\text{ ms}^*$ |
+| **YOLOv10s** *(Core, 3-Seed)* | **BDD100K (`seeds 17, 29, 43`)** | **KITTI (834f)** | **$55.09 \pm 0.87\%$** | **$71.63 \pm 0.75\%$** | **$59.55 \pm 0.82\%$** | **$46.0 \pm 9.9$** | **$8.86 \pm 0.03\text{ ms}$** |
 
-### 7.3. Thí nghiệm Bóc tách Thành phần (Ablation Study - TR-10)
-Khảo sát tác động của ngưỡng ghép nối cấp hai `track_low_thresh` trong ByteTrack trên mô hình YOLOv10s:
+*\*Ghi chú: Giá trị $8.76 \pm 0.05\text{ ms}$ của YOLOv8s là forward mạng thuần chưa cộng chi phí NMS $+0.91\text{ ms}$ ($9.65\text{ ms}$ tổng).*
 
-| Ngưỡng `track_low_thresh` | Tổng Vết bám (Tracks) | Tổng Detections | ID Switches | MOTA (%) | IDF1 (%) | HOTA (%) | Tracking Latency | Tracking FPS | Đánh giá Đánh đổi |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **0.10** | 352 | 8.162 | 74 lần | 1.41% | 59.62% | 0.54% | 12.28 ms | 81.4 FPS | Nhạy cảm cao, nhiều vết bám giả (False Positive Tracks). |
-| **0.20** | 358 | 7.856 | 75 lần | 2.86% | 60.92% | 0.78% | 12.33 ms | 81.1 FPS | Cân bằng trung gian. |
-| **0.30** *(Tối ưu)* | **348** | **7.745** | **73 lần** | **3.41%** | **61.22%** | **1.02%** | **12.23 ms** | **81.8 FPS** | **Điểm ngọt Pareto**: ID Switches thấp nhất, IDF1 cao nhất, triệt tiêu vết bám nhiễu. |
+#### (b) Kiểm Định Toàn Tập 21/21 Chuỗi KITTI Tracking (`8,008` Khung, TensorRT FP16-Mixed `3.46 ms` + ByteTrack `low=0.30`)
+
+| Phạm vi Đánh giá (`21/21` Chuỗi KITTI, `8,008` Khung) | Số lượng GT | MOTA (%) | IDF1 (%) | HOTA (%) | ID Switches | Det Latency (TRT) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`Car Only`** (Chuẩn đối chiếu phương tiện chính) | `30,601` | **$58.57\%$** | **$74.41\%$** | **$62.95\%$** | $285$ | **$3.46\text{ ms}$** |
+| **`Official 2-Class (Car + Pedestrian)`** | `42,071` | **$53.75\%$** | **$70.10\%$** | **$58.32\%$** | $493$ | **$3.46\text{ ms}$** |
+
+*(Phân tách dịch miền trên 2-Class: 5 chuỗi VKITTI-Overlap đạt $58.64\%$ MOTA so với 16 chuỗi hoàn toàn ngoại lai Strict-OOD đạt $51.66\%$ MOTA.)*
+
+> **Nhận xét then chốt**: Khi đánh giá đúng giao thức lọc 2 lớp KITTI TrackEval, **YOLOv10s kết hợp ByteTrack** dẫn đầu MOTA trong xác thực 3 hạt giống (**$55.09 \pm 0.87\%$**, vượt YOLOv8s $+2.07$ điểm phần trăm), đạt **$58.57\%$ Car MOTA / $62.95\%$ HOTA** trên toàn bộ 21 chuỗi KITTI ở tốc độ suy luận TensorRT **$3.46\text{ ms}$**.
+
+### 7.3. Thí nghiệm Bóc tách Thành phần (Ablation Study `track_low_thresh` — 834 Khung, TensorRT `3.46 ms`)
+Khảo sát tác động của ngưỡng ghép nối cấp hai `track_low_thresh` trong `StandaloneByteTracker` trên mô hình `YOLOv10s` (TensorRT FP16-Mixed, đánh giá chuẩn TrackEval 2 lớp):
+
+| Ngưỡng `track_low_thresh` | MOTA (%) | IDF1 (%) | HOTA (%) | ID Switches | Đánh giá Đánh đổi |
+| :---: | :---: | :---: | :---: | :---: | :--- |
+| **0.10** | $49.63\%$ | $70.29\%$ | $57.83\%$ | $58$ | Nhạy cảm cao, dễ sinh vết bám giả (False Positive Tracks) từ hộp độ tin cậy thấp. |
+| **0.20** | $49.73\%$ | $70.22\%$ | $57.77\%$ | $59$ | Cân bằng trung gian. |
+| **0.30** *(Tối ưu)* | **$50.77\%$** | **$71.23\%$** | **$58.47\%$** | **$56$** | **Điểm ngọt Pareto**: Đạt đỉnh đồng thời cả MOTA ($+1.14\%$), IDF1, HOTA và ID Switches thấp nhất. |
 
 ### 7.4. Phân loại Ca Lỗi Thực tế (Failure Gallery)
 Dựa trên tệp báo cáo `failure_analysis_report.md` và các ảnh thực nghiệm trong `failure_gallery/`:
@@ -232,7 +250,7 @@ Dựa trên tệp báo cáo `failure_analysis_report.md` và các ảnh thực n
 Toàn bộ các kết quả thực nghiệm của Phân hệ 1 (TR-07 đến TR-12) đã được đóng gói độc lập, tự túc (self-contained) và niêm phong tính toàn vẹn bằng mã băm SHA-256.
 
 ### 8.1. Danh mục Deliverables & Mã Băm Niêm Phong SHA-256
-Gói nén chính thức: **`artifacts_triet_independent_pipeline.zip`** (Dung lượng: **~73.0 MB**)  
+Gói nén nghiệm thu độc lập Phân hệ 1 (`subsystem1_independent_pipeline_artifacts.zip`, Dung lượng: **~73.0 MB**)  
 Mã băm SHA-256 tệp nén: `d6ac320068149fe51214fe8c3bd9438faa60f28b788289d7d7632c2f58258c3b`
 
 | Tên Deliverable | Định dạng / Dung lượng | Vai trò Nghiệm thu | Mã băm SHA-256 Trích xuất |
@@ -310,6 +328,6 @@ $$\text{ADAS PIPELINE} \mid \text{Seq: 0000} \mid \text{F:001/154} \mid \text{La
 
 ### 🔍 Báo cáo tính xác thực (Accuracy & Verification Report)
 Toàn bộ số liệu và bằng chứng thực nghiệm trong tài liệu này được xác thực 100% từ các nguồn nhật ký nguyên bản:
-1. Thư mục Checkpoints và Logs huấn luyện 100 epochs chính thức: `kltn-adas-trained-artifacts/`
-2. Gói nén deliverables bàn giao nghiệm thu: `artifacts_triet_independent_pipeline.zip` (SHA-256: `d6ac320068149fe51214fe8c3bd9438faa60f28b788289d7d7632c2f58258c3b`).
+1. Thư mục Checkpoints và Logs huấn luyện 100 epochs chính thức: `kltn-adas-trained-artifacts/` và báo cáo kiểm chuẩn 21 chuỗi `/KLTN-ADAS/Research_paper/data/q2_scientific_benchmark_report.json`.
+2. Gói nén deliverables bàn giao nghiệm thu độc lập Phân hệ 1 (SHA-256: `d6ac320068149fe51214fe8c3bd9438faa60f28b788289d7d7632c2f58258c3b`).
 3. Các công bố khoa học chính thống: YOLOv10 (arXiv:2405.14458), YOLO11 (Ultralytics 2024), ByteTrack (ECCV 2022), BDD100K Benchmark (CVPR 2020), KITTI Vision Benchmark (IJRR 2013).

@@ -20,6 +20,9 @@
 		},
 		{
 			"path": "H:/My Drive/KLTN-ADAS/Data"
+		},
+		{
+			"path": "../KLTN_ADAS_TRACKING_KITTI"
 		}
 	],
 	"settings": {}

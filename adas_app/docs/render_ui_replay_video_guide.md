@@ -8,9 +8,10 @@
 
 ## 1. Mục Đích & Cơ Chế Hoạt Động
 
-Kịch bản `scripts/render_ui_replay_video.py` đọc trực tiếp nhật ký kết quả suy luận `pipeline_replay_frames.jsonl` (ví dụ bộ 834 khung hình KITTI từ `Pipeline_test_v5.4`) cùng thư mục ảnh gốc, sau đó dựng video `.mp4` theo 3 chế độ:
+Kịch bản `scripts/render_ui_replay_video.py` đọc trực tiếp nhật ký kết quả suy luận `pipeline_replay_frames.jsonl` (ví dụ bộ 8.008 khung hình đủ 21 chuỗi KITTI từ `Pipeline_test_v6.0_` hoặc tập con chỉ định qua `--sequences`) cùng thư mục ảnh gốc, sau đó dựng video `.mp4` theo **4 chế độ**:
 - **`desktop`**: Toàn bộ cửa sổ ứng dụng `adas_app` (`1440 x 840`) gồm Top Bar, huy hiệu độ trễ đổi màu real-time, thanh trạng thái đáy và cột phải 4 Tab (mặc định mở Tab `Source` để thấy biểu đồ thanh ngang 6 phân hệ độ trễ nhảy liên tục theo từng khung hình).
 - **`cockpit`**: Chế độ buồng lái toàn màn hình (`1440 x 840`) với thanh nút cảm ứng đáy cỡ lớn dành cho trình diễn trên xe.
+- **`showcase`**: Chế độ trình chiếu tổng hợp (`1440 x 840`) **tự động luân phiên trực tiếp giữa giao diện `Desktop Split-View` và `In-Vehicle Fullscreen Cockpit`**: các chuỗi chẵn bắt đầu ở chế độ `Desktop`, chuỗi lẻ bắt đầu ở `Cockpit`, đồng thời với các chuỗi dài (`>= 400` khung hình như `0001, 0007, 0009, 0019, 0020`) hệ thống tự động chuyển đổi trực tiếp ngay tại điểm giữa chuỗi để người xem quan sát rõ cơ chế chuyển trạng thái mượt mà ngay khi xe đang chạy.
 - **`hud`**: Chỉ xuất phần khung hình đường phố kèm lớp HUD mới nhất của `adas_app` bằng OpenCV thuần (cực nhanh, không cần khởi tạo cửa sổ Qt).
 
 ---
@@ -35,7 +36,8 @@ Bạn chỉ cần truyền **nhóm cờ thư mục chung** (`--artifact-root` + 
 
 | Cờ (`Flag`) | Giá Trị Hợp Lệ | Mặc Định | Mô Tả |
 | :--- | :--- | :---: | :--- |
-| `--mode` | `desktop`, `cockpit`, `hud` | `desktop` | Chế độ xuất video: toàn cửa sổ Desktop, chế độ Cockpit toàn màn hình, hoặc chỉ khung hình HUD OpenCV. |
+| `--mode` | `desktop`, `cockpit`, `showcase`, `hud` | `desktop` | Chế độ xuất video: cửa sổ Desktop, buồng lái Cockpit, trình chiếu luân phiên `Desktop <-> Cockpit` (`showcase`), hoặc khung hình HUD OpenCV. |
+| `--sequences` | Danh sách mã chuỗi (phân tách dấu phẩy) | `""` (tất cả) | Lọc đúng 100% khung hình thuộc các chuỗi KITTI chỉ định (ví dụ `0000,0001,0002,0018,0020`) mà không cần sửa tệp JSONL gốc; để trống sẽ xuất toàn bộ các chuỗi có trong JSONL. |
 | `--lang` | `en`, `vi`, ... | `en` | Ngôn ngữ giao diện (tương thích mọi tệp ngôn ngữ trong `adas_app/ui/locales/`). |
 | `--preset` | `DRIVER_MINIMAL`, `ADAS_STANDARD`, `ENGINEERING_FULL` | `ENGINEERING_FULL` | Bộ lớp hiển thị nền trước khi áp dụng các cờ tắt chi tiết `--no-*`. |
 | `--fps` | Số thực (`> 0`) | `10.0` | Tốc độ khung hình đầu ra (KITTI nguyên bản là `10.0 FPS` tương đương tốc độ chạy thật 1:1). |
@@ -112,6 +114,33 @@ python /kaggle/working/KLTN-ADAS/scripts/render_ui_replay_video.py \
   --no-vl2
 ```
 *(Nếu trên Kaggle chỉ muốn xuất nhanh phần video HUD mà không cần cài `PySide6`, đổi `--mode cockpit` thành `--mode hud`.)*
+
+### 3.5. Lọc Tập Chuỗi Con Cụ Thể Bằng `--sequences` Để Đối Chiếu Trực Quan 1-1
+Trích xuất đúng 100% khung hình của 5 chuỗi (`0000, 0001, 0002, 0018, 0020` — `2.010` khung hình) từ tệp JSONL 21 chuỗi mà không chỉnh sửa dữ liệu gốc:
+```bash
+python scripts/render_ui_replay_video.py \
+  --jsonl ../KLTN_ADAS_ARTIFACT/Pipeline_test_v6.0_/artifacts_master_case_4_ui/pipeline_replay_frames.jsonl \
+  --kitti-dir ../KLTN_ADAS_TRACKING_KITTI/kltn-adas-integration-data/canonical/KITTI/Tracking/training \
+  --out-mp4 ../KLTN_ADAS_ARTIFACT/Pipeline_test_v6.0_/artifacts_master_case_4_ui/visualizations/adas_app_desktop_5seq_case_4_en.mp4 \
+  --mode desktop \
+  --sequences "0000,0001,0002,0018,0020" \
+  --lang en \
+  --fps 10.0 \
+  --backend-label "trt_ort_t4"
+```
+
+### 3.6. Xuất Video Trình Chiếu Toàn Bộ 21 Chuỗi Luân Phiên `Desktop <-> Cockpit` (`--mode showcase`)
+Dựng video trình chiếu toàn tập (`0000` đến `0020`, `8.008` khung hình @ `10.0 FPS` tốc độ thực 1:1) tự động chuyển đổi mượt giữa chế độ cửa sổ kỹ thuật `Desktop Split-View` và chế độ buồng lái `In-Vehicle Fullscreen Cockpit`:
+```bash
+python scripts/render_ui_replay_video.py \
+  --jsonl ../KLTN_ADAS_ARTIFACT/Pipeline_test_v6.0_/artifacts_master_case_4_ui/pipeline_replay_frames.jsonl \
+  --kitti-dir ../KLTN_ADAS_TRACKING_KITTI/kltn-adas-integration-data/canonical/KITTI/Tracking/training \
+  --out-mp4 ../KLTN_ADAS_ARTIFACT/Pipeline_test_v6.0_/artifacts_master_case_4_ui/visualizations/adas_app_showcase_21seq_case_4_en.mp4 \
+  --mode showcase \
+  --lang en \
+  --fps 10.0 \
+  --backend-label "trt_ort_t4"
+```
 
 ---
 

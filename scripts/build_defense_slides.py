@@ -372,12 +372,14 @@ def main() -> None:
     parser.add_argument("--out-pptx", required=True)
     parser.add_argument("--out-pdf", required=True)
     parser.add_argument("--preview-dir", default="")
+    parser.add_argument("--demo-video", default="", help="Optional MP4 video to embed on Slide 20")
     args = parser.parse_args()
 
     from defense_slides_content import build_all_slides
 
     prs = new_presentation()
-    build_all_slides(prs, media_dir=Path(args.media_dir), lang=args.lang)
+    demo_video = Path(args.demo_video) if args.demo_video else None
+    build_all_slides(prs, media_dir=Path(args.media_dir), lang=args.lang, demo_video=demo_video)
 
     out_pptx = Path(args.out_pptx)
     out_pdf = Path(args.out_pdf)

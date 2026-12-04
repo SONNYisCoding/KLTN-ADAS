@@ -2,56 +2,56 @@
   "active_case": "CASE_4",
   "fusion_mode": "synergistic_v3",
   "dry_run": false,
-  "total_frames": 834,
-  "mean_ai_latency_ms": 27.24,
-  "p95_ai_latency_ms": 32.92,
-  "mean_ai_fps": 36.71,
-  "peak_vram_mb": 1736.88,
+  "total_frames": 8008,
+  "mean_ai_latency_ms": 25.977,
+  "p95_ai_latency_ms": 29.522,
+  "mean_ai_fps": 38.5,
+  "peak_vram_mb": 1738.88,
   "realtime_budget_le_35ms": true,
   "latency_breakdown_ms": {
     "det": {
-      "mean_ms": 3.458,
-      "p95_ms": 3.673,
-      "max_ms": 6.623
+      "mean_ms": 3.459,
+      "p95_ms": 3.748,
+      "max_ms": 6.654
     },
     "byt": {
-      "mean_ms": 1.246,
-      "p95_ms": 1.744,
-      "max_ms": 3.21
+      "mean_ms": 0.903,
+      "p95_ms": 1.484,
+      "max_ms": 2.932
     },
     "dep": {
-      "mean_ms": 6.786,
-      "p95_ms": 7.286,
-      "max_ms": 12.227
+      "mean_ms": 6.897,
+      "p95_ms": 7.52,
+      "max_ms": 12.564
     },
     "ttc": {
-      "mean_ms": 1.033,
-      "p95_ms": 1.806,
-      "max_ms": 3.96
+      "mean_ms": 0.764,
+      "p95_ms": 1.561,
+      "max_ms": 3.047
     },
     "lan": {
-      "mean_ms": 8.741,
-      "p95_ms": 10.393,
-      "max_ms": 18.802
+      "mean_ms": 8.856,
+      "p95_ms": 10.283,
+      "max_ms": 15.69
     },
     "fus": {
-      "mean_ms": 6.369,
-      "p95_ms": 9.789,
-      "max_ms": 249.208
+      "mean_ms": 5.27,
+      "p95_ms": 7.691,
+      "max_ms": 22.757
     },
     "total_ai": {
-      "mean_ms": 27.24,
-      "p95_ms": 32.92,
-      "max_ms": 271.139
+      "mean_ms": 25.977,
+      "p95_ms": 29.522,
+      "max_ms": 43.113
     }
   },
   "safety_events": {
-    "fcw_critical_frames": 0,
-    "fcw_caution_frames": 24,
-    "ldw_warning_frames": 22,
-    "ldw_standby_frames": 441,
-    "mean_abs_lateral_offset_m": 0.62,
-    "intersection_open_frames": 353,
-    "narrow_corridor_frames": 114
+    "fcw_critical_frames": 5,
+    "fcw_caution_frames": 263,
+    "ldw_warning_frames": 966,
+    "ldw_standby_frames": 3138,
+    "mean_abs_lateral_offset_m": 0.463,
+    "intersection_open_frames": 1157,
+    "narrow_corridor_frames": 671
   }
 }

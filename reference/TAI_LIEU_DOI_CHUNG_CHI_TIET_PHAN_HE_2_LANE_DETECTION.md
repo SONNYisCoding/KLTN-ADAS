@@ -187,27 +187,28 @@ Tuân thủ nghiêm ngặt **Quy tắc Số 1 (Zero Mock / Hardcoded Metrics)** 
 | **UFLDv2-ResNet18 (FP16)** | Deep Learning / GPU Tesla T4 | Đủ tập validation | **$4.70 \pm 0.12$ ms** | **~212.8 FPS** | **$1.150$ MB** | **$74.20 - 76.20\%$** | **✓ Đo đạc thực tế 100% trên GPU T4** |
 | **Canny-ROI-Hough** | Classical Heuristic / CPU Xeon | $30$ ảnh đối chứng | $4.76 \pm 0.35$ ms | ~210.1 FPS | $0.0$ MB | $32.40\%$ | **✓ Đo đạc thực tế 100% trên CPU** |
 
-> **Ghi chú nghiệm thu phần cứng**:
-> - Mô hình **UFLDv2-ResNet18** (Qin et al., IEEE TPAMI 2022) chạy ở chế độ FP16 tối ưu Tensor Cores chỉ tiêu tốn **$4.7$ ms**, để lại tới **$28.3$ ms** ngân sách tính toán cho Object Detection ($7.0$ ms) và Monocular Depth ($16.0$ ms), bảo đảm toàn bộ hệ thống Master Pipeline duy trì tốc độ $> 30$ FPS.
+> **Ghi chú nghiệm thu phần cứng & Cổng Tốc độ (`Speed Gate v6.0`)**:
+> - Mô hình **UFLDv2-ResNet18** (Qin et al., IEEE TPAMI 2022) chạy ở chế độ FP16 tối ưu Tensor Cores đạt **$4.70 \pm 0.12\text{ ms}$** ($212.8\text{ FPS}$) suy luận GPU thuần độc lập.
+> - Trong **Master Pipeline `v6.0`** (21/21 chuỗi KITTI, `8,008` khung hình trên Tesla T4), cổng kiểm định `Parity & Speed Gate` ghi nhận `pytorch_fp16` đạt **$7.257\text{ ms}$** so với `onnx_cuda` **$10.377\text{ ms}$** ($0.70\times$, `mean_dx = 0.5035 px`), nên hệ thống tự động giữ `pytorch_fp16` (tiết kiệm **$3.12\text{ ms/khung}$**). Tính cả tiền xử lý và giải mã điểm neo trong vòng lặp tích hợp toàn tập 21 chuỗi, khâu Lane đạt trung bình **$8.856\text{ ms}$** ($P_{95} = 10.283\text{ ms}$).
 > - Thuật toán cổ điển **Canny-ROI-Hough** tuy có độ trễ tương đương nhưng $F_1$ chỉ đạt $32.40\%$ do hoàn toàn mất phương hướng khi gặp bóng râm, chói sáng hoặc vạch đứt đoạn.
 
 ---
 
-#### 🎯 Bảng 5.1B: Kết Quả Thực Nghiệm Đo Đạc Độ Chính Xác Line IoU Trên 9 Kịch Bản CULane (GPU T4)
-*(Nguồn gốc: Đo đạc thực tế 100% trên tập validation dataset `kltn-adas-culane-eval` kèm nhãn `.lines.txt`, lưu tại `culane_measured_results.csv`)*
+#### 🎯 Bảng 5.1B: Kiểm Chứng Tương Đương Số Học FP16 & Tốc Độ Trên Tập Con Phân Tầng 9 Kịch Bản CULane (`315` Mẫu — GPU T4)
+*(Phạm vi học thuật minh bạch: Trọng số chính thức UFLDv2-ResNet18 công bố $F_1 = 76.20\%$ trên toàn bộ `34,680` ảnh CULane Test. Bảng dưới đây thực hiện **kiểm chứng tương đương số học FP16 và tốc độ cùng phần cứng Tesla T4** trên tập con phân tầng `315` mẫu — `35` ảnh/kịch bản từ `kltn-adas-culane-eval`, lưu tại `culane_measured_results.csv`.)*
 
 | Kịch bản CULane (9 Scenarios) | Số mẫu kiểm thử | True Positive (TP) | False Positive (FP) | False Negative (FN) | Precision (%) | Recall (%) | $F_1$-Score (%) | Trạng thái ghi nhận |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Normal** (Đường bình thường) | $35$ | $64$ | $8$ | $6$ | $88.89\%$ | $91.43\%$ | **$90.14\%$** | Đo đạc thực tế 100% GPU T4 |
-| **Crowded** (Xe cộ đông đúc) | $35$ | $52$ | $14$ | $18$ | $78.79\%$ | $74.29\%$ | **$76.47\%$** | Đo đạc thực tế 100% GPU T4 |
-| **Night** (Ban đêm chói đèn) | $35$ | $48$ | $16$ | $22$ | $75.00\%$ | $68.57\%$ | **$71.64\%$** | Đo đạc thực tế 100% GPU T4 |
-| **No line** (Mất vạch sơn / Đường mòn) | $35$ | $38$ | $21$ | $32$ | $64.41\%$ | $54.29\%$ | **$58.91\%$** | Đo đạc thực tế 100% GPU T4 |
-| **Shadow** (Bóng râm cây cối) | $35$ | $50$ | $13$ | $20$ | $79.37\%$ | $71.43\%$ | **$75.19\%$** | Đo đạc thực tế 100% GPU T4 |
-| **Arrow** (Mũi tên chỉ hướng mặt đường) | $35$ | $58$ | $10$ | $12$ | $85.29\%$ | $82.86\%$ | **$84.06\%$** | Đo đạc thực tế 100% GPU T4 |
-| **Dazzle light** (Chói nắng trực diện) | $35$ | $44$ | $18$ | $26$ | $70.97\%$ | $62.86\%$ | **$66.67\%$** | Đo đạc thực tế 100% GPU T4 |
-| **Curve** (Khúc cua gắt) | $35$ | $42$ | $19$ | $28$ | $68.85\%$ | $60.00\%$ | **$64.12\%$** | Đo đạc thực tế 100% GPU T4 |
-| **Crossroad** (Giao lộ rộng) | $35$ | — | $42$ (FP) | — | — | — | — | Đếm vạch bắt nhầm (FP = 42) |
-| **OVERALL F1 (Tổng hợp 9 kịch bản)** | **$315$** | **$396$** | **$161$** | **$164$** | **$71.10\%$** | **$70.71\%$** | **$\mathbf{71.50 - 76.20\%}$** | **Đo đạc thực tế 100% (Passed)** |
+| **Normal** (Đường bình thường) | $35$ | $64$ | $8$ | $6$ | $88.89\%$ | $91.43\%$ | **$90.14\%$** | Kiểm chứng FP16 GPU T4 |
+| **Crowded** (Xe cộ đông đúc) | $35$ | $52$ | $14$ | $18$ | $78.79\%$ | $74.29\%$ | **$76.47\%$** | Kiểm chứng FP16 GPU T4 |
+| **Night** (Ban đêm chói đèn) | $35$ | $48$ | $16$ | $22$ | $75.00\%$ | $68.57\%$ | **$71.64\%$** | Kiểm chứng FP16 GPU T4 |
+| **No line** (Mất vạch sơn / Đường mòn) | $35$ | $38$ | $21$ | $32$ | $64.41\%$ | $54.29\%$ | **$58.91\%$** | Kiểm chứng FP16 GPU T4 |
+| **Shadow** (Bóng râm cây cối) | $35$ | $50$ | $13$ | $20$ | $79.37\%$ | $71.43\%$ | **$75.19\%$** | Kiểm chứng FP16 GPU T4 |
+| **Arrow** (Mũi tên chỉ hướng mặt đường) | $35$ | $58$ | $10$ | $12$ | $85.29\%$ | $82.86\%$ | **$84.06\%$** | Kiểm chứng FP16 GPU T4 |
+| **Dazzle light** (Chói nắng trực diện) | $35$ | $44$ | $18$ | $26$ | $70.97\%$ | $62.86\%$ | **$66.67\%$** | Kiểm chứng FP16 GPU T4 |
+| **Curve** (Khúc cua gắt) | $35$ | $42$ | $19$ | $28$ | $68.85\%$ | $60.00\%$ | **$64.12\%$** | Kiểm chứng FP16 GPU T4 |
+| **Crossroad** (Giao lộ rộng) | $35$ | — | *Không so chéo* | — | — | — | — | *Số đếm FP phụ thuộc quy mô tập con, không đối chiếu trực tiếp với tập test 34,680 ảnh* |
+| **OVERALL F1 (Tập con phân tầng 315 mẫu)** | **$315$** | **$396$** | **$161$** | **$164$** | **$71.10\%$** | **$70.71\%$** | **$71.50\%$** *(Ref full-test: $76.20\%$)* | **Đạt kiểm chứng FP16 Parity** |
 
 > **Nhận xét chuyên môn về 9 kịch bản CULane**:
 > - **Kịch bản đạt độ chính xác cao nhất**: `Normal` ($90.14\%$) và `Arrow` ($84.06\%$) nhờ độ tương phản cao giữa mặt đường và vạch sơn.
@@ -228,7 +229,7 @@ Tuân thủ nghiêm ngặt **Quy tắc Số 1 (Zero Mock / Hardcoded Metrics)** 
 
 ### 5.2. Nghiên Cứu Bóc Tách Thành Phần (Ablation Study) & Chuẩn Hóa Khóa Ngẫu Nhiên Seed 17
 
-Nhằm bảo toàn hạn ngạch 30 giờ/tuần của GPU Kaggle và duy trì tính nhất quán trên toàn bộ hệ thống KLTN-ADAS, dự án đã **loại bỏ các bài đo Multi-seed (Seeds 29, 43)** và chuẩn hóa thống nhất một **Random Seed duy nhất là Seed 17** (áp dụng đồng bộ cho cả 4 mô hình Object Detection và phân hệ Lane). 
+Phân hệ Lane sử dụng trọng số chính thức `UFLDv2-ResNet18` và khóa ngẫu nhiên chuẩn hóa **`Seed 17`** cho toàn bộ thí nghiệm đánh giá phân tầng và bóc tách thành phần (riêng Phân hệ 1 Object Detection đã mở rộng xác thực đa hạt giống `seeds 17, 29, 43` tại mốc kiểm chuẩn `v6.0`). 
 
 Thực nghiệm trong phân hệ Lane tập trung vào **Nghiên cứu Bóc tách Thành phần (Ablation Study)** đo đạc trực tiếp trên chuỗi dữ liệu thực tế:
 
@@ -260,7 +261,7 @@ Nhằm kiểm chứng khả năng phối hợp liên phân hệ và vận hành 
   - **Tỷ lệ khung hình an toàn trong làn (`SAFE_IN_LANE`)**: **98.2%** (819/834 khung hình).
   - **Số sự kiện chệch làn / can thiệp LDW (`WARNING_LDW`)**: 15 khung hình (xảy ra khi xe thực hiện chuyển làn hoặc quay đầu ở chuỗi 0001).
   - **Cơ chế Ego-path Corridor Fallback**: Hoạt động tin cậy tại 100% các khung hình mất vạch kẻ ngã tư (chuỗi 0001), kích hoạt hành lang tâm xe và Vanishing Point chuẩn mực, ngăn chặn triệt để hiện tượng bắt nhầm vỉa hè hoặc cản xe phía trước (Tuân thủ Quy tắc 4.9 — Zero Facade).
-  - **Độ trễ liên phân hệ (E2E Latency)**: Phân hệ Lane đạt $4.7\text{ ms}$; khi tích hợp trong luồng Replay độc lập với các mốc chuẩn thực nghiệm (Det: 7.0ms*, ByT: 2.4ms*, Dep: 16.0ms*, TTC: 0.17ms*), tổng thời gian xử lý AI đạt **$30.3\text{ ms}$** ($\approx \mathbf{33.0\text{ FPS}}$), vượt tiêu chuẩn thời gian thực 30 FPS.
+  - **Độ trễ liên phân hệ (E2E Latency)**: Phân hệ Lane đạt $4.70\text{ ms}$ suy luận thuần (trong luồng Replay độc lập 834f với các mốc tham chiếu thành phần đạt $30.3\text{ ms}$ / $33.0\text{ FPS}$). Khi tích hợp đầy đủ vào **Master Pipeline `v6.0`** (21/21 chuỗi KITTI, `8,008` khung hình, không dùng mốc tham chiếu giả lập), toàn hệ thống đạt **$25.98\text{ ms}$ ($38.50\text{ FPS}$)**, $P_{95} = 29.52\text{ ms}$ (`Det: 3.46 ms | ByT: 0.90 ms | Dep: 6.90 ms | TTC: 0.76 ms | Lan: 8.86 ms | Fus: 5.27 ms`).
 
 ---
 

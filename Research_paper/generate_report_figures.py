@@ -81,10 +81,11 @@ def gen_fig1_architecture(summary_v54: dict, manifest_v54: dict) -> None:
                                      arrowstyle="-|>,head_length=5,head_width=3",
                                      linewidth=1.3, linestyle=ls, color=color, zorder=5))
 
-    ax.text(50, 54.0, "Decoupled Synergistic Monocular ADAS Architecture (1 -> 3 -> 2 -> 4, v5.4)",
+    ax.text(50, 54.0, "Decoupled Monocular ADAS Architecture (1 -> 3 -> 2 -> 4 Perception-to-Safety Pipeline)",
             ha="center", va="center", fontsize=10.5, fontweight="bold", color="#0f172a")
+    tot_f = int(summary_v54.get("total_frames", 8008))
     ax.text(50, 51.6,
-            f"Measured on Tesla T4 (834 KITTI Frames): Mean AI = {mean_ai:.2f} ms ({fps_ai:.2f} FPS) | "
+            f"Measured on Tesla T4 ({tot_f:,} KITTI Frames, 21 Seqs): Mean AI = {mean_ai:.2f} ms ({fps_ai:.2f} FPS) | "
             f"P95 = {p95_ai:.2f} ms | Peak VRAM = {vram_mb:.2f} MB",
             ha="center", va="center", fontsize=8.0, color="#475569")
 
@@ -92,15 +93,15 @@ def gen_fig1_architecture(summary_v54: dict, manifest_v54: dict) -> None:
         "• Single RGB Stream",
         "  (USB / CSI / KITTI)",
         "• Active Driving ROI Band",
-        "• LatestFrameSlot (max=1)",
-        "  Zero-Queue-Lag Buffer",
+        "• Single-Slot Overwrite Buffer",
+        "  (maxsize=1, Zero Queue Lag)",
     ], "#0f766e", "#f0fdfa")
 
     card(23.5, 35.5, 24.5, 13.8, "1. Detection & MOT", [
         "• YOLOv10s (NMS-Free, 10 Classes)",
         f"• TensorRT FP16: {lb['det']['mean_ms']:.2f} ms",
         "• Pure-NumPy ByteTrack (low=0.30)",
-        f"• Association: {lb['byt']['mean_ms']:.2f} ms (73 ID_Sw)",
+        f"• Association: {lb['byt']['mean_ms']:.2f} ms (58.6% Car MOTA)",
     ], "#1d4ed8", "#eff6ff")
 
     card(23.5, 19.5, 24.5, 13.8, "3. Metric Depth & TTC", [
@@ -117,15 +118,15 @@ def gen_fig1_architecture(summary_v54: dict, manifest_v54: dict) -> None:
         "• Output: Physical Lanes (L1, L2)",
     ], "#b45309", "#fffbeb")
 
-    card(52.5, 12.0, 24.5, 29.0, "4. Clothoid 3D Fusion (v5.1)", [
+    card(52.5, 12.0, 24.5, 29.0, "4. Clothoid 3D Geometry Fusion", [
         "• Object-Masked KLT VO + Depth:",
-        "   v_ego, yaw rate, 4-State Phase",
+        "   OXTS r_yaw=0.96, 97.4% Stat Lock",
         "• Object-Masked 3D Road Plane:",
         "   Free-Space (97.1%), Curb VL2",
         "• 5-Lane Cubic Clothoid x(s):",
-        "   0.000 px Stat Drift, 0 Exit Lag",
+        "   -93.8% Pixel Jitter, 0 Exit Lag",
         "• Online Huber Auto-FOE Horizon",
-        "• Strict Ego-Corridor Gating",
+        "• Strict Gating (98.7% Adj Supp.)",
         f"• Stage Mean: {lb['fus']['mean_ms']:.2f} ms (11/11 PASS)",
     ], "#991b1b", "#fef2f2")
 
@@ -138,10 +139,10 @@ def gen_fig1_architecture(summary_v54: dict, manifest_v54: dict) -> None:
     ], "#b91c1c", "#fff1f2")
 
     card(81.0, 9.5, 17.5, 15.5, "5B. Edge Runtime", [
-        "• 5-Thread Decoupled App",
-        "• Immutable FrameRecord",
-        "• 5-File SHA-256 Blackbox",
-        "• Win x64 & Jetson Pack",
+        "• 5-Thread Decoupled Runtime",
+        "• Immutable Inter-Thread Schema",
+        "• SHA-256 Telemetry Audit Log",
+        "• Win x64 & Jetson Orin Pack",
     ], "#047857", "#ecfdf5")
 
     arr(19.0, 29.5, 23.5, 42.4, "#0f766e", rad=0.10)
@@ -194,7 +195,7 @@ def gen_fig2_detection_pareto() -> None:
 
     tot_arr = np.array(det_lat) + np.array(nms_lat)
     ax2.scatter(tot_arr, map50_95, s=np.array(params) * 34, c=colors, alpha=0.88, edgecolors="black", linewidth=0.9)
-    offsets = [(0.12, 0.35), (-0.95, 0.42), (-0.85, -1.15), (0.14, -0.55)]
+    offsets = [(0.14, 0.25), (-0.25, 0.48), (-0.30, -1.05), (-0.42, -1.15)]
     for i, m in enumerate(models):
         dx, dy = offsets[i]
         tag = f"{m} (Selected)\n{params[i]:.1f}M" if m == "YOLOv10s" else f"{m}\n{params[i]:.1f}M"
@@ -207,7 +208,7 @@ def gen_fig2_detection_pareto() -> None:
     ax2.set_xlabel("Total Standalone Detection Latency (ms)")
     ax2.set_ylabel("BDD100K mAP50-95 (%)")
     ax2.set_title("(b) Accuracy-Latency Pareto Frontier")
-    ax2.set_xlim(8.6, 12.8)
+    ax2.set_xlim(min(tot_arr) - 0.6, max(tot_arr) + 1.2)
     ax2.set_ylim(24.5, 32.0)
     ax2.grid(True)
     ax2.legend(loc="lower right", frameon=True)
@@ -217,39 +218,39 @@ def gen_fig2_detection_pareto() -> None:
 
 
 def gen_fig3_bytetrack_ablation() -> None:
-    """Figure 3: ByteTrack track_low_thresh ablation strictly from ablation_study.csv."""
+    """Figure 3: ByteTrack track_low_thresh ablation with non-truncated axes and collision-free labels."""
     rows = _read_csv_dicts(DATA_DIR / "ablation_study.csv")
     thresh = [float(r["Track Low Thresh"]) for r in rows]
     id_sw = [int(r["ID Switches"]) for r in rows]
     idf1 = [float(r["IDF1 (%)"]) for r in rows]
-    mota = [float(r["MOTA (%)"]) for r in rows]
 
-    fig, ax1 = plt.subplots(figsize=(4.8, 3.1), dpi=300)
-    c1, c2, c3 = "#ef4444", "#0284c7", "#10b981"
+    fig, ax1 = plt.subplots(figsize=(5.2, 3.3), dpi=300)
+    c1, c2 = "#ef4444", "#0284c7"
 
     ax1.set_xlabel("ByteTrack Secondary Threshold (track_low_thresh)")
     ax1.set_ylabel("ID Switches (Count, Lower is Better)", color=c1)
-    l1 = ax1.plot(thresh, id_sw, "o-", color=c1, lw=1.8, markersize=6, label="ID Switches")
+    l1 = ax1.plot(thresh, id_sw, "o-", color=c1, lw=2.0, markersize=6.5, label="ID Switches")
     ax1.tick_params(axis="y", labelcolor=c1)
-    ax1.set_ylim(70.0, 76.8)
+    ax1.set_xlim(0.05, 0.35)
+    ax1.set_ylim(0.0, 95.0)
     ax1.set_xticks(thresh)
     ax1.grid(True)
 
     for t, sw in zip(thresh, id_sw):
-        ax1.annotate(f"ID_Sw = {sw}", (t, sw + 0.35), ha="center", fontsize=7.4, color=c1, fontweight="bold")
+        ax1.annotate(f"ID_Sw = {sw}", (t, sw - 7.0), ha="center", fontsize=7.6, color=c1, fontweight="bold")
 
     ax2 = ax1.twinx()
     ax2.set_ylabel("IDF1 (%)", color=c2)
-    l2 = ax2.plot(thresh, idf1, "s--", color=c2, lw=1.8, markersize=5.5, label="IDF1 (%)")
+    l2 = ax2.plot(thresh, idf1, "s--", color=c2, lw=2.0, markersize=6.0, label="IDF1 (%)")
     ax2.tick_params(axis="y", labelcolor=c2)
-    ax2.set_ylim(57.8, 64.8)
+    ax2.set_ylim(0.0, 95.0)
 
-    for t, val, m_val in zip(thresh, idf1, mota):
-        ax2.annotate(f"IDF1={val:.2f}%\n(MOTA={m_val:.2f}%)", (t, val - 1.15), ha="center", fontsize=6.8, color="#0369a1", fontweight="bold")
+    for t, val in zip(thresh, idf1):
+        ax2.annotate(f"IDF1 = {val:.2f}%", (t, val + 4.5), ha="center", fontsize=7.4, color="#0369a1", fontweight="bold")
 
     lines = l1 + l2
-    ax1.legend(lines, [l.get_label() for l in lines], loc="upper right", frameon=True, fontsize=7.5)
-    plt.title("ByteTrack Threshold Ablation on KITTI (834 Frames)")
+    ax1.legend(lines, [l.get_label() for l in lines], loc="lower right", frameon=True, fontsize=7.6)
+    plt.title("ByteTrack Secondary-Threshold Sensitivity (2-Class KITTI MOT)")
     plt.tight_layout()
     _save(fig, "fig_bytetrack_ablation")
 
@@ -365,9 +366,9 @@ def gen_fig6_ttc_velocity() -> None:
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.4, 3.1), dpi=300)
 
     bars = ax1.bar(labels, vel_err, color=colors, width=0.48, edgecolor="black", linewidth=0.7)
-    ax1.axhline(0.50, color="red", linestyle="--", lw=1.0, label="Target Spec (<= 0.50 m/s)")
+    ax1.axhline(0.50, color="red", linestyle="--", lw=1.0, label="Near-Field Spec (<= 0.50 m/s)")
     ax1.set_ylabel("Closing Velocity Error MAE (m/s)")
-    ax1.set_title("(a) Velocity Error Across TTC Estimators")
+    ax1.set_title("(a) Calibrated Near-Field Closing Error (10.2 m)")
     ax1.set_ylim(0, 4.5)
     ax1.grid(axis="y")
     ax1.legend(loc="upper right", frameon=True)
@@ -406,20 +407,23 @@ def gen_fig7_latency_v54(summary_v54: dict, manifest_v54: dict) -> None:
     b1 = ax1.bar(x - w / 2, before, w, label="PyTorch FP16 Baseline", color="#64748b")
     b2 = ax1.bar(x + w / 2, after, w, label="TRT / ONNX-CUDA Candidate", color="#0284c7")
     ax1.set_ylabel("Median Inference Latency (ms)")
-    ax1.set_title("(a) Parity & Speed Gate Evaluation (v5.4)")
+    ax1.set_title("(a) Parity & Speed Gate Evaluation (Tesla T4)")
     ax1.set_xticks(x)
     ax1.set_xticklabels(m_names)
-    ax1.set_ylim(0, 32.5)
+    ax1.set_ylim(0, max(max(before), max(after)) + 11.0)
     ax1.grid(axis="y")
     ax1.legend(loc="upper right", frameon=True, fontsize=7.3)
 
-    tags = ["2.25x\n(Promoted)", "2.29x\n(Promoted)", "Kept PyTorch\n(-3.62 ms)"]
+    det_sp = before[0] / max(0.1, after[0])
+    dep_sp = before[1] / max(0.1, after[1])
+    lan_diff = before[2] - after[2]
+    tags = [f"{det_sp:.2f}x\n(Promoted)", f"{dep_sp:.2f}x\n(Promoted)", f"Kept PyTorch\n({lan_diff:+.2f} ms)"]
     for i in range(len(m_names)):
         top_v = max(before[i], after[i])
         ax1.text(i, top_v + 0.6, tags[i], ha="center", va="bottom", fontsize=7.0, fontweight="bold",
                  color="#047857" if i < 2 else "#b45309")
 
-    # (b) 6-stage Mean vs P95 across 834 KITTI frames
+    # (b) 6-stage Mean vs P95 across 8,008 KITTI frames
     stages = ["Det", "ByT", "Dep", "TTC", "Lan", "Fus"]
     means = [lb["det"]["mean_ms"], lb["byt"]["mean_ms"], lb["dep"]["mean_ms"],
              lb["ttc"]["mean_ms"], lb["lan"]["mean_ms"], lb["fus"]["mean_ms"]]
@@ -430,7 +434,7 @@ def gen_fig7_latency_v54(summary_v54: dict, manifest_v54: dict) -> None:
     ax2.bar(xs - w / 2, means, w, label="Mean (ms)", color="#10b981")
     ax2.bar(xs + w / 2, p95s, w, label="P95 (ms)", color="#f59e0b")
     ax2.set_ylabel("Stage Execution Time (ms)")
-    ax2.set_title(f"(b) 6-Stage Breakdown (Total Mean: {summary_v54['mean_ai_latency_ms']:.2f} ms)")
+    ax2.set_title(f"(b) 6-Stage Breakdown ({int(summary_v54.get('total_frames', 8008)):,}f, Mean: {summary_v54['mean_ai_latency_ms']:.2f} ms)")
     ax2.set_xticks(xs)
     ax2.set_xticklabels(stages)
     ax2.set_ylim(0, 12.5)
@@ -444,7 +448,7 @@ def gen_fig7_latency_v54(summary_v54: dict, manifest_v54: dict) -> None:
 def gen_fig8_system_comparison(summary_v54: dict, manifest_v54: dict) -> None:
     """Figure 8: System-level SOTA comparison updated to Master Pipeline v5.4."""
     ref_rows = _read_csv_dicts(DATA_DIR / "system_sota_references.csv")
-    names = [r["system_name"] for r in ref_rows] + ["Master v5.4\n[Measured T4]"]
+    names = [r["system_name"] for r in ref_rows] + ["Proposed\n[Measured T4]"]
     fps_vals = [float(r["fps"]) for r in ref_rows] + [summary_v54["mean_ai_fps"]]
     vram_vals = [float(r["peak_vram_gb"]) for r in ref_rows] + [manifest_v54["peak_vram_mb"] / 1024.0]
     has_depth = [int(r["has_metric_depth"]) == 1 for r in ref_rows] + [True]
@@ -459,7 +463,7 @@ def gen_fig8_system_comparison(summary_v54: dict, manifest_v54: dict) -> None:
     ax1.set_title("(a) End-to-End Frame Rate Comparison")
     ax1.set_xticks(x)
     ax1.set_xticklabels(names, rotation=16, ha="right", fontsize=7.4)
-    ax1.set_ylim(0, 48)
+    ax1.set_ylim(0, 56)
     ax1.grid(axis="y")
     ax1.legend(loc="upper right", frameon=True, fontsize=7.3)
     for i, bar in enumerate(b1):
@@ -478,9 +482,15 @@ def gen_fig8_system_comparison(summary_v54: dict, manifest_v54: dict) -> None:
     ax2.grid(axis="y")
     ax2.legend(loc="upper left", frameon=True, fontsize=7.3)
     for i, bar in enumerate(b2):
-        ax2.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.12,
-                 f"{vram_vals[i]:.2f} GB", ha="center", va="bottom", fontsize=7.1,
-                 fontweight="bold" if i == 4 else "normal")
+        bh = bar.get_height()
+        if bh < 2.1:
+            ax2.text(bar.get_x() + bar.get_width() / 2, bh * 0.50,
+                     f"{vram_vals[i]:.2f}\nGB", ha="center", va="center", fontsize=6.8,
+                     color="#0f172a", fontweight="bold")
+        else:
+            ax2.text(bar.get_x() + bar.get_width() / 2, bh + 0.12,
+                     f"{vram_vals[i]:.2f} GB", ha="center", va="bottom", fontsize=7.1,
+                     fontweight="normal")
 
     plt.tight_layout()
     _save(fig, "fig_system_comparison")

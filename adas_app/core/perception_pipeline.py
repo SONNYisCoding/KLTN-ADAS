@@ -194,7 +194,8 @@ class DepthTTCExtractor:
             dt_a = hist[-1][0] - hist[0][0]
             d_a = hist[-1][1] - hist[0][1]
             if dt_a > 1e-4 and d_a > 1.0:
-                return round(float(cur_ema / max(1.0, d_a / dt_a)), 1)
+                # Perspective area scaling: A ~ 1/Z^2 => TTC = 2 * A / (dA/dt)
+                return round(float((2.0 * cur_ema) / max(1.0, d_a / dt_a)), 1)
         return None
 
     def extract_objects_3d(

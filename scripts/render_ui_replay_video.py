@@ -2,13 +2,16 @@
 """
 `scripts/render_ui_replay_video.py` — Offscreen PySide6 UI/UX Replay Video Exporter (Windows & Kaggle Linux)
 ============================================================================================================
-Renders 100% of frames from a real `pipeline_replay_frames.jsonl` (e.g., `Pipeline_test_v5.4` 834 KITTI frames)
+Renders 100% of frames from a real `pipeline_replay_frames.jsonl` (e.g., all 21 KITTI sequences = 8,008 frames)
 through the authentic `adas_app` PySide6 `MainWindow` (Desktop Split-View `1440x840`, In-Vehicle `Cockpit`
-`1440x840`, or pure OpenCV `HUD` mode) without requiring a physical display (`QT_QPA_PLATFORM=offscreen`).
+`1440x840`, alternating Desktop/Cockpit `Showcase` `1440x840`, or pure OpenCV `HUD` mode) without requiring a
+physical display (`QT_QPA_PLATFORM=offscreen`).
 
 Supports:
   - Shared directory resolution (`--artifact-root`, `--run-name`, `--run-dir`, `--kitti-dir`)
     in addition to explicit `--jsonl`, `--img-root`, and `--out-mp4` paths.
+  - Sequence subset filtering (`--sequences 0000,0001,0002,0018,0020`) preserving 100% of frames per sequence.
+  - Presentation showcase mode (`--mode showcase`) alternating between Desktop Window and Fullscreen Cockpit UI.
   - Granular HUD layer suppression flags:
     `--no-lane1`, `--no-lane2`, `--no-vl2`, `--no-label`, `--no-out`, `--no-ego`,
     `--no-stack`, `--no-corridor`, `--no-banner`.
@@ -240,6 +243,7 @@ def render_replay_video(
     height: int = 840,
     active_tab: int = 0,
     backend_label: str = "onnx_trt_t4",
+    sequences: Optional[List[str]] = None,
 ) -> Path:
     if not jsonl_path.is_file():
         raise FileNotFoundError(f"Replay JSONL not found: {jsonl_path}")
@@ -249,8 +253,11 @@ def render_replay_video(
     records: List[Dict[str, Any]] = [
         json.loads(ln) for ln in jsonl_path.read_text(encoding="utf-8").splitlines() if ln.strip()
     ]
+    if sequences:
+        seq_allow = {str(s).strip() for s in sequences if str(s).strip()}
+        records = [r for r in records if str(r.get("sequence", "")).strip() in seq_allow]
     if not records:
-        raise RuntimeError(f"Zero records found in {jsonl_path}")
+        raise RuntimeError(f"Zero records found in {jsonl_path} (sequences={sequences})")
 
     fl = layer_flags or {}
     eff_mode, base_layers = build_hud_layers_from_flags(
@@ -346,6 +353,17 @@ def render_replay_video(
             raise RuntimeError(f"Failed to open VideoWriter for {out_mp4}")
 
         prev_seq = None
+        seq_counts: Dict[str, int] = {}
+        seq_order: List[str] = []
+        for _r in records:
+            _sq = str(_r["sequence"])
+            if _sq not in seq_counts:
+                seq_order.append(_sq)
+            seq_counts[_sq] = seq_counts.get(_sq, 0) + 1
+        seq_pos_in_order = {sq: i for i, sq in enumerate(seq_order)}
+        seq_frame_seen: Dict[str, int] = {}
+        cur_cockpit_state = (mode_l == "cockpit")
+
         try:
             for idx, rec in enumerate(records):
                 seq = str(rec["sequence"])
@@ -353,6 +371,21 @@ def render_replay_video(
                 if seq != prev_seq:
                     win.hud_renderer.reset_state()
                     prev_seq = seq
+                local_f = seq_frame_seen.get(seq, 0)
+                seq_frame_seen[seq] = local_f + 1
+
+                if mode_l == "showcase":
+                    s_ord = seq_pos_in_order.get(seq, 0)
+                    tot_in_seq = seq_counts.get(seq, 1)
+                    base_cockpit = (s_ord % 2 == 1)
+                    # For long sequences (>= 400 frames), toggle once cleanly at midpoint to showcase live switching
+                    want_cockpit = (not base_cockpit) if (tot_in_seq >= 400 and local_f >= (tot_in_seq // 2)) else base_cockpit
+                    if want_cockpit != cur_cockpit_state:
+                        win.set_cockpit_mode(want_cockpit)
+                        win.setWindowState(Qt.WindowState.WindowNoState)
+                        win.resize(w_ev, h_ev)
+                        cur_cockpit_state = want_cockpit
+                        app.processEvents()
 
                 bgr = _safe_imread_bgr(img_root / seq / f"{fidx:06d}.png")
                 res = FramePerceptionResult.from_json_dict(rec)
@@ -419,7 +452,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
     # Presentation & UI mode flags
     ui_grp = ap.add_argument_group("UI Mode & Video Options")
-    ui_grp.add_argument("--mode", type=str, default="desktop", choices=["desktop", "cockpit", "hud"], help="Render mode")
+    ui_grp.add_argument("--mode", type=str, default="desktop", choices=["desktop", "cockpit", "showcase", "hud"], help="Render mode")
+    ui_grp.add_argument("--sequences", type=str, default="", help="Optional comma-separated KITTI sequence IDs to include (e.g. 0000,0001,0002,0018,0020)")
     ui_grp.add_argument("--lang", type=str, default="en", help="UI language code (en, vi, or custom locale)")
     ui_grp.add_argument(
         "--preset",
@@ -484,6 +518,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         height=int(args.height),
         active_tab=int(args.tab),
         backend_label=args.backend_label,
+        sequences=[s.strip() for s in args.sequences.split(",") if s.strip()] if args.sequences else None,
     )
     return 0
 

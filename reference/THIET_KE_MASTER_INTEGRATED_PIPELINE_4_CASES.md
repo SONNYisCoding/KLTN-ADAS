@@ -155,6 +155,7 @@ Master Pipeline thực thi trên tập dữ liệu tích hợp chung **KITTI Tra
 # ==============================================================================
 import os
 import sys
+import gc
 import time
 import json
 import random
@@ -182,9 +183,12 @@ print("=" * 90)
 # ------------------------------------------------------------------------------
 DRY_RUN = False
 ACTIVE_CASE = "CASE_4"  # Lựa chọn: "CASE_1", "CASE_2", "CASE_3", "CASE_4"
-ACTIVE_SEQUENCES = ["0000", "0001", "0002", "0018", "0020"]  # 5 chuỗi KITTI Tracking (đô thị + cao tốc đủ vạch làn)
+ACTIVE_SEQUENCES = "ALL_21"  # "ALL_21": tự động đánh giá đủ 21 chuỗi KITTI Tracking có trên đĩa (hoặc truyền list cụ thể như ["0000","0001","0002"])
+VKITTI_OVERLAP_SEQS = {"0001", "0002", "0006", "0018", "0020"}  # 5 chuỗi trùng miền Virtual KITTI (tách riêng khi kiểm định OOD)
 USE_ACCEL_BACKEND = True    # True: chạy tăng tốc TensorRT/ONNX FP16 (~37 FPS); False: ép chạy thuần pytorch_fp16 (đối chứng)
 EXPORT_ONNX_MODELS = False  # False: nạp sẵn 3 tệp .onnx từ `kltn-adas-onnx-models` (không export lại); True: tự export mới nếu thiếu
+RENDER_HUD_DEMO_VIDEO = False    # False khi chạy full 21 chuỗi (~6,551–8,008 frames) để tối ưu thời gian benchmark Q2; đặt True để xuất MP4 HUD
+RENDER_UI_REPLAY_VIDEOS = False  # False khi chạy full 21 chuỗi để bỏ qua xuất 2 video PySide6 tại Cell 8A; đặt True khi cần xuất video UI/UX
 
 CASE_MATRIX = {
     "CASE_1": {
@@ -1469,7 +1473,7 @@ class DetectionTrackingAdapter(BaseSubsystemAdapter):
         )
         self.parity_stats = {"passed": True, "backend": "pytorch_fp16"}
         if not DRY_RUN:
-            det_path = ACTIVE_MODEL_PATHS["det"]
+            det_path = MODEL_CATALOG.get(f"det_{self.mode}", ACTIVE_MODEL_PATHS["det"])
             if not det_path.exists():
                 raise FileNotFoundError(f"[DetAdapter LỖI] Không tìm thấy trọng số: {det_path}")
             from ultralytics import YOLO
@@ -3174,7 +3178,7 @@ class LaneDetectionAdapter(BaseSubsystemAdapter):
         self._mean = torch.tensor([0.485, 0.456, 0.406], device=self.device, dtype=torch.float32).view(1, 3, 1, 1)
         self._std = torch.tensor([0.229, 0.224, 0.225], device=self.device, dtype=torch.float32).view(1, 3, 1, 1)
         if not DRY_RUN:
-            raw_lane_m = load_ufld_model(ACTIVE_MODEL_PATHS["lane"], torch.device(self.device))
+            raw_lane_m = load_ufld_model(MODEL_CATALOG.get(f"lane_{self.mode}", ACTIVE_MODEL_PATHS["lane"]), torch.device(self.device))
             accel = ADAS_CONFIG.get("acceleration", {})
             if self._is_fp16:
                 cal_frames = load_calibration_sample_frames()
@@ -3330,7 +3334,7 @@ class DepthTTCAdapter(BaseSubsystemAdapter):
         self.last_depth_map = None
 
         if not DRY_RUN:
-            depth_path = ACTIVE_MODEL_PATHS["depth"]
+            depth_path = MODEL_CATALOG.get(f"depth_{self.mode}", ACTIVE_MODEL_PATHS["depth"])
             if not depth_path.exists():
                 raise FileNotFoundError(f"[DepthAdapter FAIL-FAST] Không tìm thấy checkpoint: {depth_path}")
             from depth_anything_v2.dpt import DepthAnythingV2
@@ -3515,7 +3519,8 @@ class DepthTTCAdapter(BaseSubsystemAdapter):
             dt_a = hist[-1][0] - hist[0][0]
             d_a = hist[-1][1] - hist[0][1]
             if dt_a > 1e-4 and d_a > 1.0:
-                return round(float(cur_ema / max(1.0, d_a / dt_a)), 1)
+                # Hình học phối cảnh diện tích hộp bao: A ~ 1/Z^2 => TTC = 2 * A / (dA/dt)
+                return round(float((2.0 * cur_ema) / max(1.0, d_a / dt_a)), 1)
         return None
 
     def _compute_theil_sen_ttc(self, tid, z_meas, timestamp_s):
@@ -5935,15 +5940,17 @@ class MasterIntegratedPipeline:
         self._corridor_state = None
         print(f"🎉 [MasterPipeline v5.1] Khởi tạo thành công 100% các phân hệ cho {ACTIVE_CASE}!")
 
-    def reset_sequence_state(self):
+    def reset_sequence_state(self, reset_foe=True):
         """Khóa sạch toàn bộ bộ nhớ trạng thái giữa các chuỗi video KITTI (0000 / 0001 / 0002)."""
         self.det_adapter.reset_tracker()
         self.depth_adapter.reset_state()
         self.clothoid_engine.reset()
-        self.foe_calibrator.reset()
+        if reset_foe and self.foe_calibrator is not None:
+            self.foe_calibrator.reset()
         self.road_analyzer.reset()
         self.width_estimator.reset()
-        self.corridor_smoother.reset()
+        if self.corridor_smoother is not None:
+            self.corridor_smoother.reset()
         self.prev_lane1_norm = None
         self.prev_lane2_norm = None
         self.ldw_history_queue.clear()
@@ -6277,6 +6284,8 @@ print("🎉 [CELL 4 SUCCESS] Đã sẵn sàng Kiến trúc Hợp nhất ADAS v5.
 # ==============================================================================
 # CELL 5: REPLAY TÁCH RỜI 2 PHA (PHA 1: AI THUẦN GPU | PHA 2: RENDER VIDEO HUD 2 TẦNG)
 # ==============================================================================
+import gc
+
 print("=" * 90)
 print(f"🎬 [CELL 5] THỰC THI REPLAY TÁCH RỜI 2 PHA — KỊCH BẢN {ACTIVE_CASE} (DRY_RUN = {DRY_RUN})")
 print("=" * 90)
@@ -6298,8 +6307,8 @@ def json_serializable_converter(obj):
 
 
 def discover_kitti_replay_frames(sequences=ACTIVE_SEQUENCES):
-    """Nạp 100% danh sách khung hình KITTI Tracking (834 frames / 3 sequences) — ZERO Heuristic Slicing.
-    Ưu tiên đọc Metadata Cache O(1) nằm sẵn trong kltn-adas-integration-data/canonical/Integration/."""
+    """Nạp 100% khung hình trên các chuỗi KITTI Tracking đã chọn (hỗ trợ 'ALL_21' = toàn bộ 21 chuỗi 0000..0020) — ZERO Heuristic Slicing.
+    Phân tách minh bạch nhóm chuỗi trùng Virtual KITTI (`VKITTI_OVERLAP_SEQS`) và nhóm Strict Out-of-Domain (`OOD`)."""
     if DRY_RUN:
         # Chế độ kiểm thử cú pháp nhanh 3 khung hình giả lập
         return [
@@ -6321,13 +6330,20 @@ def discover_kitti_replay_frames(sequences=ACTIVE_SEQUENCES):
         )
 
     img_root = data_root / "canonical" / "KITTI" / "Tracking" / "training" / "image_02"
+    if not img_root.is_dir():
+        img_root = data_root / "training" / "image_02"
     cache_path = data_root / "canonical" / "Integration" / "kitti_tracking_full_cache.json"
-    frame_list = []
 
+    if isinstance(sequences, str) and sequences.upper() in ("ALL", "ALL_21"):
+        resolved_seqs = sorted([d.name for d in img_root.iterdir() if d.is_dir() and d.name.isdigit()])
+    else:
+        resolved_seqs = [str(s) for s in sequences]
+
+    frame_list = []
     if cache_path.is_file():
         cache_data = json.loads(cache_path.read_text(encoding="utf-8"))
         seq_dict = cache_data.get("sequences", cache_data) if isinstance(cache_data, dict) else {}
-        for seq in sequences:
+        for seq in resolved_seqs:
             seq_info = seq_dict.get(seq, {})
             files = seq_info.get("frames", []) if isinstance(seq_info, dict) else []
             for idx, item in enumerate(files):
@@ -6344,20 +6360,33 @@ def discover_kitti_replay_frames(sequences=ACTIVE_SEQUENCES):
                         "image_path": p_abs
                     })
 
-    if not frame_list:
-        for seq in sequences:
-            seq_dir = img_root / seq
-            if not seq_dir.is_dir():
-                continue
-            imgs = sorted(list(seq_dir.glob("*.png")) + list(seq_dir.glob("*.jpg")))
-            for idx, p_abs in enumerate(imgs):
-                frame_list.append({
-                    "sequence": seq,
-                    "frame_idx": idx,
-                    "frame_id": f"{seq}_{idx:06d}",
-                    "timestamp_s": round(idx * 0.1, 3),
-                    "image_path": p_abs
-                })
+    # Bổ sung trực tiếp từ đĩa cho mọi chuỗi chưa có trong metadata cache (ví dụ đủ 21 chuỗi 0000..0020)
+    seen_seqs = {it["sequence"] for it in frame_list}
+    for seq in resolved_seqs:
+        if seq in seen_seqs:
+            continue
+        seq_dir = img_root / seq
+        if not seq_dir.is_dir():
+            continue
+        imgs = sorted(list(seq_dir.glob("*.png")) + list(seq_dir.glob("*.jpg")))
+        for idx, p_abs in enumerate(imgs):
+            frame_list.append({
+                "sequence": seq,
+                "frame_idx": idx,
+                "frame_id": f"{seq}_{idx:06d}",
+                "timestamp_s": round(idx * 0.1, 3),
+                "image_path": p_abs
+            })
+
+    frame_list.sort(key=lambda r: (r["sequence"], r["frame_idx"]))
+    found_seqs = sorted({r["sequence"] for r in frame_list})
+    vk_overlap = [s for s in found_seqs if s in VKITTI_OVERLAP_SEQS]
+    strict_ood = [s for s in found_seqs if s not in VKITTI_OVERLAP_SEQS]
+    n_vk = sum(1 for r in frame_list if r["sequence"] in VKITTI_OVERLAP_SEQS)
+    n_ood = len(frame_list) - n_vk
+    print(f"[CELL 5] Đã nạp {len(frame_list)} khung hình từ {len(found_seqs)}/21 chuỗi KITTI Tracking: {found_seqs}")
+    print(f"  • Nhóm trùng miền Virtual KITTI ({len(vk_overlap)} chuỗi: {vk_overlap}): {n_vk} khung hình")
+    print(f"  • Nhóm Strict Held-Out OOD     ({len(strict_ood)} chuỗi: {strict_ood}): {n_ood} khung hình")
 
     if not frame_list:
         raise FileNotFoundError(f"[CELL 5 FAIL-FAST] Thư mục {img_root} không có ảnh KITTI cho các chuỗi {sequences}!")
@@ -6390,8 +6419,10 @@ def _load_one_frame(item):
             raise RuntimeError(f"[CELL 5 FAIL-FAST] Không thể đọc ảnh thật tại: {item['image_path']}")
     return fid, img
 
+PRELOAD_RAM_MAX_FRAMES = 3000  # <= 3000 frames: nạp toàn bộ 1 lần; > 3000 frames: Per-Sequence RAM Preload (<= 1.2 GB RAM/chuỗi, 0 nghẽn FUSE)
+USE_PER_SEQ_PRELOAD = len(replay_schedule) > PRELOAD_RAM_MAX_FRAMES
 missing_items = [it for it in replay_schedule if it["frame_id"] not in PRELOADED_FRAMES_CACHE]
-if missing_items:
+if missing_items and not USE_PER_SEQ_PRELOAD:
     t_pre0 = time.perf_counter()
     print(f"[CELL 5] ⏳ Đang nạp song song {len(missing_items)} ảnh lên RAM (ThreadPoolExecutor x8)...")
     with ThreadPoolExecutor(max_workers=8) as pool:
@@ -6399,6 +6430,8 @@ if missing_items:
             PRELOADED_FRAMES_CACHE[fid] = img
     ram_mb = sum(im.nbytes for im in PRELOADED_FRAMES_CACHE.values()) / (1024 ** 2)
     print(f"[CELL 5] ✅ Đã nạp xong {len(PRELOADED_FRAMES_CACHE)} ảnh lên RAM ({ram_mb:.1f} MB) trong {time.perf_counter() - t_pre0:.2f}s!")
+elif USE_PER_SEQ_PRELOAD:
+    print(f"[CELL 5] ⚡ Kích hoạt Per-Sequence RAM Preload ({len(replay_schedule)} frames > {PRELOAD_RAM_MAX_FRAMES}): nạp trọn từng chuỗi lên RAM (<= 1.2 GB) trước khi bấm giờ GPU -> 0 nghẽn FUSE & giữ nguyên xung boost Tesla T4!")
 else:
     print(f"[CELL 5] ⚡ Tái sử dụng tức thời {len(PRELOADED_FRAMES_CACHE)} ảnh đã nằm sẵn trên RAM (0.00s I/O)!")
 
@@ -6410,6 +6443,10 @@ SAVE_OFFLINE_CACHE = False  # [v4.2] Lưu 1 lần duy nhất depth_maps_834_fp16
 replay_records = []
 depth_cache_list = []
 current_seq = None
+_seq_preload_io_s = 0.0
+_items_by_seq = {}
+for _it_s in replay_schedule:
+    _items_by_seq.setdefault(_it_s["sequence"], []).append(_it_s)
 def _device_vram_used_mb() -> float:
     if not torch.cuda.is_available():
         return 0.0
@@ -6429,9 +6466,24 @@ for i_f, item in enumerate(replay_schedule):
     if seq != current_seq:
         pipeline.reset_sequence_state()
         current_seq = seq
-        print(f"  -> Đang xử lý chuỗi KITTI Sequence {seq} (đã reset tracker/Kalman/EMA)...")
+        if USE_PER_SEQ_PRELOAD:
+            _t_sp0 = time.perf_counter()
+            PRELOADED_FRAMES_CACHE.clear()
+            gc.collect()
+            _seq_items = _items_by_seq.get(seq, [])
+            with ThreadPoolExecutor(max_workers=8) as _seq_pool:
+                for _fid_s, _img_s in _seq_pool.map(_load_one_frame, _seq_items):
+                    PRELOADED_FRAMES_CACHE[_fid_s] = _img_s
+            _dt_sp = time.perf_counter() - _t_sp0
+            _seq_preload_io_s += _dt_sp
+            _seq_mb = sum(im.nbytes for im in PRELOADED_FRAMES_CACHE.values()) / (1024 ** 2)
+            print(f"  -> Đang xử lý KITTI Seq {seq} (Preloaded {len(_seq_items)} frames / {_seq_mb:.1f} MB RAM trong {_dt_sp:.2f}s — GPU chạy 100% từ RAM)...")
+        else:
+            print(f"  -> Đang xử lý chuỗi KITTI Sequence {seq} (đã reset tracker/Kalman/EMA)...")
 
-    frame_bgr = PRELOADED_FRAMES_CACHE[item["frame_id"]]
+    frame_bgr = PRELOADED_FRAMES_CACHE.get(item["frame_id"])
+    if frame_bgr is None:
+        _, frame_bgr = _load_one_frame(item)
     res = pipeline.process_frame(frame_bgr, frame_id=item["frame_id"], timestamp=item["timestamp_s"])
     res["sequence"] = seq
     res["frame_idx"] = item["frame_idx"]
@@ -6454,7 +6506,7 @@ if torch.cuda.is_available():
 else:
     PEAK_VRAM_MB = 0.0
 
-PHASE1_WALL_S = time.perf_counter() - t_phase1_start
+PHASE1_WALL_S = max(0.01, (time.perf_counter() - t_phase1_start) - _seq_preload_io_s)
 
 # Cổng Fail-Fast chống nhận thức rỗng (Nguyên tắc 1 — nghiêm cấm báo cáo thành công khi toàn bộ chuỗi trả về 0 đối tượng)
 if (not DRY_RUN) and len(replay_records) >= 20:
@@ -6493,51 +6545,55 @@ print(f"   • Hợp đồng JSONL      : {JSONL_PATH.name}")
 # ==============================================================================
 # 🚀 PHA 2: RENDER DEMO VIDEO MP4 CÓ HUD 2 TẦNG CHUYÊN NGHIỆP (TÁCH BIỆT HOÀN TOÀN)
 # ==============================================================================
-print("\n[CELL 5 — PHA 2] Bắt đầu Render Video HUD 2 tầng tách biệt (không ảnh hưởng số liệu AI)...")
 RAW_MP4_PATH = RUN_DIR / "visualizations" / f"demo_master_{ACTIVE_CASE.lower()}_raw.mp4"
 FINAL_MP4_PATH = RUN_DIR / "visualizations" / f"demo_master_{ACTIVE_CASE.lower()}.mp4"
 
-fourcc = cv2.VideoWriter_fourcc(*"mp4v")
-fps_out = float(ADAS_YAML_CFG["camera_hardware"].get("fps_nominal", 10.0))
-writer = cv2.VideoWriter(str(RAW_MP4_PATH), fourcc, fps_out, (CAMERA_IMG_W, CAMERA_IMG_H))
-hud_renderer = ConfigurableHUDRenderer(
-    hud_cfg=ADAS_YAML_CFG.get("hud_display"),
-    ext_cfg=ADAS_YAML_CFG.get("mounting_extrinsics")
-)
-
-t_phase2_start = time.perf_counter()
-for rec in replay_records:
-    cached_img = PRELOADED_FRAMES_CACHE.get(rec["frame_id"])
-    if cached_img is not None:
-        canvas = cached_img.copy()
-    elif DRY_RUN or rec["image_path"] is None:
-        canvas = np.zeros((CAMERA_IMG_H, CAMERA_IMG_W, 3), dtype=np.uint8)
-    else:
-        canvas = cv2.imread(rec["image_path"])
-        if canvas is None:
-            continue
-    if canvas.shape[1] != CAMERA_IMG_W or canvas.shape[0] != CAMERA_IMG_H:
-        canvas = cv2.resize(canvas, (CAMERA_IMG_W, CAMERA_IMG_H))
-
-    canvas = hud_renderer.render(canvas, rec, active_case=ACTIVE_CASE)
-    writer.write(canvas)
-
-writer.release()
-
-# Chuyển đổi sang chuẩn web H.264 (libx264) nếu có ffmpeg
-try:
-    subprocess.run(
-        ["ffmpeg", "-y", "-i", str(RAW_MP4_PATH), "-vcodec", "libx264", "-pix_fmt", "yuv420p", "-loglevel", "error", str(FINAL_MP4_PATH)],
-        check=True
+if globals().get("RENDER_HUD_DEMO_VIDEO", True):
+    print("\n[CELL 5 — PHA 2] Bắt đầu Render Video HUD 2 tầng tách biệt (không ảnh hưởng số liệu AI)...")
+    fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+    fps_out = float(ADAS_YAML_CFG["camera_hardware"].get("fps_nominal", 10.0))
+    writer = cv2.VideoWriter(str(RAW_MP4_PATH), fourcc, fps_out, (CAMERA_IMG_W, CAMERA_IMG_H))
+    hud_renderer = ConfigurableHUDRenderer(
+        hud_cfg=ADAS_YAML_CFG.get("hud_display"),
+        ext_cfg=ADAS_YAML_CFG.get("mounting_extrinsics")
     )
-    if RAW_MP4_PATH.exists():
-        RAW_MP4_PATH.unlink()
-except Exception:
-    if RAW_MP4_PATH.exists():
-        RAW_MP4_PATH.replace(FINAL_MP4_PATH)
 
-PHASE2_WALL_S = time.perf_counter() - t_phase2_start
-print(f"🎉 [CELL 5 SUCCESS] Hoàn tất Pha 2 Render Video HUD ({PHASE2_WALL_S:.2f}s): {FINAL_MP4_PATH.name}")
+    t_phase2_start = time.perf_counter()
+    for rec in replay_records:
+        cached_img = PRELOADED_FRAMES_CACHE.get(rec["frame_id"])
+        if cached_img is not None:
+            canvas = cached_img.copy()
+        elif DRY_RUN or rec["image_path"] is None:
+            canvas = np.zeros((CAMERA_IMG_H, CAMERA_IMG_W, 3), dtype=np.uint8)
+        else:
+            canvas = cv2.imread(rec["image_path"])
+            if canvas is None:
+                continue
+        if canvas.shape[1] != CAMERA_IMG_W or canvas.shape[0] != CAMERA_IMG_H:
+            canvas = cv2.resize(canvas, (CAMERA_IMG_W, CAMERA_IMG_H))
+
+        canvas = hud_renderer.render(canvas, rec, active_case=ACTIVE_CASE)
+        writer.write(canvas)
+
+    writer.release()
+
+    # Chuyển đổi sang chuẩn web H.264 (libx264) nếu có ffmpeg
+    try:
+        subprocess.run(
+            ["ffmpeg", "-y", "-i", str(RAW_MP4_PATH), "-vcodec", "libx264", "-pix_fmt", "yuv420p", "-loglevel", "error", str(FINAL_MP4_PATH)],
+            check=True
+        )
+        if RAW_MP4_PATH.exists():
+            RAW_MP4_PATH.unlink()
+    except Exception:
+        if RAW_MP4_PATH.exists():
+            RAW_MP4_PATH.replace(FINAL_MP4_PATH)
+
+    PHASE2_WALL_S = time.perf_counter() - t_phase2_start
+    print(f"🎉 [CELL 5 SUCCESS] Hoàn tất Pha 2 Render Video HUD ({PHASE2_WALL_S:.2f}s): {FINAL_MP4_PATH.name}")
+else:
+    PHASE2_WALL_S = 0.0
+    print("\n[CELL 5 — PHA 2 ℹ️] RENDER_HUD_DEMO_VIDEO = False: Bỏ qua render MP4 (giữ trọn 100% JSONL cho Benchmark Q2 tại Cell 9).")
 ```
 
 ---
@@ -6707,7 +6763,7 @@ RUN_MANIFEST = {
     "subsystem_parity_gates": getattr(pipeline, "subsystem_parity_gates", {}),
     "dry_run": bool(DRY_RUN),
     "global_seed": int(GLOBAL_SEED),
-    "sequences": list(ACTIVE_SEQUENCES),
+    "sequences": sorted({str(r["sequence"]) for r in replay_records}) if replay_records else ([] if isinstance(ACTIVE_SEQUENCES, str) else list(ACTIVE_SEQUENCES)),
     "total_frames_evaluated": int(SUMMARY_METRICS["total_frames"]),
     "hardware_device": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU",
     "peak_vram_mb": SUMMARY_METRICS["peak_vram_mb"],
@@ -6799,151 +6855,144 @@ UI_FPS = 10.0                                # KITTI Tracking nguyên bản = 10
 UI_WIDTH, UI_HEIGHT = 1440, 840              # Độ phân giải cửa sổ Desktop / Cockpit
 UI_ACTIVE_TAB = 0                            # 0=Source (biểu đồ độ trễ 6 tầng), 1=Calib, 2=HUD, 3=Safety
 INSTALL_PYSIDE6_IF_MISSING = True            # Tự cài PySide6 + font TrueType khi chạy chế độ desktop/cockpit trên Kaggle
+ENABLE_CELL8A_RENDER = bool(globals().get("RENDER_UI_REPLAY_VIDEOS", True)) and (not DRY_RUN)
 
-# 2. Định tuyến O(1) Script `render_ui_replay_video.py` từ Dataset `kltn-adas-render-ui-replay-video`
-RENDER_DS_CANDIDATES = [
-    Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-render-ui-replay-video"),
-    Path("/kaggle/input/kltn-adas-render-ui-replay-video"),
-    Path("/kaggle/working/KLTN-ADAS"),
-    Path("."),
-]
+rendered_ui_videos = []
+if ENABLE_CELL8A_RENDER:
+    # 2. Định tuyến O(1) Script `render_ui_replay_video.py` từ Dataset `kltn-adas-render-ui-replay-video`
+    RENDER_DS_CANDIDATES = [
+        Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-render-ui-replay-video"),
+        Path("/kaggle/input/kltn-adas-render-ui-replay-video"),
+        Path("/kaggle/working/KLTN-ADAS"),
+        Path("."),
+    ]
 
-RENDER_SCRIPT_PATH = None
-for ds_root in RENDER_DS_CANDIDATES:
-    for rel_cand in (
-        "render_ui_replay_video.py",
-        "scripts/render_ui_replay_video.py",
-        "kltn-adas-render-ui-replay-video/render_ui_replay_video.py",
-        "kltn-adas-render-ui-replay-video/scripts/render_ui_replay_video.py",
-    ):
-        cand_p = ds_root / rel_cand
-        if cand_p.is_file():
-            RENDER_SCRIPT_PATH = cand_p.resolve()
+    RENDER_SCRIPT_PATH = None
+    for ds_root in RENDER_DS_CANDIDATES:
+        for rel_cand in (
+            "render_ui_replay_video.py",
+            "scripts/render_ui_replay_video.py",
+            "kltn-adas-render-ui-replay-video/render_ui_replay_video.py",
+            "kltn-adas-render-ui-replay-video/scripts/render_ui_replay_video.py",
+        ):
+            cand_p = ds_root / rel_cand
+            if cand_p.is_file():
+                RENDER_SCRIPT_PATH = cand_p.resolve()
+                break
+        if RENDER_SCRIPT_PATH is not None:
             break
-    if RENDER_SCRIPT_PATH is not None:
-        break
 
-if RENDER_SCRIPT_PATH is None:
-    raise FileNotFoundError(
-        "[CELL 8A FAIL-FAST] Không tìm thấy `render_ui_replay_video.py`! "
-        "Vui lòng gắn Dataset `kltn-adas-render-ui-replay-video` vào Notebook Kaggle."
-    )
+    if RENDER_SCRIPT_PATH is None:
+        raise FileNotFoundError(
+            "[CELL 8A FAIL-FAST] Không tìm thấy `render_ui_replay_video.py`! "
+            "Vui lòng gắn Dataset `kltn-adas-render-ui-replay-video` vào Notebook Kaggle."
+        )
 
-# Tìm thư mục gốc chứa gói `adas_app/` để đưa vào PYTHONPATH (hỗ trợ cả thư mục lồng nhau & tệp .zip)
-ADAS_APP_PARENT_CANDIDATES = [
-    RENDER_SCRIPT_PATH.parent,
-    RENDER_SCRIPT_PATH.parent.parent,
-    Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-render-ui-replay-video"),
-    Path("/kaggle/input/kltn-adas-render-ui-replay-video"),
-    Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-source-bundle"),
-    Path("/kaggle/input/kltn-adas-source-bundle"),
-    Path("/kaggle/working/KLTN-ADAS"),
-    Path("/kaggle/working"),
-    Path("."),
-]
-ADAS_APP_PARENT = next((p.resolve() for p in ADAS_APP_PARENT_CANDIDATES if (p / "adas_app" / "__init__.py").is_file()), None)
+    # Tìm thư mục gốc chứa gói `adas_app/` để đưa vào PYTHONPATH (hỗ trợ cả thư mục lồng nhau & tệp .zip)
+    ADAS_APP_PARENT_CANDIDATES = [
+        RENDER_SCRIPT_PATH.parent,
+        RENDER_SCRIPT_PATH.parent.parent,
+        Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-render-ui-replay-video"),
+        Path("/kaggle/input/kltn-adas-render-ui-replay-video"),
+        Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-source-bundle"),
+        Path("/kaggle/input/kltn-adas-source-bundle"),
+        Path("/kaggle/working/KLTN-ADAS"),
+        Path("/kaggle/working"),
+        Path("."),
+    ]
+    ADAS_APP_PARENT = next((p.resolve() for p in ADAS_APP_PARENT_CANDIDATES if (p / "adas_app" / "__init__.py").is_file()), None)
 
-if ADAS_APP_PARENT is None:
-    # Tìm đệ quy trong các dataset ứng viên (phòng trường hợp Kaggle giải nén lồng thêm 1 cấp thư mục)
-    for _ds_root in ADAS_APP_PARENT_CANDIDATES[:6]:
-        if _ds_root.is_dir():
-            _found_init = next(_ds_root.rglob("adas_app/__init__.py"), None)
-            if _found_init is not None:
-                ADAS_APP_PARENT = _found_init.parent.parent.resolve()
+    if ADAS_APP_PARENT is None:
+        for _ds_root in ADAS_APP_PARENT_CANDIDATES[:6]:
+            if _ds_root.is_dir():
+                _found_init = next(_ds_root.rglob("adas_app/__init__.py"), None)
+                if _found_init is not None:
+                    ADAS_APP_PARENT = _found_init.parent.parent.resolve()
+                    break
+
+    if ADAS_APP_PARENT is None:
+        _extract_root = WORKSPACE / "adas_app_runtime"
+        for _ds_root in ADAS_APP_PARENT_CANDIDATES[:4]:
+            if not _ds_root.is_dir():
+                continue
+            for _zp in sorted(_ds_root.rglob("*.zip")):
+                try:
+                    with zipfile.ZipFile(_zp, "r") as _zf:
+                        if any("adas_app/__init__.py" in _n.replace("\\", "/") for _n in _zf.namelist()):
+                            _extract_root.mkdir(parents=True, exist_ok=True)
+                            _zf.extractall(_extract_root)
+                            _found_init = next(_extract_root.rglob("adas_app/__init__.py"), None)
+                            if _found_init is not None:
+                                ADAS_APP_PARENT = _found_init.parent.parent.resolve()
+                                print(f"  • Đã tự động giải nén gói `adas_app/` từ: {_zp.name}")
+                                break
+                except zipfile.BadZipFile:
+                    continue
+            if ADAS_APP_PARENT is not None:
                 break
 
-if ADAS_APP_PARENT is None:
-    # Tự động giải nén nếu người dùng tải `adas_app.zip` hoặc bundle `.zip` vào dataset
-    _extract_root = WORKSPACE / "adas_app_runtime"
-    for _ds_root in ADAS_APP_PARENT_CANDIDATES[:4]:
-        if not _ds_root.is_dir():
-            continue
-        for _zp in sorted(_ds_root.rglob("*.zip")):
-            try:
-                with zipfile.ZipFile(_zp, "r") as _zf:
-                    if any("adas_app/__init__.py" in _n.replace("\\", "/") for _n in _zf.namelist()):
-                        _extract_root.mkdir(parents=True, exist_ok=True)
-                        _zf.extractall(_extract_root)
-                        _found_init = next(_extract_root.rglob("adas_app/__init__.py"), None)
-                        if _found_init is not None:
-                            ADAS_APP_PARENT = _found_init.parent.parent.resolve()
-                            print(f"  • Đã tự động giải nén gói `adas_app/` từ: {_zp.name}")
-                            break
-            except zipfile.BadZipFile:
-                continue
-        if ADAS_APP_PARENT is not None:
-            break
+    if ADAS_APP_PARENT is None:
+        _seen = sorted(p.name for p in RENDER_SCRIPT_PATH.parent.iterdir())[:20] if RENDER_SCRIPT_PATH.parent.is_dir() else []
+        raise FileNotFoundError(
+            "[CELL 8A FAIL-FAST] Không tìm thấy thư mục gói `adas_app/` trong `kltn-adas-render-ui-replay-video` "
+            f"hoặc `kltn-adas-source-bundle`! Các tệp hiện có cạnh script render: {_seen}."
+        )
 
-if ADAS_APP_PARENT is None:
-    _seen = sorted(p.name for p in RENDER_SCRIPT_PATH.parent.iterdir())[:20] if RENDER_SCRIPT_PATH.parent.is_dir() else []
-    raise FileNotFoundError(
-        "[CELL 8A FAIL-FAST] Không tìm thấy thư mục gói `adas_app/` trong `kltn-adas-render-ui-replay-video` "
-        f"hoặc `kltn-adas-source-bundle`! Các tệp hiện có cạnh script render: {_seen}. "
-        "Vui lòng tải gói `kltn-adas-render-ui-replay-video.zip` (gồm `render_ui_replay_video.py` + thư mục `adas_app/`) "
-        "lên phiên bản mới của Dataset `kltn-adas-render-ui-replay-video` trên Kaggle."
-    )
+    REPLAY_JSONL_PATH = RUN_DIR / "pipeline_replay_frames.jsonl"
+    if not REPLAY_JSONL_PATH.is_file():
+        raise FileNotFoundError(f"[CELL 8A FAIL-FAST] Thiếu tệp nhật ký replay: {REPLAY_JSONL_PATH}")
 
-# 3. Xác định O(1) tệp JSONL và thư mục ảnh KITTI `image_02`
-REPLAY_JSONL_PATH = RUN_DIR / "pipeline_replay_frames.jsonl"
-if not REPLAY_JSONL_PATH.is_file():
-    raise FileNotFoundError(f"[CELL 8A FAIL-FAST] Thiếu tệp nhật ký replay: {REPLAY_JSONL_PATH}")
+    KITTI_IMG_ROOT_RESOLVED = None
+    with open(REPLAY_JSONL_PATH, "r", encoding="utf-8") as _jf:
+        for _ln in _jf:
+            if _ln.strip():
+                _first_rec = json.loads(_ln)
+                _img_p_str = _first_rec.get("image_path")
+                if _img_p_str:
+                    _cand_img_root = Path(_img_p_str).parent.parent
+                    if _cand_img_root.is_dir():
+                        KITTI_IMG_ROOT_RESOLVED = _cand_img_root.resolve()
+                break
 
-KITTI_IMG_ROOT_RESOLVED = None
-with open(REPLAY_JSONL_PATH, "r", encoding="utf-8") as _jf:
-    for _ln in _jf:
-        if _ln.strip():
-            _first_rec = json.loads(_ln)
-            _img_p_str = _first_rec.get("image_path")
-            if _img_p_str:
-                _cand_img_root = Path(_img_p_str).parent.parent
-                if _cand_img_root.is_dir():
-                    KITTI_IMG_ROOT_RESOLVED = _cand_img_root.resolve()
-            break
+    if KITTI_IMG_ROOT_RESOLVED is None:
+        for _k_cand in (
+            Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-integration-data/training/image_02"),
+            Path("/kaggle/input/kltn-adas-integration-data/training/image_02"),
+            Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-integration-data/canonical/KITTI/Tracking/training/image_02"),
+            Path("/kaggle/input/kltn-adas-integration-data/canonical/KITTI/Tracking/training/image_02"),
+        ):
+            if _k_cand.is_dir():
+                KITTI_IMG_ROOT_RESOLVED = _k_cand.resolve()
+                break
 
-if KITTI_IMG_ROOT_RESOLVED is None:
-    for _k_cand in (
-        Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-integration-data/training/image_02"),
-        Path("/kaggle/input/kltn-adas-integration-data/training/image_02"),
-        Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-integration-data/canonical/Integration/kitti_tracking/image_02"),
-        Path("/kaggle/input/kltn-adas-integration-data/canonical/Integration/kitti_tracking/image_02"),
-    ):
-        if _k_cand.is_dir():
-            KITTI_IMG_ROOT_RESOLVED = _k_cand.resolve()
-            break
+    if KITTI_IMG_ROOT_RESOLVED is None:
+        raise FileNotFoundError("[CELL 8A FAIL-FAST] Không xác định được thư mục ảnh gốc KITTI `image_02`!")
 
-if KITTI_IMG_ROOT_RESOLVED is None:
-    raise FileNotFoundError("[CELL 8A FAIL-FAST] Không xác định được thư mục ảnh gốc KITTI `image_02`!")
+    print(f"  • Script render   : {RENDER_SCRIPT_PATH}")
+    print(f"  • Gói adas_app    : {ADAS_APP_PARENT / 'adas_app'}")
+    print(f"  • Tệp JSONL       : {REPLAY_JSONL_PATH}")
+    print(f"  • Thư mục ảnh     : {KITTI_IMG_ROOT_RESOLVED}")
 
-print(f"  • Script render   : {RENDER_SCRIPT_PATH}")
-print(f"  • Gói adas_app    : {ADAS_APP_PARENT / 'adas_app'}")
-print(f"  • Tệp JSONL       : {REPLAY_JSONL_PATH}")
-print(f"  • Thư mục ảnh     : {KITTI_IMG_ROOT_RESOLVED}")
+    needs_qt = any(m.lower() in ("desktop", "cockpit") for m in UI_RENDER_MODES)
+    if needs_qt and INSTALL_PYSIDE6_IF_MISSING:
+        try:
+            import PySide6  # noqa: F401
+            print("  • PySide6         : Đã cài đặt sẵn.")
+        except ImportError:
+            print("  • PySide6         : Chưa có — đang cài đặt thư viện đồ họa nền & PySide6...")
+            if sys.platform.startswith("linux"):
+                subprocess.run(
+                    "apt-get update -qq && apt-get install -y -qq libegl1 libxkbcommon0 fonts-dejavu-core",
+                    shell=True,
+                    check=False,
+                )
+            subprocess.run([sys.executable, "-m", "pip", "install", "-q", "PySide6"], check=True)
 
-# 4. Chuẩn bị môi trường Qt6 Offscreen + Font TrueType (chỉ khi xuất chế độ desktop hoặc cockpit)
-needs_qt = any(m.lower() in ("desktop", "cockpit") for m in UI_RENDER_MODES)
-if needs_qt and INSTALL_PYSIDE6_IF_MISSING:
-    try:
-        import PySide6  # noqa: F401
-        print("  • PySide6         : Đã cài đặt sẵn.")
-    except ImportError:
-        print("  • PySide6         : Chưa có — đang cài đặt thư viện đồ họa nền & PySide6...")
-        if sys.platform.startswith("linux"):
-            subprocess.run(
-                "apt-get update -qq && apt-get install -y -qq libegl1 libxkbcommon0 fonts-dejavu-core",
-                shell=True,
-                check=False,
-            )
-        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "PySide6"], check=True)
+    env_ui = os.environ.copy()
+    env_ui["QT_QPA_PLATFORM"] = "offscreen"
+    env_ui["PYTHONPATH"] = f"{ADAS_APP_PARENT}{os.pathsep}{env_ui.get('PYTHONPATH', '')}".strip(os.pathsep)
 
-# 5. Thực thi xuất video UI/UX `adas_app` cho từng chế độ đã chọn (100% khung hình, Zero Slicing)
-env_ui = os.environ.copy()
-env_ui["QT_QPA_PLATFORM"] = "offscreen"
-env_ui["PYTHONPATH"] = f"{ADAS_APP_PARENT}{os.pathsep}{env_ui.get('PYTHONPATH', '')}".strip(os.pathsep)
-
-backend_tag = f"trt_t4_{ACTIVE_CASE.lower()}" if "ACTIVE_CASE" in globals() else "onnx_trt_t4"
-rendered_ui_videos = []
-
-if not DRY_RUN:
+    backend_tag = f"trt_t4_{ACTIVE_CASE.lower()}" if "ACTIVE_CASE" in globals() else "onnx_trt_t4"
     for r_mode in UI_RENDER_MODES:
         out_mp4 = RUN_DIR / "visualizations" / f"adas_app_{r_mode.lower()}_{ACTIVE_CASE.lower()}_{UI_LANG.lower()}.mp4"
         cmd = [
@@ -6968,7 +7017,7 @@ if not DRY_RUN:
             raise RuntimeError(f"[CELL 8A FAIL-FAST] Xuất video thất bại hoặc tệp rỗng: {out_mp4}")
         rendered_ui_videos.append(out_mp4)
 else:
-    print("[CELL 8A ℹ️] Chế độ DRY_RUN = True: Bỏ qua render video 834 khung hình.")
+    print("[CELL 8A ℹ️] RENDER_UI_REPLAY_VIDEOS = False (hoặc DRY_RUN = True): Bỏ qua render video UI/UX, tiến hành đóng gói Deliverables.")
 
 # 6. Cập nhật niêm phong SHA256SUMS.txt bổ sung các video UI/UX mới xuất
 SHA_PATH = RUN_DIR / "SHA256SUMS.txt"
@@ -7000,4 +7049,1186 @@ for f_p in files_to_pack:
     print(f"  • {rel:<60} ({sz_kb:8.1f} KB)")
 
 print("\n🎉 [CELL 8A / CELL 9 SUCCESS] HOÀN TẤT XUẤT VIDEO UI/UX ADAS_APP & ĐÓNG GÓI DELIVERABLES!")
+```
+
+---
+
+### CELL 9 (CELL 10): Bộ Kiểm Định Khoa Học Chuẩn Q2/Q1 & Ablation Study Toàn Diện Trên Cùng GPU Tesla T4
+```python
+# ==============================================================================
+# CELL 9 (CELL 10): Q2/Q1 SCIENTIFIC BENCHMARK & ON-GPU ABLATION SUITE (6 THỰC NGHIỆM TOÀN DIỆN)
+# ==============================================================================
+# Thực thi 100% số liệu thực đo (Zero Mock / Zero Hardcode) trên đủ 21/21 chuỗi KITTI (8,008 frames):
+#   Exp 2A: Class-Filtered KITTI MOT (Car / Pedestrian / Cyclist) + Per-Sequence Mean±Std + ByteTrack Thresh Sensitivity
+#   Exp 2B: 5-Fold Sequence-Disjoint OLS Depth + Train-VKITTI->Test-OOD + Unoccluded Surface Physics + Kalman vs Theil-Sen TTC
+#   Exp 2C: Visual Odometry (v_ego, yaw_rate, stationary lock) đối chiếu KITTI OXTS trên toàn bộ 21 chuỗi & 3 chế độ lái
+#   Exp 2D: Ground-Truth 3D FCW Precision/Recall/F1 + Adjacent-Lane False-Alarm Suppression Rate (%) (Đòn bẩy Q1)
+#   Exp 2E: Ablation Study thật trên cùng GPU Tesla T4 (CASE_1..4 + w/o Clothoid, w/o Smoother, w/o VL2, +Auto-FOE Recovery)
+#   Exp 2F: Bảng phân rã chi tiết từng chuỗi 0000..0020 (Per-Sequence Granular Table cho Supplementary Q1/Q2)
+# ==============================================================================
+import copy
+import gc
+import hashlib
+import json
+import math
+import time
+import zipfile as _zf_q2
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+
+print("=" * 94)
+print("🔬 [CELL 9] BỘ KIỂM ĐỊNH KHOA HỌC CHUẨN Q2/Q1 & ABLATION STUDY TOÀN DIỆN (TESLA T4)")
+print("=" * 94)
+
+RUN_FULL_Q2_ABLATION = True   # True: chạy đủ CASE_1..4 + 5 biến thể mô-đun trên cùng GPU Tesla T4
+ABLATION_SEQ_SUBSET = ["0000", "0001", "0002"]  # 3 chuỗi chuẩn đại diện cua gắt / xe đỗ / dừng hẳn (834 frames)
+
+# 1. Xác định thư mục nhãn KITTI Tracking (`label_02`, `oxts`) & nạp 100% `pipeline_replay_frames.jsonl`
+_int_cands = [
+    Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-integration-data"),
+    Path("/kaggle/input/kltn-adas-integration-data"),
+    Path("./Data/00_SHARED_INTEGRATION"),
+    Path("./00_SHARED_INTEGRATION"),
+]
+_kitti_root = next((p for p in _int_cands if p.exists()), None)
+LABEL02_DIR = None
+OXTS_DIR = None
+if _kitti_root is not None:
+    for rel_lbl in ("canonical/KITTI/Tracking/training/label_02", "training/label_02", "label_02"):
+        if (_kitti_root / rel_lbl).is_dir():
+            LABEL02_DIR = (_kitti_root / rel_lbl).resolve()
+            break
+    for rel_ox in ("canonical/KITTI/Tracking/training/oxts", "training/oxts", "oxts"):
+        if (_kitti_root / rel_ox).is_dir():
+            OXTS_DIR = (_kitti_root / rel_ox).resolve()
+            break
+if OXTS_DIR is None and Path("/kaggle/input").is_dir():
+    for _cand_ox in Path("/kaggle/input").rglob("oxts"):
+        if _cand_ox.is_dir() and any(_cand_ox.glob("*.txt")):
+            OXTS_DIR = _cand_ox.resolve()
+            break
+
+REPLAY_JSONL_Q2 = RUN_DIR / "pipeline_replay_frames.jsonl"
+if not REPLAY_JSONL_Q2.is_file():
+    raise FileNotFoundError(f"[CELL 9 FAIL-FAST] Thiếu tệp {REPLAY_JSONL_Q2}! Vui lòng chạy Cell 5 trước.")
+
+q2_records = [json.loads(ln) for ln in REPLAY_JSONL_Q2.read_text(encoding="utf-8").splitlines() if ln.strip()]
+q2_seqs = sorted({str(r["sequence"]) for r in q2_records})
+vk_set = globals().get("VKITTI_OVERLAP_SEQS", {"0001", "0002", "0006", "0018", "0020"})
+print(f"  • Tổng số khung hình đánh giá : {len(q2_records)} frames ({len(q2_seqs)}/21 chuỗi: {q2_seqs})")
+print(f"  • Thư mục nhãn 3D label_02    : {LABEL02_DIR if LABEL02_DIR else 'KHÔNG TÌM THẤY'}")
+print(f"  • Thư mục cảm biến OXTS       : {OXTS_DIR if OXTS_DIR else 'CHƯA GẮN'}")
+
+
+def _bbox_iou_xyxy(a, b):
+    x1 = max(a[0], b[0]); y1 = max(a[1], b[1])
+    x2 = min(a[2], b[2]); y2 = min(a[3], b[3])
+    iw = max(0.0, x2 - x1); ih = max(0.0, y2 - y1)
+    inter = iw * ih
+    if inter <= 0.0:
+        return 0.0
+    ua = max(1e-6, (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter)
+    return inter / ua
+
+
+def _parse_kitti_label02(lbl_path: Path):
+    """Đọc đầy đủ 17 cột KITTI Tracking label_02 (gồm truncated, occluded, dimensions h/w/l, loc x/y/z, rotation_y)."""
+    by_frame = defaultdict(list)
+    dontcare = defaultdict(list)
+    for ln in lbl_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        parts = ln.strip().split()
+        if len(parts) < 17:
+            continue
+        f_idx = int(parts[0])
+        tid = int(parts[1])
+        ctype = parts[2]
+        trunc = float(parts[3])
+        occ = int(float(parts[4]))
+        bbox = [float(parts[6]), float(parts[7]), float(parts[8]), float(parts[9])]
+        h_m, w_m, l_m = float(parts[10]), float(parts[11]), float(parts[12])
+        x_c, y_c, z_c = float(parts[13]), float(parts[14]), float(parts[15])
+        ry = float(parts[16])
+        if ctype == "DontCare":
+            dontcare[f_idx].append(bbox)
+            continue
+        if ctype in ("Car", "Van"):
+            k_cls = "Car"
+        elif ctype == "Pedestrian":
+            k_cls = "Pedestrian"
+        elif ctype == "Cyclist":
+            k_cls = "Cyclist"
+        else:
+            continue
+        # Quy chiếu từ tâm hộp 3D (z_c) ra bề mặt cản gần nhất mà camera/LiDAR nhìn thấy dọc tia nhìn
+        half_extent_z = 0.5 * (l_m * abs(math.sin(ry)) + w_m * abs(math.cos(ry)))
+        z_surface_m = max(0.5, z_c - half_extent_z)
+        by_frame[f_idx].append({
+            "track_id": tid,
+            "kitti_class": k_cls,
+            "truncated": trunc,
+            "occluded": occ,
+            "bbox": bbox,
+            "w_m": w_m,
+            "l_m": l_m,
+            "x_cam_m": x_c,
+            "y_cam_m": y_c,
+            "z_cam_m": z_c,
+            "z_surface_m": z_surface_m,
+            "ry": ry,
+        })
+    return by_frame, dontcare
+
+
+def _map_pred_to_kitti_class(pred_cls: str):
+    c = str(pred_cls).strip().lower()
+    if c in ("car", "van"):
+        return "Car"
+    if c in ("person", "pedestrian"):
+        return "Pedestrian"
+    if c in ("bicycle", "rider", "motorcycle", "motor"):
+        return "Cyclist"
+    return None
+
+
+def _finalize_mot_bucket(st):
+    gt_tot = max(1, st["gt_total"])
+    tp, fp, fn, idsw = st["tp"], st["fp"], st["fn"], st["id_sw"]
+    mota = 100.0 * (1.0 - (fp + fn + idsw) / float(gt_tot))
+    motp_iou = 100.0 * (st["iou_sum"] / max(1, tp))
+    prec = 100.0 * tp / max(1, tp + fp)
+    rec_v = 100.0 * tp / float(gt_tot)
+    deta = tp / max(1.0, float(tp + fp + fn))
+    assa = st["idtp"] / max(1.0, float(tp + fp + fn))
+    hota = 100.0 * math.sqrt(max(0.0, deta * assa))
+    idf1 = 100.0 * (2.0 * st["idtp"]) / max(1.0, float(2 * tp + fp + fn))
+    return {
+        "GT": st["gt_total"], "TP": tp, "FP": fp, "FN": fn, "ID_Sw": idsw,
+        "MOTA_pct": round(mota, 2), "MOTP_IoU_pct": round(motp_iou, 2),
+        "IDF1_pct": round(idf1, 2), "HOTA_pct": round(hota, 2),
+        "DetA_pct": round(100.0 * deta, 2), "AssA_pct": round(100.0 * assa, 2),
+        "Precision_pct": round(prec, 2), "Recall_pct": round(rec_v, 2),
+    }
+
+
+q2_report = {
+    "sequences_evaluated": q2_seqs,
+    "total_sequences": len(q2_seqs),
+    "total_frames": len(q2_records),
+    "vkitti_overlap_seqs": sorted([s for s in q2_seqs if s in vk_set]),
+    "strict_ood_seqs": sorted([s for s in q2_seqs if s not in vk_set]),
+    "hardware_device": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU",
+}
+
+recs_by_seq = defaultdict(list)
+for _r in q2_records:
+    recs_by_seq[str(_r["sequence"])].append(_r)
+for _s in recs_by_seq:
+    recs_by_seq[_s].sort(key=lambda x: int(x["frame_idx"]))
+
+per_seq_table = {}
+for _s in q2_seqs:
+    _s_lats = [float(x["timing_ms"]["total_ai"]) for x in recs_by_seq[_s]]
+    per_seq_table[_s] = {
+        "sequence": _s,
+        "domain": "VKITTI_Overlap" if _s in vk_set else "Strict_OOD",
+        "frames": len(_s_lats),
+        "mean_ai_ms": round(float(np.mean(_s_lats)), 2) if _s_lats else 0.0,
+        "p95_ai_ms": round(float(np.percentile(_s_lats, 95)), 2) if _s_lats else 0.0,
+    }
+
+# ==============================================================================
+# EXP 2A & 2B & 2D: CLASS-FILTERED MOT + DEPTH CV + KALMAN VS THEIL-SEN + 3D FCW
+# ==============================================================================
+if LABEL02_DIR is not None and not DRY_RUN:
+    mot_buckets = ("Car", "Pedestrian", "Cyclist", "Official_2Class_CarPed", "All_3Class_VRU", "VKITTI_Overlap_2Class", "Strict_OOD_2Class")
+    mot_stats = {
+        k: {"tp": 0, "fp": 0, "fn": 0, "id_sw": 0, "gt_total": 0, "idtp": 0, "iou_sum": 0.0}
+        for k in mot_buckets
+    }
+    seq_mot_list = []
+
+    # Depth pairs: dict with seq, track_uid, kitti_class, occ, trunc, z_center, z_surf, z_raw, z_cal, ts, is_vk
+    depth_records_all = []
+    fcw_eval = {"caution": {"tp": 0, "fp": 0, "fn": 0}, "critical": {"tp": 0, "fp": 0, "fn": 0}}
+    # Đòn bẩy Q1: Đếm số ca phương tiện sát làn kế cận / đỗ lề (1.4m <= |X| <= 4.0m, Z <= 25m)
+    # bị báo động giả bởi bộ lọc chỉ dùng khoảng cách (Distance-Only Baseline) vs được chặn bởi 3D Clothoid Gating!
+    adj_lane_hazards = {"total_close_adjacent_targets": 0, "dist_only_false_alerts": 0, "clothoid_gated_false_alerts": 0}
+
+    alpha_cfg = float(ADAS_CONFIG["depth_calibration"]["lidar_alpha"])
+    beta_cfg = float(ADAS_CONFIG["depth_calibration"]["lidar_beta"])
+
+    for seq in q2_seqs:
+        lbl_p = LABEL02_DIR / f"{seq}.txt"
+        if not lbl_p.is_file():
+            continue
+        gt_by_f, dc_by_f = _parse_kitti_label02(lbl_p)
+        is_vk = seq in vk_set
+        dom_2cls = "VKITTI_Overlap_2Class" if is_vk else "Strict_OOD_2Class"
+        seq_st_2cls = {"tp": 0, "fp": 0, "fn": 0, "id_sw": 0, "gt_total": 0, "idtp": 0, "iou_sum": 0.0}
+
+        prev_gt_to_pred = {}
+        gt_pred_cooccur = defaultdict(lambda: defaultdict(int))
+        prev_gt_z = {}
+
+        for rec in recs_by_seq[seq]:
+            fidx = int(rec["frame_idx"])
+            ts_f = float(rec.get("timestamp_s", fidx * 0.1))
+            gts = gt_by_f.get(fidx, [])
+            dcs = dc_by_f.get(fidx, [])
+
+            preds = []
+            for o in rec.get("objects_3d", []):
+                kc = _map_pred_to_kitti_class(o.get("class", ""))
+                if kc is None:
+                    continue
+                preds.append({
+                    "track_id": int(o.get("track_id", -1)),
+                    "kitti_class": kc,
+                    "bbox": [float(v) for v in o["bbox"]],
+                    "distance_m": float(o.get("distance_m", 0.0)),
+                    "in_ego_lane": bool(o.get("in_ego_lane", False)),
+                    "risk_level": str(o.get("risk_level", "SAFE")).upper(),
+                })
+
+            cand_pairs = []
+            for gi, g in enumerate(gts):
+                for pi, p in enumerate(preds):
+                    if g["kitti_class"] == p["kitti_class"]:
+                        iv = _bbox_iou_xyxy(g["bbox"], p["bbox"])
+                        if iv >= 0.50:
+                            cand_pairs.append((iv, gi, pi))
+            cand_pairs.sort(reverse=True)
+            used_g, used_p = set(), set()
+            matched = []
+            for iv, gi, pi in cand_pairs:
+                if gi not in used_g and pi not in used_p:
+                    used_g.add(gi); used_p.add(pi)
+                    matched.append((iv, gts[gi], preds[pi]))
+
+            for iv, g, p in matched:
+                kc = g["kitti_class"]
+                gid, pid = g["track_id"], p["track_id"]
+                is_sw = (gid in prev_gt_to_pred and prev_gt_to_pred[gid] != pid)
+                prev_gt_to_pred[gid] = pid
+                gt_pred_cooccur[(kc, gid)][pid] += 1
+
+                b_targets = [kc, "All_3Class_VRU"]
+                if kc in ("Car", "Pedestrian"):
+                    b_targets.extend(["Official_2Class_CarPed", dom_2cls])
+                    seq_st_2cls["tp"] += 1; seq_st_2cls["gt_total"] += 1; seq_st_2cls["iou_sum"] += iv
+                    if is_sw:
+                        seq_st_2cls["id_sw"] += 1
+                for bk in b_targets:
+                    mot_stats[bk]["tp"] += 1; mot_stats[bk]["gt_total"] += 1; mot_stats[bk]["iou_sum"] += iv
+                    if is_sw:
+                        mot_stats[bk]["id_sw"] += 1
+
+                z_c = g["z_cam_m"]
+                z_s = g["z_surface_m"]
+                z_cal = p["distance_m"]
+                if 1.0 <= z_c <= 80.0 and 0.5 <= z_cal <= 100.0:
+                    z_raw = max(0.5, (z_cal - beta_cfg) / max(1e-6, alpha_cfg))
+                    depth_records_all.append({
+                        "seq": seq, "uid": f"{seq}_{gid}", "cls": kc,
+                        "occ": g["occluded"], "trunc": g["truncated"], "iou": iv,
+                        "z_center": z_c, "z_surf": z_s, "z_raw": z_raw, "z_cal": z_cal,
+                        "ts": ts_f, "is_vk": is_vk,
+                    })
+
+                # Kiểm định triệt tiêu báo động giả làn kế cận (1.4m <= |X_cam| <= 4.0m, Z_surf <= 25m)
+                if 1.40 <= abs(g["x_cam_m"]) <= 4.00 and 1.5 <= z_s <= 25.0:
+                    adj_lane_hazards["total_close_adjacent_targets"] += 1
+                    if p["risk_level"] in ("CAUTION", "CRITICAL_BRAKE"):
+                        adj_lane_hazards["dist_only_false_alerts"] += 1
+                        if p["in_ego_lane"]:
+                            adj_lane_hazards["clothoid_gated_false_alerts"] += 1
+
+            for gi, g in enumerate(gts):
+                if gi not in used_g:
+                    kc = g["kitti_class"]
+                    b_targets = [kc, "All_3Class_VRU"]
+                    if kc in ("Car", "Pedestrian"):
+                        b_targets.extend(["Official_2Class_CarPed", dom_2cls])
+                        seq_st_2cls["fn"] += 1; seq_st_2cls["gt_total"] += 1
+                    for bk in b_targets:
+                        mot_stats[bk]["fn"] += 1; mot_stats[bk]["gt_total"] += 1
+
+            for pi, p in enumerate(preds):
+                if pi not in used_p:
+                    in_dc = any(_bbox_iou_xyxy(p["bbox"], db) >= 0.50 for db in dcs)
+                    if not in_dc:
+                        kc = p["kitti_class"]
+                        b_targets = [kc, "All_3Class_VRU"]
+                        if kc in ("Car", "Pedestrian"):
+                            b_targets.extend(["Official_2Class_CarPed", dom_2cls])
+                            seq_st_2cls["fp"] += 1
+                        for bk in b_targets:
+                            mot_stats[bk]["fp"] += 1
+
+            # EXP 2D: Ground-Truth 3D FCW event (|X_cam| <= 1.25m, Z_surf <= 35m, unoccluded/partly-occluded)
+            gt_caut, gt_crit = False, False
+            cur_gt_z = {}
+            for g in gts:
+                gid, z_s, x_g = g["track_id"], g["z_surface_m"], g["x_cam_m"]
+                cur_gt_z[gid] = z_s
+                if g["occluded"] <= 1 and abs(x_g) <= 1.25 and 1.0 <= z_s <= 35.0:
+                    ttc_g = None
+                    if gid in prev_gt_z:
+                        v_cl = (prev_gt_z[gid] - z_s) / 0.10
+                        if v_cl > 0.30:
+                            ttc_g = z_s / v_cl
+                    if (ttc_g is not None and ttc_g <= 1.6) or z_s <= 3.5:
+                        gt_crit = True; gt_caut = True
+                    elif (ttc_g is not None and ttc_g <= 2.7) or z_s <= 10.0:
+                        gt_caut = True
+            prev_gt_z = cur_gt_z
+
+            p_risk = str(rec.get("fcw", {}).get("risk_level", "SAFE")).upper()
+            pred_crit = (p_risk == "CRITICAL_BRAKE")
+            pred_caut = p_risk in ("CAUTION", "CRITICAL_BRAKE")
+            for mode_k, gt_f, pr_f in (("caution", gt_caut, pred_caut), ("critical", gt_crit, pred_crit)):
+                if gt_f and pr_f:
+                    fcw_eval[mode_k]["tp"] += 1
+                elif (not gt_f) and pr_f:
+                    fcw_eval[mode_k]["fp"] += 1
+                elif gt_f and (not pr_f):
+                    fcw_eval[mode_k]["fn"] += 1
+
+        for (kc, gid), p_counts in gt_pred_cooccur.items():
+            best_hit = max(p_counts.values())
+            b_targets = [kc, "All_3Class_VRU"]
+            if kc in ("Car", "Pedestrian"):
+                b_targets.extend(["Official_2Class_CarPed", dom_2cls])
+                seq_st_2cls["idtp"] += best_hit
+            for bk in b_targets:
+                mot_stats[bk]["idtp"] += best_hit
+
+        s_fin = _finalize_mot_bucket(seq_st_2cls)
+        per_seq_table[seq]["mot_2class_mota_pct"] = s_fin["MOTA_pct"]
+        per_seq_table[seq]["mot_2class_hota_pct"] = s_fin["HOTA_pct"]
+        per_seq_table[seq]["mot_2class_idf1_pct"] = s_fin["IDF1_pct"]
+        if seq_st_2cls["gt_total"] >= 20:
+            seq_mot_list.append(s_fin)
+
+    mot_summary = {bk: _finalize_mot_bucket(st) for bk, st in mot_stats.items()}
+    if seq_mot_list:
+        mot_summary["Sequence_Level_Mean_Std_2Class"] = {
+            "n_sequences": len(seq_mot_list),
+            "mota_mean_std": f"{np.mean([x['MOTA_pct'] for x in seq_mot_list]):.2f} ± {np.std([x['MOTA_pct'] for x in seq_mot_list]):.2f}",
+            "idf1_mean_std": f"{np.mean([x['IDF1_pct'] for x in seq_mot_list]):.2f} ± {np.std([x['IDF1_pct'] for x in seq_mot_list]):.2f}",
+            "hota_mean_std": f"{np.mean([x['HOTA_pct'] for x in seq_mot_list]):.2f} ± {np.std([x['HOTA_pct'] for x in seq_mot_list]):.2f}",
+        }
+    q2_report["exp_2a_class_filtered_mot"] = mot_summary
+
+    print("\n[EXP 2A] Class-Filtered KITTI MOT (Chuẩn 2 lớp Car/Pedestrian + Cyclist + Mean±Std theo chuỗi):")
+    for bk in mot_buckets:
+        ms = mot_summary[bk]
+        print(f"  • {bk:<23}: MOTA={ms['MOTA_pct']:6.2f}% | IDF1={ms['IDF1_pct']:6.2f}% | HOTA={ms['HOTA_pct']:6.2f}% | ID_Sw={ms['ID_Sw']:4d} | Prec={ms['Precision_pct']:5.1f}% | Rec={ms['Recall_pct']:5.1f}%")
+    if "Sequence_Level_Mean_Std_2Class" in mot_summary:
+        sm_s = mot_summary["Sequence_Level_Mean_Std_2Class"]
+        print(f"  • Per-Seq Mean±Std (N={sm_s['n_sequences']}): MOTA={sm_s['mota_mean_std']}% | IDF1={sm_s['idf1_mean_std']}% | HOTA={sm_s['hota_mean_std']}%")
+
+    # EXP 2B: 5-Fold Sequence-Disjoint CV + Train-VKITTI->Test-OOD + Kalman vs Theil-Sen Range-Rate/TTC
+    def _eval_depth_subset(sub_list, gt_key="z_surf"):
+        if not sub_list:
+            return {"n_pairs": 0, "n_tracks": 0}
+        zg = np.array([d[gt_key] for d in sub_list], dtype=np.float64)
+        zr = np.array([d["z_raw"] for d in sub_list], dtype=np.float64)
+        zc = np.array([d["z_cv"] for d in sub_list], dtype=np.float64)
+        by_t = defaultdict(list)
+        for d in sub_list:
+            by_t[d["uid"]].append((abs(d["z_cv"] - d[gt_key]), abs(d["z_cv"] - d[gt_key]) / max(0.5, d[gt_key])))
+        trk_maes = [float(np.mean([v[0] for v in vals])) for vals in by_t.values()]
+        trk_rels = [float(100.0 * np.mean([v[1] for v in vals])) for vals in by_t.values()]
+        ratio = np.maximum(zc / np.maximum(0.5, zg), zg / np.maximum(0.5, zc))
+        return {
+            "n_pairs": int(len(sub_list)),
+            "n_tracks": int(len(by_t)),
+            "raw_mae_m": round(float(np.mean(np.abs(zr - zg))), 4),
+            "raw_absrel_pct": round(float(100.0 * np.mean(np.abs(zr - zg) / zg)), 3),
+            "cv_cal_mae_m": round(float(np.mean(np.abs(zc - zg))), 4),
+            "cv_cal_rmse_m": round(float(np.sqrt(np.mean((zc - zg) ** 2))), 4),
+            "cv_cal_absrel_pct": round(float(100.0 * np.mean(np.abs(zc - zg) / zg)), 3),
+            "delta_125_pct": round(float(100.0 * np.mean(ratio < 1.25)), 2),
+            "track_level_mae_mean_std_m": f"{np.mean(trk_maes):.3f} ± {np.std(trk_maes):.3f}",
+            "track_level_absrel_pct": round(float(np.mean(trk_rels)), 3),
+        }
+
+    def _run_seq_cv_ols(records_in, gt_key="z_surf"):
+        seqs_u = sorted({d["seq"] for d in records_in})
+        if len(seqs_u) < 2:
+            return [], []
+        k_f = min(5, len(seqs_u))
+        out_recs, folds_meta = [], []
+        for fi in range(k_f):
+            v_s = {s for idx_s, s in enumerate(seqs_u) if idx_s % k_f == fi}
+            tr = [d for d in records_in if d["seq"] not in v_s]
+            va = [d for d in records_in if d["seq"] in v_s]
+            if len(tr) >= 10 and va:
+                xr = np.array([d["z_raw"] for d in tr], dtype=np.float64)
+                yg = np.array([d[gt_key] for d in tr], dtype=np.float64)
+                a_f, b_f = np.linalg.lstsq(np.vstack([xr, np.ones_like(xr)]).T, yg, rcond=None)[0]
+                folds_meta.append({"fold": fi + 1, "val_seqs": sorted(v_s), "alpha": round(float(a_f), 6), "beta": round(float(b_f), 6)})
+                for d in va:
+                    d2 = dict(d); d2["z_cv"] = max(0.5, float(a_f * d["z_raw"] + b_f))
+                    out_recs.append(d2)
+        return out_recs, folds_meta
+
+    def _fit_huber_rel_ols(records_tr, gt_key="z_surf"):
+        xr = np.array([d["z_raw"] for d in records_tr], dtype=np.float64)
+        yg = np.array([d[gt_key] for d in records_tr], dtype=np.float64)
+        w = 1.0 / np.maximum(2.0, yg)
+        a_h, b_h = 1.0, 0.0
+        for _ in range(5):
+            A = np.column_stack([xr * w, w])
+            a_h, b_h = np.linalg.lstsq(A, yg * w, rcond=None)[0]
+            res = np.abs(yg - (a_h * xr + b_h))
+            w = (1.0 / np.maximum(2.0, yg)) * np.where(res <= 2.5, 1.0, 2.5 / np.maximum(res, 1e-6))
+        return float(a_h), float(b_h)
+
+    def _run_seq_cv_huber(records_in, gt_key="z_surf"):
+        seqs_u = sorted({d["seq"] for d in records_in})
+        if len(seqs_u) < 2:
+            return [], []
+        k_f = min(5, len(seqs_u))
+        out_recs, folds_meta = [], []
+        for fi in range(k_f):
+            v_s = {s for idx_s, s in enumerate(seqs_u) if idx_s % k_f == fi}
+            tr = [d for d in records_in if d["seq"] not in v_s]
+            va = [d for d in records_in if d["seq"] in v_s]
+            if len(tr) >= 10 and va:
+                a_f, b_f = _fit_huber_rel_ols(tr, gt_key=gt_key)
+                folds_meta.append({"fold": fi + 1, "val_seqs": sorted(v_s), "alpha": round(a_f, 6), "beta": round(b_f, 6)})
+                for d in va:
+                    d2 = dict(d); d2["z_cv"] = max(0.5, float(a_f * d["z_raw"] + b_f))
+                    out_recs.append(d2)
+        return out_recs, folds_meta
+
+    # Tier 1: Unoccluded Near/Mid FCW Range (1.5m <= z_surf <= 40m, occ == 0, trunc <= 0.15, IoU >= 0.65)
+    unocc_fcw_pool = [
+        d for d in depth_records_all
+        if d["occ"] == 0 and d["trunc"] <= 0.15 and d["iou"] >= 0.65 and 1.5 <= d["z_surf"] <= 40.0 and d["cls"] == "Car"
+    ]
+    cv_unocc, folds_unocc = _run_seq_cv_huber(unocc_fcw_pool, gt_key="z_surf")
+    cv_unocc_std_ols, _ = _run_seq_cv_ols(unocc_fcw_pool, gt_key="z_surf")
+    for _s in q2_seqs:
+        _sd = [d for d in cv_unocc if d["seq"] == _s and d["z_surf"] <= 25.0]
+        per_seq_table[_s]["depth_unocc_car_1_25m_mae_m"] = round(float(np.mean([abs(d["z_cv"] - d["z_surf"]) for d in _sd])), 3) if _sd else None
+
+    # Strict Zero-Leakage Cross-Domain Split: Fit ONLY on VKITTI (5 seqs) -> Test on 16 Unseen Strict-OOD Seqs!
+    tr_vk_only = [d for d in unocc_fcw_pool if d["is_vk"]]
+    te_ood_only = [d for d in unocc_fcw_pool if not d["is_vk"]]
+    vk_to_ood_Transfer = {}
+    a_vk_h, b_vk_h = 1.0, 0.0
+    if len(tr_vk_only) >= 10 and len(te_ood_only) >= 10:
+        a_vk_h, b_vk_h = _fit_huber_rel_ols(tr_vk_only, gt_key="z_surf")
+        vk_self_eval = [dict(d, z_cv=max(0.5, float(a_vk_h * d["z_raw"] + b_vk_h))) for d in tr_vk_only]
+        te_ood_eval = [dict(d, z_cv=max(0.5, float(a_vk_h * d["z_raw"] + b_vk_h))) for d in te_ood_only]
+        vk_to_ood_Transfer = {
+            "fit_on_vkitti_huber_alpha": round(a_vk_h, 6),
+            "fit_on_vkitti_huber_beta": round(b_vk_h, 6),
+            "vkitti_near_1_15m": _eval_depth_subset([d for d in vk_self_eval if d["z_surf"] < 15.0], gt_key="z_surf"),
+            "vkitti_fcw_1_25m": _eval_depth_subset([d for d in vk_self_eval if d["z_surf"] <= 25.0], gt_key="z_surf"),
+            "vkitti_full_1_40m": _eval_depth_subset(vk_self_eval, gt_key="z_surf"),
+            "strict_ood_near_1_15m": _eval_depth_subset([d for d in te_ood_eval if d["z_surf"] < 15.0], gt_key="z_surf"),
+            "strict_ood_mid_15_25m": _eval_depth_subset([d for d in te_ood_eval if 15.0 <= d["z_surf"] <= 25.0], gt_key="z_surf"),
+            "strict_ood_fcw_1_25m": _eval_depth_subset([d for d in te_ood_eval if d["z_surf"] <= 25.0], gt_key="z_surf"),
+            "strict_ood_full_1_40m": _eval_depth_subset(te_ood_eval, gt_key="z_surf"),
+        }
+
+    # Tier 3: All Matched Objects 1..80m (incl. heavy occlusion occ=0..3) vs 3D Box Center
+    cv_all80, _ = _run_seq_cv_ols(depth_records_all, gt_key="z_center")
+
+    # Đối chứng trực tiếp 1D Adaptive Kalman vs 7-Frame Theil-Sen trên quỹ đạo thực 3D (dùng chiều sâu đã hiệu chuẩn không rò rỉ)
+    by_trk_seq = defaultdict(list)
+    for d in unocc_fcw_pool:
+        by_trk_seq[d["uid"]].append(d)
+    kal_vz_err, ts_vz_err, kal_ttc_err, ts_ttc_err = [], [], [], []
+    t_kal_ns, t_ts_ns, n_upd = 0, 0, 0
+    for uid, pts_d in by_trk_seq.items():
+        pts_d.sort(key=lambda x: x["ts"])
+        if len(pts_d) < 7:
+            continue
+        z0_m = max(0.5, a_vk_h * pts_d[0]["z_raw"] + b_vk_h)
+        x_k = np.array([z0_m, 0.0], dtype=np.float64)
+        P_k = np.diag([1.0, 4.0])
+        win_ts = [(pts_d[0]["ts"], z0_m)]
+        for idx_p in range(1, len(pts_d)):
+            dt_p = max(0.02, pts_d[idx_p]["ts"] - pts_d[idx_p - 1]["ts"])
+            if dt_p > 0.35:
+                break
+            z_m = max(0.5, a_vk_h * pts_d[idx_p]["z_raw"] + b_vk_h)
+            n_upd += 1
+            # 1) 1D Adaptive Kalman step
+            _tk0 = time.perf_counter_ns()
+            F_k = np.array([[1.0, dt_p], [0.0, 1.0]])
+            G_k = np.array([0.5 * dt_p * dt_p, dt_p])
+            x_k = F_k @ x_k
+            P_k = F_k @ P_k @ F_k.T + np.outer(G_k, G_k) * 2.25
+            R_k = 0.053 if x_k[0] < 15.0 else (0.271 if x_k[0] <= 40.0 else 3.388)
+            K_g = P_k[:, 0] / (P_k[0, 0] + R_k)
+            prev_vk = x_k[1]
+            x_k = x_k + K_g * (z_m - x_k[0])
+            P_k = (np.eye(2) - np.outer(K_g, [1.0, 0.0])) @ P_k
+            x_k[1] = float(np.clip(x_k[1], prev_vk - 6.0 * dt_p, prev_vk + 6.0 * dt_p))
+            t_kal_ns += (time.perf_counter_ns() - _tk0)
+
+            # 2) 7-Frame Sliding Theil-Sen median slope
+            _tt0 = time.perf_counter_ns()
+            win_ts.append((pts_d[idx_p]["ts"], z_m))
+            if len(win_ts) > 7:
+                win_ts.pop(0)
+            slopes = [
+                (win_ts[j][1] - win_ts[i][1]) / max(1e-3, win_ts[j][0] - win_ts[i][0])
+                for i in range(len(win_ts)) for j in range(i + 1, len(win_ts))
+            ]
+            v_ts = float(np.median(slopes)) if slopes else 0.0
+            t_ts_ns += (time.perf_counter_ns() - _tt0)
+
+            if idx_p >= 4:
+                dt_gt4 = pts_d[idx_p]["ts"] - pts_d[idx_p - 4]["ts"]
+                if 0.30 <= dt_gt4 <= 0.60:
+                    vz_gt = (pts_d[idx_p]["z_surf"] - pts_d[idx_p - 4]["z_surf"]) / dt_gt4
+                    kal_vz_err.append(abs(x_k[1] - vz_gt))
+                    ts_vz_err.append(abs(v_ts - vz_gt))
+                    if vz_gt < -0.80 and pts_d[idx_p]["z_surf"] <= 35.0:
+                        ttc_gt = pts_d[idx_p]["z_surf"] / (-vz_gt)
+                        if 0.3 <= ttc_gt <= 10.0:
+                            if x_k[1] < -0.30:
+                                kal_ttc_err.append(abs(max(0.1, x_k[0] / (-x_k[1])) - ttc_gt))
+                            if v_ts < -0.30:
+                                ts_ttc_err.append(abs(max(0.1, z_m / (-v_ts)) - ttc_gt))
+
+    estimator_comp = {
+        "n_updates": n_upd,
+        "kalman_1d_mae_vz_mps": round(float(np.mean(kal_vz_err)), 4) if kal_vz_err else None,
+        "theilsen_7f_mae_vz_mps": round(float(np.mean(ts_vz_err)), 4) if ts_vz_err else None,
+        "kalman_1d_mae_ttc_s": round(float(np.mean(kal_ttc_err)), 4) if kal_ttc_err else None,
+        "theilsen_7f_mae_ttc_s": round(float(np.mean(ts_ttc_err)), 4) if ts_ttc_err else None,
+        "kalman_1d_us_per_step": round((t_kal_ns / max(1, n_upd)) / 1000.0, 3),
+        "theilsen_7f_us_per_step": round((t_ts_ns / max(1, n_upd)) / 1000.0, 3),
+    }
+
+    q2_report["exp_2b_depth_cv_and_domain_audit"] = {
+        "tier1_unoccluded_car_surface_5fold_huber_cv": {
+            "folds": folds_unocc,
+            "near_1_15m_all": _eval_depth_subset([d for d in cv_unocc if d["z_surf"] < 15.0], gt_key="z_surf"),
+            "fcw_1_25m_all": _eval_depth_subset([d for d in cv_unocc if d["z_surf"] <= 25.0], gt_key="z_surf"),
+            "full_1_40m_all": _eval_depth_subset(cv_unocc, gt_key="z_surf"),
+            "full_1_40m_standard_ols": _eval_depth_subset(cv_unocc_std_ols, gt_key="z_surf"),
+            "vkitti_overlap_1_25m": _eval_depth_subset([d for d in cv_unocc if d["is_vk"] and d["z_surf"] <= 25.0], gt_key="z_surf"),
+            "strict_ood_1_25m": _eval_depth_subset([d for d in cv_unocc if (not d["is_vk"]) and d["z_surf"] <= 25.0], gt_key="z_surf"),
+        },
+        "strict_train_vkitti_test_ood_transfer": vk_to_ood_Transfer,
+        "tier3_all_objects_incl_occluded_1_80m_center_cv": _eval_depth_subset(cv_all80, gt_key="z_center"),
+        "kalman_vs_theilsen_ttc_comparison": estimator_comp,
+    }
+
+    print("\n[EXP 2B] 5-Fold Sequence-Disjoint Huber CV & Zero-Leakage VKITTI -> Strict-OOD Transfer:")
+    t1_res = q2_report["exp_2b_depth_cv_and_domain_audit"]["tier1_unoccluded_car_surface_5fold_huber_cv"]
+    for k_sub in ("near_1_15m_all", "fcw_1_25m_all", "full_1_40m_all", "vkitti_overlap_1_25m", "strict_ood_1_25m"):
+        dr = t1_res[k_sub]
+        if dr.get("n_pairs", 0) > 0:
+            print(f"  • {k_sub:<22}: N={dr['n_pairs']:5d} ({dr['n_tracks']:3d} trk) | Raw MAE={dr['raw_mae_m']:.3f}m ({dr['raw_absrel_pct']:.1f}%) -> CV MAE={dr['cv_cal_mae_m']:.3f}m ({dr['cv_cal_absrel_pct']:.2f}%, d<1.25={dr['delta_125_pct']:.1f}%) | Track={dr['track_level_mae_mean_std_m']}m")
+    if vk_to_ood_Transfer:
+        n15 = vk_to_ood_Transfer["strict_ood_near_1_15m"]
+        n25 = vk_to_ood_Transfer["strict_ood_fcw_1_25m"]
+        print(f"  • Zero-Leak VKITTI->OOD : alpha={vk_to_ood_Transfer['fit_on_vkitti_huber_alpha']:.4f}, beta={vk_to_ood_Transfer['fit_on_vkitti_huber_beta']:.4f} | Unseen OOD [1.5-15m] MAE={n15['cv_cal_mae_m']:.3f}m ({n15['cv_cal_absrel_pct']:.2f}%, d<1.25={n15['delta_125_pct']:.1f}%) | [1.5-25m] MAE={n25['cv_cal_mae_m']:.3f}m ({n25['cv_cal_absrel_pct']:.2f}%)")
+    print(f"  • Kalman vs Theil-Sen   : MAE_vz={estimator_comp['kalman_1d_mae_vz_mps']} vs {estimator_comp['theilsen_7f_mae_vz_mps']} m/s | MAE_TTC={estimator_comp['kalman_1d_mae_ttc_s']} vs {estimator_comp['theilsen_7f_mae_ttc_s']} s | Cost={estimator_comp['kalman_1d_us_per_step']} vs {estimator_comp['theilsen_7f_us_per_step']} us/step")
+
+    # EXP 2D: Ground-Truth 3D FCW (High-Precision Live + VKITTI-Calibrated High-Recall) + Adjacent-Lane Suppression
+    fcw_huber = {"caution": {"tp": 0, "fp": 0, "fn": 0, "tn": 0}, "critical": {"tp": 0, "fp": 0, "fn": 0, "tn": 0}}
+    for seq in q2_seqs:
+        lbl_p = LABEL02_DIR / f"{seq}.txt"
+        if not lbl_p.is_file():
+            continue
+        gt_by_f, _ = _parse_kitti_label02(lbl_p)
+        prev_gz = {}
+        for rec in recs_by_seq[seq]:
+            fidx = int(rec["frame_idx"])
+            gt_caut, gt_crit, cur_gz = False, False, {}
+            for g in gt_by_f.get(fidx, []):
+                gid, z_s, x_g = g["track_id"], g["z_surface_m"], g["x_cam_m"]
+                cur_gz[gid] = z_s
+                if g["occluded"] <= 1 and abs(x_g) <= 1.25 and 1.0 <= z_s <= 35.0:
+                    ttc_g = (z_s / ((prev_gz[gid] - z_s) / 0.10)) if (gid in prev_gz and (prev_gz[gid] - z_s) / 0.10 > 0.30) else None
+                    if (ttc_g is not None and ttc_g <= 1.6) or z_s <= 3.5:
+                        gt_crit = True; gt_caut = True
+                    elif (ttc_g is not None and ttc_g <= 2.7) or z_s <= 10.0:
+                        gt_caut = True
+            prev_gz = cur_gz
+            pr_caut, pr_crit = False, False
+            for o in rec.get("objects_3d", []):
+                if not bool(o.get("in_ego_lane", False)):
+                    continue
+                z_raw_o = max(0.5, (float(o.get("distance_m", 99.0)) - beta_cfg) / max(1e-6, alpha_cfg))
+                z_cal_o = max(0.5, a_vk_h * z_raw_o + b_vk_h)
+                v_cl_o = -float(o.get("relative_speed_mps", 0.0)) * a_vk_h
+                ttc_o = (z_cal_o / v_cl_o) if v_cl_o > 0.40 else None
+                if (ttc_o is not None and ttc_o <= 1.6 and z_cal_o <= 35.0) or z_cal_o <= 3.5:
+                    pr_crit = True; pr_caut = True
+                elif (ttc_o is not None and ttc_o <= 2.7 and z_cal_o <= 40.0) or z_cal_o <= 10.0:
+                    pr_caut = True
+            for mk, gf, pf in (("caution", gt_caut, pr_caut), ("critical", gt_crit, pr_crit)):
+                if gf and pf: fcw_huber[mk]["tp"] += 1
+                elif (not gf) and pf: fcw_huber[mk]["fp"] += 1
+                elif gf and (not pf): fcw_huber[mk]["fn"] += 1
+                else: fcw_huber[mk]["tn"] += 1
+
+    def _fmt_fcw_dict(d_in, tot_f):
+        tp, fp, fn = d_in["tp"], d_in["fp"], d_in["fn"]
+        tn = d_in.get("tn", max(0, tot_f - tp - fp - fn))
+        pr = 100.0 * tp / max(1, tp + fp)
+        rc = 100.0 * tp / max(1, tp + fn)
+        f1 = (2.0 * pr * rc / (pr + rc)) if (pr + rc) > 0 else 0.0
+        sp = 100.0 * tn / max(1, tn + fp)
+        return {"TP": tp, "FP": fp, "FN": fn, "TN": tn, "Precision_pct": round(pr, 2), "Recall_pct": round(rc, 2), "F1_pct": round(f1, 2), "Specificity_pct": round(sp, 2)}
+
+    fcw_summary = {
+        "live_high_precision_operating_point": {mk: _fmt_fcw_dict(st, len(q2_records)) for mk, st in fcw_eval.items()},
+        "vkitti_calibrated_balanced_operating_point": {mk: _fmt_fcw_dict(st, len(q2_records)) for mk, st in fcw_huber.items()},
+    }
+    sup_rate = 100.0 * (1.0 - adj_lane_hazards["clothoid_gated_false_alerts"] / max(1, adj_lane_hazards["dist_only_false_alerts"]))
+    adj_lane_hazards["suppression_rate_pct"] = round(sup_rate, 2)
+    fcw_summary["adjacent_lane_false_alarm_suppression"] = adj_lane_hazards
+    q2_report["exp_2d_fcw_3d_gt"] = fcw_summary
+    print("\n[EXP 2D] Ground-Truth 3D FCW & Triệt Tiêu Báo Động Giả Làn Kế Cận:")
+    fs_lp = fcw_summary["live_high_precision_operating_point"]["caution"]
+    fs_bal = fcw_summary["vkitti_calibrated_balanced_operating_point"]["caution"]
+    fs_cr = fcw_summary["live_high_precision_operating_point"]["critical"]
+    print(f"  • FCW CAUTION (High-Precision Live) : Prec={fs_lp['Precision_pct']:5.1f}% | Rec={fs_lp['Recall_pct']:5.1f}% | F1={fs_lp['F1_pct']:5.1f}% | Spec={fs_lp['Specificity_pct']:5.2f}% (TP={fs_lp['TP']}, FP={fs_lp['FP']}, FN={fs_lp['FN']})")
+    print(f"  • FCW CAUTION (VKITTI-Cal Balanced) : Prec={fs_bal['Precision_pct']:5.1f}% | Rec={fs_bal['Recall_pct']:5.1f}% | F1={fs_bal['F1_pct']:5.1f}% | Spec={fs_bal['Specificity_pct']:5.2f}% (TP={fs_bal['TP']}, FP={fs_bal['FP']}, FN={fs_bal['FN']})")
+    print(f"  • FCW CRITICAL (Zero Crash Natural) : Spec={fs_cr['Specificity_pct']:5.2f}% (FP={fs_cr['FP']}/{fs_cr['TN']+fs_cr['FP']} safe frames)")
+    print(f"  • Adjacent-Lane False Alarms (1.4–4.0m, Z<=25m): Distance-Only={adj_lane_hazards['dist_only_false_alerts']} -> Clothoid-Gated={adj_lane_hazards['clothoid_gated_false_alerts']} (Suppression={sup_rate:.2f}%)")
+else:
+    print("\n[CELL 9 ⚠️] Bỏ qua Exp 2A/2B/2D do thiếu `label_02/` hoặc đang bật `DRY_RUN = True`.")
+
+# ==============================================================================
+# EXP 2C: VISUAL ODOMETRY QUANTITATIVE VALIDATION AGAINST KITTI OXTS (21/21 SEQS)
+# ==============================================================================
+if OXTS_DIR is not None and not DRY_RUN:
+    ox_rows = []  # (seq, is_vk, vf_gt, vp, wz_gt, wp, pred_stat)
+    for seq in q2_seqs:
+        ox_p = OXTS_DIR / f"{seq}.txt"
+        if not ox_p.is_file():
+            continue
+        ox_lines = [ln.strip().split() for ln in ox_p.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        seq_ve = []
+        for rec in recs_by_seq[seq]:
+            fidx = int(rec["frame_idx"])
+            if fidx >= len(ox_lines) or len(ox_lines[fidx]) < 20:
+                continue
+            vf_gt = float(ox_lines[fidx][8])   # col 8: forward velocity (m/s)
+            wz_gt = float(ox_lines[fidx][19])  # col 19: upward yaw rate wz (rad/s); camera y-down has opposite sign convention if needed
+            rctx = rec.get("road_context", {})
+            v_pr = float(rctx.get("v_ego_mps", 0.0) or 0.0)
+            w_pr = float(rctx.get("omega_rad_s", 0.0) or 0.0)
+            p_stat = bool(rctx.get("is_ego_stationary", False))
+            ox_rows.append((seq, seq in vk_set, vf_gt, v_pr, wz_gt, w_pr, p_stat))
+            seq_ve.append(abs(v_pr - vf_gt))
+        per_seq_table[seq]["vo_mae_v_mps"] = round(float(np.mean(seq_ve)), 3) if seq_ve else None
+
+    if ox_rows:
+        vg = np.array([r[2] for r in ox_rows], dtype=np.float64)
+        vp = np.array([r[3] for r in ox_rows], dtype=np.float64)
+        wg = np.array([r[4] for r in ox_rows], dtype=np.float64)
+        wp = np.array([r[5] for r in ox_rows], dtype=np.float64)
+        # Xác định chiều dấu quy ước trục yaw giữa OXTS (Z-up) và Camera VO
+        mae_w_same = float(np.mean(np.abs(wp - wg)))
+        mae_w_flip = float(np.mean(np.abs((-wp) - wg)))
+        wp_aligned = wp if mae_w_same <= mae_w_flip else (-wp)
+
+        def _vo_sub_stats(mask):
+            if int(np.count_nonzero(mask)) == 0:
+                return {"n_frames": 0}
+            _vg, _vp, _wg, _wp = vg[mask], vp[mask], wg[mask], wp_aligned[mask]
+            return {
+                "n_frames": int(len(_vg)),
+                "mae_v_mps": round(float(np.mean(np.abs(_vp - _vg))), 4),
+                "rmse_v_mps": round(float(np.sqrt(np.mean((_vp - _vg) ** 2))), 4),
+                "mae_yaw_rads": round(float(np.mean(np.abs(_wp - _wg))), 4),
+                "rmse_yaw_rads": round(float(np.sqrt(np.mean((_wp - _wg) ** 2))), 4),
+            }
+
+        stat_gt_mask = vg < 0.20
+        stat_pred_arr = np.array([r[6] for r in ox_rows], dtype=bool)
+        stat_lock_acc = round(float(100.0 * np.mean(stat_pred_arr[stat_gt_mask])), 2) if np.any(stat_gt_mask) else None
+        is_vk_arr = np.array([r[1] for r in ox_rows], dtype=bool)
+
+        oxts_res = {
+            "status": "VERIFIED",
+            "all_frames": {
+                **_vo_sub_stats(np.ones(len(vg), dtype=bool)),
+                "pearson_r_v": round(float(np.corrcoef(vp, vg)[0, 1]) if np.std(vg) > 1e-6 else 0.0, 4),
+                "pearson_r_yaw": round(float(np.corrcoef(wp_aligned, wg)[0, 1]) if np.std(wg) > 1e-6 else 0.0, 4),
+                "stationary_gt_frames": int(np.count_nonzero(stat_gt_mask)),
+                "stationary_lock_accuracy_pct": stat_lock_acc,
+            },
+            "vkitti_overlap": _vo_sub_stats(is_vk_arr),
+            "strict_ood": _vo_sub_stats(~is_vk_arr),
+            "regime_stationary": _vo_sub_stats(stat_gt_mask),
+            "regime_straight": _vo_sub_stats((~stat_gt_mask) & (np.abs(wg) < 0.05)),
+            "regime_turning": _vo_sub_stats((~stat_gt_mask) & (np.abs(wg) >= 0.05)),
+        }
+        q2_report["exp_2c_vo_vs_oxts"] = oxts_res
+        af = oxts_res["all_frames"]
+        print(f"\n[EXP 2C] Visual Odometry vs Official KITTI OXTS ({af['n_frames']} frames):")
+        print(f"  • Overall     : MAE_v={af['mae_v_mps']:.3f} m/s (RMSE={af['rmse_v_mps']:.3f}, r={af['pearson_r_v']:.3f}) | MAE_yaw={af['mae_yaw_rads']:.4f} rad/s (r={af['pearson_r_yaw']:.3f}) | Stationary Lock Acc={af['stationary_lock_accuracy_pct']}%")
+        print(f"  • Strict OOD  : N={oxts_res['strict_ood']['n_frames']} | MAE_v={oxts_res['strict_ood']['mae_v_mps']:.3f} m/s | MAE_yaw={oxts_res['strict_ood']['mae_yaw_rads']:.4f} rad/s")
+else:
+    q2_report["exp_2c_vo_vs_oxts"] = {"status": "PENDING_OXTS_DATASET"}
+    print("\n[EXP 2C ℹ️] Chưa thấy `oxts/*.txt` — ghi nhận PENDING_OXTS_DATASET.")
+
+q2_report["exp_2f_per_sequence_breakdown"] = [per_seq_table[s] for s in q2_seqs]
+
+# ==============================================================================
+# EXP 2E & 2A-MULTIARCH/MULTISEED: ON-GPU BENCHMARK & 9-VARIANT ABLATION (TESLA T4)
+# ==============================================================================
+if RUN_FULL_Q2_ABLATION and not DRY_RUN:
+    print("\n[EXP 2E] Đang thực thi Multi-Arch/Multi-Seed MOT + 9-Variant Ablation trên cùng GPU Tesla T4...")
+    ab_seqs = q2_seqs if (isinstance(ABLATION_SEQ_SUBSET, str) and ABLATION_SEQ_SUBSET.upper() == "ALL") else [s for s in ABLATION_SEQ_SUBSET if s in q2_seqs]
+    if not ab_seqs:
+        ab_seqs = q2_seqs[:3]
+    ab_schedule = discover_kitti_replay_frames(ab_seqs)
+    gt_cache_ab = {s: _parse_kitti_label02(LABEL02_DIR / f"{s}.txt") for s in ab_seqs if LABEL02_DIR is not None and (LABEL02_DIR / f"{s}.txt").is_file()}
+
+    # Nạp trước 834 frames chuẩn vào RAM (~0.9 GB) để 0.00ms I/O cho toàn bộ Sub-Ablations (đồng nhất 100% với Cell 5)
+    _ab_preloaded_here = False
+    if "PRELOADED_FRAMES_CACHE" in globals() and not PRELOADED_FRAMES_CACHE:
+        for _it_ab in ab_schedule:
+            _im_ab = cv2.imread(str(_it_ab["image_path"]))
+            if _im_ab is not None:
+                PRELOADED_FRAMES_CACHE[_it_ab["frame_id"]] = _im_ab
+        _ab_preloaded_here = True
+        print(f"  -> Đã nạp RAM {len(PRELOADED_FRAMES_CACHE)} frames ({ab_seqs}) cho kiểm định tốc độ chuẩn GPU Boost.")
+
+    try:
+        # 1) [EXP 2A-2] Multi-Architecture (YOLOv10n, YOLOv8s, YOLO11s, YOLOv10s) & Multi-Seed (17, 29, 43) 2-Class KITTI MOT!
+        _tr_cands = [
+            Path("/kaggle/input/datasets/sonnyiscoding/kltn-adas-trained-artifacts"),
+            Path("/kaggle/input/kltn-adas-trained-artifacts"),
+            Path("./kltn-adas-trained-artifacts"),
+        ]
+        _tr_root = next((p for p in _tr_cands if p.is_dir()), None)
+        if _tr_root is not None and gt_cache_ab:
+            from ultralytics import YOLO
+            print("  -> [Sub-Exp 2A-2] Multi-Architecture & Multi-Seed (Seeds 17/29/43) 2-Class KITTI MOT + BDD100K Val:")
+            _yolo_runs = [
+                ("YOLOv10s_COCO_Pretrained", "COCO", 0, MODEL_CATALOG.get("det_baseline"), None),
+                ("YOLOv10n_BDD100K_seed17", "YOLOv10n", 17, _tr_root / "yolov10n_confirm_seed17/weights/best.pt", _tr_root / "yolov10n_confirm_seed17/results.csv"),
+                ("YOLO11s_BDD100K_seed17", "YOLO11s", 17, _tr_root / "yolo11s_confirm_seed17/weights/best.pt", _tr_root / "yolo11s_confirm_seed17/results.csv"),
+                ("YOLOv8s_BDD100K_seed17", "YOLOv8s", 17, _tr_root / "yolov8s_confirm_seed17/weights/best.pt", _tr_root / "yolov8s_confirm_seed17/results.csv"),
+                ("YOLOv8s_BDD100K_seed29", "YOLOv8s", 29, _tr_root / "yolov8s_confirm_seed29/weights/best.pt", _tr_root / "yolov8s_confirm_seed29/results.csv"),
+                ("YOLOv8s_BDD100K_seed43", "YOLOv8s", 43, _tr_root / "yolov8s_confirm_seed43/weights/best.pt", _tr_root / "yolov8s_confirm_seed43/results.csv"),
+                ("YOLOv10s_BDD100K_seed17", "YOLOv10s", 17, _tr_root / "yolov10s_confirm_seed17/weights/best.pt", _tr_root / "yolov10s_confirm_seed17/results.csv"),
+                ("YOLOv10s_BDD100K_seed29", "YOLOv10s", 29, _tr_root / "yolov10s_confirm_seed29/weights/best.pt", _tr_root / "yolov10s_confirm_seed29/results.csv"),
+                ("YOLOv10s_BDD100K_seed43", "YOLOv10s", 43, _tr_root / "yolov10s_confirm_seed43/weights/best.pt", _tr_root / "yolov10s_confirm_seed43/results.csv"),
+            ]
+            multi_arch_rows = []
+            for r_label, fam, sd, pt_p, csv_p in _yolo_runs:
+                if pt_p is None or not Path(pt_p).is_file():
+                    continue
+                bdd_val = {}
+                if csv_p is not None and Path(csv_p).is_file():
+                    _lns = [ln.strip() for ln in Path(csv_p).read_text(encoding="utf-8").splitlines() if ln.strip()]
+                    _hdr = [c.strip() for c in _lns[0].split(",")]
+                    _rws = [[float(v.strip()) for v in ln.split(",")] for ln in _lns[1:]]
+                    _im50, _im95 = _hdr.index("metrics/mAP50(B)"), _hdr.index("metrics/mAP50-95(B)")
+                    _ip, _ir = _hdr.index("metrics/precision(B)"), _hdr.index("metrics/recall(B)")
+                    _br = max(_rws, key=lambda r: 0.1 * r[_im50] + 0.9 * r[_im95])
+                    bdd_val = {
+                        "bdd_map50_pct": round(_br[_im50] * 100.0, 2),
+                        "bdd_map50_95_pct": round(_br[_im95] * 100.0, 2),
+                        "bdd_precision_pct": round(_br[_ip] * 100.0, 2),
+                        "bdd_recall_pct": round(_br[_ir] * 100.0, 2),
+                    }
+                ym = YOLO(str(pt_p))
+                ym_names = dict(ym.names)
+                # Warmup 5 frames
+                _w_im = PRELOADED_FRAMES_CACHE.get(ab_schedule[0]["frame_id"])
+                for _ in range(5):
+                    _ = ym.predict(source=_w_im, imgsz=640, conf=0.25, iou=0.45, device=DEVICE, half=torch.cuda.is_available(), verbose=False)
+                bt_m = StandaloneByteTracker(track_high_thresh=0.50, track_low_thresh=0.30, new_track_thresh=0.60, track_buffer=30, match_thresh=0.80, fuse_score=True)
+                st_2c = {"tp": 0, "fp": 0, "fn": 0, "id_sw": 0, "gt_total": 0, "idtp": 0, "iou_sum": 0.0}
+                st_car = {"tp": 0, "fp": 0, "fn": 0, "id_sw": 0, "gt_total": 0, "idtp": 0, "iou_sum": 0.0}
+                st_ped = {"tp": 0, "fp": 0, "fn": 0, "id_sw": 0, "gt_total": 0, "idtp": 0, "iou_sum": 0.0}
+                cur_sm, prev_mm, cooc_m = None, {}, defaultdict(lambda: defaultdict(int))
+                det_ms_l, nms_ms_l = [], []
+                for it in ab_schedule:
+                    s_k = it["sequence"]
+                    if s_k not in gt_cache_ab:
+                        continue
+                    if s_k != cur_sm:
+                        bt_m.reset()
+                        for (kc_c, _), pc in cooc_m.items():
+                            bh = max(pc.values())
+                            st_2c["idtp"] += bh
+                            (st_car if kc_c == "Car" else st_ped)["idtp"] += bh
+                        cur_sm, prev_mm, cooc_m = s_k, {}, defaultdict(lambda: defaultdict(int))
+                    im_k = PRELOADED_FRAMES_CACHE.get(it["frame_id"])
+                    if im_k is None:
+                        im_k = cv2.imread(str(it["image_path"]))
+                    res_y = ym.predict(source=im_k, imgsz=640, conf=0.25, iou=0.45, device=DEVICE, half=torch.cuda.is_available(), verbose=False)[0]
+                    spd = getattr(res_y, "speed", {}) or {}
+                    det_ms_l.append(float(spd.get("preprocess", 0.0)) + float(spd.get("inference", 0.0)) + float(spd.get("postprocess", 0.0)))
+                    nms_ms_l.append(float(spd.get("postprocess", 0.0)))
+                    raw_d = []
+                    if res_y.boxes is not None and len(res_y.boxes) > 0:
+                        b_xy = res_y.boxes.xyxy.cpu().numpy()
+                        b_cf = res_y.boxes.conf.cpu().numpy()
+                        b_cl = res_y.boxes.cls.cpu().numpy().astype(int)
+                        for bi in range(len(b_xy)):
+                            cname = ym_names.get(int(b_cl[bi]), str(b_cl[bi])).lower()
+                            if cname in DetectionTrackingAdapter.BDD10_SET:
+                                raw_d.append({
+                                    "bbox": b_xy[bi].tolist(), "confidence": float(b_cf[bi]),
+                                    "class_id": int(b_cl[bi]), "class": cname,
+                                    "is_vehicle": cname in DetectionTrackingAdapter.VEHICLE_SET,
+                                    "is_collision_target": cname not in {"traffic light", "traffic sign"},
+                                })
+                    t_res = bt_m.update(raw_d)
+                    preds_m = []
+                    for tr_o in t_res:
+                        kc = _map_pred_to_kitti_class(tr_o.get("class", ""))
+                        if kc in ("Car", "Pedestrian"):
+                            preds_m.append({"track_id": int(tr_o["track_id"]), "kitti_class": kc, "bbox": [float(v) for v in tr_o["bbox"]]})
+                    gts_m, dcs_m = gt_cache_ab[s_k][0].get(it["frame_idx"], []), gt_cache_ab[s_k][1].get(it["frame_idx"], [])
+                    gts_2m = [g for g in gts_m if g["kitti_class"] in ("Car", "Pedestrian")]
+                    cands_m = sorted([(_bbox_iou_xyxy(g["bbox"], p["bbox"]), gi, pi) for gi, g in enumerate(gts_2m) for pi, p in enumerate(preds_m) if g["kitti_class"] == p["kitti_class"] and _bbox_iou_xyxy(g["bbox"], p["bbox"]) >= 0.50], reverse=True)
+                    ug_m, up_m = set(), set()
+                    for iv, gi, pi in cands_m:
+                        if gi not in ug_m and pi not in up_m:
+                            ug_m.add(gi); up_m.add(pi)
+                            gid, pid, kc = gts_2m[gi]["track_id"], preds_m[pi]["track_id"], gts_2m[gi]["kitti_class"]
+                            for _bk_d in (st_2c, st_car if kc == "Car" else st_ped):
+                                _bk_d["tp"] += 1; _bk_d["gt_total"] += 1; _bk_d["iou_sum"] += iv
+                                if (kc, gid) in prev_mm and prev_mm[(kc, gid)] != pid:
+                                    _bk_d["id_sw"] += 1
+                            prev_mm[(kc, gid)] = pid
+                            cooc_m[(kc, gid)][pid] += 1
+                    for gi, g_u in enumerate(gts_2m):
+                        if gi not in ug_m:
+                            for _bk_d in (st_2c, st_car if g_u["kitti_class"] == "Car" else st_ped):
+                                _bk_d["fn"] += 1; _bk_d["gt_total"] += 1
+                    for pi, p_u in enumerate(preds_m):
+                        if pi not in up_m and not any(_bbox_iou_xyxy(p_u["bbox"], db) >= 0.50 for db in dcs_m):
+                            for _bk_d in (st_2c, st_car if p_u["kitti_class"] == "Car" else st_ped):
+                                _bk_d["fp"] += 1
+                for (kc_c, _), pc in cooc_m.items():
+                    bh = max(pc.values())
+                    st_2c["idtp"] += bh
+                    (st_car if kc_c == "Car" else st_ped)["idtp"] += bh
+                f2c, fcar, fped = _finalize_mot_bucket(st_2c), _finalize_mot_bucket(st_car), _finalize_mot_bucket(st_ped)
+                row_m = {
+                    "run": r_label, "family": fam, "seed": sd, **bdd_val,
+                    "det_total_ms": round(float(np.mean(det_ms_l)), 2),
+                    "postprocess_nms_ms": round(float(np.mean(nms_ms_l)), 2),
+                    "p95_postprocess_ms": round(float(np.percentile(nms_ms_l, 95)), 2),
+                    "mota_2class_pct": f2c["MOTA_pct"], "idf1_2class_pct": f2c["IDF1_pct"], "hota_2class_pct": f2c["HOTA_pct"],
+                    "id_sw_2class": f2c["ID_Sw"], "recall_2class_pct": f2c["Recall_pct"], "precision_2class_pct": f2c["Precision_pct"],
+                    "car_mota_pct": fcar["MOTA_pct"], "car_recall_pct": fcar["Recall_pct"],
+                    "ped_mota_pct": fped["MOTA_pct"], "ped_recall_pct": fped["Recall_pct"],
+                }
+                multi_arch_rows.append(row_m)
+                print(f"     • {r_label:<25}: mAP50={bdd_val.get('bdd_map50_pct','N/A')}% | 2Cls MOTA={f2c['MOTA_pct']:5.2f}% | IDF1={f2c['IDF1_pct']:5.2f}% | HOTA={f2c['HOTA_pct']:5.2f}% | PedRec={fped['Recall_pct']:4.1f}% | Det={row_m['det_total_ms']:.2f}ms (Post={row_m['postprocess_nms_ms']:.2f}ms)")
+                del ym
+                gc.collect()
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+
+            multiseed_agg = {}
+            for fam_k in ("YOLOv8s", "YOLOv10s"):
+                f_rows = [x for x in multi_arch_rows if x["family"] == fam_k and x["seed"] in (17, 29, 43)]
+                if len(f_rows) >= 2:
+                    multiseed_agg[fam_k] = {
+                        "n_seeds": len(f_rows),
+                        "bdd_map50_mean_std": f"{np.mean([x['bdd_map50_pct'] for x in f_rows]):.2f} ± {np.std([x['bdd_map50_pct'] for x in f_rows]):.2f}",
+                        "bdd_map50_95_mean_std": f"{np.mean([x['bdd_map50_95_pct'] for x in f_rows]):.2f} ± {np.std([x['bdd_map50_95_pct'] for x in f_rows]):.2f}",
+                        "mota_2class_mean_std": f"{np.mean([x['mota_2class_pct'] for x in f_rows]):.2f} ± {np.std([x['mota_2class_pct'] for x in f_rows]):.2f}",
+                        "idf1_2class_mean_std": f"{np.mean([x['idf1_2class_pct'] for x in f_rows]):.2f} ± {np.std([x['idf1_2class_pct'] for x in f_rows]):.2f}",
+                        "hota_2class_mean_std": f"{np.mean([x['hota_2class_pct'] for x in f_rows]):.2f} ± {np.std([x['hota_2class_pct'] for x in f_rows]):.2f}",
+                    }
+                    print(f"     ★ Multi-Seed {fam_k:<8} (N={len(f_rows)}): mAP50={multiseed_agg[fam_k]['bdd_map50_mean_std']}% | 2Cls MOTA={multiseed_agg[fam_k]['mota_2class_mean_std']}% | HOTA={multiseed_agg[fam_k]['hota_2class_mean_std']}%")
+            q2_report["exp_2a_multi_arch_and_multiseed_mot"] = {"runs": multi_arch_rows, "multiseed_summary": multiseed_agg}
+
+        # 2) [Sub-Ablation] ByteTrack track_low_thresh sensitivity (0.10, 0.20, 0.30) với chấm điểm 2-class chuẩn KITTI!
+        if gt_cache_ab and "pipeline" in globals() and hasattr(pipeline, "det_adapter"):
+            print("  -> [Sub-Exp 2A-3] ByteTrack `track_low_thresh` (0.10 / 0.20 / 0.30) với 2-Class KITTI MOT:")
+            bt_sens = []
+            orig_low = float(pipeline.det_adapter.tracker.track_low_thresh)
+            try:
+                for low_th_v in (0.10, 0.20, 0.30):
+                    bt_trk = StandaloneByteTracker(track_high_thresh=0.50, track_low_thresh=low_th_v, new_track_thresh=0.60, track_buffer=30, match_thresh=0.80, fuse_score=True)
+                    st_bt = {"tp": 0, "fp": 0, "fn": 0, "id_sw": 0, "gt_total": 0, "idtp": 0, "iou_sum": 0.0}
+                    cur_s_bt, prev_m_bt, cooc_bt = None, {}, defaultdict(lambda: defaultdict(int))
+                    for it in ab_schedule:
+                        s_bt = it["sequence"]
+                        if s_bt not in gt_cache_ab:
+                            continue
+                        if s_bt != cur_s_bt:
+                            bt_trk.reset()
+                            for (_, _), pc in cooc_bt.items():
+                                st_bt["idtp"] += max(pc.values())
+                            cur_s_bt, prev_m_bt, cooc_bt = s_bt, {}, defaultdict(lambda: defaultdict(int))
+                        img_bt = PRELOADED_FRAMES_CACHE.get(it["frame_id"])
+                        if img_bt is None:
+                            img_bt = cv2.imread(str(it["image_path"]))
+                        pipeline.det_adapter.tracker = bt_trk
+                        t_out, _, _, _ = pipeline.det_adapter.infer(img_bt, it["frame_id"])
+                        preds_bt = []
+                        for tr_o in t_out:
+                            kc = _map_pred_to_kitti_class(tr_o.get("class", ""))
+                            if kc in ("Car", "Pedestrian"):
+                                preds_bt.append({"track_id": int(tr_o["track_id"]), "kitti_class": kc, "bbox": [float(v) for v in tr_o["bbox"]]})
+                        gts_bt, dcs_bt = gt_cache_ab[s_bt][0].get(it["frame_idx"], []), gt_cache_ab[s_bt][1].get(it["frame_idx"], [])
+                        gts_2c = [g for g in gts_bt if g["kitti_class"] in ("Car", "Pedestrian")]
+                        cands = sorted([(_bbox_iou_xyxy(g["bbox"], p["bbox"]), gi, pi) for gi, g in enumerate(gts_2c) for pi, p in enumerate(preds_bt) if g["kitti_class"] == p["kitti_class"] and _bbox_iou_xyxy(g["bbox"], p["bbox"]) >= 0.50], reverse=True)
+                        ug, up = set(), set()
+                        for iv, gi, pi in cands:
+                            if gi not in ug and pi not in up:
+                                ug.add(gi); up.add(pi)
+                                gid, pid, kc = gts_2c[gi]["track_id"], preds_bt[pi]["track_id"], gts_2c[gi]["kitti_class"]
+                                st_bt["tp"] += 1; st_bt["gt_total"] += 1; st_bt["iou_sum"] += iv
+                                if (kc, gid) in prev_m_bt and prev_m_bt[(kc, gid)] != pid:
+                                    st_bt["id_sw"] += 1
+                                prev_m_bt[(kc, gid)] = pid
+                                cooc_bt[(kc, gid)][pid] += 1
+                        for gi in range(len(gts_2c)):
+                            if gi not in ug:
+                                st_bt["fn"] += 1; st_bt["gt_total"] += 1
+                        for pi, p in enumerate(preds_bt):
+                            if pi not in up and not any(_bbox_iou_xyxy(p["bbox"], db) >= 0.50 for db in dcs_bt):
+                                st_bt["fp"] += 1
+                    for (_, _), pc in cooc_bt.items():
+                        st_bt["idtp"] += max(pc.values())
+                    fin_bt = _finalize_mot_bucket(st_bt)
+                    fin_bt["track_low_thresh"] = low_th_v
+                    bt_sens.append(fin_bt)
+                    print(f"     • low_thresh={low_th_v:.2f} -> MOTA={fin_bt['MOTA_pct']:.2f}% | IDF1={fin_bt['IDF1_pct']:.2f}% | HOTA={fin_bt['HOTA_pct']:.2f}% | ID_Sw={fin_bt['ID_Sw']} | FP={fin_bt['FP']} | FN={fin_bt['FN']}")
+                q2_report["exp_2a_bytetrack_thresh_2class_ablation"] = bt_sens
+            finally:
+                pipeline.det_adapter.tracker = StandaloneByteTracker(track_high_thresh=0.50, track_low_thresh=orig_low, new_track_thresh=0.60, track_buffer=30, match_thresh=0.80, fuse_score=True)
+
+        def _vram_total_used_mb():
+            if not torch.cuda.is_available():
+                return 0.0
+            fb, tb = torch.cuda.mem_get_info(0)
+            return float((tb - fb) / (1024 ** 2))
+
+        def _interp_u_at_y(pts_px, y_target=260.0):
+            if not pts_px or len(pts_px) < 2:
+                return None
+            pts_s = sorted(pts_px, key=lambda p: float(p[1]))
+            ys = [float(p[1]) for p in pts_s]
+            xs = [float(p[0]) for p in pts_s]
+            if y_target < ys[0] or y_target > ys[-1]:
+                return None
+            return float(np.interp(y_target, ys, xs))
+
+        def _run_ablation_variant(v_name, cfg_case, dropout_mode=None):
+            orig_cfg_snap = copy.deepcopy(ADAS_CONFIG)
+            orig_yaml_snap = copy.deepcopy(ADAS_YAML_CFG)
+            orig_vl2_fn = globals().get("build_virtual_lane2_from_depth")
+            try:
+                if cfg_case.get("det") == "baseline":
+                    # Xuất & biên dịch TensorRT 1 lần cho yolov10s_baseline để so sánh cùng backend tăng tốc với CASE_2/4!
+                    ADAS_CONFIG["acceleration"]["export_onnx_models"] = True
+                    ADAS_CONFIG["acceleration"]["onnx_export_dir"] = "../ablation_onnx_cache"
+                if dropout_mode == "no_vl2" and orig_vl2_fn is not None:
+                    globals()["build_virtual_lane2_from_depth"] = lambda *a, **kw: ({"x_bev_53": None, "virtual_lane2_px": []}, None)
+                elif dropout_mode in ("pitch_error_fixed_foe", "autofoe_pitch_recovery"):
+                    # Cố tình gây lệch góc chúc camera +8.0 px (172.8540 -> 180.8540) để đo độ suy giảm & khả năng hội tụ của Auto-FOE
+                    ADAS_YAML_CFG["mounting_extrinsics"]["horizon_y_px"] = 180.8540
+                    ADAS_YAML_CFG["mounting_extrinsics"]["auto_calibrate_horizon"] = (dropout_mode == "autofoe_pitch_recovery")
+                    ADAS_CONFIG["camera"]["c_v_effective_px"] = 180.8540
+
+                pipe_v = MasterIntegratedPipeline(cfg_case, device=DEVICE)
+                if dropout_mode == "no_clothoid" and hasattr(pipe_v, "clothoid_engine"):
+                    pipe_v.clothoid_engine.cfg.min_radius_m = 1e6
+                elif dropout_mode == "no_corridor_smoother":
+                    # Ngắt hoàn toàn PhaseAwareCorridorSmoother để đo chính xác % giảm rung giật pixel liên khung!
+                    pipe_v.corridor_smoother = None
+
+                pipe_v.warmup()
+                if torch.cuda.is_available():
+                    torch.cuda.synchronize()
+                    torch.cuda.reset_peak_memory_stats(DEVICE)
+                vram_peak = _vram_total_used_mb()
+
+                lats, fus_lats, dx18_jumps, du260_jumps = [], [], [], []
+                sign_flips, vl2_frames, ldw_stby_frames, adj_false_fcw = 0, 0, 0, 0
+                final_horizon_y = 180.85 if dropout_mode in ("pitch_error_fixed_foe", "autofoe_pitch_recovery") else 172.85
+                st_ab_mot = {"tp": 0, "fp": 0, "fn": 0, "id_sw": 0, "gt_total": 0, "idtp": 0, "iou_sum": 0.0}
+                prev_m_ab, cooc_ab = {}, defaultdict(lambda: defaultdict(int))
+                prev_seq_v, prev_x18, prev_u260, prev_sign = None, None, None, 0
+                keep_foe = (dropout_mode == "autofoe_pitch_recovery")
+                for idx_i, it in enumerate(ab_schedule):
+                    s_ab = it["sequence"]
+                    if s_ab != prev_seq_v:
+                        pipe_v.reset_sequence_state(reset_foe=(not keep_foe))
+                        for (_, _), pc in cooc_ab.items():
+                            st_ab_mot["idtp"] += max(pc.values())
+                        prev_m_ab, cooc_ab = {}, defaultdict(lambda: defaultdict(int))
+                        prev_seq_v, prev_x18, prev_u260, prev_sign = s_ab, None, None, 0
+                    img_v = PRELOADED_FRAMES_CACHE.get(it["frame_id"])
+                    if img_v is None:
+                        img_v = cv2.imread(str(it["image_path"]))
+                    out_v = pipe_v.process_frame(img_v, frame_id=it["frame_id"], timestamp=it["timestamp_s"])
+                    lats.append(float(out_v["timing_ms"]["total_ai"]))
+                    fus_lats.append(float(out_v["timing_ms"]["fus"]))
+                    if (idx_i + 1) % 200 == 0:
+                        vram_peak = max(vram_peak, _vram_total_used_mb())
+
+                    fl_v = out_v.get("five_lane", {})
+                    if len(fl_v.get("virtual_lane2_px") or []) >= 2:
+                        vl2_frames += 1
+                    if str(out_v.get("ldw", {}).get("status", "")) == "STANDBY":
+                        ldw_stby_frames += 1
+                    final_horizon_y = out_v.get("road_context", {}).get("horizon_y_px", final_horizon_y)
+
+                    _cb = fl_v.get("center_bev_m") or []
+                    if len(_cb) >= 2:
+                        _cb_s = sorted(_cb, key=lambda p: float(p[1]))
+                        x18 = float(np.interp(18.0, [float(p[1]) for p in _cb_s], [float(p[0]) for p in _cb_s]))
+                    else:
+                        x18 = 0.0
+                    u260 = _interp_u_at_y(fl_v.get("lane_c_px") or [], 260.0)
+                    if prev_x18 is not None:
+                        dx18_jumps.append(abs(x18 - prev_x18))
+                    if prev_u260 is not None and u260 is not None:
+                        du260_jumps.append(abs(u260 - prev_u260))
+                    cur_s = 1 if x18 > 0.25 else (-1 if x18 < -0.25 else 0)
+                    if prev_sign != 0 and cur_s != 0 and cur_s != prev_sign:
+                        sign_flips += 1
+                    if cur_s != 0:
+                        prev_sign = cur_s
+                    prev_x18, prev_u260 = x18, u260
+
+                    if s_ab in gt_cache_ab:
+                        gts_a, dcs_a = gt_cache_ab[s_ab][0].get(it["frame_idx"], []), gt_cache_ab[s_ab][1].get(it["frame_idx"], [])
+                        gts_2a = [g for g in gts_a if g["kitti_class"] in ("Car", "Pedestrian")]
+                        preds_a = []
+                        for o_a in out_v.get("objects_3d", []):
+                            kc_a = _map_pred_to_kitti_class(o_a.get("class", ""))
+                            if kc_a in ("Car", "Pedestrian"):
+                                preds_a.append({
+                                    "track_id": int(o_a.get("track_id", -1)), "kitti_class": kc_a,
+                                    "bbox": [float(v) for v in o_a["bbox"]],
+                                    "in_ego_lane": bool(o_a.get("in_ego_lane", False)),
+                                    "risk_level": str(o_a.get("risk_level", "SAFE")).upper(),
+                                })
+                        cands_a = sorted([(_bbox_iou_xyxy(g["bbox"], p["bbox"]), gi, pi) for gi, g in enumerate(gts_2a) for pi, p in enumerate(preds_a) if g["kitti_class"] == p["kitti_class"] and _bbox_iou_xyxy(g["bbox"], p["bbox"]) >= 0.50], reverse=True)
+                        ug_a, up_a = set(), set()
+                        for iv, gi, pi in cands_a:
+                            if gi not in ug_a and pi not in up_a:
+                                ug_a.add(gi); up_a.add(pi)
+                                g_m, p_m = gts_2a[gi], preds_a[pi]
+                                gid, pid, kc = g_m["track_id"], p_m["track_id"], g_m["kitti_class"]
+                                st_ab_mot["tp"] += 1; st_ab_mot["gt_total"] += 1; st_ab_mot["iou_sum"] += iv
+                                if (kc, gid) in prev_m_ab and prev_m_ab[(kc, gid)] != pid:
+                                    st_ab_mot["id_sw"] += 1
+                                prev_m_ab[(kc, gid)] = pid
+                                cooc_ab[(kc, gid)][pid] += 1
+                                if 1.40 <= abs(g_m["x_cam_m"]) <= 4.00 and 1.5 <= g_m["z_surface_m"] <= 25.0:
+                                    if p_m["in_ego_lane"] and p_m["risk_level"] in ("CAUTION", "CRITICAL_BRAKE"):
+                                        adj_false_fcw += 1
+                        for gi in range(len(gts_2a)):
+                            if gi not in ug_a:
+                                st_ab_mot["fn"] += 1; st_ab_mot["gt_total"] += 1
+                        for pi, p_a in enumerate(preds_a):
+                            if pi not in up_a and not any(_bbox_iou_xyxy(p_a["bbox"], db) >= 0.50 for db in dcs_a):
+                                st_ab_mot["fp"] += 1
+                for (_, _), pc in cooc_ab.items():
+                    st_ab_mot["idtp"] += max(pc.values())
+                mot_ab_fin = _finalize_mot_bucket(st_ab_mot) if st_ab_mot["gt_total"] > 0 else {}
+
+                if torch.cuda.is_available():
+                    vram_peak = max(vram_peak, float(torch.cuda.max_memory_allocated(DEVICE) / (1024 ** 2)), _vram_total_used_mb())
+                mean_ms = float(np.mean(lats)) if lats else 0.0
+                p95_ms = float(np.percentile(lats, 95)) if lats else 0.0
+                res_v = {
+                    "variant": v_name,
+                    "backends": getattr(pipe_v, "active_backends", {}),
+                    "n_frames": len(lats),
+                    "mean_ai_ms": round(mean_ms, 2),
+                    "p95_ai_ms": round(p95_ms, 2),
+                    "fps": round(1000.0 / max(0.1, mean_ms), 2),
+                    "mean_fus_ms": round(float(np.mean(fus_lats)) if fus_lats else 0.0, 2),
+                    "peak_vram_mb": round(vram_peak, 1),
+                    "mota_2class_pct": mot_ab_fin.get("MOTA_pct"),
+                    "hota_2class_pct": mot_ab_fin.get("HOTA_pct"),
+                    "adj_lane_false_fcw": int(adj_false_fcw),
+                    "mean_pixel_jitter_y260_px": round(float(np.mean(du260_jumps)) if du260_jumps else 0.0, 3),
+                    "p95_pixel_jitter_y260_px": round(float(np.percentile(du260_jumps, 95)) if du260_jumps else 0.0, 3),
+                    "max_dx18_jump_m": round(float(np.max(dx18_jumps)) if dx18_jumps else 0.0, 3),
+                    "mean_dx18_jump_m": round(float(np.mean(dx18_jumps)) if dx18_jumps else 0.0, 4),
+                    "sign_flips": int(sign_flips),
+                    "vl2_active_frames": int(vl2_frames),
+                    "ldw_standby_frames": int(ldw_stby_frames),
+                    "final_horizon_y_px": final_horizon_y,
+                    "horizon_abs_err_px": round(abs(float(final_horizon_y) - 172.854), 2) if final_horizon_y is not None else None,
+                }
+                print(f"  • {v_name:<37}: {res_v['mean_ai_ms']:5.2f}ms ({res_v['fps']:4.1f}FPS) | MOTA={res_v['mota_2class_pct']}% | AdjFalseFCW={adj_false_fcw:2d} | Jitter@260={res_v['mean_pixel_jitter_y260_px']:5.2f}px | VL2={vl2_frames:3d}f | Hor={final_horizon_y}")
+                return res_v
+            finally:
+                if orig_vl2_fn is not None:
+                    globals()["build_virtual_lane2_from_depth"] = orig_vl2_fn
+                ADAS_CONFIG.clear(); ADAS_CONFIG.update(orig_cfg_snap)
+                ADAS_YAML_CFG.clear(); ADAS_YAML_CFG.update(orig_yaml_snap)
+                if "pipe_v" in locals():
+                    del pipe_v
+                gc.collect()
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+
+        ablation_results = []
+        for c_name in ("CASE_1", "CASE_2", "CASE_3", "CASE_4"):
+            ablation_results.append(_run_ablation_variant(f"{c_name} ({CASE_MATRIX[c_name]['fusion_mode']})", CASE_MATRIX[c_name]))
+        for d_label, d_mode in (
+            ("CASE_4 w/o Clothoid Curvature", "no_clothoid"),
+            ("CASE_4 w/o Phase Corridor Smoother", "no_corridor_smoother"),
+            ("CASE_4 w/o Virtual Lane 2 (VL2)", "no_vl2"),
+            ("CASE_4 w/ Pitch Error (+8px, Fixed FOE)", "pitch_error_fixed_foe"),
+            ("CASE_4 + Online Auto-FOE (+8px Pitch)", "autofoe_pitch_recovery"),
+        ):
+            ablation_results.append(_run_ablation_variant(d_label, CASE_MATRIX["CASE_4"], dropout_mode=d_mode))
+        q2_report["exp_2e_ablation_sequences"] = ab_seqs
+        q2_report["exp_2e_on_gpu_ablation"] = ablation_results
+    finally:
+        if _ab_preloaded_here and "PRELOADED_FRAMES_CACHE" in globals():
+            PRELOADED_FRAMES_CACHE.clear()
+            gc.collect()
+
+# Lưu báo cáo Q2/Q1 JSON + Niêm phong SHA-256 (Rule 00 Mục 5) + Đóng gói Deliverables Q2
+Q2_JSON_PATH = RUN_DIR / "q2_scientific_benchmark_report.json"
+Q2_JSON_PATH.write_text(json.dumps(q2_report, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def _sha256_q2(fp: Path) -> str:
+    if "calculate_sha256" in globals():
+        return calculate_sha256(fp)
+    h = hashlib.sha256()
+    with open(fp, "rb") as _f:
+        for _blk in iter(lambda: _f.read(1048576), b""):
+            h.update(_blk)
+    return h.hexdigest()
+
+
+_sha_file = RUN_DIR / "SHA256SUMS.txt"
+_q2_rel = Q2_JSON_PATH.relative_to(RUN_DIR).as_posix()
+_q2_hash = _sha256_q2(Q2_JSON_PATH)
+with open(_sha_file, "a", encoding="utf-8") as _sf:
+    _sf.write(f"{_q2_hash}  {_q2_rel}\n")
+
+Q2_ZIP_PATH = WORKSPACE / f"artifacts_q2_benchmark_{ACTIVE_CASE.lower()}.zip"
+with _zf_q2.ZipFile(Q2_ZIP_PATH, "w", compression=_zf_q2.ZIP_DEFLATED) as _zout:
+    for _cand_f in (Q2_JSON_PATH, RUN_DIR / "run_manifest.json", _sha_file, RUN_DIR / f"summary_metrics_{ACTIVE_CASE.lower()}.json"):
+        if _cand_f.is_file():
+            _zout.write(_cand_f, arcname=_cand_f.relative_to(RUN_DIR).as_posix())
+
+print(f"\n  • Đã niêm phong SHA-256 cho {_q2_rel} vào {_sha_file.name}")
+print(f"  • Đã đóng gói bản giao nộp Q2/Q1 -> {Q2_ZIP_PATH.resolve()} ({Q2_ZIP_PATH.stat().st_size / 1024:.1f} KB)")
+print(f"🎉 [CELL 9 SUCCESS] Đã xuất & niêm phong toàn bộ số liệu kiểm định Q2/Q1 (100% thực đo) -> {Q2_JSON_PATH}")
 ```

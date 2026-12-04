@@ -2,8 +2,8 @@
 
 > **Tài liệu Phương pháp luận Chuyên sâu & Bằng chứng Thực nghiệm**: Phân hệ Ước lượng Độ sâu Đơn mục & Tính toán Thời gian Va chạm thuộc Đề tài Khóa luận Tốt nghiệp *Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance*.  
 > **Phân hệ**: Ước lượng Độ sâu Đơn mục & Tính toán Thời gian Va chạm (Monocular Depth & TTC)  
-> **Mô hình cốt lõi**: **Depth Anything V2 Metric Small (ViT-S / VKITTI-Outdoor Checkpoint)** kết hợp **Theil-Sen Robust Regression TTC Engine**  
-> **Tập dữ liệu đánh giá & đối chuẩn**: **KITTI Depth Benchmark**, **Virtual KITTI 2**, và **KITTI Tracking Benchmark**  
+> **Mô hình cốt lõi**: **Depth Anything V2 Metric Small (ViT-S / VKITTI-Outdoor Checkpoint)** kết hợp **1D Adaptive Kalman + Optical Looming (`TTC = 2A/(dA/dt)`)** (trực tuyến `v6.0`) và **Theil-Sen Robust Regression** (đối chuẩn ngoại tuyến)  
+> **Tập dữ liệu đánh giá & đối chuẩn**: **KITTI Depth Benchmark (`1,000` ảnh)**, **Virtual KITTI 2**, và **Toàn bộ 21/21 chuỗi KITTI Tracking (`8,008` khung hình, gồm 3 chuỗi kinh điển `834` khung)**  
 > **Căn cứ phương pháp luận**: Tuân thủ Đề cương [FA26AI50](/KLTN-ADAS/FA26AI50_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance_Huynx23_trungnq46.md) và bản slide chuẩn [adas_review_1_presentation_en.html](/KLTN-ADAS/reference/adas_review_1_presentation_en.html).
 
 ---
@@ -205,6 +205,10 @@ Trong thực tế, chuỗi cự ly dự đoán $Z(t)$ từ mô hình Monocular D
    - Vận tốc tiếp cận được xác định bằng giá trị **trung vị (median)** của toàn bộ tập hợp các hệ số góc:
      $$v_z = -\text{median}(\{S_{ij}\})$$
    - **Ưu thế vượt trội**: Có điểm đổ vỡ (Breakdown Point) lên tới **$29.3\%$**, nghĩa là thuật toán có thể kháng lại tới $30\%$ các điểm nhiễu ngoại lai do rung lắc hoặc lỗi ước lượng mà không hề làm sai lệch kết quả vận tốc và TTC.
+5. **Cơ chế Dự phòng Giãn nở Quang học (Optical Looming Fallback) & Chiến lược Chọn Online (`v6.0`)**:
+   - Từ quan hệ hình học diện tích hộp bao $A \propto \frac{1}{Z^2}$, lấy đạo hàm hai vế theo thời gian thu được:
+     $$\frac{dA}{dt} = -\frac{2A}{Z}\frac{dZ}{dt} \implies \mathbf{TTC_{\text{looming}} = \frac{2A}{dA/dt}}$$
+   - Trong đường ống thời gian thực `Master Pipeline v6.0`, hệ thống triển khai **1D Adaptive Kalman Filter** ($a_{\max} = 6.0\text{ m/s}^2$) kết hợp dự phòng `Optical Looming` (hệ số `2` chính xác về vật lý) thay vì cửa sổ trượt Theil-Sen 7 khung nhằm loại bỏ độ trễ khởi động 7 khung hình và hỗ trợ dự báo quán tính (inertial coasting) khi đối tượng bị che khuất thoáng qua.
 
 ---
 
@@ -223,9 +227,9 @@ Toàn bộ các thực nghiệm đối chứng tự thân được thực thi v�
 | **Metric3D v2** *(Ceiling Ref)*| ViT-Large Canonical Space | 300+ M | > 3.500 MB | ~55.0 ms | ~18.2 FPS | **0.0390** | **< 2.10 m** | **96.80%** | Tham chiếu công bố |
 | **DA-V2 Metric Small** *(Đề xuất)*| **ViT-S (`vkitti_vits.pth`)** | **24.8 M** | **86.9 MB** | **15.04 ms** | **57.3 FPS** | **0.1818** | **6.98 m** | **71.21%** | **✓ ĐÃ NGHIỆM THU (1.000 ảnh)** |
 
-> **Phân tích đối chứng chuyên sâu (Depth Standalone Benchmark)**:
-> - **Hiệu năng GPU thuần**: Mô hình Depth Anything V2 Metric Small đạt thời gian suy luận GPU thuần là **$15.04\text{ ms}$** (tương đương **$66.5\text{ FPS}$**), độ trễ phân vị $P_{95}$ đạt **$15.19\text{ ms}$**, tổng độ trễ chu trình nạp tensor là **$17.45\text{ ms}$** (**$57.3\text{ FPS}$**).
-> - **Tiết kiệm tài nguyên vượt bậc**: Mức tiêu thụ VRAM đỉnh của mô hình chỉ **$86.90\text{ MB}$**, nhẹ hơn gấp **$32$ lần** so với UniDepth ($2.8\text{ GB}$) và gấp **$40$ lần** so với Metric3D v2 ($> 3.5\text{ GB}$).
+> **Phân tích đối chứng chuyên sâu (Depth Standalone Benchmark & Tăng tốc ONNX-CUDA `v6.0`)**:
+> - **Hiệu năng GPU thuần (Độc lập `518 px` cạnh ngắn)**: Mô hình Depth Anything V2 Metric Small đạt thời gian suy luận GPU thuần là **$15.04\text{ ms}$** (tương đương **$66.5\text{ FPS}$**), độ trễ phân vị $P_{95}$ đạt **$15.19\text{ ms}$**, tổng độ trễ chu trình nạp tensor là **$17.45\text{ ms}$** (**$57.3\text{ FPS}$**). Khi nén tỷ lệ đầu vào `154 × 518` và tối ưu sang **ONNX Runtime CUDA Mixed-FP16** trong Master Pipeline `v6.0` (21/21 chuỗi KITTI), độ trễ giảm mạnh xuống **$6.897\text{ ms}$** ($P_{95} = 7.520\text{ ms}$; cổng Parity Gate ghi nhận $23.609\text{ ms} \rightarrow 7.310\text{ ms}$, tăng tốc $3.23\times$ với $MAE = 0.0217\text{ m}$, $P_{99} = 0.1406\text{ m}$, `0 NaN`).
+> - **Tiết kiệm tài nguyên vượt bậc**: Mức tiêu thụ VRAM tensor mô hình (chưa gồm ngữ cảnh CUDA dùng chung) chỉ **$86.90\text{ MB}$**, nhẹ hơn gấp **$32$ lần** so với UniDepth ($2.8\text{ GB}$) và gấp **$40$ lần** so với Metric3D v2 ($> 3.5\text{ GB}$).
 > - **Độ chính xác lũy tiến**: Tỷ lệ điểm ảnh nội suy đạt chuẩn $\delta_1 < 1.25$ đạt **$71.21\%$**, $\delta_2 < 1.25^2$ đạt **$90.04\%$**, và $\delta_3 < 1.25^3$ đạt **$95.23\%$**, đảm bảo bề mặt không gian 3D được tái tạo liên tục và không bị thủng lỗ.
 
 ---
@@ -249,9 +253,9 @@ Toàn bộ các thực nghiệm đối chứng tự thân được thực thi v�
 | Filtered Median Depth | OLS Linear Regression | 10.22 | 15.22 | 0.72 | 0.67 | 0.009 | Trung bình |
 | Filtered Median Depth | Finite Difference | 10.22 | 10.53 | 3.97 | 0.97 | 0.004 | Kém |
 
-> **Kết luận từ Ma trận Thực nghiệm**:
-> 1. **Thuật toán Theil-Sen** đạt sai số vận tốc thấp nhất toàn diện (**$0.21\text{ m/s}$**, giảm sai số gấp **$19$ lần** so với Finite Difference $3.97\text{ m/s}$), thời gian tính toán chỉ **$0.049\text{ ms}$** trên CPU.
-> 2. **Bộ lọc Kalman CV** đạt độ mượt mà cao nhất và độ trễ CPU siêu nhanh (**$0.022\text{ ms}$**), sai số vận tốc chỉ **$0.33\text{ m/s}$**, cực kỳ phù hợp cho theo dõi quỹ đạo liên tục.
+> **Kết luận từ Ma trận Thực nghiệm & Đối soát Hai Chế độ (Two-Regime Reconciliation — `v6.0`)**:
+> 1. **Chế độ Độc lập Cận cảnh (`518 px` cạnh ngắn, $Z = 10.22\text{ m}$)**: **Theil-Sen** đạt sai số vận tốc thấp nhất (**$0.21\text{ m/s}$**, giảm $19\times$ so với Finite Difference $3.97\text{ m/s}$); **1D Kalman CV** đạt **$0.33\text{ m/s}$** với độ trễ CPU chỉ **$0.022\text{ ms}$**.
+> 2. **Chế độ Toàn tập 21 Chuỗi Không Lọc (`154 × 518` thực địa, `7,266` bước tiếp cận, cự ly `1–80 m`)**: Khi tính trên toàn bộ mục tiêu bao gồm cả xe xa và che khuất, **Theil-Sen** đạt $MAE_{v_z} = \mathbf{3.66\text{ m/s}}$ ($MAE_{TTC} = 3.10\text{ s}$, $43.1\text{ }\mu\text{s/bước}$) so với **1D Adaptive Kalman** đạt $MAE_{v_z} = \mathbf{3.71\text{ m/s}}$ ($MAE_{TTC} = 5.12\text{ s}$, $46.4\text{ }\mu\text{s/bước}$). Đường ống trực tuyến chọn **1D Adaptive Kalman** vì không chịu độ trễ cửa sổ 7 khung và có khả năng duy trì quán tính khi mất đo thoáng qua.
 
 ---
 
@@ -268,7 +272,20 @@ Toàn bộ các thực nghiệm đối chứng tự thân được thực thi v�
 | **Tỷ lệ điểm nội suy chính xác ($\delta < 1.25$)** | **99.95%** | $\ge 95.0\%$ | ✓ ĐẠT CHUẨN TUYỆT ĐỐI |
 | **Sai số vận tốc tiếp cận ($MAE_{v_z}$)** | **0.30 m/s** | $\le 0.50$ m/s | ✓ ĐẠT CHUẨN |
 | **Sai số thời gian va chạm ($MAE_{TTC}$)** | **0.05 s** | $\le 0.10$ s | ✓ ĐẠT CHUẨN HOÀN HẢO |
-| **Hàm hồi quy hiệu chuẩn tuyến tính OLS** | **$Z_{\text{calib}} = 0.997823 \cdot Z_{\text{raw}} + 0.059170$** | $\alpha \approx 1.0, \beta \approx 0$ | ✓ Độ tuyến tính không gian 99.78% |
+| **Hàm hồi quy hiệu chuẩn tuyến tính OLS (`518 px` cạnh ngắn)** | **$Z_{\text{calib}} = 0.997823 \cdot Z_{\text{raw}} + 0.059170$** | $\alpha \approx 1.0, \beta \approx 0$ | ✓ Độ tuyến tính không gian 99.78% |
+
+#### 6.3b. Kiểm Định Độ Sâu Nén `154 × 518` Trên Toàn Bộ 21/21 Chuỗi KITTI (`8,008` Khung — Không Rò Rỉ Dữ Liệu, `v6.0`)
+Trong Master Pipeline `v6.0`, ảnh KITTI toàn cảnh được nén về `154 × 518` để đạt **$6.897\text{ ms}$** trên ONNX Runtime CUDA, làm dịch chuyển hệ số tỷ lệ toàn cục về $\alpha \approx 0.65$. Để kiểm chứng độ chính xác thực tế hoàn toàn không rò rỉ dữ liệu, nghiên cứu thực thi hai giao thức kiểm định độc lập (`/KLTN-ADAS/Research_paper/data/q2_scientific_benchmark_report.json`):
+
+| Giao thức Kiểm định (`21/21` Chuỗi KITTI, `154 × 518`) | Dải cự ly (m) | Số mẫu / Vết | Raw $MAE_Z$ (m) | Calib $MAE_Z$ (m) | $AbsRel$ (%) | $\delta < 1.25$ (%) | Ghi chú Hiệu chỉnh |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **5-Fold Seq-Disjoint Huber CV** (Xe không che khuất) | $1.5 - 15\text{ m}$ | `2,845` cặp | $5.60\text{ m}$ | **$1.210\text{ m}$** | **$11.69\%$** | **$87.49\%$** | $\alpha \in [0.648, 0.665]$ |
+| **5-Fold Seq-Disjoint Huber CV** (Vùng FCW) | $1.5 - 25\text{ m}$ | `5,659` cặp | $7.70\text{ m}$ | **$2.097\text{ m}$** | **$13.28\%$** | — | $364$ tracks tổng |
+| **5-Fold Seq-Disjoint Huber CV** (Toàn dải sạch) | $1.5 - 40\text{ m}$ | `8,721` cặp | $8.58\text{ m}$ | **$4.177\text{ m}$** | — | — | Tách hoàn toàn theo chuỗi |
+| **Zero-Leakage (`Fit 5 VKITTI -> Test 16 Strict-OOD`)** | $1.5 - 15\text{ m}$ | `1,506` cặp / `159` tracks | $5.36\text{ m}$ | **$1.439\text{ m}$** | **$13.94\%$** | **$80.21\%$** | $\alpha = 0.6434, \beta = -0.0897$; per-track $1.72 \pm 1.75\text{ m}$ |
+| **Zero-Leakage (`Fit 5 VKITTI -> Test 16 Strict-OOD`)** | $1.5 - 25\text{ m}$ | `3,206` cặp / `194` tracks | $7.67\text{ m}$ | **$2.417\text{ m}$** | **$15.22\%$** | **$77.35\%$** | Vùng phán đoán FCW |
+| **Zero-Leakage (`Fit 5 VKITTI -> Test 16 Strict-OOD`)** | $1.5 - 40\text{ m}$ | — | — | **$5.136\text{ m}$** | — | — | 16 chuỗi ngoại lai hoàn toàn |
+| **Toàn tập Không Lọc (kể cả che khuất `1–80 m`)** | $1.0 - 80\text{ m}$ | `29,236` cặp | — | **$7.249\text{ m}$** | — | — | Giới hạn cận dưới không lọc |
 
 ---
 
@@ -298,7 +315,7 @@ Phân tích sự đánh đổi giữa thời gian cảnh báo sớm (Lead Time) 
 
 ### 6.6. Thực Nghiệm Replay Nối Tầng Toàn Hệ Thống (KH-12 Video Demo trên 834 Frames KITTI)
 
-Kết quả trích xuất trực tiếp từ tệp nhật ký nghiệm thu `pipeline_replay_summary.json` và video `khang_independent_pipeline_demo.mp4`:
+Kết quả trích xuất trực tiếp từ tệp nhật ký nghiệm thu `pipeline_replay_summary.json` và video `subsystem3_independent_pipeline_demo.mp4`:
 - **Tổng số khung hình đánh giá**: **834 khung hình liên tục** (100% 3 chuỗi KITTI Tracking `0000`, `0001`, `0002`).
 - **Tổng số vật thể phát hiện & bám vết**: **7.745 lượt đối tượng**.
 - **Phân bổ phân cấp rủi ro va chạm trên 834 khung hình**:
@@ -385,7 +402,7 @@ Chuẩn **ISO 15623:2013 (Forward Collision Warning Systems)** quy định hai c
 Tuân thủ nghiêm ngặt **Quy tắc 4.3 (Toàn Vẹn Handoff Downstream)** và **Quy tắc 4.4 (Zero Missing Manifest Rule)** trong `AGENTS.md`, toàn bộ kết quả thực nghiệm của Phân hệ 3 được niêm phong trong gói nén độc lập, tự túc (self-contained) và có bảng mã băm bảo mật:
 
 ### 9.1. Gói Bàn Giao Niêm Phong SHA-256 (Deliverables KH-13)
-- **Tên gói lưu trữ bàn giao**: `artifacts_khang_independent_pipeline.zip`
+- **Tên gói lưu trữ bàn giao**: `subsystem3_independent_pipeline_artifacts.zip`
 - **Mã băm toàn vẹn SHA-256**: `f87b8be2930a62da7f0bb79149c6410ee102f2e078b3a2d2b97c6bfdf7ae5b34`
 - **Dung lượng tệp nén**: **$61.57\text{ MB}$**
 - **Bảng kiểm kê mã băm 17 deliverables thành phần (`SHA256SUMS.txt`)**:
@@ -407,13 +424,13 @@ Tuân thủ nghiêm ngặt **Quy tắc 4.3 (Toàn Vẹn Handoff Downstream)** v�
 | `pipeline_replay_frames.jsonl` | Hợp đồng FrameRecord v1.0 trên 834 frames | `124f3406d3c7be22c4810c870f7f995fcd21f2348c7437b4f4c895f95bc3f578` |
 | `pipeline_replay_frames.csv` | Bảng phẳng quỹ đạo cự ly và TTC 834 frames | `78d2fe261406baed7ea44f600459d4ddecfc43325d6a4449e56ec7e653139b23` |
 | `pipeline_replay_summary.json` | Tóm tắt tổng thể Replay 834 frames | `7d9848c9b53cbf966381f8e8a360442c29d482f9b1877e64c6b95caf67dee45e` |
-| `khang_independent_pipeline_demo.mp4` | Video demo Replay có HUD Banner 2 tầng | `c4086a4d8799b993fcf93edc4dbb4606e0778967e34a8bc1a1e7e5e6c65eae51` |
+| `subsystem3_independent_pipeline_demo.mp4` | Video demo Replay có HUD Banner 2 tầng | `c4086a4d8799b993fcf93edc4dbb4606e0778967e34a8bc1a1e7e5e6c65eae51` |
 | `run_manifest.json` | Chứng chỉ tái lập thực nghiệm chuẩn Schema v1.0.0 | `d51fd6f1fcb5661fe663685dc3f0667f41769c677f73b6e2ec48a479c8656dff` |
 
 ### 9.2. Chứng Chỉ Phiên Chạy Thực Nghiệm (`run_manifest.json`)
 ```json
 {
-  "run_id": "khang-depth-ttc-kitti-20261018-050859",
+  "run_id": "subsystem3-depth-ttc-kitti-20261018-050859",
   "created_at": "2026-10-18T05:08:59Z",
   "adapter": "depth-anything-v2-theilsen-ttc",
   "source": "kitti-depth-tracking-canonical",
