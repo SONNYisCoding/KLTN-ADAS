@@ -142,7 +142,7 @@ def gen_fig1_architecture(summary_v54: dict, manifest_v54: dict) -> None:
         "• 5-Thread Decoupled Runtime",
         "• Immutable Inter-Thread Schema",
         "• SHA-256 Telemetry Audit Log",
-        "• Win x64 & Jetson Orin Pack",
+        "• Portable ONNX/TRT Runtime",
     ], "#047857", "#ecfdf5")
 
     arr(19.0, 29.5, 23.5, 42.4, "#0f766e", rad=0.10)

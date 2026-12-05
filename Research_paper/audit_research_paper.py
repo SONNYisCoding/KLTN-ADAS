@@ -105,8 +105,24 @@ def _clean_latex_words(snippet: str) -> List[str]:
 def check_g00_latex_syntax_and_braces(tex_lines: List[Tuple[int, str]], issues: List[AuditIssue]) -> None:
     brace_stack: List[int] = []
     env_stack: List[Tuple[str, int]] = []
+    makeatletter_active = False
 
     for ln_no, ln in tex_lines:
+        if "\\makeatletter" in ln:
+            makeatletter_active = True
+        if not makeatletter_active:
+            for m_at in re.finditer(r"\\[a-zA-Z]*@[a-zA-Z@]+", ln):
+                issues.append(
+                    AuditIssue(
+                        "G00_AT_MACRO_LEAK",
+                        "FAIL",
+                        f"tex:L{ln_no}",
+                        f"Internal `@` control sequence `{m_at.group(0)}` used outside `\\makeatletter...\\makeatother` (causes Undefined control sequence!).",
+                    )
+                )
+        if "\\makeatother" in ln:
+            makeatletter_active = False
+
         # Track curly braces (ignoring \{ and \})
         i = 0
         while i < len(ln):
@@ -276,19 +292,57 @@ def check_g03_layout_profile_floats_and_equations(tex_text: str, profile: str, i
         has_width_guard = any(
             tok in body
             for tok in ("\\resizebox", "\\adjustbox", "\\begin{tabularx}", "\\begin{tabular*}", "\\scriptsize", "\\tiny", "\\footnotesize")
-        ) or ("\\def\\tablefont" in tex_text)
+        ) or ("\\def\\tablefont" in tex_text) or ("\\tablebodyfont" in tex_text)
         max_row_len = max((len(re.sub(r"\\[a-zA-Z]+|\{|\}|\$", "", r)) for r in body.splitlines() if "&" in r), default=0)
 
         if profile == "1col":
-            if is_sn_jnl and "\\resizebox" in body:
+            if is_sn_jnl and ("\\resizebox" in body or "\\adjustbox" in body or "\\begin{tablenotes}" in body):
                 issues.append(
                     AuditIssue(
                         "G03_1COL_LAYOUT",
                         "FAIL",
                         f"tex:L{start_line}",
-                        "`\\resizebox` inside `\\begin{table}` conflicts with `sn-jnl.cls` table hook (drops tables & produces `Table ??`). Use `\\begin{tabular*}{\\textwidth}{@{\\extracolsep\\fill}...}` + `\\scriptsize`/`\\footnotesize`.",
+                        "`\\resizebox` / `\\adjustbox` / `tablenotes` inside `\\begin{table}` conflicts with `sn-jnl.cls` `threeparttable` hook (drops all tables!). Use top-level `\\begin{tabular*}{\\textwidth}{@{\\extracolsep\\fill}...}` with `L{}`/`C{}` wrapped columns and `\\renewcommand{\\tablebodyfont}{\\normalfont...}`.",
                     )
                 )
+            if is_sn_jnl:
+                ts_m = re.search(r"\\begin\{tabular\*\}\{\\textwidth\}\{([^\n]+)\}(.*?)\\end\{tabular\*\}", body, re.DOTALL)
+                if not ts_m:
+                    issues.append(
+                        AuditIssue(
+                            "G03_1COL_LAYOUT",
+                            "FAIL",
+                            f"tex:L{start_line}",
+                            "`sn-jnl.cls` table must use top-level `\\begin{tabular*}{\\textwidth}{@{\\extracolsep\\fill}...}`.",
+                        )
+                    )
+                else:
+                    cspec_raw = re.sub(r"@\{[^}]*\}", "", ts_m.group(1)).strip()
+                    col_tokens = re.findall(r"[LCRp]\{([0-9.]+)cm\}|([lcr])", cspec_raw)
+                    rows_chk = [
+                        [c.strip() for c in re.split(r"(?<!\\)&", re.sub(r"\\\\.*$", "", r.strip()))]
+                        for r in ts_m.group(2).splitlines()
+                        if re.search(r"(?<!\\)&", r) and not r.strip().startswith(("\\toprule", "\\midrule", "\\botrule", "\\cmidrule"))
+                    ]
+                    est_total_pt = 2.0 * max(len(col_tokens) - 1, 1) * 1.5
+                    for c_idx, (cm_val, plain_c) in enumerate(col_tokens):
+                        if cm_val:
+                            est_total_pt += float(cm_val) * 28.3465
+                        else:
+                            mx_chars = max(
+                                (len(re.sub(r"\\[a-zA-Z]+\*?|\{|\}|\$|~", "", r[c_idx])) for r in rows_chk if c_idx < len(r)),
+                                default=4,
+                            )
+                            est_total_pt += mx_chars * 6.7 * 0.52
+                    if est_total_pt > 445.0:
+                        issues.append(
+                            AuditIssue(
+                                "G03_SN_TABLE_WIDTH",
+                                "FAIL",
+                                f"tex:L{start_line}",
+                                f"`sn-jnl` table estimated width `{est_total_pt:.1f}pt` exceeds safe `445.0pt` (`\\textwidth = 453.5pt`) — wrap wide columns with `L{{...cm}}`/`C{{...cm}}`.",
+                            )
+                        )
             if env_name == "table*":
                 issues.append(
                     AuditIssue(
@@ -942,6 +996,8 @@ def _extract_scientific_core(uncommented_text: str) -> str:
     core = uncommented_text[start_idx:end_idx]
     # Strip layout-only differences (`width=...`, `\resizebox{...}{!}`, `aligned`, `[htbp]`/`[tbp]`, `\allowbreak`, spacing)
     core = re.sub(r"\\includegraphics\[[^\]]*\]", r"\\includegraphics", core)
+    core = re.sub(r"\\begin\{tabular\*?\}(?:\{[^}]*\})?\{[^\n]*\}", "", core)
+    core = re.sub(r"\\end\{tabular\*?\}", "", core)
     core = re.sub(r"\\resizebox\{[^}]*\}\{[^}]*\}", "", core)
     core = re.sub(r"\\setlength\{[^}]*\}\{[^}]*\}", "", core)
     core = re.sub(r"\\vspace\*?\{[^}]*\}", "", core)
