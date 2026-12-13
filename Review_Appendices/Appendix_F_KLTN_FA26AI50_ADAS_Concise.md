@@ -1,4 +1,4 @@
-## **Appendix F. Edge-GPU Experimental Investigation and Cross-Platform Deployment (`KLTN-FA26AI50-ADAS` on Kaggle Tesla T4, Windows, and Jetson Orin Nano)**
+## **Appendix F. Edge-GPU Experimental Investigation and Cross-Platform Deployment**
 
 This appendix documents the parallel Edge-GPU experimental and cross-platform deployment track (**`KLTN-FA26AI50-ADAS`**) of the capstone project *"Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance"*. Whereas Chapters I–VII and Appendices A–E focus on the smartphone NPU (`Snapdragon 778G Hexagon HTP`) and geometric range-estimation pipeline, `KLTN-FA26AI50-ADAS` investigates whether three specialized modern neural architectures—NMS-free object detection (`YOLOv10s`), hybrid-anchor lane detection (`UFLDv2 ResNet-18`), and dense foundation monocular metric depth (`Depth Anything V2 Metric ViT-S`)—can execute concurrently with a 3D cubic Clothoid kinodynamic fusion engine (`ClothoidDepthVOEngine v5.1`) inside a strict automotive real-time envelope ($\le 35.0\text{ ms}$, $\ge 30\text{ FPS}$, $< 2.0\text{ GB}$ VRAM) on an inference-class GPU (**Kaggle NVIDIA Tesla T4, 16 GB**) for deployment onto **Windows 10/11 `x64` (`DirectML` and `CUDA/TensorRT`)** and **NVIDIA Jetson Orin Nano (`JetPack 6 aarch64`)**.
 
@@ -91,7 +91,7 @@ Source: `adas_app/config/` safety schema (`Table 4.2`).
 
 ---
 
-### **F.3 Spotlight — Object Detection and Multi-Object Tracking (`BDD100K` Training to Cross-Dataset `KITTI` Evaluation)**
+### **F.3 Spotlight — Object Detection and Multi-Object Tracking (`BDD100K` to `KITTI`)**
 
 In a decoupled monocular ADAS, **Subsystem 1 (Object Detection & Multi-Object Tracking)** acts as the structural anchor for every downstream module: its 2D boxes define the metric depth extraction ROIs in Stage 3, its persistent `track_id` trajectories drive the `1D Adaptive Kalman` closing-velocity differentiation, and its foreground masks shield Stage 4 KLT visual odometry and 3D road-plane fitting from moving-vehicle corruption. Consequently, `KLTN-FA26AI50-ADAS` conducts a two-phase empirical study: **(1) controlled multi-generation YOLO training on the 10-class `BDD100K` urban driving dataset**, followed by **(2) strict cross-dataset multi-object tracking evaluation on `KITTI Tracking`** without fine-tuning on `KITTI` images.
 
@@ -182,7 +182,7 @@ Source: Subsystem 1 TensorRT ByteTrack ablation (`Figure 6.5`).
 
 ---
 
-### **F.4 Hybrid-Anchor Lane Detection (`UFLDv2-R18`) and LiDAR-Calibrated Metric Depth (`DA-V2 ViT-S`)**
+### **F.4 Hybrid-Anchor Lane Detection and LiDAR-Calibrated Metric Depth**
 
 #### ***F.4.1 Subsystem 2: `UFLDv2 ResNet-18` Performance and Temporal Smoothing***
 
@@ -229,7 +229,7 @@ Source: Subsystem 3 LiDAR calibration analysis (`Figure 6.8`).
 
 ---
 
-### **F.5 Summary of End-to-End `Tesla T4` Integration, Kinodynamic Verification, and SOTA Comparison**
+### **F.5 End-to-End `Tesla T4` Integration, Kinodynamic Verification, and SOTA Comparison**
 
 To integrate all three perception backbones without silent `FP16` numerical drift or runtime regressions, `UnifiedInferenceBackend` evaluates each Mixed-FP16 `ONNX Opset 17` candidate against automated **Numerical Parity** and **Speed Gates** prior to full-benchmark execution on Kaggle NVIDIA Tesla T4 (Figure F.5.1 and Table F.5.1):
 
@@ -257,7 +257,7 @@ Source: `KLTN-FA26AI50-ADAS` 21-sequence benchmark (`Figure 6.12`).
 
 ---
 
-### **F.6 Overview of Cross-Platform Deployment (`Windows x64` and `NVIDIA Jetson Orin Nano`)**
+### **F.6 Overview of Cross-Platform Deployment (`Windows x64` and `Jetson Orin Nano`)**
 
 To transition the `Tesla T4`-validated pipeline into a deployable desktop and embedded system without `PyTorch` or `scipy` runtime dependencies on consumer machines, `KLTN-FA26AI50-ADAS` is packaged as the standalone **`adas_app v1.0.0`** software suite (`/KLTN-ADAS/adas_app/`):
 
@@ -275,4 +275,4 @@ Source: `adas_app v1.0.0` cross-platform UI verification (`Figure 5.3`).
 ### **F.7 Scope Boundaries, Provenance, and Reproducibility Summary**
 
 - **Residual Monocular Edge Cases & Scope Boundaries**: Sequential visual auditing identifies four expected camera-only boundary conditions—severe near-field occlusion behind large vans (mitigated by `30`-frame `track_buffer` and `VL2`), distant small objects `< 32 x 32 px` beyond `55 m` (`H4` gated at `40 m`), wide unmarked junctions (`LDW` deliberately enters `Standby` across `441 / 834` frames rather than hallucinating lanes), and high-contrast tree shadows (`B-Spline + EMA` smoothed). Operationally, `KLTN-FA26AI50-ADAS` is strictly an **advisory SAE Level-0 warning aid** (no CAN-bus actuation), transparently reports **two-regime depth accuracy** (`0.671 m` full-res `518 px` vs. `1.439 m` near-field `154 x 518` zero-leakage `Strict-OOD`), and schedules physical in-vehicle `Jetson Orin Nano` thermal/power logging and formal human-driver SUS/CSAT surveys for post-capstone field trials.
-- **Cryptographic Provenance & One-Command Verification**: Primary checkpoints and benchmark outputs are locked by `SHA-256` fingerprints (`yolov10s best.pt`: `ec10d544...`; `culane_res18.pth`: `95661637...`; `depth_anything_v2_metric_vkitti_vits.pth`: `9203e538...`; 21-sequence report `q2_scientific_benchmark_report.json` and 9-variant run `master_case_4_20261129T073527Z`). Full verification is reproducible from `/KLTN-ADAS/` via `python scripts/audit_adas_rules.py` (exit `0`), `python -m pytest adas_app/tests/ -v` (`28/28 PASSED`), `python scripts/offline_replay_benchmark.py` (`11/11 ALL_PASS`), and `python adas_app/deploy/package_release.py --target {win-dml,win-rtx,jetson-bundle}`.
+- **Cryptographic Provenance & One-Command Verification**: Primary checkpoints and benchmark outputs are locked by `SHA-256` fingerprints (`yolov10s best.pt`; `culane_res18.pth`; `depth_anything_v2_metric_vkitti_vits.pth` and 21-sequence report `q2_scientific_benchmark_report.json`). Full verification is reproducible from `/KLTN-ADAS/` via `python scripts/audit_adas_rules.py` (exit `0`), `python -m pytest adas_app/tests/ -v` (`28/28 PASSED`), `python scripts/offline_replay_benchmark.py` (`11/11 ALL_PASS`), and `python adas_app/deploy/package_release.py --target {win-dml, win-rtx, jetson-bundle}`.
