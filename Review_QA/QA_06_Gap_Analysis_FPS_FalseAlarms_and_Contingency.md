@@ -8,11 +8,15 @@
 
 > **"Trong Executive Summary, nhóm đặt mục tiêu `FPS` là `15` và tỷ lệ cảnh báo sai là `0.017` lần/phút (`~1.0` lần/giờ). Kết quả thực tế chỉ đạt `~12 FPS` và `0.482` lần/phút (`~28.9` lần/giờ). Nhóm đánh giá thế nào về khoảng cách này? Nhóm đã có phương án dự phòng nào nếu không đạt mục tiêu ban đầu chưa?"**
 
+> **Slide Chiếu Minh Họa Khi Trả Lời (`FA26AI50 GFA26AI09 Presentation`, 64 slides)**:
+> - **Chiếu chính (bật ngay)**: **Slide 58** (*RQ4: 10 Hz Met from Cool Start — 14.44 / 12.17 FPS & hot runs*), **Slide 36** (*Scheduling and Heat Control*), **Slide 56** (*Naive vs. PHONE_OURS*), **Slide 57** (*Lead-Rule Ablation*), **Slide 60 & Slide 61** (*Discussion & Summary*).
+> - **Chiếu phụ (nếu hỏi sâu)**: **Slide 47** (*PC to Phone Gap*), **Slide 48, 50, 51** (*RQ1 Other-Lane & S12*), **Slide 62** (*Limits and Future Work* -> nối sang Edge-GPU `Appendix F`).
+
 ---
 
 ## Nội Dung Trả Lời Trung Thực & Có Chiều Sâu Kỹ Thuật
 
-### 1. Đánh giá thẳng thắn khoảng cách về tốc độ (`15 FPS` vs. `~12 FPS`)
+### 1. Đánh giá thẳng thắn khoảng cách về tốc độ (`15 FPS` vs. `~12 FPS` — `Slide 58` & `Slide 36`)
 
 Trước hết cần làm rõ số liệu đo thực tế trong `Table 1.2` (`NFR1`) và `Table 6.8` (`Section VI.1.5`) trên điện thoại **Samsung Galaxy A73 (`Snapdragon 778G`, chạy pin)**:
 - Nhóm đặt song song hai ngưỡng: **`T15 >= 15 FPS`** (trung bình 5 phút đầu `0–5 min`) và **`T10 >= 10 FPS`** (trung bình 15 phút duy trì `5–20 min`).
@@ -26,7 +30,7 @@ Trước hết cần làm rõ số liệu đo thực tế trong `Table 1.2` (`NF
 
 ---
 
-### 2. Đánh giá thẳng thắn khoảng cách về tỷ lệ cảnh báo sai (`0.017` vs. `0.482` lần/phút)
+### 2. Đánh giá thẳng thắn khoảng cách về tỷ lệ cảnh báo sai (`0.017` vs. `0.482` lần/phút — `Slide 56, 57, 60, 61`)
 
 - **Thừa nhận trực diện**: Khoảng cách từ `~1.0` lần/giờ (`0.017` lần/phút) đến **`28.9` lần/giờ (`0.482` lần/phút)** trên 6 phân đoạn thực tế `A73` (đếm bi quan `30.0` lần/giờ; replay `OURS` `26.9` lần/giờ; `KITTI` `1.637` khung/phút so với trần `1.0`) là **rất lớn (gấp ~28 lần)** và **chưa đạt ngưỡng thương mại**.
 - **Ba nguyên nhân gốc đã được nhóm định lượng rõ (`Section VI.1.6` & `Section VI.2`)**:

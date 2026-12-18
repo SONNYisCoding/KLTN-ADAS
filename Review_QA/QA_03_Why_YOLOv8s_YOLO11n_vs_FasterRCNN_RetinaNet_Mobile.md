@@ -8,6 +8,10 @@
 
 > **"Tại sao nhóm lại chọn `YOLOv8s` và `YOLO11n` cho bài toán real-time trên điện thoại mà không chọn các kiến trúc khác như `Faster R-CNN` hay `RetinaNet`? Ưu điểm của YOLO so với các model đó trong bài toán real-time trên điện thoại là gì?"**
 
+> **Slide Chiếu Minh Họa Khi Trả Lời (`FA26AI50 GFA26AI09 Presentation`, 64 slides)**:
+> - **Chiếu chính (bật ngay)**: **Slide 13** (*Object Detection and Tracking*), **Slide 24** (*Phone Detector D-d: YOLO11n at 544×960*), **Slide 25** (*How the Models Were Trained*), **Slide 38** (*Why the Detector Runs in fp16, not int8*).
+> - **Chiếu phụ (nếu hỏi sâu)**: **Slide 19** (*Train on PC, Run on Phone*), **Slide 35** (*Two Stacks: Phone App and PC Reference*), **Slide 44** (*Detector Gains from A73 Frames*).
+
 ---
 
 ## Nội Dung Trả Lời Chi Tiết
@@ -16,8 +20,8 @@
 
 Trước hết cần tách bạch rõ vai trò của hai mô hình để tránh hiểu nhầm rằng cả hai cùng chạy trên điện thoại:
 
-- **`YOLOv8s` (`D1` — `11.14M` tham số, `64.49 GFLOPs` ở `960 px`, `7.03 ms` trên PC GPU)** đóng vai trò **PC Detector và Teacher**, **không** chạy trực tiếp trên điện thoại. Nhóm chọn `YOLOv8s` làm nền (`D1`) vì trong thực nghiệm sàng lọc trên `BDD100K` (`640 px`, seed 17), `YOLOv8s` (`mAP50-95 = 0.2999`) nhỉnh hơn nhẹ so với `YOLOv10s` (`0.2967`) và `YOLO11s` (`0.2957`), đồng thời có công thức huấn luyện ổn định và tiết kiệm chi phí nhất khi nâng lên `960 px` kết hợp **Repeat-Factor Sampling (`RFS`, `t = 0.2`)**.
-- **`YOLO11n` (`D-d` — `2.59M` tham số, `8.32 GFLOPs` ở `544 × 960`)** mới là **mô hình thực sự chạy real-time trên điện thoại Samsung Galaxy A73** (chạy `TFLite FP16` trên GPU điện thoại):
+- **`YOLOv8s` (`D1` — `11.14M` tham số, `64.49 GFLOPs` ở `960 px`, `7.03 ms` trên PC GPU)** *(Slide 13, 25, 35)* đóng vai trò **PC Detector và Teacher**, **không** chạy trực tiếp trên điện thoại. Nhóm chọn `YOLOv8s` làm nền (`D1`) vì trong thực nghiệm sàng lọc trên `BDD100K` (`640 px`, seed 17), `YOLOv8s` (`mAP50-95 = 0.2999`) nhỉnh hơn nhẹ so với `YOLOv10s` (`0.2967`) và `YOLO11s` (`0.2957`), đồng thời có công thức huấn luyện ổn định và tiết kiệm chi phí nhất khi nâng lên `960 px` kết hợp **Repeat-Factor Sampling (`RFS`, `t = 0.2`)**.
+- **`YOLO11n` (`D-d` — `2.59M` tham số, `8.32 GFLOPs` ở `544 × 960`)** *(Slide 24, 38, 44)* mới là **mô hình thực sự chạy real-time trên điện thoại Samsung Galaxy A73** (chạy `TFLite FP16` trên GPU điện thoại):
   - Đạt trung vị **`28.5 ms`** mỗi lần gọi trên GPU Galaxy A73 — đủ để chạy song song với mô hình làn đường `UFLDv2 student` (`19.0 ms` trên `Hexagon HTP`) và đạt tốc độ toàn pipeline **`13.50 Hz`** (vượt mục tiêu `>= 10 Hz`).
   - Vượt cổng độ chính xác triển khai **`G1`** (`TFLite mAP50 >= 0.5673` trên 7 lớp an toàn của `BDD100K`, bản `D-b` đạt `0.5748`), và sau khi tinh chỉnh bổ sung dữ liệu đường Việt Nam (`A73 fold A ×10` thành `D-d`), tăng độ chính xác `AP7` trên `fold B` unseen mà vẫn giữ vững `BDD100K` và vượt kiểm định `ABBA`.
 
@@ -88,4 +92,15 @@ Có **3 mối liên hệ trực tiếp** (kèm 1 lưu ý trung thực khi trả 
 3. **Lưu ý trung thực về thuật ngữ "Teacher–Student"**:
    - Ở nhánh **Làn đường**, `UFLDv2 student` **thực sự có chưng cất tri thức (Knowledge Distillation)** trực tiếp qua hàm mất mát `KL divergence (λ = 0.25)` kéo theo đầu ra của thầy `CLRNet-R18`.
    - Ở nhánh **Vật thể**, `YOLO11n (D-d)` **không dùng hàm loss chưng cất logits trực tiếp từ `D1`**; cách gọi *"teacher / student"* trong `Table 4.5–4.6` mang nghĩa **cặp mô hình lớn tham chiếu trên PC (`D1`) -> mô hình nano kế thừa công thức thay thế trên điện thoại (`D-d`)**.
+
+---
+
+## Tóm Tắt Ngắn Gọn Để Trả Lời Hội Đồng (30–45 Giây)
+
+| Ý trọng tâm | Trả lời ngắn gọn kèm số liệu chốt |
+| :--- | :--- |
+| **1. Tách vai trò `YOLOv8s` & `YOLO11n`** | `YOLOv8s (D1)` (`11.14M`, `64.49 GFLOPs` ở `960 px`, `7.03 ms` PC) chỉ đóng vai trò **PC Detector & mốc tham chiếu**, không chạy trên điện thoại. Mô hình chạy thật trên Galaxy A73 là **`YOLO11n (D-d)`** (`2.59M`, `8.32 GFLOPs` ở `544 × 960`, **`28.5 ms`** trên GPU `TFLite FP16`). |
+| **2. Vì sao loại `Faster R-CNN` & `RetinaNet`** | Cả hai quá nặng cho di động (`~34–41M+` tham số, `150–200+ GFLOPs`, gấp **13–20×** `YOLO11n`): `Faster R-CNN` bị fallback CPU ở `RPN / RoI Align` (`< 1–3 FPS`), còn `RetinaNet` dùng `9` anchor dày đặc ở `544 × 960` gây nghẽn băng thông, quá tải NMS và tụt xung nhiệt rất nhanh. |
+| **3. Ưu thế quyết định của YOLO trên điện thoại** | Đồ thị tĩnh 1 lượt, `Anchor-Free`, tương thích `100%` với `LiteRT FP16` nên chia tải song song sạch giữa GPU (`YOLO11n`) và `Hexagon HTP` (`UFLDv2`), giữ tốc độ ổn định **`> 10 Hz` (`13.50 Hz` có quạt)**; bản `D-d` kế thừa công thức `960 px + RFS (t = 0.2)` từ `D1` kèm dữ liệu `A73` (`-0.0444 mAP50` so với `D1`, đổi lại nhẹ hơn `7.7×` FLOPs). |
+
 

@@ -8,6 +8,10 @@
 
 > **"Tính mới thực sự của đồ án này là gì? (Vì việc dùng YOLO để phát hiện vật thể và UFLD để phát hiện làn đường đã rất phổ biến. Việc kết hợp chúng trên điện thoại cũng đã có nhiều nghiên cứu). Nhóm có cải tiến thuật toán nào không, hay chỉ là kết hợp các model có sẵn?"**
 
+> **Slide Chiếu Minh Họa Khi Trả Lời (`FA26AI50 GFA26AI09 Presentation`, 64 slides)**:
+> - **Chiếu chính (bật ngay)**: **Slide 10** (*Scope and Contributions C1–C5*), **Slide 17** (*Coverage: Modules and Evaluation — 2 cột cuối*), **Slide 23** (*Lane Student*) & **Slide 37** (*Lane Model on NPU*), **Slide 27–29** (*EKF-h, geo_hold, Map Gate S12*).
+> - **Chiếu phụ (nếu hỏi sâu)**: **Slide 49** (*RQ1: 43 Candidate Fixes*), **Slide 50** (*Map Gate S12*), **Slide 54 & Slide 55** (*RQ3: Same-Protocol Comparison*).
+
 ---
 
 ## Nội Dung Trả Lời Trung Thực & Thuyết Phục
@@ -21,7 +25,7 @@ Trước hết, nhóm **khẳng định trung thực**: nhóm **không** tự ph
 
 ### 2. Tính mới thực sự của đồ án nằm ở đâu?
 
-#### 2.1. Tính mới ở nhánh chính Smart Phone HTP / PC (`FA26AI50_GFA26AI09` — 5 đóng góp `C1–C5`, `Section VII.2`)
+#### 2.1. Tính mới ở nhánh chính Smart Phone HTP / PC (`FA26AI50_GFA26AI09` — 5 đóng góp `C1–C5`, `Section VII.2`, `Slide 10 & Slide 17`)
 Các nghiên cứu ghép `YOLO + UFLD` trước đây thường chỉ dừng ở mức đo `mAP` / `F1` từng phân hệ rời rạc hoặc thử trên clip rất ngắn (công trình gần nhất là `Lim et al. 2021` chỉ thử trên **1 đoạn clip `11` giây** và không báo số ca bỏ sót). Đồ án lấp khoảng trống đó bằng 5 đóng góp thực chất:
 1. **`C1` — Triển khai & đo đạc dài hạn trên điện thoại tầm trung thật (`Samsung Galaxy A73`)**: Chia tải song song giữa **GPU (`YOLO11n` `TFLite FP16`)** và **Hexagon HTP NPU (`UFLDv2` `QDQ 16/8-bit`)**, đo liên tục trên **`4.31 giờ`** giao thông hỗn hợp TP.HCM và chạy kiểm định độ bền nhiệt `1,200 s` (cả chế độ máy nguội `cool` đạt `>= 10 Hz` lẫn máy nóng giảm xung `hot`).
 2. **`C2` — Phân tích nguyên nhân gốc báo động giả & sổ đăng ký `79` phiên bản (`43` bộ lọc cảnh báo)**: Chứng minh định lượng rằng nguồn báo động giả chủ yếu là xe đi ngược chiều hoặc xe làn kế cận lọt vào hành lang ego, đồng thời công bố minh bạch cả các thử nghiệm thất bại (`T3`, `bt_k`, `ETTC`, `CAMP`) — tránh thiên kiến chỉ báo cáo kết quả đẹp.
@@ -38,7 +42,7 @@ Chứng minh định lượng rằng **Kiến trúc Tách rời Hiệp đồng `
 
 **Có.** Nếu chỉ ghép thô các model có sẵn lại với nhau, hệ thống ban đầu (`NAIVE` / `Baseline`) có sai số `TTC MAE = 37.23 s`, `FCW F1 = 0.12`, chạy `< 3 FPS` trên điện thoại (`CLRNet ~400 ms`) và phát dày đặc báo động giả. Nhóm đã trực tiếp thiết kế và cải tiến **hai nhóm thuật toán cốt lõi**:
 
-#### 3.1. Các cải tiến thuật toán trên nhánh Smart Phone (`FA26AI50_GFA26AI09`)
+#### 3.1. Các cải tiến thuật toán trên nhánh Smart Phone (`FA26AI50_GFA26AI09` — `Slide 23, 27–29, 37, 50`)
 1. **Chưng cất tri thức Làn đường có lọc nhãn giả bất định (`CLRNet-R18 -> UFLDv2 student + D2`)**:
    - Dùng hàm mất mát chưng cất **KL divergence (`λ = 0.25`)** từ thầy `CLRNet-R18` sang học sinh `UFLDv2`, sau đó tinh chỉnh `D2` trên `6,142` khung `A73` với **thuật toán bỏ qua 3 loại slot nhãn giả không chắc chắn** (giải quyết lỗi mất làn gần do nhãn giả trống ở `41.5%` khung tốc độ thấp), kết hợp lượng tử hóa **`QDQ 16/8-bit`** kéo độ trễ từ `~400 ms` CPU xuống `18.7–19.0 ms` trên Hexagon NPU.
 2. **Hiệu chuẩn chiều cao mặt gần nhất (`V2-M`) & Bộ lọc phi tuyến `EKF-h` (`[ln h, 1/TTC]`)**:

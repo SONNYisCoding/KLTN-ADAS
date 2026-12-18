@@ -8,6 +8,10 @@
 
 > **"Trong phần Feature Engineering (mục 3.1, 3.2), nhóm dùng phương pháp 'Monocular range' (Ước lượng khoảng cách từ ảnh đơn). Sai số của phương pháp này là bao nhiêu? Nó ảnh hưởng trực tiếp thế nào đến việc tính `TTC` và tại sao cảnh báo lại bị trễ (như kết quả `RQ2`)?"**
 
+> **Slide Chiếu Minh Họa Khi Trả Lời (`FA26AI50 GFA26AI09 Presentation`, 64 slides)**:
+> - **Chiếu chính (bật ngay)**: **Slide 26** (*Distance from Box Height V2-M*), **Slide 27** (*TTC Filter EKF-h*), **Slide 45** (*Range & TTC — KITTI & External*), **Slide 46** (*Laser Check: 2.34 % Error up to 40 m*), **Slide 52** (*RQ2 CARLA — Oracle Ladder & NHTSA 0/7*).
+> - **Chiếu phụ (nếu hỏi sâu)**: **Slide 14** (*Distance, TTC and Warning Standards*), **Slide 28** (*Lead Selection*), **Slide 29** (*Map Gate S12*), **Slide 53** (*Closed Loop Rule E4*).
+
 ---
 
 ## Nội Dung Trả Lời Chi Tiết
@@ -16,7 +20,7 @@
 
 Trên nhánh điện thoại (`Samsung Galaxy A73`), bộ ước lượng khoảng cách được triển khai là **`V2-M` (`v2m`)** dựa trên hình học lỗ kim `Z = f_y · H_c / h`, với chiều cao hiệu dụng `H_c` khớp theo mặt gần nhất `Z_near` của hộp 3D (`car 1.544 m`, `truck 2.881 m`, `pedestrian 1.717 m`, `cyclist 1.761 m`).
 
-#### 1.1. Sai số trên các tập benchmark công khai (`Table 6.2`)
+#### 1.1. Sai số trên các tập benchmark công khai (`Table 6.2`, `Slide 45`)
 
 | Bộ dữ liệu / Cấu hình kiểm thử | Sai số tương đối (`AbsRel`) | Ghi chú đánh giá |
 | :--- | :---: | :--- |
@@ -32,7 +36,7 @@ Trên nhánh điện thoại (`Samsung Galaxy A73`), bộ ước lượng khoả
   - `Van`: **`19.8%` (`0.198`)**
   - **`Cyclist`**: **`25.4%` (`0.254`)**
 
-#### 1.2. Kiểm chứng thực tế ngoài trời bằng máy đo khoảng cách Laser (`Table 6.3`)
+#### 1.2. Kiểm chứng thực tế ngoài trời bằng máy đo khoảng cách Laser (`Table 6.3`, `Slide 46`)
 Đo trên 1 ô tô đứng yên ở 8 mốc khoảng cách từ `10 m` đến `100 m` (so với trung bình 4 lần đo laser tại vị trí đặt điện thoại):
 - **Trong phạm vi cảnh báo `<= 40 m` (`10, 20, 30, 40 m`)**: **`MAE = 0.444 m`**, sai số tương đối trung bình **`2.34%`** (mọi điểm đều lệch dưới `6%`; cụ thể `10 m`: `+5.98%`, `20 m`: `+0.96%`, `30 m`: `-0.64%`, `40 m`: `-1.76%`).
 - **Phạm vi `<= 70 m`**: `MAE = 1.296 m`, sai số tương đối `3.24%`.
@@ -62,7 +66,7 @@ Do đó tại thời điểm phát cảnh báo âm thanh, khoảng cách của a
 
 ---
 
-### 3. Tại sao cảnh báo lại bị trễ ở kết quả `RQ2`?
+### 3. Tại sao cảnh báo lại bị trễ ở kết quả `RQ2`? *(Chiếu `Slide 52` & `Slide 14`)*
 
 Trên mô phỏng `CARLA` (`Section VI.1.3.1`, `Table 6.6`):
 - Trong `123` tình huống có thể cảnh báo (`warnable episodes`), không có ca nào đạt yêu cầu âm thanh sớm `>= 1.2 s` hay mức 1 sớm `>= 2.0 s` (`0/123`).
@@ -78,3 +82,14 @@ Khi dùng **Oracle Ladder (`Figure 6.4` & `Table 6.6`)** trên `31` vụ va ch�
 
 **Lý do không thể đơn giản kéo ngưỡng cảnh báo lên sớm hơn**:
 - Nhóm đã thử nghiệm có đăng ký hai mô hình cảnh báo sớm hơn (`ETTC` và `CAMP`) cùng tầng cảnh báo `imminent` trên dữ liệu lái xe thực tế `A73`, nhưng báo động giả lập tức tăng vọt vượt trần cho phép (`56.5–67.9` cảnh báo mức 1/giờ so với giới hạn `28.83`; `38.65–77.29` cảnh báo âm thanh/giờ so với `10.72`). Do đó, độ trễ cảnh báo ở `RQ2` phản ánh trực tiếp **sự đánh đổi cốt lõi giữa báo sớm và kìm báo động giả** trong hệ thống ADAS một camera trên điện thoại.
+
+---
+
+### 4. Tóm tắt ngắn gọn để trả lời hội đồng (30–45 Giây)
+
+| Vế câu hỏi | Trả lời ngắn gọn kèm số liệu chốt |
+| :--- | :--- |
+| **1. Sai số ước lượng khoảng cách (`V2-M`)** | Trên `KITTI Phone replay` đạt **`AbsRel = 9.05%`** (`Car 7.8%`, `Pedestrian 7.0%`, `Cyclist 25.4%`); kiểm chứng **Laser thực tế `<= 40 m`** đạt **`2.34%` (`MAE = 0.444 m`)**, chỉ tăng mạnh ở `90–100 m` (`17.6–20.8%`). Điểm yếu lớn nhất là **xe hai bánh trên `CARLA`** bị ước lượng xa hơn thực tế **`+30%` đến `+73%`**. |
+| **2. Ảnh hưởng lên phép tính `TTC`** | **Không ảnh hưởng trực tiếp** vào công thức `EKF-h` (`TTC = 1 / d(ln h)/dt` tự triệt tiêu `H_c` và `Z`, hạ `TTC MAE` từ `37.23 s` xuống **`~0.60–0.63 s`**). Tuy nhiên, ảnh hưởng **gián tiếp mạnh** qua 4 khâu: cổng **`on40`** (`Z > 40 m` hoặc `Z/TTC > 25 m/s`), chọn **lead** nhỏ nhất, tham số nhiễu `s_a = σ_a / Z` và cổng bản đồ **`S12`**. |
+| **3. Vì sao cảnh báo bị trễ (`RQ2`)** | Oracle Ladder (`CARLA`, `31` vụ va chạm so với `2.4 s`) chỉ ra nguyên nhân lớn nhất là **ngưỡng cảnh báo đặt muộn `d_rule = 1.4 s`** (`TTC <= 1.5 s`, muộn hơn NHTSA `2.0–2.4 s`), kế đến là nhận diện/khoảng cách **`d_perc = 0.6 s`** (`0.0 s` ô tô / **`1.0 s` xe hai bánh**) và độ trễ lọc **`d_est = 0.3 s`** (`EKF-h` cần `5` khung + `hysteresis`). Thử kéo sớm bằng `ETTC / CAMP` làm báo động giả trên `A73` vọt lên `56.5–67.9` lần/giờ (vượt trần `28.83`). |
+
